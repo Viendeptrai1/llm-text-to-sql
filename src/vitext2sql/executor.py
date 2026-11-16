@@ -1,0 +1,76 @@
+"""Run SQL against a SQLite database, safely.
+
+This is the single source of "execution feedback" in the project: both the
+evaluator and every feedback-based method go through execute().
+
+Model-written SQL is untrusted, so the database is opened read-only and every
+query has a wall-clock budget.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import quote
+
+
+@dataclass(frozen=True)
+class ExecResult:
+    ok: bool
+    rows: list[tuple] | None = None
+    columns: list[str] | None = None
+    error: str | None = None  # SQLite's message, or "timeout"
+    timed_out: bool = False
+    truncated: bool = False  # more rows existed than max_rows
+    elapsed: float = 0.0
+
+
+def execute(
+    db_path: str | Path,
+    sql: str,
+    timeout: float = 30.0,
+    max_rows: int | None = None,
+) -> ExecResult:
+    """Execute one statement. Never raises for SQL-level failures.
+
+    max_rows caps how many rows are fetched (use it when the result is only
+    going to be shown to a model). Leave it None for evaluation.
+    """
+    path = Path(db_path)
+    if not path.exists():
+        raise FileNotFoundError(f"database not found: {path}")
+
+    start = time.monotonic()
+    deadline = start + timeout
+    conn = sqlite3.connect(f"file:{quote(str(path))}?mode=ro", uri=True, check_same_thread=False)
+    # Some Spider databases contain bytes that are not valid UTF-8.
+    conn.text_factory = lambda b: b.decode("utf-8", errors="replace")
+    # Returning non-zero from the progress handler aborts the running query.
+    conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
+    try:
+        cur = conn.execute(sql)
+        columns = [d[0] for d in cur.description] if cur.description else []
+        if max_rows is None:
+            rows, truncated = cur.fetchall(), False
+        else:
+            rows = cur.fetchmany(max_rows + 1)
+            truncated = len(rows) > max_rows
+            rows = rows[:max_rows]
+        return ExecResult(
+            ok=True,
+            rows=rows,
+            columns=columns,
+            truncated=truncated,
+            elapsed=time.monotonic() - start,
+        )
+    # sqlite3.Warning (multiple statements on Python 3.11) is not a sqlite3.Error;
+    # ValueError covers things like a NUL byte in the query text.
+    except (sqlite3.Error, sqlite3.Warning, ValueError) as e:
+        elapsed = time.monotonic() - start
+        if time.monotonic() > deadline:
+            return ExecResult(ok=False, error="timeout", timed_out=True, elapsed=elapsed)
+        return ExecResult(ok=False, error=f"{type(e).__name__}: {e}", elapsed=elapsed)
+    finally:
+        conn.close()

@@ -1,0 +1,31 @@
+# Model registry. Read by BOTH sides:
+#   - modal_apps/serve_vllm.py  -> which weights to serve and with which vLLM flags
+#   - src/vitext2sql/llm.py     -> how to call the served model
+# The key (e.g. "qwen2.5-coder-7b") is the --model value and the served model name.
+
+defaults:
+  max_model_len: 32768 # same context budget for every model, so comparisons are fair
+  request:
+    temperature: 0.0 # greedy decoding: reproducible baselines
+    max_tokens: 1024
+
+models:
+  qwen2.5-coder-7b:
+    hf_id: Qwen/Qwen2.5-Coder-7B-Instruct
+    revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
+
+  seed-coder-8b:
+    hf_id: ByteDance-Seed/Seed-Coder-8B-Instruct
+    revision: 1c5af72afa21c22c9272a0b60a3a404195e88fcd
+
+  qwen3.5-9b:
+    hf_id: Qwen/Qwen3.5-9B
+    revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+    # Multimodal + thinking model: serve text-only and split reasoning from the answer.
+    vllm_args: ["--reasoning-parser", "qwen3", "--language-model-only"]
+    request:
+      # Thinking is ON by default for Qwen3.5. Off here so the baseline is
+      # comparable with the two non-thinking models; flip it to study thinking.
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false

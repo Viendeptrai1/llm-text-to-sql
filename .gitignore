@@ -1,0 +1,21 @@
+# Data and experiment outputs are large and reproducible: never commit them
+/data/
+/outputs/
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

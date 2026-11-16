@@ -1,0 +1,99 @@
+"""Serve one model from configs/models.yaml with vLLM on Modal (OpenAI-compatible API).
+
+One Modal app per model, named vits-<model key>:
+
+    MODEL=qwen2.5-coder-7b uv run --group serve modal deploy modal_apps/serve_vllm.py
+    uv run --group serve modal app stop vits-qwen2.5-coder-7b
+
+Optional: GPU=L40S (default), e.g. GPU=A100-40GB.
+
+Requires a Modal secret holding the bearer key clients must send:
+
+    modal secret create vits-vllm VLLM_API_KEY=<a long random string>
+
+The deploy command prints the server URL; put "<url>/v1" in LLM_BASE_URL and the
+same key in LLM_API_KEY (.env). The GPU is billed while a container is up; it
+shuts down after SCALEDOWN_MINUTES without requests.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import modal
+
+MINUTES = 60
+PORT = 8000
+SCALEDOWN_MINUTES = 5
+GPU = os.environ.get("GPU", "L40S")
+
+# This module is imported twice: on your machine (where configs/ exists) and in
+# the container (where it does not). The command is built locally and handed to
+# the container through the image environment.
+if modal.is_local():
+    import yaml
+
+    MODEL = os.environ.get("MODEL")
+    cfg = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "configs" / "models.yaml").read_text()
+    )
+    if MODEL not in cfg["models"]:
+        raise SystemExit(f"Set MODEL to one of: {', '.join(cfg['models'])}")
+    entry = {**cfg.get("defaults", {}), **cfg["models"][MODEL]}
+    VLLM_CMD = [
+        "vllm", "serve", entry["hf_id"],
+        "--served-model-name", MODEL,
+        "--host", "0.0.0.0",
+        "--port", str(PORT),
+        "--max-model-len", str(entry["max_model_len"]),
+        "--uvicorn-log-level=info",
+    ]  # fmt: skip
+    if entry.get("revision"):
+        VLLM_CMD += ["--revision", entry["revision"]]
+    VLLM_CMD += entry.get("vllm_args", [])
+else:
+    MODEL = os.environ["MODEL"]
+    VLLM_CMD = json.loads(os.environ["VLLM_CMD"])
+
+image = (
+    modal.Image.from_registry("nvidia/cuda:12.9.0-devel-ubuntu22.04", add_python="3.12")
+    .entrypoint([])
+    # Version pair taken from Modal's official vLLM example.
+    .uv_pip_install("vllm==0.21.0", "transformers==5.8.1")
+    .env({"HF_XET_HIGH_PERFORMANCE": "1", "MODEL": MODEL, "VLLM_CMD": json.dumps(VLLM_CMD)})
+)
+
+app = modal.App(f"vits-{MODEL}")
+
+
+@app.server(
+    image=image,
+    gpu=GPU,
+    port=PORT,
+    # Modal's own auth is off; vLLM itself rejects requests without VLLM_API_KEY.
+    unauthenticated=True,
+    secrets=[modal.Secret.from_name("vits-vllm", required_keys=["VLLM_API_KEY"])],
+    volumes={
+        "/root/.cache/huggingface": modal.Volume.from_name(
+            "huggingface-cache", create_if_missing=True
+        ),
+        "/root/.cache/vllm": modal.Volume.from_name("vllm-cache", create_if_missing=True),
+    },
+    scaledown_window=SCALEDOWN_MINUTES * MINUTES,
+    startup_timeout=20 * MINUTES,  # the first start downloads the weights
+    max_containers=1,
+    target_concurrency=64,
+)
+class Server:
+    @modal.enter()
+    def start(self):
+        import subprocess
+
+        print(*VLLM_CMD)
+        self.process = subprocess.Popen(VLLM_CMD)
+
+    @modal.exit()
+    def stop(self):
+        self.process.terminate()
