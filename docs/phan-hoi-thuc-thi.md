@@ -20,14 +20,15 @@ Mỗi lần chạy được xếp vào một trong năm trạng thái:
 
 `ok` không có nghĩa là đúng: câu SQL có thể chạy ra kết quả hợp lý mà vẫn trả lời sai câu hỏi.
 
-## Bốn trục thiết kế
+## Năm trục thiết kế
 
-Mỗi trục là một tham số của `FeedbackConfig` và một cờ dòng lệnh. Mỗi dòng trong bảng ablation là một tổ hợp giá trị của bốn trục này.
+Mỗi trục là một tham số của `FeedbackConfig` và một cờ dòng lệnh. Mỗi dòng trong bảng ablation là một tổ hợp giá trị của các trục này. Trục gợi ý schema được thêm ở phiên bản 2.
 
 | Trục | Cờ | Giá trị | Mặc định |
 |---|---|---|---|
 | Điều kiện kích hoạt | `--fb-trigger` | `error`, `empty`, `always` | `empty` |
 | Gợi ý giá trị | `--fb-value-hints` / `--no-fb-value-hints` | bật, tắt | bật |
+| Gợi ý schema (phiên bản 2) | `--fb-schema-hints` / `--no-fb-schema-hints` | bật, tắt | bật (tắt = phiên bản 1.1) |
 | Số dòng kết quả cho mô hình xem | `--fb-rows` | 0, 1, 2, ... | 0 |
 | Số vòng sửa tối đa | `--fb-rounds` | 0, 1, 2, ... | 2 |
 
@@ -50,6 +51,20 @@ Khi kết quả là `empty` hoặc `null`, nguyên nhân thường gặp là m�
 5. Nếu bảng không có dòng nào, báo thẳng là bảng rỗng, để mô hình hiểu kết quả rỗng là hợp lý. Một số database của Spider có bảng không chứa dữ liệu.
 
 Việc tìm phép so sánh dùng biểu thức chính quy, không dùng bộ phân tích SQL. Những trường hợp nó không nhận ra được (chuỗi đứng bên trái, phần tử thứ hai trở đi trong `IN (...)`) sẽ không có gợi ý, nhưng không gây lỗi.
+
+### Gợi ý schema (phiên bản 2)
+
+Khi câu SQL lỗi vì một tên không có trong schema, thông báo lỗi của SQLite chỉ nói tên đó không tồn tại. Vòng 1 cho thấy đây là nhóm lỗi còn sót nhiều nhất sau khi sửa (`no such column`: Qwen2.5-Coder còn 15 câu trên ViSpider và 28 câu trên ViBIRD): mô hình gắn cột vào nhầm bảng (`T2.stars` trong khi `stars` thuộc bảng `Vote`) rồi đoán tên khác qua từng vòng, hoặc xoá luôn điều kiện chứa cột đó. Gợi ý schema được tính từ database, không dùng mô hình và không dùng gold:
+
+- `no such column: T2.x`: bảng ứng với bí danh `T2` không có cột `x`; các bảng có cột `x`; danh sách cột của bảng đó (tối đa 30).
+- `no such column: x` (không có tiền tố): các bảng có cột `x`, nhắc JOIN bảng đó và ghi tiền tố.
+- Không bảng nào có cột `x`: các tên cột gần giống nhất (theo ký tự) kèm bảng chứa chúng.
+- `no such table: t`: các tên bảng gần giống.
+- `ambiguous column name: x`: các bảng trong câu SQL cùng có cột `x`, nhắc ghi tiền tố.
+
+Ví dụ thật (Qwen2.5-Coder, ViSpider `tune`): với `SELECT e.FirstName, e.SupportRepId FROM Employee e JOIN Customer c ...` và lỗi `no such column: e.SupportRepId`, mô hình nhận được "Table Employee (alias e) has no column SupportRepId. Tables that have it: Customer." cùng danh sách cột của `Employee`.
+
+Khi viết phần này, phát hiện và sửa một lỗi của phiên bản 1: biểu thức nhận diện bảng đọc từ khoá `JOIN` là bí danh trong `FROM a JOIN b` (không có bí danh) nên bỏ sót bảng `b`, làm gợi ý giá trị thiếu với các câu dạng này. Bản đã sửa gọi là phiên bản 1.1; so sánh gợi ý schema được làm giữa 1.1 và 2 chạy trong cùng một phiên.
 
 ### Số dòng kết quả
 
@@ -186,6 +201,27 @@ Nhận xét:
 Hướng cho phiên bản 2: giữ `empty` + gợi ý giá trị, 2 vòng làm cấu hình chính; `always` chỉ giữ làm ablation.
 
 Đã quyết định (17/11/2026): loại khỏi `fit` và `tune` các câu mà đáp án gold rỗng sai lý do (`scripts/check_gold.py`, xem README). `tune` của ViBIRD còn 551 câu (bỏ đúng 9 câu trên); `tune` của ViSpider không đổi. Các so sánh từ phiên bản 2 trở đi dùng `tune` mới. Dev/test giữ nguyên; khi báo cáo, tách riêng nhóm câu gold rỗng để giải thích.
+
+## Vòng 2: gợi ý schema (17–18/11/2026)
+
+Cấu hình chính (`empty`, gợi ý giá trị, 2 vòng), chạy trực tiếp (không suy ra), `tune` mới (ViBIRD 551 câu). Phiên bản 1.1 (tắt gợi ý schema) và 2 (bật) chạy trong cùng một phiên Colab L4, nên chênh lệch chỉ do gợi ý schema. McNemar so từng câu giữa 1.1 và 2.
+
+| | Lần thử đầu | 1.1 | 2 | Chỉ 2 đúng / chỉ 1.1 đúng | p |
+|---|---|---|---|---|---|
+| Qwen2.5-Coder ViSpider | 75,96 | 79,82 | **80,92** | 6 / 0 | **0,031** |
+| Qwen2.5-Coder ViBIRD | 58,62 | 60,80 | **62,43** | 9 / 0 | **0,004** |
+| Gemma 4 ViSpider | 77,25 | 79,27 | 79,27 | 1 / 1 | 1,0 |
+| Gemma 4 ViBIRD | 53,90 | 57,89 | 57,71 | 1 / 2 | 1,0 |
+
+Số lần gọi mô hình mỗi câu không đổi (1,08–1,19). Lần thử đầu lệch tới 0,6 điểm giữa các lần chạy vì vLLM không hoàn toàn tất định khi gom batch.
+
+- Với Qwen2.5-Coder, gợi ý schema sửa thêm 3 (ViSpider) và 9 (ViBIRD) câu lỗi so với 1.1, không làm hỏng câu nào: ở mức chỉ phản hồi khi lỗi, số câu sửa được trên ViBIRD tăng từ 10 lên 19.
+- Gemma 4 gần như không viết SQL lỗi tên cột, nên không có gì để gợi ý schema sửa; kết quả không đổi trong sai số.
+- So với zero-shot (lần thử đầu), phiên bản 2 tăng Qwen2.5-Coder +5,0 (ViSpider) và +3,8 (ViBIRD), Gemma 4 +2,0 và +3,8–4,0 điểm, với khoảng 1,1–1,2 lần gọi mỗi câu.
+
+Quyết định: phiên bản 2 là thiết kế mặc định (`schema_hints` bật).
+
+Câu còn sai sau phiên bản 2 phần lớn (70–85%) là câu chạy được nhưng sai nghĩa. Cấu hình chính không phản hồi những câu này; muốn chạm tới chúng phải cho mô hình tự kiểm tra kết quả (`always`, vòng 1 cho thấy lợi ít, tuỳ mô hình, tốn gấp đôi) hoặc thay đổi chính mô hình (fine-tune).
 
 ## Giới hạn và việc chưa làm
 

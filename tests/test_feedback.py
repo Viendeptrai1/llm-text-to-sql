@@ -76,7 +76,7 @@ def test_trigger_levels_are_nested():
 def test_config_rejects_always_without_rows():
     with pytest.raises(ValueError):
         FeedbackConfig(trigger="always", show_rows=0)
-    assert FeedbackConfig(trigger="always", show_rows=3).slug() == "always-hints-rows3-r2"
+    assert FeedbackConfig(trigger="always", show_rows=3).slug() == "always-hints-schema-rows3-r2"
 
 
 def test_value_hints_resolve_alias_and_find_case_mismatch(db):
@@ -213,3 +213,56 @@ def test_value_hint_says_when_the_table_is_empty(db):
     assert value_hints(db, "SELECT * FROM venue WHERE name = 'NIPS'") == [
         "- Table venue has no rows at all, so no filter on it can match."
     ]
+
+
+# ---------------------------------------------------------------- schema hints
+
+
+@pytest.fixture
+def credits_db(tmp_path):
+    path = tmp_path / "law.sqlite"
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        """
+        CREATE TABLE Credit (episode_id TEXT, person_id TEXT, role TEXT);
+        CREATE TABLE Vote (episode_id TEXT, stars INTEGER, votes INTEGER);
+        CREATE TABLE Person (person_id TEXT, name TEXT);
+        """
+    )
+    conn.close()
+    return path
+
+
+def test_schema_hint_column_on_wrong_alias(credits_db):
+    from vitext2sql.feedback import schema_hints
+
+    sql = "SELECT AVG(T2.stars) FROM Person AS T1 JOIN Credit AS T2 ON T1.person_id = T2.person_id"
+    lines = schema_hints(credits_db, sql, "OperationalError: no such column: T2.stars")
+    assert lines[0] == "- Table Credit (alias T2) has no column stars. Tables that have it: Vote."
+    assert lines[1].startswith("- Columns of Credit: episode_id, person_id, role")
+
+
+def test_schema_hint_unknown_column_suggests_close_names(credits_db):
+    from vitext2sql.feedback import schema_hints
+
+    lines = schema_hints(
+        credits_db, "SELECT star FROM Vote", "OperationalError: no such column: star"
+    )
+    assert lines == ["- No table has a column named star. Similar names: stars (Vote)."]
+
+
+def test_schema_hint_table_and_ambiguous(credits_db):
+    from vitext2sql.feedback import schema_hints
+
+    assert schema_hints(
+        credits_db, "SELECT 1 FROM Votes", "OperationalError: no such table: Votes"
+    ) == ["- There is no table Votes. Tables with similar names: Vote."]
+    sql = "SELECT episode_id FROM Credit JOIN Vote ON Credit.episode_id = Vote.episode_id"
+    lines = schema_hints(credits_db, sql, "OperationalError: ambiguous column name: episode_id")
+    assert "(Credit, Vote)" in lines[0]
+    assert schema_hints(credits_db, sql, None) == []
+
+
+def test_slug_marks_schema_hints_and_keeps_v1_names():
+    assert FeedbackConfig().slug() == "empty-hints-schema-rows0-r2"
+    assert FeedbackConfig(schema_hints=False).slug() == "empty-hints-rows0-r2"

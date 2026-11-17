@@ -18,8 +18,8 @@
  ],
  "counts": {
   "tune": 551,
-  "fit": 8273,
-  "excluded": 604
+  "fit": 8270,
+  "excluded": 607
  },
  "excluded": {
   "bird-train-00043": "gold value 'Apocalypse Now' is stored as 'Apocalypse Now: The Workprint' in movies.movie_title",
@@ -47,6 +47,7 @@
   "bird-train-01125": "gold value '2016-05-07 23:55:16' is stored as '2016-05-07 23:55:16.0' in events.timestamp",
   "bird-train-01129": "timeout",
   "bird-train-01135": "timeout",
+  "bird-train-01144": "gold value '2016-05-01 00:55:25' is stored as '2016-05-01 00:55:25.0' in events.timestamp",
   "bird-train-01145": "unstable: gold re-run gave timeout",
   "bird-train-01204": "timeout",
   "bird-train-01658": "gold value 'motorcycles' is stored as 'Motorcycles' in products.productLine",
@@ -66,6 +67,7 @@
   "bird-train-01760": "gold value 'Tulocay winery' is stored as 'tulocay winery' in generalinfo.label",
   "bird-train-01767": "gold value '6th St' is stored as '6th st' in location.street_name",
   "bird-train-02099": "gold value 'Estimates are derived FROM data on foreign-born population.' is stored as 'Estimates are derived from data on foreign-born population.' in CountryNotes.Description",
+  "bird-train-02117": "gold value 'Net bilateral aid flows FROM DAC donors, Sweden (current US$)' is stored as 'Net bilateral aid flows from DAC donors, Sweden (current US$)' in Indicators.IndicatorName",
   "bird-train-02143": "timeout",
   "bird-train-02144": "timeout",
   "bird-train-02175": "timeout",
@@ -127,6 +129,7 @@
   "bird-train-03296": "gold value 'Viewscreen LCD FROM Texas Instruments, TI-84 Plus' is stored as 'Viewscreen LCD from Texas Instruments, TI-84 Plus' in resources.item_name",
   "bird-train-03299": "timeout",
   "bird-train-03306": "unstable: gold re-run gave timeout",
+  "bird-train-03550": "gold value 'Inspection resistant memory: Architectural support for security FROM physical examination' is stored as 'Inspection resistant memory: Architectural support for security from physical examination' in Paper.Title",
   "bird-train-03564": "gold value 'KEY WORDS: LOAD IDE SNP haplotype asso- ciation studies' is stored as 'KEY WORDS: LOAD; IDE; SNP; haplotype; asso- ciation studies' in Paper.Keyword",
   "bird-train-03649": "gold value 'Determination of Planetary Meteorology FROM Aerobot Flight Sensors' is stored as 'Determination of Planetary Meteorology from Aerobot Flight Sensors' in Paper.Title",
   "bird-train-03679": "gold value 'Barrasa' is stored as 'A Barrasa' in PaperAuthor.Name",
@@ -2300,7 +2303,6 @@
    "bird-train-01141",
    "bird-train-01142",
    "bird-train-01143",
-   "bird-train-01144",
    "bird-train-01146",
    "bird-train-01147",
    "bird-train-01148",
@@ -3140,7 +3142,6 @@
    "bird-train-02114",
    "bird-train-02115",
    "bird-train-02116",
-   "bird-train-02117",
    "bird-train-02118",
    "bird-train-02119",
    "bird-train-02120",
@@ -4512,7 +4513,6 @@
    "bird-train-03547",
    "bird-train-03548",
    "bird-train-03549",
-   "bird-train-03550",
    "bird-train-03551",
    "bird-train-03552",
    "bird-train-03553",

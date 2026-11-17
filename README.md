@@ -18,7 +18,7 @@ Mục tiêu thực nghiệm là so sánh nhiều mô hình và nhiều phương 
 | Chấm Execution Accuracy (EX), phân tích theo độ khó và loại SQL | Xong |
 | Baseline zero-shot | Xong; đã chạy 12 mô hình trên tập `tune` để chọn mô hình: [docs/chon-mo-hinh.md](docs/chon-mo-hinh.md) |
 | Phục vụ mô hình bằng vLLM | Chạy trên Colab L4 (`scripts/colab_setup.sh`, `scripts/vllm_cmd.py`); script Modal đã viết, chưa deploy |
-| Phương pháp tự sửa bằng phản hồi thực thi (`exec_feedback`) | Đã viết, mới chạy thử vài mẫu. Thiết kế: [docs/phan-hoi-thuc-thi.md](docs/phan-hoi-thuc-thi.md) |
+| Phương pháp tự sửa bằng phản hồi thực thi (`exec_feedback`) | Phiên bản 2 (gợi ý giá trị + gợi ý schema); trên `tune` tăng 2–5 điểm EX so với zero-shot. Thiết kế và kết quả: [docs/phan-hoi-thuc-thi.md](docs/phan-hoi-thuc-thi.md) |
 | Fine-tune với tín hiệu thực thi | Chưa làm |
 
 ## Dữ liệu
@@ -75,14 +75,14 @@ Câu nào không chấm được bằng thực thi thì bị loại khỏi cả 
 |---|---|---|
 | SQL chuẩn lỗi hoặc chạy quá 30 giây (`--method gold`) | 3 | 479 |
 | SQL chuẩn đọc một bảng không có dòng nào: câu SQL nào trả về rỗng cũng "đúng" | 1.495 | 25 |
-| SQL chuẩn lọc theo giá trị mà database lưu ở dạng khác (hoa thường, khoảng trắng, dấu câu, dấu, hoặc nằm trong giá trị dài hơn: `'Little Mermaid'` so với `'The Little Mermaid'`), nên đáp án rỗng sai lý do | 13 | 100 |
+| SQL chuẩn lọc theo giá trị mà database lưu ở dạng khác (hoa thường, khoảng trắng, dấu câu, dấu, hoặc nằm trong giá trị dài hơn: `'Little Mermaid'` so với `'The Little Mermaid'`), nên đáp án rỗng sai lý do | 13 | 103 |
 
 Hai lý do sau do `scripts/check_gold.py` phát hiện. Phần lớn bảng rỗng của ViSpider nằm ở các database `train_others` (geo, scholar, academic, restaurants, imdb, yelp) mà bản Spider gốc phát hành gần như trống. Câu hỏi về thứ database thật sự không có (đáp án rỗng là đúng) thì được giữ lại. Dev và test không bao giờ bị lọc.
 
 | | `tune` | `fit` | Bị loại |
 |---|---|---|---|
 | ViSpider train | 545 câu, 9 database | 6.603 | 1.511 |
-| ViBIRD train | 551 câu, 7 database | 8.273 | 604 |
+| ViBIRD train | 551 câu, 7 database | 8.270 | 607 |
 
 Nếu cần thêm dữ liệu cho fine-tune thuần trên SQL chuẩn (không dựa vào thực thi), có thể dùng lại các câu "đọc bảng rỗng": SQL chuẩn của chúng vẫn đúng.
 

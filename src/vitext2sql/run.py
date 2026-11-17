@@ -72,6 +72,12 @@ def parse_args() -> argparse.Namespace:
         default=d.value_hints,
         help="on an empty result, report stored values close to the query's string literals",
     )
+    fb.add_argument(
+        "--fb-schema-hints",
+        action=argparse.BooleanOptionalAction,
+        default=d.schema_hints,
+        help="on an unknown or ambiguous column/table, say where the name really is",
+    )
     fb.add_argument("--fb-rows", type=int, default=d.show_rows, help="result rows shown to model")
     fb.add_argument("--fb-rounds", type=int, default=d.max_rounds, help="max repair rounds")
     args = ap.parse_args()

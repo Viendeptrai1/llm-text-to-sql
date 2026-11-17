@@ -4,12 +4,13 @@ Everything here is deterministic and needs no model, so it can be unit-tested an
 described exactly in the report. The repair loop that uses it is
 `methods.exec_feedback`.
 
-The design has four knobs (FeedbackConfig), each one an ablation axis:
+The design has five knobs (FeedbackConfig), each one an ablation axis:
 
-    trigger      when the model gets feedback     error < empty < always
-    value_hints  on an empty result, look up what the filtered columns really store
-    show_rows    how many result rows the model is shown (0 = none)
-    max_rounds   how many repair attempts are allowed
+    trigger       when the model gets feedback     error < empty < always
+    value_hints   on an empty result, look up what the filtered columns really store
+    schema_hints  on an unknown/ambiguous column or table, say where it really is
+    show_rows     how many result rows the model is shown (0 = none)
+    max_rounds    how many repair attempts are allowed
 
 Nothing in this module may look at gold SQL: the only inputs are the database
 and the model's own query.
@@ -41,6 +42,7 @@ class FeedbackConfig:
     value_hints: bool = True
     show_rows: int = 0
     max_rounds: int = 2
+    schema_hints: bool = True  # added in design version 2; off reproduces version 1.1
 
     def __post_init__(self):
         if self.trigger not in TRIGGERS:
@@ -59,12 +61,14 @@ class FeedbackConfig:
             value_hints=getattr(cfg, "fb_value_hints", d.value_hints),
             show_rows=getattr(cfg, "fb_rows", d.show_rows),
             max_rounds=getattr(cfg, "fb_rounds", d.max_rounds),
+            schema_hints=getattr(cfg, "fb_schema_hints", d.schema_hints),
         )
 
     def slug(self) -> str:
         """Short name of this variant, used as the default output-folder tag."""
         hints = "hints" if self.value_hints else "nohints"
-        return f"{self.trigger}-{hints}-rows{self.show_rows}-r{self.max_rounds}"
+        schema = "-schema" if self.schema_hints else ""  # version-1 names stay valid
+        return f"{self.trigger}-{hints}{schema}-rows{self.show_rows}-r{self.max_rounds}"
 
 
 def diagnose(res: ExecResult) -> str:
@@ -99,7 +103,15 @@ def should_trigger(status: str, trigger: str) -> bool:
 # --------------------------------------------------------------------------
 
 _IDENT = r'(?:`[^`]+`|"[^"]+"|\[[^\]]+\]|\w+)'
-_TABLE_REF = re.compile(rf"\b(?:FROM|JOIN)\s+({_IDENT})(?:\s+(?:AS\s+)?({_IDENT}))?", re.I)
+_KEYWORD = (
+    r"(?:ON|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|NATURAL|OUTER|WHERE|GROUP|ORDER|LIMIT|HAVING"
+    r"|UNION|INTERSECT|EXCEPT|USING)\b"
+)
+# The alias group must not swallow the next keyword: in "FROM a JOIN b" it would
+# read JOIN as a's alias and never see table b.
+_TABLE_REF = re.compile(
+    rf"\b(?:FROM|JOIN)\s+({_IDENT})(?:\s+(?:AS\s+)?(?!{_KEYWORD})({_IDENT}))?", re.I
+)
 _COMPARISON = re.compile(
     rf"(?:({_IDENT})\s*\.\s*)?({_IDENT})\s*(?:==?|!=|<>|\bLIKE\b|\bIN\s*\()\s*'((?:[^']|'')*)'",
     re.I,
@@ -210,6 +222,101 @@ def value_hints(db_path: Path, sql: str) -> list[str]:
 
 
 # --------------------------------------------------------------------------
+# Schema hints
+#
+# The commonest error left after a repair round is "no such column": the model
+# attaches a column to the wrong table (T2.stars when `stars` is in Vote) and,
+# told only the SQLite message, guesses other names round after round. These
+# hints say where the name really is, from the database alone.
+# --------------------------------------------------------------------------
+
+_NO_COLUMN = re.compile(r"no such column: (.+)$", re.I)
+_NO_TABLE = re.compile(r"no such table: (.+)$", re.I)
+_AMBIGUOUS = re.compile(r"ambiguous column name: (.+)$", re.I)
+MAX_COLUMNS_LISTED = 30
+
+
+def _aliases(db_path: Path, sql: str) -> dict[str, str]:
+    """lower(alias or table name) -> lower(table) for the tables the query uses."""
+    schema = _text_columns(db_path)
+    out = {}
+    for table, alias in _TABLE_REF.findall(sql):
+        name = _unquote(table).lower()
+        if name in schema:
+            out[name] = name
+            if alias and _unquote(alias).lower() not in _NOT_AN_ALIAS:
+                out[_unquote(alias).lower()] = name
+    return out
+
+
+def _tables_with(schema: dict, column: str) -> list[str]:
+    return [t for t, cols in schema.values() if column.lower() in cols]
+
+
+def _close(word: str, options: list[str], n: int = 3) -> list[str]:
+    by_lower = {o.lower(): o for o in options}
+    return [by_lower[m] for m in difflib.get_close_matches(word.lower(), list(by_lower), n, 0.6)]
+
+
+def _columns_of(schema: dict, table: str) -> str:
+    cols = list(schema[table][1].values())
+    more = f", ... ({len(cols)} columns)" if len(cols) > MAX_COLUMNS_LISTED else ""
+    return ", ".join(cols[:MAX_COLUMNS_LISTED]) + more
+
+
+def schema_hints(db_path: Path, sql: str, error: str | None) -> list[str]:
+    """Lines explaining an unknown or ambiguous column/table named in `error`."""
+    if not error:
+        return []
+    schema = _text_columns(db_path)
+    aliases = _aliases(db_path, sql)
+    message = error.split(": ", 1)[1] if error.startswith("OperationalError") else error
+
+    if m := _NO_TABLE.search(message):
+        name = _unquote(m.group(1).strip())
+        close = _close(name, [t for t, _ in schema.values()])
+        line = f"- There is no table {name}."
+        return [line + (" Tables with similar names: " + ", ".join(close) + "." if close else "")]
+
+    if m := _AMBIGUOUS.search(message):
+        column = _unquote(m.group(1).strip())
+        used = [
+            schema[t][0] for t in dict.fromkeys(aliases.values()) if column.lower() in schema[t][1]
+        ]
+        return [f"- Column {column} exists in several tables of the query ({', '.join(used)}): "
+                "prefix it with the table name or alias."]  # fmt: skip
+
+    if m := _NO_COLUMN.search(message):
+        ref = m.group(1).strip()
+        qualifier, _, column = ref.rpartition(".")
+        column = _unquote(column)
+        holders = _tables_with(schema, column)
+        lines = []
+        if qualifier and qualifier.lower() in aliases:
+            table = aliases[qualifier.lower()]
+            label = schema[table][0] + (
+                f" (alias {qualifier})" if qualifier.lower() != table else ""
+            )
+            line = f"- Table {label} has no column {column}."
+            if holders:
+                line += " Tables that have it: " + ", ".join(holders) + "."
+            lines.append(line)
+            lines.append(f"- Columns of {schema[table][0]}: {_columns_of(schema, table)}.")
+        elif holders:
+            lines.append(
+                f"- Column {column} is in table(s) {', '.join(holders)}; make sure that "
+                "table is joined and the column is prefixed with it."
+            )
+        if not holders:
+            every = sorted({c for _, cols in schema.values() for c in cols.values()})
+            where = [f"{c} ({', '.join(_tables_with(schema, c))})" for c in _close(column, every)]
+            similar = " Similar names: " + "; ".join(where) + "." if where else ""
+            lines.append(f"- No table has a column named {column}.{similar}")
+        return lines
+    return []
+
+
+# --------------------------------------------------------------------------
 # Feedback message
 # --------------------------------------------------------------------------
 
@@ -231,7 +338,11 @@ _REPLY_FORMAT = "Return only the SQL query inside a ```sql code block."
 
 
 def build_feedback(
-    res: ExecResult, cfg: FeedbackConfig, hints: list[str] | None = None, timeout: float = 30.0
+    res: ExecResult,
+    cfg: FeedbackConfig,
+    hints: list[str] | None = None,
+    timeout: float = 30.0,
+    schema: list[str] | None = None,
 ) -> str:
     """The user message sent back to the model after its query was executed."""
     status = diagnose(res)
@@ -254,6 +365,10 @@ def build_feedback(
     # that an `always` run contains the exact trajectory of the `error`/`empty` variants.
     if status == OK and cfg.show_rows > 0:
         parts.append(result_preview(res, cfg.show_rows))
+    if schema:
+        parts.append(
+            "About the names in the error, from the database schema:\n" + "\n".join(schema)
+        )
     if hints:
         parts.append(
             "Literals in your query that do not match the stored values:\n" + "\n".join(hints)

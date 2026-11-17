@@ -18,11 +18,13 @@ from ..data import Example
 from ..executor import ExecResult, execute, result_hash
 from ..feedback import (
     EMPTY,
+    ERROR,
     NULL,
     FeedbackConfig,
     build_feedback,
     diagnose,
     pick_final,
+    schema_hints,
     should_trigger,
     value_hints,
 )
@@ -98,7 +100,11 @@ def exec_feedback(ex: Example, llm: LLM, cfg) -> dict:
 
         use_hints = fb.value_hints and status in (EMPTY, NULL)
         step["hints"] = value_hints(ex.db_path, sql) if use_hints else []
-        step["feedback"] = build_feedback(res, fb, step["hints"], cfg.timeout)
+        use_schema = fb.schema_hints and status == ERROR
+        step["schema_hints"] = schema_hints(ex.db_path, sql, res.error) if use_schema else []
+        step["feedback"] = build_feedback(
+            res, fb, step["hints"], cfg.timeout, schema=step["schema_hints"]
+        )
         messages += [
             {"role": "assistant", "content": reply.text},
             {"role": "user", "content": step["feedback"]},
