@@ -1,31 +1,120 @@
 # Model registry. Read by BOTH sides:
-#   - modal_apps/serve_vllm.py  -> which weights to serve and with which vLLM flags
-#   - src/vitext2sql/llm.py     -> how to call the served model
+#   - modal_apps/serve_vllm.py and scripts/vllm_cmd.py -> which weights to serve, which vLLM flags
+#   - src/vitext2sql/llm.py                            -> how to call the served model
 # The key (e.g. "qwen2.5-coder-7b") is the --model value and the served model name.
+#
+# Candidate pool for model selection (2026-11-17): open-weight instruct models of
+# at most ~10B parameters, a vendor's small flagship for 2024, 2025 and 2026,
+# spread over vendors. Revisions are pinned. Llama-3.1-8B-Instruct was planned
+# for Meta but the account has no access to the gated repo; Olmo 3 took its place.
+#
+# Thinking / reasoning modes are switched OFF everywhere (chat_template_kwargs
+# enable_thinking: false), so every model answers directly, like the
+# non-thinking ones; a thinking variant can be studied separately.
 
 defaults:
-  max_model_len: 32768 # same context budget for every model, so comparisons are fair
+  # Same context budget for every model, so comparisons are fair. 16k is what a
+  # 9-10B model in bf16 can still hold on one 24 GB GPU next to its weights.
+  max_model_len: 16384
   request:
     temperature: 0.0 # greedy decoding: reproducible baselines
     max_tokens: 1024
 
 models:
-  qwen2.5-coder-7b:
+  # ---- 2024 -------------------------------------------------------------
+  qwen2.5-coder-7b: # Alibaba, 2024-09
     hf_id: Qwen/Qwen2.5-Coder-7B-Instruct
     revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
 
-  seed-coder-8b:
+  gemma-2-9b: # Google, 2024-06
+    hf_id: google/gemma-2-9b-it
+    revision: 11c9b309abf73637e4b6f9a3fa1e92e615547819
+    # 9.2B in bf16 leaves ~1.2 GB of a 24 GB GPU for the KV cache: its own 8192
+    # limit does not fit, at most ~3.7k does. The tune prompts are at most ~1.7k
+    # tokens (+1024 for the answer), so 3072 truncates nothing; recheck before
+    # running sets with longer schemas.
+    max_model_len: 3072
+    # Warmup at the default batch size also takes ~1.7 GB (256k vocabulary):
+    # smaller batches (serving only; outputs are unaffected).
+    gpu_memory_utilization: 0.97
+    vllm_args: ["--max-num-seqs", "64", "--max-num-batched-tokens", "2048"]
+    merge_system: true # its chat template rejects a system message
+
+  exaone-3.5-7.8b: # LG AI Research, 2024-12 (research license)
+    hf_id: LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct
+    revision: 553ea250b9a5317231459279d5847d6cf955b9aa
+    vllm_args: ["--trust-remote-code"]
+
+  # ---- 2025 -------------------------------------------------------------
+  qwen3-8b: # Alibaba, 2025-04
+    hf_id: Qwen/Qwen3-8B
+    revision: b968826d9c46dd6066d109eabc6255188de91218
+    request:
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+
+  phi-4-mini: # Microsoft, 2025-02 (3.8B)
+    hf_id: microsoft/Phi-4-mini-instruct
+    revision: cfbefacb99257ffa30c83adab238a50856ac3083
+
+  seed-coder-8b: # ByteDance, 2025-04
     hf_id: ByteDance-Seed/Seed-Coder-8B-Instruct
     revision: 1c5af72afa21c22c9272a0b60a3a404195e88fcd
 
-  qwen3.5-9b:
+  nemotron-nano-9b-v2: # NVIDIA, 2025-08 (hybrid Mamba-Transformer)
+    hf_id: nvidia/NVIDIA-Nemotron-Nano-9B-v2
+    revision: 6533e8de2c68e4536bf7c411d7a3ce5734111476
+    # One Mamba state per running sequence: with fp32 states only ~117 fit next to
+    # the weights, so cap concurrency (serving only; outputs are unaffected).
+    vllm_args: ["--trust-remote-code", "--mamba-ssm-cache-dtype", "float32", "--max-num-seqs", "64"]
+    # Its chat template ignores enable_thinking: reasoning is switched off by a
+    # "/no_think" tag in the system message, which the template strips before
+    # the model sees the prompt.
+    system_suffix: " /no_think"
+
+  olmo-3-7b: # Allen AI, 2025-11
+    hf_id: allenai/Olmo-3-7B-Instruct
+    revision: 6e5971d9eba42665f5bd5a0fcf047f299ce1dccc
+
+  ministral-3-8b: # Mistral AI, 2025-12
+    hf_id: mistralai/Ministral-3-8B-Instruct-2512-BF16
+    revision: f6fae9795746f63c9be8344932f01275f3c63734
+    vllm_args: ["--language-model-only"]
+
+  # ---- 2026 -------------------------------------------------------------
+  qwen3.5-9b: # Alibaba, 2026-02
     hf_id: Qwen/Qwen3.5-9B
     revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
     # Multimodal + thinking model: serve text-only and split reasoning from the answer.
-    vllm_args: ["--reasoning-parser", "qwen3", "--language-model-only"]
+    # Hybrid (linear-attention) layers keep one state per running sequence; only
+    # ~160 fit next to the weights on 24 GB, so cap concurrency (serving only).
+    vllm_args: ["--reasoning-parser", "qwen3", "--language-model-only", "--max-num-seqs", "64"]
     request:
-      # Thinking is ON by default for Qwen3.5. Off here so the baseline is
-      # comparable with the two non-thinking models; flip it to study thinking.
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+
+  gemma-4-e4b: # Google, 2026-03
+    hf_id: google/gemma-4-E4B-it
+    revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    # vLLM's profiler reserves ~5.2 GB of activations for it whatever the batch
+    # size, so its budget leaves no KV cache on 24 GB, though ~7 GB are actually
+    # free after warmup. Size the KV cache explicitly (3 GiB) instead. The tune
+    # prompts are at most ~1.7k tokens, so 8192 truncates nothing.
+    max_model_len: 8192
+    vllm_args: ["--language-model-only", "--max-num-seqs", "64", "--max-num-batched-tokens", "2048",
+                "--kv-cache-memory-bytes", "3221225472"]
+    request:
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+
+  granite-4.2-8b: # IBM, 2026-08
+    hf_id: ibm-granite/granite-4.2-8b
+    revision: a7042144125ce5ae64f89610e8289647fc000b9a
+    gpu_memory_utilization: 0.95 # 16k of KV cache needs 2.5 GB; 0.92 leaves 2.3
+    request:
       extra_body:
         chat_template_kwargs:
           enable_thinking: false

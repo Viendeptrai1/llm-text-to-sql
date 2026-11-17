@@ -11,15 +11,29 @@ vitext2sql.executor.execute() on example.db_path, never on gold SQL.
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 from ..data import Example
+from ..executor import ExecResult, execute, result_hash
+from ..feedback import (
+    EMPTY,
+    NULL,
+    FeedbackConfig,
+    build_feedback,
+    diagnose,
+    pick_final,
+    should_trigger,
+    value_hints,
+)
 from ..llm import LLM
 from ..prompts import extract_sql, zero_shot_messages
 
 
 def zero_shot(ex: Example, llm: LLM, cfg) -> dict:
     """Baseline: one LLM call, no examples, no execution feedback."""
-    raw = llm.chat(zero_shot_messages(ex, cfg.sample_rows))
-    return {"sql": extract_sql(raw), "raw": raw, "llm_calls": 1}
+    reply = llm.complete(zero_shot_messages(ex, cfg.sample_rows))
+    return {"sql": extract_sql(reply.text), "llm_calls": 1, "calls": [reply.log()]}
 
 
 def gold(ex: Example, llm: LLM | None, cfg) -> dict:
@@ -27,5 +41,93 @@ def gold(ex: Example, llm: LLM | None, cfg) -> dict:
     return {"sql": ex.gold_sql, "llm_calls": 0}
 
 
-METHODS = {"zero_shot": zero_shot, "gold": gold}
+def _prompt_sha(messages: list[dict]) -> str:
+    text = json.dumps(messages, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+
+def exec_feedback(ex: Example, llm: LLM, cfg) -> dict:
+    """Zero-shot, then repair rounds driven by executing the model's own SQL.
+
+    Each round: run the current query, decide from the outcome whether the model
+    should see feedback (FeedbackConfig.trigger), send it, take the new query.
+    Stops when the outcome needs no feedback ("accepted"), the model returns the
+    same query ("unchanged") or one it already tried ("repeated"), or the rounds
+    run out ("max_rounds").
+
+    Everything is logged raw so that no statistic needs a second model run:
+      trace  one entry per attempted query: what it was, what happened when it
+             ran (status, error, row count, result fingerprint, time), and the
+             hints and feedback sent in response
+      calls  one entry per model call: reply text, token counts, finish reason,
+             latency. calls[i] produced trace[i]; a final call whose reply
+             repeated the previous query has no trace entry.
+    `vits-analyze` scores every attempt and derives the smaller variants (fewer
+    rounds, weaker trigger) from one run.
+    """
+    fb = FeedbackConfig.from_cfg(cfg)
+    messages = zero_shot_messages(ex, cfg.sample_rows)
+    prompt_sha = _prompt_sha(messages)
+    reply = llm.complete(messages)
+    sql = extract_sql(reply.text)
+    calls, trace, stop = [reply.log()], [], "max_rounds"
+    answer = None  # attempt the model ended on; None = the last one
+
+    for rnd in range(fb.max_rounds + 1):
+        if sql:
+            res = execute(ex.db_path, sql, cfg.timeout)
+        else:
+            res = ExecResult(ok=False, error="No SQL query found in your reply.")
+        status = diagnose(res)
+        step = {
+            "sql": sql,
+            "status": status,
+            "error": res.error,
+            "n_rows": len(res.rows) if res.ok else None,
+            "columns": res.columns,
+            "result_hash": result_hash(res.rows),
+            "exec_seconds": round(res.elapsed, 3),
+        }
+        trace.append(step)
+
+        if not should_trigger(status, fb.trigger):
+            stop = "accepted"
+            break
+        if rnd == fb.max_rounds:
+            break
+
+        use_hints = fb.value_hints and status in (EMPTY, NULL)
+        step["hints"] = value_hints(ex.db_path, sql) if use_hints else []
+        step["feedback"] = build_feedback(res, fb, step["hints"], cfg.timeout)
+        messages += [
+            {"role": "assistant", "content": reply.text},
+            {"role": "user", "content": step["feedback"]},
+        ]
+        reply = llm.complete(messages)
+        calls.append(reply.log())
+        new_sql = extract_sql(reply.text)
+        tried = [s["sql"] for s in trace]
+        if new_sql in tried:
+            # Same query again = the model confirms it. An older one = it is going
+            # in circles; more rounds would only replay the same exchange.
+            stop = "unchanged" if new_sql == sql else "repeated"
+            answer = tried.index(new_sql)
+            break
+        sql = new_sql
+
+    chosen = pick_final(trace, answer)
+    return {
+        "sql": trace[chosen]["sql"],
+        "sql_initial": trace[0]["sql"],
+        "llm_calls": len(calls),
+        "stop": stop,
+        "chosen_attempt": chosen,
+        "answer_attempt": len(trace) - 1 if answer is None else answer,
+        "prompt_sha": prompt_sha,
+        "trace": trace,
+        "calls": calls,
+    }
+
+
+METHODS = {"zero_shot": zero_shot, "exec_feedback": exec_feedback, "gold": gold}
 NO_LLM = {"gold"}

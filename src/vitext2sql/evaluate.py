@@ -12,7 +12,7 @@ from pathlib import Path
 
 from tqdm import tqdm
 
-from .data import load_examples
+from .data import select_examples
 from .evaluation import TIMEOUT, score, summarize
 
 
@@ -29,9 +29,7 @@ def evaluate_file(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -
     half-finished or partly failed run can never look better than it is.
     """
     run = json.loads((pred_path.parent / "run_config.json").read_text(encoding="utf-8"))
-    examples = load_examples(run["dataset"], run["split"], run["lang"])
-    if run.get("limit"):
-        examples = examples[: run["limit"]]
+    examples = select_examples(run)
     preds = {p["id"]: p["sql"] for p in read_jsonl(pred_path)}
 
     with ThreadPoolExecutor(workers) as pool:

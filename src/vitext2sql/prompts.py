@@ -31,7 +31,9 @@ def zero_shot_messages(ex: Example, sample_rows: int = 0) -> list[dict]:
     ]
 
 
-_FENCE = re.compile(r"```(?:sql|sqlite)?\s*\n?(.*?)```", re.DOTALL | re.IGNORECASE)
+# Longest tag first: with "sql|sqlite" a ```sqlite fence would match "sql" and
+# leave "ite" at the start of the query.
+_FENCE = re.compile(r"```(?:sqlite|sql)?[ \t]*\n?(.*?)```", re.DOTALL | re.IGNORECASE)
 _START = re.compile(r"\b(WITH|SELECT)\b", re.IGNORECASE)
 
 

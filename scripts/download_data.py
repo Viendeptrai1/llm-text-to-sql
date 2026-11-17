@@ -20,12 +20,13 @@ Resulting layout (all under data/, which is gitignored):
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
+DATA = Path(os.environ.get("VITS_DATA_DIR") or ROOT / "data")  # same override as data.py
 
 # Official sources, as linked from yale-lily.github.io/spider and bird-bench.github.io
 SPIDER_GDRIVE_ID = "1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J"
@@ -122,7 +123,7 @@ def download_spider() -> None:
 def download_bird(split: str, url: str) -> None:
     out = DATA / "bird" / f"{split}_databases"
     if out.is_dir():
-        print(f"  have {out.relative_to(ROOT)}")
+        print(f"  have {out}")
         return
     tmp = DATA / f"_tmp_bird_{split}"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -142,7 +143,7 @@ def download_bird(split: str, url: str) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(found[0]), out)
     shutil.rmtree(tmp)
-    print(f"  got  {out.relative_to(ROOT)}")
+    print(f"  got  {out}")
 
 
 def main() -> None:

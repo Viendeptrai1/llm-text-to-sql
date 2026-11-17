@@ -9,6 +9,7 @@ query has a wall-clock budget.
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 import time
 from dataclasses import dataclass
@@ -74,3 +75,16 @@ def execute(
         return ExecResult(ok=False, error=f"{type(e).__name__}: {e}", elapsed=elapsed)
     finally:
         conn.close()
+
+
+def result_hash(rows: list[tuple] | None) -> str | None:
+    """Fingerprint of a result as EX sees it: a set of rows, order and duplicates ignored.
+
+    Lets logged attempts be compared with each other (did the repair change the
+    answer? do several candidates agree?) without storing or re-running them.
+    Slightly stricter than EX: 1 and 1.0 hash differently but compare equal.
+    """
+    if rows is None:
+        return None
+    body = "\n".join(sorted(repr(row) for row in set(rows)))
+    return hashlib.sha1(body.encode("utf-8", errors="replace")).hexdigest()[:16]
