@@ -2,6 +2,8 @@
 # Prepare a fresh Colab VM (L4) for experiments. Run ON the VM, from the repo:
 #
 #   bash scripts/colab_setup.sh            # vLLM + project env + all data
+#   SKIP_VLLM=1 VITS_DATA_INCLUDE="vibird/* bird/train_databases/*" bash scripts/colab_setup.sh
+#                                          # CPU job: no vLLM, only the data it needs
 #
 # Expects the repo at /content/TLCN2 and a Hugging Face token in
 # /root/.hf_token_vits (read access is enough). Getting both there from the Mac:
@@ -24,14 +26,22 @@ cd "$REPO" || exit 1
 export HF_TOKEN=$(cat /root/.hf_token_vits)
 start=$SECONDS
 
-(uv venv /content/vllm-env --python 3.12 -q &&
-  uv pip install -q --python /content/vllm-env/bin/python "vllm==$VLLM_VERSION" &&
-  echo OK) > /content/logs/vllm.log 2>&1 &
+if [ "${SKIP_VLLM:-0}" = 1 ]; then
+  true &
+else
+  (uv venv /content/vllm-env --python 3.12 -q &&
+    uv pip install -q --python /content/vllm-env/bin/python "vllm==$VLLM_VERSION" &&
+    echo OK) > /content/logs/vllm.log 2>&1 &
+fi
 p_vllm=$!
 (UV_PROJECT_ENVIRONMENT=/content/vits-env uv sync -q && echo OK) > /content/logs/env.log 2>&1 &
 p_env=$!
+include=()
+set -f  # patterns are for hf, not for the shell
+for pattern in ${VITS_DATA_INCLUDE:-}; do include+=(--include "$pattern"); done
+set +f
 (uvx --from "huggingface_hub[hf_xet]" hf download "$VITS_HF_DATA" --repo-type dataset \
-  --local-dir "$REPO/data" --max-workers 16 && echo OK) > /content/logs/data.log 2>&1 &
+  --local-dir "$REPO/data" --max-workers 16 "${include[@]}" && echo OK) > /content/logs/data.log 2>&1 &
 p_data=$!
 
 ok=1

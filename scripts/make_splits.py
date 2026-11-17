@@ -20,8 +20,11 @@ Dev and test are 100% open-source-model translations; analyses can restrict to
 those with the translation_method field. Only train labels are used to choose;
 dev and test play no part.
 
-Examples whose gold SQL fails on its database (an error, or the 30 s timeout)
-are left out of both and listed under "excluded" with the reason. They are read
+Examples whose gold SQL fails on its database (an error, or the 30 s timeout),
+and examples whose gold answer is empty for the wrong reason (it reads a table
+with no rows, or filters on a value the database stores in another form; see
+scripts/check_gold.py), are left out of both and listed under "excluded" with
+the reason. They are read
 from the gold run `vits-run --dataset <d> --split train --method gold`; when
 that run is missing, nothing is excluded and the file says so. Re-running this
 script after the gold run keeps the same databases in `tune`, since the choice
@@ -90,6 +93,26 @@ def gold_failures(dataset: str) -> dict[str, str] | None:
     }
 
 
+def unscorable(dataset: str) -> dict[str, str] | None:
+    """Gold answers that are empty for the wrong reason (scripts/check_gold.py)."""
+    path = ROOT / "outputs" / "gold_check" / f"{dataset}_train.jsonl"
+    if not path.exists():
+        return None
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        if not r.get("unscorable"):
+            continue
+        if r["empty_tables"]:
+            out[r["id"]] = "gold reads a table with no rows: " + ", ".join(r["empty_tables"])
+        else:
+            m = r["near_misses"][0]
+            out[r["id"]] = (
+                f"gold value {m['literal']!r} is stored as {m['stored'][0]!r} in {m['column']}"
+            )
+    return out
+
+
 def share(rows: list[dict], key: str) -> dict[str, float]:
     c = Counter(r.get(key) for r in rows)
     return {k: round(100 * v / len(rows), 1) for k, v in sorted(c.items(), key=str)}
@@ -101,7 +124,8 @@ def main() -> None:
         rows = json.loads((DATA_DIR / dataset / f"{dataset}_train.json").read_text("utf-8"))
         seed, tune_dbs, distance = choose_tune_dbs(rows, plan["target"], plan["max_db_size"])
         bad = gold_failures(dataset)
-        excluded = bad or {}
+        empty_for_wrong_reason = unscorable(dataset)
+        excluded = (empty_for_wrong_reason or {}) | (bad or {})
         tune = [r for r in rows if r["db_id"] in tune_dbs and r["id"] not in excluded]
         fit = [r for r in rows if r["db_id"] not in tune_dbs and r["id"] not in excluded]
 
@@ -112,6 +136,7 @@ def main() -> None:
             "seed": seed,
             "tv_distance": round(distance, 4),
             "gold_checked": bad is not None,
+            "gold_empty_checked": empty_for_wrong_reason is not None,
             "tune_dbs": sorted(tune_dbs),
             "counts": {"tune": len(tune), "fit": len(fit), "excluded": len(excluded)},
             "excluded": dict(sorted(excluded.items())),
@@ -125,7 +150,9 @@ def main() -> None:
             f"TV {100 * distance:.1f}%), fit {len(fit)}, excluded {len(excluded)}"
         )
         if bad is None:
-            print(f"  WARNING: no gold run for {dataset} train, nothing excluded yet")
+            print(f"  WARNING: no gold run for {dataset} train, gold errors not excluded")
+        if empty_for_wrong_reason is None:
+            print(f"  WARNING: no scripts/check_gold.py output for {dataset} train")
         for key in REPORT:
             t, f = share(tune, key), share(fit, key)
             print(

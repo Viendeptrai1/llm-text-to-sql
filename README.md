@@ -67,14 +67,24 @@ Toàn bộ `data/` (câu hỏi, database Spider chỉ gồm file `.sqlite`, BIRD
 | `fit` | dữ liệu fine-tune, nguồn ví dụ few-shot |
 | ViSpider dev + test, ViBIRD dev | **chỉ để báo cáo**, chạy một lần sau khi đã chốt phương pháp |
 
-`tune` gồm trọn một số database của tập train, nên giống dev/test ở chỗ mô hình chưa từng thấy schema đó, và không bao giờ được dùng để huấn luyện. Chọn database bằng seed cố định; trong 200 seed, giữ seed cho phân bố loại SQL (`sql_class`) gần với toàn bộ tập train nhất. Câu có SQL chuẩn chạy lỗi hoặc quá giờ bị loại khỏi cả hai tập con và được liệt kê kèm lý do.
+`tune` gồm trọn một số database của tập train, nên giống dev/test ở chỗ mô hình chưa từng thấy schema đó, và không bao giờ được dùng để huấn luyện. Chọn database bằng seed cố định; trong 200 seed, giữ seed cho phân bố loại SQL (`sql_class`) gần với toàn bộ tập train nhất.
+
+Câu nào không chấm được bằng thực thi thì bị loại khỏi cả hai tập con và được liệt kê kèm lý do:
+
+| Lý do | ViSpider train | ViBIRD train |
+|---|---|---|
+| SQL chuẩn lỗi hoặc chạy quá 30 giây (`--method gold`) | 3 | 479 |
+| SQL chuẩn đọc một bảng không có dòng nào: câu SQL nào trả về rỗng cũng "đúng" | 1.495 | 25 |
+| SQL chuẩn lọc theo giá trị mà database lưu ở dạng khác (hoa thường, khoảng trắng, dấu câu, dấu, hoặc nằm trong giá trị dài hơn: `'Little Mermaid'` so với `'The Little Mermaid'`), nên đáp án rỗng sai lý do | 13 | 100 |
+
+Hai lý do sau do `scripts/check_gold.py` phát hiện. Phần lớn bảng rỗng của ViSpider nằm ở các database `train_others` (geo, scholar, academic, restaurants, imdb, yelp) mà bản Spider gốc phát hành gần như trống. Câu hỏi về thứ database thật sự không có (đáp án rỗng là đúng) thì được giữ lại. Dev và test không bao giờ bị lọc.
 
 | | `tune` | `fit` | Bị loại |
 |---|---|---|---|
-| ViSpider train | 545 câu, 9 database | 8.111 | 3 |
-| ViBIRD train | 560 câu, 7 database | 8.389 | 479 (5,1%) |
+| ViSpider train | 545 câu, 9 database | 6.603 | 1.511 |
+| ViBIRD train | 551 câu, 7 database | 8.273 | 604 |
 
-Gần 70% số câu bị loại của ViBIRD train (330/479) nằm ở database `retail_world`: SQL chuẩn gọi các bảng và cột (`Order Details`, `CompanyName`...) mà bản database phát hành không có, nên 330/373 câu của database này không chấm được. Phần còn lại là 125 câu SQL chuẩn chạy quá 30 giây và một số lỗi rải rác. ViSpider train chỉ có 3 câu hỏng.
+Nếu cần thêm dữ liệu cho fine-tune thuần trên SQL chuẩn (không dựa vào thực thi), có thể dùng lại các câu "đọc bảng rỗng": SQL chuẩn của chúng vẫn đúng.
 
 Danh sách nằm trong `splits/<dataset>_train.json` và được commit cùng code. Tạo lại bằng `uv run python scripts/make_splits.py` (đọc kết quả `--method gold` trên tập train nếu có). Chạy trên một tập con:
 
@@ -179,6 +189,7 @@ configs/models.yaml        danh sách mô hình, dùng chung cho Modal và clien
 modal_apps/serve_vllm.py   phục vụ mô hình bằng vLLM trên Modal
 scripts/download_data.py   tải dữ liệu và database
 scripts/make_splits.py     chia tập train thành tune / fit, ghi ra splits/
+scripts/check_gold.py      tìm SQL chuẩn có đáp án rỗng sai lý do (bảng rỗng, giá trị lệch dạng)
 scripts/colab_setup.sh     dựng máy Colab: vLLM, môi trường, dữ liệu từ HF (kotorii1/vits-data)
 scripts/vllm_cmd.py        lệnh vllm serve cho một mô hình (L4 hoặc 2×T4)
 scripts/select_models.py   chạy zero-shot từng mô hình trên tập tune, ghi thời gian và token

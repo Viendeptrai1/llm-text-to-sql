@@ -183,7 +183,9 @@ Nhận xét:
 - **`always` (cho mô hình tự kiểm tra kết quả) phụ thuộc mô hình**: gần như không có lợi với Qwen (sửa được bao nhiêu thì hỏng bấy nhiêu), có lợi với Gemma 4 trên ViSpider ở 2 vòng (80,92; 25/8, p = 0,005) nhưng tụt khi cho 4 vòng, và luôn tốn gấp đôi số lần gọi.
 - **Hai vòng là đủ.**
 
-Hướng cho phiên bản 2: giữ `empty` + gợi ý giá trị, 2 vòng làm cấu hình chính; `always` chỉ giữ làm ablation. Việc cần quyết định: có loại các câu gold dùng giá trị không tồn tại khỏi `fit` và `tune` hay không (dev/test vẫn giữ nguyên, và khi báo cáo nên tách riêng nhóm câu này).
+Hướng cho phiên bản 2: giữ `empty` + gợi ý giá trị, 2 vòng làm cấu hình chính; `always` chỉ giữ làm ablation.
+
+Đã quyết định (17/11/2026): loại khỏi `fit` và `tune` các câu mà đáp án gold rỗng sai lý do (`scripts/check_gold.py`, xem README). `tune` của ViBIRD còn 551 câu (bỏ đúng 9 câu trên); `tune` của ViSpider không đổi. Các so sánh từ phiên bản 2 trở đi dùng `tune` mới. Dev/test giữ nguyên; khi báo cáo, tách riêng nhóm câu gold rỗng để giải thích.
 
 ## Giới hạn và việc chưa làm
 
