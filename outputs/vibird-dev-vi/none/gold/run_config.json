@@ -1,0 +1,14 @@
+{
+  "dataset": "vibird",
+  "split": "dev",
+  "lang": "vi",
+  "method": "gold",
+  "model": null,
+  "base_url": null,
+  "sample_rows": 0,
+  "limit": null,
+  "workers": 16,
+  "timeout": 30.0,
+  "tag": null,
+  "out": "/Users/kotori/Documents/TLCN2/outputs"
+}

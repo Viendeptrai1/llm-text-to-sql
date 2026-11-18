@@ -1,0 +1,35 @@
+{
+  "dataset": "vispider",
+  "split": "train",
+  "lang": "vi",
+  "method": "exec_feedback",
+  "model": "qwen2.5-coder-7b",
+  "base_url": "http://localhost:11434/v1",
+  "served_model": "qwen2.5-coder:7b",
+  "sample_rows": 0,
+  "limit": 30,
+  "shuffle": 0,
+  "workers": 2,
+  "timeout": 30.0,
+  "tag": "always-hints-rows5-r4",
+  "out": "/Users/kotori/Documents/TLCN2/outputs",
+  "fb_trigger": "always",
+  "fb_value_hints": true,
+  "fb_rows": 5,
+  "fb_rounds": 4,
+  "invocations": [
+    {
+      "started_at": "2026-11-16T16:56:40+00:00",
+      "git_commit": "41eab5f38b9a56f3feaac8e6b0a975623f972479",
+      "git_dirty": true,
+      "base_url": "http://localhost:11434/v1",
+      "served_model": "qwen2.5-coder:7b",
+      "hf_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "request": {
+        "temperature": 0.0,
+        "max_tokens": 1024
+      }
+    }
+  ]
+}

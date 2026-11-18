@@ -1,0 +1,40 @@
+{
+  "dataset": "vibird",
+  "split": "train",
+  "subset": "tune",
+  "lang": "vi",
+  "method": "exec_feedback",
+  "model": "qwen2.5-coder-7b",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "served_model": null,
+  "sample_rows": 0,
+  "limit": null,
+  "shuffle": null,
+  "workers": 64,
+  "timeout": 30.0,
+  "tag": "empty-hints-schema-rows0-r2",
+  "out": "/content/TLCN2/outputs",
+  "fb_trigger": "empty",
+  "fb_value_hints": true,
+  "fb_schema_hints": true,
+  "fb_rows": 0,
+  "fb_rounds": 2,
+  "invocations": [
+    {
+      "started_at": "2026-11-17T16:18:55+00:00",
+      "git_commit": null,
+      "git_dirty": false,
+      "base_url": "http://127.0.0.1:8000/v1",
+      "served_model": "qwen2.5-coder-7b",
+      "hf_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "request": {
+        "temperature": 0.0,
+        "max_tokens": 1024
+      },
+      "generated": 551,
+      "generate_seconds": 129.3,
+      "evaluate_seconds": 33.3
+    }
+  ]
+}
