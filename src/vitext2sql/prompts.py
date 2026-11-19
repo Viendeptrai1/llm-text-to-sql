@@ -31,6 +31,33 @@ def zero_shot_messages(ex: Example, sample_rows: int = 0) -> list[dict]:
     ]
 
 
+def shot_block(shot: Example) -> str:
+    """One solved example: question (+ external knowledge) and its SQL, no schema."""
+    parts = [f"Question: {shot.question}"]
+    if shot.evidence:
+        parts.append(f"External knowledge: {shot.evidence}")
+    parts.append(f"SQL: {' '.join(shot.gold_sql.split())}")
+    return "\n".join(parts)
+
+
+def few_shot_messages(ex: Example, shots: list[Example], sample_rows: int = 0) -> list[dict]:
+    """Zero-shot prompt with solved examples from other databases in front of the task.
+
+    Same system message and task block as zero-shot, so the two differ only by the
+    examples. With no shots this is exactly zero_shot_messages.
+    """
+    if not shots:
+        return zero_shot_messages(ex, sample_rows)
+    examples = "\n\n".join(shot_block(s) for s in shots)
+    content = (
+        "Examples of questions and their SQL queries, on other databases:\n\n"
+        f"{examples}\n\n"
+        "Now write the query for this database and question.\n\n"
+        f"{question_block(ex, sample_rows)}"
+    )
+    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
+
+
 # Longest tag first: with "sql|sqlite" a ```sqlite fence would match "sql" and
 # leave "ite" at the start of the query.
 _FENCE = re.compile(r"```(?:sqlite|sql)?[ \t]*\n?(.*?)```", re.DOTALL | re.IGNORECASE)
