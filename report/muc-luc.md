@@ -44,14 +44,14 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
 
 ## [Chương 3. Phương pháp](chuong/03-phuong-phap.md)
 
-- [ ] 3.1. Tổng quan hệ thống — có số liệu
-- [ ] 3.2. Thực thi SQL an toàn — có số liệu
-- [ ] 3.3. Baseline zero-shot — có số liệu
-- [ ] 3.4. Phản hồi thực thi lúc suy luận — có số liệu
-  - [ ] 3.4.1. Phân loại kết quả thực thi
-  - [ ] 3.4.2. Các trục thiết kế
-  - [ ] 3.4.3. Vòng lặp sửa
-  - [ ] 3.4.4. Quy trình phát triển trên tập `tune`
+- [x] 3.1. Tổng quan hệ thống — bản nháp 1, chờ duyệt
+- [x] 3.2. Thực thi SQL an toàn — bản nháp 1, chờ duyệt
+- [x] 3.3. Baseline zero-shot — bản nháp 1, chờ duyệt
+- [x] 3.4. Phản hồi thực thi lúc suy luận — bản nháp 1, chờ duyệt
+  - [x] 3.4.1. Phân loại kết quả thực thi
+  - [x] 3.4.2. Các trục thiết kế (kèm 2 ví dụ thật)
+  - [x] 3.4.3. Vòng lặp sửa (Thuật toán 3.1)
+  - [x] 3.4.4. Quy trình phát triển trên tập `tune`
 - [ ] 3.5. Các phương pháp đối chứng — cần chạy
   - [ ] 3.5.1. Tự sửa không chạy SQL (self-review)
   - [ ] 3.5.2. Few-shot
