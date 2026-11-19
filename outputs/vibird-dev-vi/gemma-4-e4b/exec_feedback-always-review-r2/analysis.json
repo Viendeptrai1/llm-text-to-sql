@@ -1,0 +1,289 @@
+{
+  "n": 1534,
+  "missing_predictions": 0,
+  "run": {
+    "fb_trigger": "always",
+    "fb_value_hints": true,
+    "fb_rows": 0,
+    "fb_rounds": 2,
+    "fb_content": "none"
+  },
+  "grid": [
+    {
+      "trigger": "error",
+      "rounds": 0,
+      "ex": 51.24,
+      "ex_ci95": [
+        48.74,
+        53.73
+      ],
+      "ex_initial": 51.24,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 1094.3,
+      "completion_tokens_per_example": 75.7,
+      "llm_seconds_per_example": 5.84,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "error",
+      "rounds": 1,
+      "ex": 52.28,
+      "ex_ci95": [
+        49.78,
+        54.77
+      ],
+      "ex_initial": 51.24,
+      "fixed": 16,
+      "broken": 0,
+      "p_value": 0.0,
+      "calls_per_example": 1.064,
+      "prompt_tokens_per_example": 1177.7,
+      "completion_tokens_per_example": 83.2,
+      "llm_seconds_per_example": 6.4,
+      "tokens_per_net_fix": 120887
+    },
+    {
+      "trigger": "error",
+      "rounds": 2,
+      "ex": 52.41,
+      "ex_ci95": [
+        49.91,
+        54.9
+      ],
+      "ex_initial": 51.24,
+      "fixed": 18,
+      "broken": 0,
+      "p_value": 0.0,
+      "calls_per_example": 1.077,
+      "prompt_tokens_per_example": 1199.4,
+      "completion_tokens_per_example": 84.7,
+      "llm_seconds_per_example": 6.51,
+      "tokens_per_net_fix": 109439
+    },
+    {
+      "trigger": "empty",
+      "rounds": 0,
+      "ex": 51.24,
+      "ex_ci95": [
+        48.74,
+        53.73
+      ],
+      "ex_initial": 51.24,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 1094.3,
+      "completion_tokens_per_example": 75.7,
+      "llm_seconds_per_example": 5.84,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "empty",
+      "rounds": 1,
+      "ex": 53.06,
+      "ex_ci95": [
+        50.56,
+        55.55
+      ],
+      "ex_initial": 51.24,
+      "fixed": 28,
+      "broken": 0,
+      "p_value": 0.0,
+      "calls_per_example": 1.178,
+      "prompt_tokens_per_example": 1320.7,
+      "completion_tokens_per_example": 93.3,
+      "llm_seconds_per_example": 7.17,
+      "tokens_per_net_fix": 77466
+    },
+    {
+      "trigger": "empty",
+      "rounds": 2,
+      "ex": 53.26,
+      "ex_ci95": [
+        50.76,
+        55.75
+      ],
+      "ex_initial": 51.24,
+      "fixed": 31,
+      "broken": 0,
+      "p_value": 0.0,
+      "calls_per_example": 1.224,
+      "prompt_tokens_per_example": 1390.2,
+      "completion_tokens_per_example": 98.7,
+      "llm_seconds_per_example": 7.53,
+      "tokens_per_net_fix": 73674
+    },
+    {
+      "trigger": "always",
+      "rounds": 0,
+      "ex": 51.24,
+      "ex_ci95": [
+        48.74,
+        53.73
+      ],
+      "ex_initial": 51.24,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 1094.3,
+      "completion_tokens_per_example": 75.7,
+      "llm_seconds_per_example": 5.84,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "always",
+      "rounds": 1,
+      "ex": 53.13,
+      "ex_ci95": [
+        50.63,
+        55.62
+      ],
+      "ex_initial": 51.24,
+      "fixed": 61,
+      "broken": 32,
+      "p_value": 0.0035,
+      "calls_per_example": 2.0,
+      "prompt_tokens_per_example": 2338.4,
+      "completion_tokens_per_example": 154.9,
+      "llm_seconds_per_example": 11.89,
+      "tokens_per_net_fix": 131890
+    },
+    {
+      "trigger": "always",
+      "rounds": 2,
+      "ex": 53.46,
+      "ex_ci95": [
+        50.95,
+        55.94
+      ],
+      "ex_initial": 51.24,
+      "fixed": 58,
+      "broken": 24,
+      "p_value": 0.0002,
+      "calls_per_example": 2.282,
+      "prompt_tokens_per_example": 2752.7,
+      "completion_tokens_per_example": 181.1,
+      "llm_seconds_per_example": 13.82,
+      "tokens_per_net_fix": 132364
+    }
+  ],
+  "oracle_ex": 55.67,
+  "transitions_by_first_status": {
+    "empty": {
+      "wrong>wrong": 133,
+      "wrong>right": 7
+    },
+    "error": {
+      "wrong>wrong": 78,
+      "wrong>right": 18
+    },
+    "null": {
+      "wrong>wrong": 33,
+      "wrong>right": 1,
+      "right>right": 1
+    },
+    "ok": {
+      "right>right": 761,
+      "wrong>wrong": 444,
+      "wrong>right": 32,
+      "right>wrong": 24
+    },
+    "timeout": {
+      "wrong>wrong": 2
+    }
+  },
+  "first_attempt_empty": {
+    "with_hint": {},
+    "without_hint": {
+      "final_wrong": 166,
+      "final_right": 9
+    }
+  },
+  "stop_reasons": {
+    "unchanged": 1364,
+    "repeated": 75,
+    "max_rounds": 95
+  },
+  "fallback_used": 75,
+  "replies_truncated": 4,
+  "repair_changed_sql_but_not_result": 247,
+  "max_prompt_tokens": 4009,
+  "by_metadata": {
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 150,
+        "initial": 92,
+        "final": 96
+      },
+      "GROUP_BY": {
+        "n": 76,
+        "initial": 33,
+        "final": 36
+      },
+      "GROUP_HAVING": {
+        "n": 11,
+        "initial": 4,
+        "final": 4
+      },
+      "JOIN": {
+        "n": 843,
+        "initial": 439,
+        "final": 457
+      },
+      "JOIN_ORDER": {
+        "n": 160,
+        "initial": 73,
+        "final": 77
+      },
+      "NESTED": {
+        "n": 123,
+        "initial": 47,
+        "final": 48
+      },
+      "ORDER_LIMIT": {
+        "n": 49,
+        "initial": 27,
+        "final": 29
+      },
+      "SELECT_WHERE": {
+        "n": 119,
+        "initial": 70,
+        "final": 72
+      },
+      "SET_OP": {
+        "n": 3,
+        "initial": 1,
+        "final": 1
+      }
+    },
+    "difficulty": {
+      "challenging": {
+        "n": 145,
+        "initial": 51,
+        "final": 59
+      },
+      "moderate": {
+        "n": 464,
+        "initial": 205,
+        "final": 206
+      },
+      "simple": {
+        "n": 925,
+        "initial": 530,
+        "final": 555
+      }
+    },
+    "translation_method": {
+      "oss": {
+        "n": 1534,
+        "initial": 786,
+        "final": 820
+      }
+    }
+  }
+}

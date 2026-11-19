@@ -1,6 +1,8 @@
-# Data and experiment outputs are large and reproducible: never commit them
+# Data is large and can be downloaded again: never commit it
 /data/
-/outputs/
+# outputs/ IS committed: re-running the experiments costs GPU time. Keep it
+# small: no model weights, no databases.
+outputs/**/*.bak
 
 # Secrets
 .env

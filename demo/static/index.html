@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tra cứu SQLite bằng câu hỏi tiếng Việt và xem cách phản hồi thực thi giúp sửa SQL.">
+  <title>ViSQL — Tra cứu dữ liệu</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-content">
+      <a class="brand" href="/" aria-label="ViSQL — Trang tra cứu"><span aria-hidden="true">Vi</span>ViSQL</a>
+      <span id="model-name" class="model">Đang tải cấu hình…</span>
+    </div>
+  </header>
+
+  <main class="shell workspace">
+    <div class="intro">
+      <h1>Tra cứu dữ liệu</h1>
+      <p>Đặt câu hỏi tiếng Việt để truy vấn cơ sở dữ liệu SQLite.</p>
+    </div>
+
+    <div class="layout">
+      <section class="main-column" aria-label="Tra cứu">
+        <form id="query-form" class="panel query-form">
+          <label class="field-title" for="question">Câu hỏi tiếng Việt</label>
+          <textarea id="question" name="question" rows="3" required maxlength="1500"
+            placeholder="Ví dụ: Có bao nhiêu loại sản phẩm khác nhau?"
+            aria-describedby="query-context"></textarea>
+          <p id="query-context" class="context"></p>
+          <div class="query-actions">
+            <label class="option">
+              <input id="repair" type="checkbox" checked>
+              <span><strong>Tự sửa SQL</strong><small id="repair-description"></small></span>
+            </label>
+            <button id="run-query" class="button primary" type="submit" disabled>Chạy truy vấn</button>
+          </div>
+          <p id="query-error" class="form-error" role="alert" hidden></p>
+        </form>
+
+        <details class="panel input-details">
+          <summary class="panel-title">Cấu hình đầu vào mô hình</summary>
+          <div class="details-body">
+            <dl class="facts">
+              <div><dt><code>system</code></dt><dd>Chỉ dẫn sinh SQL cho SQLite</dd></div>
+              <div><dt><code>user</code></dt><dd id="input-user">DDL của database và câu hỏi tiếng Việt</dd></div>
+              <div><dt>Dữ liệu bổ sung</dt><dd id="input-samples"></dd></div>
+            </dl>
+            <details class="code-details">
+              <summary>System prompt</summary>
+              <pre id="system-prompt"></pre>
+            </details>
+          </div>
+        </details>
+
+        <section class="panel result-panel" aria-label="Kết quả truy vấn">
+          <div class="result-header">
+            <div class="tabs" role="tablist" aria-label="Chi tiết lượt chạy">
+              <button type="button" role="tab" id="tab-result" aria-controls="view-result" aria-selected="true" data-tab="result">Kết quả</button>
+              <button type="button" role="tab" id="tab-compare" aria-controls="view-compare" aria-selected="false" data-tab="compare" tabindex="-1" disabled>So sánh SQL</button>
+              <button type="button" role="tab" id="tab-trace" aria-controls="view-trace" aria-selected="false" data-tab="trace" tabindex="-1" disabled>Nhật ký thực thi</button>
+            </div>
+            <span id="run-meta" class="context" role="status"></span>
+          </div>
+          <div id="view-result" class="view" role="tabpanel" aria-labelledby="tab-result">
+            <p id="run-state" class="empty" role="status">Kết quả sẽ hiển thị sau khi chạy truy vấn.</p>
+            <div id="result-content"></div>
+          </div>
+          <div id="view-compare" class="view" role="tabpanel" aria-labelledby="tab-compare" hidden></div>
+          <div id="view-trace" class="view" role="tabpanel" aria-labelledby="tab-trace" hidden></div>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="Cơ sở dữ liệu và câu hỏi mẫu">
+        <section class="panel">
+          <h2 class="panel-title">Cơ sở dữ liệu</h2>
+          <div class="details-body sidebar-settings">
+            <label class="field-title" for="database">Database</label>
+            <select id="database" disabled></select>
+            <p id="database-description" class="context"></p>
+          </div>
+          <details id="schema" class="schema" open>
+            <summary class="subheading">Metadata schema</summary>
+            <div class="details-body schema-settings">
+              <label class="field-title" for="schema-table">Bảng</label>
+              <select id="schema-table" disabled></select>
+            </div>
+            <div id="schema-info"></div>
+          </details>
+        </section>
+        <section class="panel">
+          <h2 class="panel-title">Câu hỏi mẫu</h2>
+          <div id="samples" class="samples"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

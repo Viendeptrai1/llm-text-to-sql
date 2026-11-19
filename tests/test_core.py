@@ -46,6 +46,19 @@ def test_execute_is_read_only(db):
     assert execute(db, "SELECT count(*) FROM product").rows == [(3,)]
 
 
+def test_select_only_restricts_sqlite_authorizer(db, tmp_path):
+    query = "WITH p AS (SELECT price FROM product) SELECT COUNT(*) FROM p"
+    assert execute(db, query, select_only=True).rows == [(3,)]
+    other_db = tmp_path / "other.sqlite"
+    for statement in (
+        f"ATTACH DATABASE '{other_db}' AS other",
+        "PRAGMA database_list",
+        "WITH p AS (SELECT id FROM product) DELETE FROM product WHERE id IN p",
+    ):
+        assert not execute(db, statement, select_only=True).ok
+    assert not other_db.exists()
+
+
 def test_execute_times_out(db):
     endless = (
         "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c"
@@ -96,3 +109,50 @@ def test_schema_text_includes_ddl_and_sample_rows(db):
 )
 def test_extract_sql(reply, expected):
     assert extract_sql(reply) == expected
+
+
+def test_split_by_db_holds_out_whole_databases_deterministically():
+    from vitext2sql.data import split_by_db
+
+    rows = [{"db_id": f"db{i % 7}"} for i in range(70)] + [{"db_id": "huge"}] * 50
+    dbs = split_by_db(rows, target=25, max_db_size=20, seed=3)
+    assert dbs == split_by_db(rows, target=25, max_db_size=20, seed=3)
+    assert "huge" not in dbs  # larger than max_db_size
+    assert len(dbs) == 3  # 10 examples each: stops once >= target
+
+
+def test_select_examples_restricts_to_subset(tmp_path, monkeypatch):
+    import json
+
+    from vitext2sql import data
+
+    (tmp_path / "vispider").mkdir()
+    rows = [
+        {"id": f"s-{i}", "db_id": "d", "query": "SELECT 1", "question": "q", "question_vi": "q"}
+        for i in range(5)
+    ]
+    (tmp_path / "vispider" / "vispider_train.json").write_text(json.dumps(rows))
+    splits = tmp_path / "splits"
+    splits.mkdir()
+    (splits / "vispider_train.json").write_text(json.dumps({"subsets": {"tune": ["s-1", "s-3"]}}))
+    monkeypatch.setattr(data, "SPLITS_DIR", splits)
+    monkeypatch.setattr(data, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(data.load_examples, "__defaults__", ("dev", "vi", tmp_path))
+    run = {"dataset": "vispider", "split": "train", "lang": "vi", "subset": "tune"}
+    assert [ex.id for ex in data.select_examples(run)] == ["s-1", "s-3"]
+    with pytest.raises(ValueError):
+        data.select_examples(run | {"subset": "nope"})
+
+
+def test_llm_message_adapters():
+    from vitext2sql.llm import merge_system
+
+    msgs = [{"role": "system", "content": "S"}, {"role": "user", "content": "U"}]
+    assert merge_system(msgs) == [{"role": "user", "content": "S\n\nU"}]
+    assert msgs[1]["content"] == "U"  # input not modified
+
+
+def test_extract_sql_handles_sqlite_fence():
+    assert extract_sql("```sqlite\nSELECT 1;\n```") == "SELECT 1"
+    assert extract_sql("```SQL\nSELECT a FROM t\n```") == "SELECT a FROM t"
+    assert extract_sql("```\nSELECT 2\n```") == "SELECT 2"

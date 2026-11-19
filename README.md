@@ -16,9 +16,9 @@ Mục tiêu thực nghiệm là so sánh nhiều mô hình và nhiều phương 
 | Tải dữ liệu ViSpider, ViBIRD và database gốc | Xong |
 | Thực thi SQL an toàn trên SQLite (chỉ đọc, có giới hạn thời gian) | Xong |
 | Chấm Execution Accuracy (EX), phân tích theo độ khó và loại SQL | Xong |
-| Baseline zero-shot | Xong, chưa chạy với mô hình thật |
-| Script phục vụ mô hình bằng vLLM trên Modal | Đã viết, chưa deploy thử |
-| Phương pháp tự sửa bằng phản hồi thực thi | Chưa làm |
+| Baseline zero-shot | Xong; 12 mô hình trên `tune` ([docs/chon-mo-hinh.md](docs/chon-mo-hinh.md)); kết quả chính thức trên dev/test: [docs/ket-qua-dev-test.md](docs/ket-qua-dev-test.md) |
+| Phục vụ mô hình bằng vLLM | Chạy trên Colab L4 (`scripts/colab_setup.sh`, `scripts/vllm_cmd.py`); script Modal đã viết, chưa deploy |
+| Phương pháp tự sửa bằng phản hồi thực thi (`exec_feedback`) | Phiên bản 2 (gợi ý giá trị + gợi ý schema); trên `tune` tăng 2–5 điểm EX so với zero-shot. Thiết kế và kết quả: [docs/phan-hoi-thuc-thi.md](docs/phan-hoi-thuc-thi.md) |
 | Fine-tune với tín hiệu thực thi | Chưa làm |
 
 ## Dữ liệu
@@ -30,7 +30,71 @@ Mục tiêu thực nghiệm là so sánh nhiều mô hình và nhiều phương 
 
 Hai bộ trên Hugging Face chỉ chứa câu hỏi và SQL chuẩn. File SQLite để thực thi lấy từ bản phát hành gốc của [Spider](https://yale-lily.github.io/spider) và [BIRD](https://bird-bench.github.io/). Tên bảng, tên cột và giá trị trong database vẫn là tiếng Anh; chỉ câu hỏi và evidence là tiếng Việt.
 
-Database của BIRD train chưa được tải (rất nặng). Khi cần fine-tune trên ViBIRD train thì chạy thêm `--bird-train`.
+Database của BIRD train (32 GB sau khi giải nén) không tải về máy cá nhân. Khi cần thì chạy thêm `--bird-train` trên một máy đủ ổ đĩa.
+
+### Dữ liệu trên Kaggle
+
+Toàn bộ dữ liệu, kể cả BIRD train, đã được đưa lên hai Kaggle dataset riêng tư:
+
+| Dataset | Nội dung |
+|---|---|
+| `phanvin/vits-spider` | `vispider/` (câu hỏi, `tables.json`, `test_tables.json`), `spider/database/`, `spider/test_database/` (chỉ file `.sqlite`) |
+| `phanvin/vits-bird` | `vibird/` (câu hỏi), `bird/dev_databases/`, `bird/train_databases/` (kèm `train_tables.json` và các file `database_description/*.csv` mô tả cột) |
+
+Kaggle cần rất lâu để xử lý dataset có nhiều file CSV: `vits-bird` mất khoảng một giờ sau khi upload xong mới dùng được, và trong lúc đó API trả lỗi 403 như thể dataset không tồn tại. `vits-spider` chỉ giữ file `.sqlite` nên được tạo trong vài giây.
+
+Trên một phiên Kaggle có gắn hai dataset:
+
+```bash
+source scripts/kaggle_data.sh                     # Spider + BIRD dev
+WITH_BIRD_TRAIN=1 source scripts/kaggle_data.sh   # thêm BIRD train (32 GB)
+```
+
+Script chép database từ dataset sang ổ cục bộ của máy Kaggle rồi đặt `VITS_DATA_DIR`. Phải chép vì truy vấn đọc thẳng từ thư mục dataset gắn vào (`/kaggle/input`) chậm đến mức `--method gold` trên ViBIRD dev chỉ đạt 80,4% (300 câu gold quá 30 giây). Sau khi chép sang ổ cục bộ thì đạt 99,87% như trên máy cá nhân. Thời gian chép đo được: Spider khoảng 40 giây, BIRD dev khoảng 1 giây, BIRD train khoảng 4 phút.
+
+Biến `VITS_DATA_DIR` cho code biết thư mục dữ liệu khi nó không nằm ở `data/`.
+
+### Dữ liệu cho Colab
+
+Toàn bộ `data/` (câu hỏi, database Spider chỉ gồm file `.sqlite`, BIRD dev và train) có trong dataset riêng tư `kotorii1/vits-data` trên Hugging Face, 35 GB. Máy Colab tải về trong vài phút bằng `bash scripts/colab_setup.sh`, nhanh hơn nhiều so với tải BIRD từ server gốc.
+
+### Dùng tập nào cho việc gì
+
+| Tập | Vai trò |
+|---|---|
+| ViSpider train, ViBIRD train | chia thành `tune` và `fit` (xem dưới) |
+| `tune` | chọn mô hình, thiết kế và tinh chỉnh phương pháp (bộ phản hồi thực thi, prompt) |
+| `fit` | dữ liệu fine-tune, nguồn ví dụ few-shot |
+| ViSpider dev + test, ViBIRD dev | **chỉ để báo cáo**, chạy một lần sau khi đã chốt phương pháp |
+
+`tune` gồm trọn một số database của tập train, nên giống dev/test ở chỗ mô hình chưa từng thấy schema đó, và không bao giờ được dùng để huấn luyện. Chọn database bằng seed cố định; trong 200 seed, giữ seed cho phân bố loại SQL (`sql_class`) gần với toàn bộ tập train nhất.
+
+Câu nào không chấm được bằng thực thi thì bị loại khỏi cả hai tập con và được liệt kê kèm lý do:
+
+| Lý do | ViSpider train | ViBIRD train |
+|---|---|---|
+| SQL chuẩn lỗi hoặc chạy quá 30 giây (`--method gold`) | 3 | 479 |
+| SQL chuẩn đọc một bảng không có dòng nào: câu SQL nào trả về rỗng cũng "đúng" | 1.495 | 25 |
+| SQL chuẩn lọc theo giá trị mà database lưu ở dạng khác (hoa thường, khoảng trắng, dấu câu, dấu, hoặc nằm trong giá trị dài hơn: `'Little Mermaid'` so với `'The Little Mermaid'`), nên đáp án rỗng sai lý do | 13 | 103 |
+
+Hai lý do sau do `scripts/check_gold.py` phát hiện. Phần lớn bảng rỗng của ViSpider nằm ở các database `train_others` (geo, scholar, academic, restaurants, imdb, yelp) mà bản Spider gốc phát hành gần như trống. Câu hỏi về thứ database thật sự không có (đáp án rỗng là đúng) thì được giữ lại. Dev và test không bao giờ bị lọc.
+
+| | `tune` | `fit` | Bị loại |
+|---|---|---|---|
+| ViSpider train | 545 câu, 9 database | 6.603 | 1.511 |
+| ViBIRD train | 551 câu, 7 database | 8.270 | 607 |
+
+Nếu cần thêm dữ liệu cho fine-tune thuần trên SQL chuẩn (không dựa vào thực thi), có thể dùng lại các câu "đọc bảng rỗng": SQL chuẩn của chúng vẫn đúng.
+
+Danh sách nằm trong `splits/<dataset>_train.json` và được commit cùng code. Tạo lại bằng `uv run python scripts/make_splits.py` (đọc kết quả `--method gold` trên tập train nếu có). Chạy trên một tập con:
+
+```bash
+uv run vits-run --dataset vispider --split train --subset tune --model qwen2.5-coder-7b --method exec_feedback
+```
+
+Kết quả nằm trong `outputs/vispider-train.tune-vi/...`.
+
+Câu hỏi trong dev và test đều được dịch bằng mô hình mã nguồn mở (`translation_method = oss`). Tập train trộn ba cách dịch (người 15%, GPT 25%, mô hình mã nguồn mở 60%), nên khi phân tích trên `tune` có thể tách riêng nhóm `oss` để sát điều kiện của dev/test.
 
 ## Cài đặt
 
@@ -216,6 +280,12 @@ Câu nào không có dự đoán (request lỗi, chạy dở) được tính là
 configs/models.yaml        danh sách mô hình, dùng chung cho Modal và client
 modal_apps/serve_vllm.py   phục vụ mô hình bằng vLLM trên Modal
 scripts/download_data.py   tải dữ liệu và database
+scripts/make_splits.py     chia tập train thành tune / fit, ghi ra splits/
+scripts/check_gold.py      tìm SQL chuẩn có đáp án rỗng sai lý do (bảng rỗng, giá trị lệch dạng)
+scripts/colab_setup.sh     dựng máy Colab: vLLM, môi trường, dữ liệu từ HF (kotorii1/vits-data)
+scripts/vllm_cmd.py        lệnh vllm serve cho một mô hình (L4 hoặc 2×T4)
+scripts/select_models.py   chạy zero-shot từng mô hình trên tập tune, ghi thời gian và token
+scripts/reextract_sql.py   tách lại SQL từ câu trả lời thô đã lưu rồi chấm lại
 src/vitext2sql/
   data.py                  nạp ViSpider/ViBIRD về một kiểu Example chung
   executor.py              chạy SQL trên SQLite, nguồn duy nhất của phản hồi thực thi

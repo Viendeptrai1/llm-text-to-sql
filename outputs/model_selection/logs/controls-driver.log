@@ -1,0 +1,67 @@
+colab_setup: done in 189 s
+colab_setup: export UV_PROJECT_ENVIRONMENT=/content/vits-env PATH=/content/vllm-env/bin:$PATH
+== versions
+torch 2.14.0+cu130 cuda 13.0 vllm 0.34.0
+python 3.11.17 sqlite 3.53.1
+[2026-11-19T08:26:11+00:00] qwen2.5-coder-7b: starting vLLM
+[2026-11-19T08:29:16+00:00] qwen2.5-coder-7b: ready after 185.0 s
+[2026-11-19T08:32:04+00:00] qwen2.5-coder-7b exec_feedback-always-review-r2 vi vispider:train:tune: EX=76.33 calls/ex=2.132 gen=166.0s err=
+[2026-11-19T08:35:50+00:00] qwen2.5-coder-7b exec_feedback-always-review-r2 vi vibird:train:tune: EX=58.26 calls/ex=2.203 gen=208.1s err=
+[2026-11-19T08:40:11+00:00] qwen2.5-coder-7b exec_feedback-always-review-r2 vi vispider:dev: EX=70.6 calls/ex=2.145 gen=250.0s err=
+[2026-11-19T08:49:06+00:00] qwen2.5-coder-7b exec_feedback-always-review-r2 vi vispider:test: EX=72.52 calls/ex=2.115 gen=496.3s err=
+[2026-11-19T09:00:34+00:00] qwen2.5-coder-7b exec_feedback-always-review-r2 vi vibird:dev: EX=46.61 calls/ex=2.245 gen=631.2s err=
+[2026-11-19T09:01:27+00:00] qwen2.5-coder-7b exec_feedback-empty-signal-r2 vi vispider:train:tune: EX=77.43 calls/ex=1.143 gen=51.1s err=
+[2026-11-19T09:02:57+00:00] qwen2.5-coder-7b exec_feedback-empty-signal-r2 vi vibird:train:tune: EX=58.62 calls/ex=1.191 gen=75.6s err=
+[2026-11-19T09:05:27+00:00] qwen2.5-coder-7b exec_feedback-empty-signal-r2 vi vispider:dev: EX=70.41 calls/ex=1.144 gen=116.9s err=
+[2026-11-19T09:08:35+00:00] qwen2.5-coder-7b exec_feedback-empty-signal-r2 vi vispider:test: EX=72.71 calls/ex=1.117 gen=149.2s err=
+[2026-11-19T09:13:50+00:00] qwen2.5-coder-7b exec_feedback-empty-signal-r2 vi vibird:dev: EX=49.15 calls/ex=1.301 gen=263.6s err=
+[2026-11-19T09:13:56+00:00] gemma-4-e4b: starting vLLM
+[2026-11-19T09:17:21+00:00] gemma-4-e4b: ready after 205.0 s
+[2026-11-19T09:19:17+00:00] gemma-4-e4b exec_feedback-always-review-r2 vi vispider:train:tune: EX=79.08 calls/ex=2.2 gen=114.3s err=
+[2026-11-19T09:22:34+00:00] gemma-4-e4b exec_feedback-always-review-r2 vi vibird:train:tune: EX=55.35 calls/ex=2.261 gen=179.2s err=
+[2026-11-19T09:25:34+00:00] gemma-4-e4b exec_feedback-always-review-r2 vi vispider:dev: EX=74.66 calls/ex=2.23 gen=176.4s err=
+[2026-11-19T09:31:20+00:00] gemma-4-e4b exec_feedback-always-review-r2 vi vispider:test: EX=78.06 calls/ex=2.2 gen=337.4s err=
+[2026-11-19T09:38:28+00:00] gemma-4-e4b exec_feedback-always-review-r2 vi vibird:dev: EX=53.46 calls/ex=2.282 gen=375.4s err=
+[2026-11-19T09:39:23+00:00] gemma-4-e4b exec_feedback-empty-signal-r2 vi vispider:train:tune: EX=78.35 calls/ex=1.09 gen=53.0s err=
+[2026-11-19T09:41:39+00:00] gemma-4-e4b exec_feedback-empty-signal-r2 vi vibird:train:tune: EX=56.62 calls/ex=1.216 gen=116.8s err=
+[2026-11-19T09:43:12+00:00] gemma-4-e4b exec_feedback-empty-signal-r2 vi vispider:dev: EX=74.76 calls/ex=1.139 gen=88.5s err=
+[2026-11-19T09:45:55+00:00] gemma-4-e4b exec_feedback-empty-signal-r2 vi vispider:test: EX=77.97 calls/ex=1.111 gen=153.1s err=
+[2026-11-19T09:50:25+00:00] gemma-4-e4b exec_feedback-empty-signal-r2 vi vibird:dev: EX=54.63 calls/ex=1.261 gen=214.5s err=
+[2026-11-19T09:50:31+00:00] all done
+DRIVER1_EXIT=0
+[2026-11-19T09:50:31+00:00] qwen2.5-coder-7b: starting vLLM
+[2026-11-19T09:52:11+00:00] qwen2.5-coder-7b: ready after 100.0 s
+[2026-11-19T09:53:05+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2-rerun vi vispider:train:tune: EX=80.18 calls/ex=1.128 gen=51.8s err=
+[2026-11-19T09:55:47+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2-rerun vi vibird:train:tune: EX=62.43 calls/ex=1.194 gen=128.0s err=
+[2026-11-19T09:55:53+00:00] gemma-4-e4b: starting vLLM
+[2026-11-19T09:57:23+00:00] gemma-4-e4b: ready after 90.0 s
+[2026-11-19T09:58:20+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2-rerun vi vispider:train:tune: EX=79.63 calls/ex=1.084 gen=54.6s err=
+[2026-11-19T10:00:08+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2-rerun vi vibird:train:tune: EX=57.89 calls/ex=1.189 gen=71.7s err=
+[2026-11-19T10:00:15+00:00] all done
+DRIVER2_EXIT=0
+== analyze
+analyzed outputs/vibird-dev-vi/gemma-4-e4b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vibird-dev-vi/gemma-4-e4b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vibird-dev-vi/qwen2.5-coder-7b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vibird-dev-vi/qwen2.5-coder-7b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vibird-train.tune-vi/gemma-4-e4b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vibird-train.tune-vi/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2-rerun/predictions.jsonl
+analyzed outputs/vibird-train.tune-vi/gemma-4-e4b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vibird-train.tune-vi/qwen2.5-coder-7b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vibird-train.tune-vi/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2-rerun/predictions.jsonl
+analyzed outputs/vibird-train.tune-vi/qwen2.5-coder-7b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vispider-dev-vi/gemma-4-e4b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vispider-dev-vi/gemma-4-e4b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vispider-dev-vi/qwen2.5-coder-7b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vispider-dev-vi/qwen2.5-coder-7b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vispider-test-vi/gemma-4-e4b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vispider-test-vi/gemma-4-e4b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vispider-test-vi/qwen2.5-coder-7b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vispider-test-vi/qwen2.5-coder-7b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vispider-train.tune-vi/gemma-4-e4b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vispider-train.tune-vi/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2-rerun/predictions.jsonl
+analyzed outputs/vispider-train.tune-vi/gemma-4-e4b/exec_feedback-empty-signal-r2/predictions.jsonl
+analyzed outputs/vispider-train.tune-vi/qwen2.5-coder-7b/exec_feedback-always-review-r2/predictions.jsonl
+analyzed outputs/vispider-train.tune-vi/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2-rerun/predictions.jsonl
+analyzed outputs/vispider-train.tune-vi/qwen2.5-coder-7b/exec_feedback-empty-signal-r2/predictions.jsonl
+ALL_DONE

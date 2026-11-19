@@ -1,0 +1,68 @@
+{
+  "n": 1534,
+  "ex": 46.61,
+  "executable": 88.72,
+  "timeouts": 1,
+  "gold_errors": 2,
+  "breakdown": {
+    "difficulty": {
+      "challenging": {
+        "n": 145,
+        "ex": 32.41
+      },
+      "moderate": {
+        "n": 464,
+        "ex": 36.64
+      },
+      "simple": {
+        "n": 925,
+        "ex": 53.84
+      }
+    },
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 150,
+        "ex": 62.0
+      },
+      "GROUP_BY": {
+        "n": 76,
+        "ex": 32.89
+      },
+      "GROUP_HAVING": {
+        "n": 11,
+        "ex": 36.36
+      },
+      "JOIN": {
+        "n": 843,
+        "ex": 48.04
+      },
+      "JOIN_ORDER": {
+        "n": 160,
+        "ex": 38.75
+      },
+      "NESTED": {
+        "n": 123,
+        "ex": 34.15
+      },
+      "ORDER_LIMIT": {
+        "n": 49,
+        "ex": 44.9
+      },
+      "SELECT_WHERE": {
+        "n": 119,
+        "ex": 51.26
+      },
+      "SET_OP": {
+        "n": 3,
+        "ex": 33.33
+      }
+    },
+    "translation_method": {
+      "oss": {
+        "n": 1534,
+        "ex": 46.61
+      }
+    }
+  },
+  "missing_predictions": 0
+}

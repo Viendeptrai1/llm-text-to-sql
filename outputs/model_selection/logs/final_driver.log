@@ -1,0 +1,55 @@
+colab_setup: done in 196 s
+colab_setup: export UV_PROJECT_ENVIRONMENT=/content/vits-env PATH=/content/vllm-env/bin:$PATH
+== gold sanity
+[vispider dev] EX = 100.00%  (n=1034, executable=100.00%)
+[vispider test] EX = 100.00%  (n=2147, executable=100.00%)
+[vibird dev] EX = 99.87%  (n=1534, executable=99.87%)
+[vibird dev] timeouts=2  gold_errors=2  missing_predictions=0
+== gold check (empty for the wrong reason)
+vispider dev: 1034 examples, gold empty/null 53: reads an empty table 0, value stored in another form 31, unscorable 31 -> outputs/gold_check/vispider_dev.jsonl
+vispider test: 2147 examples, gold empty/null 62: reads an empty table 0, value stored in another form 17, unscorable 17 -> outputs/gold_check/vispider_test.jsonl
+vibird dev: 1534 examples, gold empty/null 1: reads an empty table 0, value stored in another form 0, unscorable 0 -> outputs/gold_check/vibird_dev.jsonl
+[2026-11-19T03:27:17+00:00] qwen2.5-coder-7b: starting vLLM
+[2026-11-19T03:30:37+00:00] qwen2.5-coder-7b: ready after 200.0 s
+[2026-11-19T03:32:07+00:00] qwen2.5-coder-7b zero_shot vi vispider:dev: EX=70.6 calls/ex=1.0 gen=57.9s err=
+[2026-11-19T03:34:57+00:00] qwen2.5-coder-7b zero_shot vi vispider:test: EX=72.05 calls/ex=1.0 gen=130.5s err=
+[2026-11-19T03:38:37+00:00] qwen2.5-coder-7b zero_shot vi vibird:dev: EX=47.59 calls/ex=1.0 gen=166.4s err=
+[2026-11-19T03:40:43+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2 vi vispider:dev: EX=72.53 calls/ex=1.139 gen=122.4s err=
+[2026-11-19T03:43:32+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2 vi vispider:test: EX=74.85 calls/ex=1.111 gen=158.8s err=
+[2026-11-19T03:49:42+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2 vi vibird:dev: EX=51.56 calls/ex=1.304 gen=306.6s err=
+[2026-11-19T03:50:46+00:00] qwen2.5-coder-7b zero_shot en vispider:dev: EX=77.47 calls/ex=1.0 gen=60.4s err=
+[2026-11-19T03:53:03+00:00] qwen2.5-coder-7b zero_shot en vispider:test: EX=74.76 calls/ex=1.0 gen=127.5s err=
+[2026-11-19T03:56:43+00:00] qwen2.5-coder-7b zero_shot en vibird:dev: EX=52.8 calls/ex=1.0 gen=165.5s err=
+[2026-11-19T03:58:01+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2 en vispider:dev: EX=79.01 calls/ex=1.12 gen=74.0s err=
+[2026-11-19T04:00:42+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2 en vispider:test: EX=78.3 calls/ex=1.099 gen=150.7s err=
+[2026-11-19T04:05:35+00:00] qwen2.5-coder-7b exec_feedback-empty-hints-schema-rows0-r2 en vibird:dev: EX=57.3 calls/ex=1.244 gen=236.5s err=
+[2026-11-19T04:05:42+00:00] gemma-4-e4b: starting vLLM
+[2026-11-19T04:09:17+00:00] gemma-4-e4b: ready after 215.0 s
+[2026-11-19T04:10:26+00:00] gemma-4-e4b zero_shot vi vispider:dev: EX=72.82 calls/ex=1.0 gen=63.8s err=
+[2026-11-19T04:12:37+00:00] gemma-4-e4b zero_shot vi vispider:test: EX=76.8 calls/ex=1.0 gen=121.1s err=
+[2026-11-19T04:16:05+00:00] gemma-4-e4b zero_shot vi vibird:dev: EX=51.37 calls/ex=1.0 gen=143.4s err=
+[2026-11-19T04:17:26+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2 vi vispider:dev: EX=74.47 calls/ex=1.124 gen=76.2s err=
+[2026-11-19T04:20:06+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2 vi vispider:test: EX=79.46 calls/ex=1.098 gen=149.8s err=
+[2026-11-19T04:24:50+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2 vi vibird:dev: EX=56.58 calls/ex=1.237 gen=216.4s err=
+[2026-11-19T04:25:54+00:00] gemma-4-e4b zero_shot en vispider:dev: EX=78.14 calls/ex=1.0 gen=59.6s err=
+[2026-11-19T04:28:06+00:00] gemma-4-e4b zero_shot en vispider:test: EX=78.9 calls/ex=1.0 gen=120.7s err=
+[2026-11-19T04:31:29+00:00] gemma-4-e4b zero_shot en vibird:dev: EX=54.56 calls/ex=1.0 gen=137.7s err=
+[2026-11-19T04:32:45+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2 en vispider:dev: EX=79.11 calls/ex=1.102 gen=72.1s err=
+[2026-11-19T04:35:23+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2 en vispider:test: EX=82.25 calls/ex=1.09 gen=146.7s err=
+[2026-11-19T04:40:09+00:00] gemma-4-e4b exec_feedback-empty-hints-schema-rows0-r2 en vibird:dev: EX=59.52 calls/ex=1.21 gen=228.5s err=
+[2026-11-19T04:40:17+00:00] all done
+DRIVER_EXIT=0
+== analyze
+analyzed outputs/vibird-dev-en/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vibird-dev-en/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vibird-dev-vi/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vibird-dev-vi/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-dev-en/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-dev-en/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-dev-vi/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-dev-vi/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-test-en/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-test-en/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-test-vi/gemma-4-e4b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+analyzed outputs/vispider-test-vi/qwen2.5-coder-7b/exec_feedback-empty-hints-schema-rows0-r2/predictions.jsonl
+ALL_DONE

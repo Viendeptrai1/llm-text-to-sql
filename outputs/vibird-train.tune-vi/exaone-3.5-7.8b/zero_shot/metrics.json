@@ -1,0 +1,58 @@
+{
+  "n": 560,
+  "ex": 32.14,
+  "executable": 77.14,
+  "timeouts": 3,
+  "gold_errors": 0,
+  "breakdown": {
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 48,
+        "ex": 47.92
+      },
+      "GROUP_BY": {
+        "n": 45,
+        "ex": 11.11
+      },
+      "GROUP_HAVING": {
+        "n": 5,
+        "ex": 0.0
+      },
+      "JOIN": {
+        "n": 318,
+        "ex": 31.45
+      },
+      "JOIN_ORDER": {
+        "n": 51,
+        "ex": 19.61
+      },
+      "NESTED": {
+        "n": 35,
+        "ex": 25.71
+      },
+      "ORDER_LIMIT": {
+        "n": 16,
+        "ex": 37.5
+      },
+      "SELECT_WHERE": {
+        "n": 42,
+        "ex": 64.29
+      }
+    },
+    "translation_method": {
+      "gpt": {
+        "n": 221,
+        "ex": 29.41
+      },
+      "human": {
+        "n": 128,
+        "ex": 33.59
+      },
+      "oss": {
+        "n": 211,
+        "ex": 34.12
+      }
+    }
+  },
+  "missing_predictions": 0
+}

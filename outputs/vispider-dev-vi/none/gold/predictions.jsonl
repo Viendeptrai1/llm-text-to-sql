@@ -1,0 +1,1034 @@
+{"id": "spider-dev-00541", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.degree_program_id ,  T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id GROUP BY T1.degree_program_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00977", "db_id": "dog_kennels", "sql": "SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00477", "db_id": "wta_1", "sql": "SELECT country_code FROM players GROUP BY country_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00904", "db_id": "network_1", "sql": "SELECT student_id ,  count(*) FROM Likes GROUP BY student_id", "llm_calls": 0}
+{"id": "spider-dev-00222", "db_id": "flight_2", "sql": "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00190", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRPORTS", "llm_calls": 0}
+{"id": "spider-dev-00064", "db_id": "pets_1", "sql": "SELECT stuid FROM student EXCEPT SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat'", "llm_calls": 0}
+{"id": "spider-dev-00700", "db_id": "voter_1", "sql": "SELECT T2.created ,  T2.state ,  T2.phone_number FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number WHERE T1.contestant_name  =  'Tabatha Gehling'", "llm_calls": 0}
+{"id": "spider-dev-01013", "db_id": "singer", "sql": "SELECT Citizenship ,  COUNT(*) FROM singer GROUP BY Citizenship", "llm_calls": 0}
+{"id": "spider-dev-00829", "db_id": "orchestra", "sql": "SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC", "llm_calls": 0}
+{"id": "spider-dev-00668", "db_id": "poker_player", "sql": "SELECT T2.Money_Rank FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T1.Height DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00158", "db_id": "car_1", "sql": "SELECT T1.cylinders FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Model  =  'volvo' ORDER BY T1.accelerate ASC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00870", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler WHERE name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00940", "db_id": "dog_kennels", "sql": "SELECT T1.treatment_type_description FROM Treatment_types AS T1 JOIN Treatments AS T2 ON T1.treatment_type_code  =  T2.treatment_type_code GROUP BY T1.treatment_type_code ORDER BY sum(cost_of_treatment) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00381", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs WHERE paragraph_text  =  'Brazil' INTERSECT SELECT document_id FROM Paragraphs WHERE paragraph_text  =  'Ireland'", "llm_calls": 0}
+{"id": "spider-dev-00349", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code ,  template_type_description FROM Ref_template_types", "llm_calls": 0}
+{"id": "spider-dev-00572", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) ,  student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00317", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id FROM Templates EXCEPT SELECT template_id FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00976", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Dogs WHERE age  <  ( SELECT avg(age) FROM Dogs )", "llm_calls": 0}
+{"id": "spider-dev-00540", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.degree_program_id ,  T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id GROUP BY T1.degree_program_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00903", "db_id": "network_1", "sql": "SELECT student_id ,  count(*) FROM Likes GROUP BY student_id", "llm_calls": 0}
+{"id": "spider-dev-00476", "db_id": "wta_1", "sql": "SELECT country_code FROM players GROUP BY country_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01012", "db_id": "singer", "sql": "SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00820", "db_id": "world_1", "sql": "SELECT count(*) ,   max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode", "llm_calls": 0}
+{"id": "spider-dev-00221", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport  =  T2.AirportCode JOIN AIRLINES AS T3 ON T3.uid  =  T1.Airline WHERE T2.City  =  \"Aberdeen\" AND T3.Airline  =  \"United Airlines\"", "llm_calls": 0}
+{"id": "spider-dev-00888", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00189", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES", "llm_calls": 0}
+{"id": "spider-dev-00114", "db_id": "car_1", "sql": "SELECT count(*) FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId WHERE T2.CountryName  =  'france';", "llm_calls": 0}
+{"id": "spider-dev-00699", "db_id": "voter_1", "sql": "SELECT T1.area_code FROM area_code_state AS T1 JOIN votes AS T2 ON T1.state  =  T2.state GROUP BY T1.area_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00667", "db_id": "poker_player", "sql": "SELECT T1.Birth_Date FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00939", "db_id": "dog_kennels", "sql": "SELECT T1.treatment_type_description FROM Treatment_types AS T1 JOIN Treatments AS T2 ON T1.treatment_type_code  =  T2.treatment_type_code GROUP BY T1.treatment_type_code ORDER BY sum(cost_of_treatment) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00157", "db_id": "car_1", "sql": "SELECT T1.horsepower FROM CARS_DATA AS T1 ORDER BY T1.accelerate DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00106", "db_id": "car_1", "sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;", "llm_calls": 0}
+{"id": "spider-dev-00380", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs WHERE paragraph_text  =  'Brazil' INTERSECT SELECT document_id FROM Paragraphs WHERE paragraph_text  =  'Ireland'", "llm_calls": 0}
+{"id": "spider-dev-00098", "db_id": "car_1", "sql": "SELECT T1.model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Weight  <  (SELECT avg(Weight) FROM CARS_DATA)", "llm_calls": 0}
+{"id": "spider-dev-00348", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code ,  template_type_description FROM Ref_template_types", "llm_calls": 0}
+{"id": "spider-dev-00975", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Dogs WHERE age  <  ( SELECT avg(age) FROM Dogs )", "llm_calls": 0}
+{"id": "spider-dev-00571", "db_id": "student_transcripts_tracking", "sql": "SELECT transcript_date FROM Transcripts ORDER BY transcript_date DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00316", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id FROM Templates EXCEPT SELECT template_id FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00902", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id  =  T2.id", "llm_calls": 0}
+{"id": "spider-dev-00539", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id GROUP BY T1.degree_summary_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00852", "db_id": "orchestra", "sql": "SELECT Major_Record_Format FROM orchestra GROUP BY Major_Record_Format ORDER BY COUNT(*) ASC", "llm_calls": 0}
+{"id": "spider-dev-00009", "db_id": "concert_singer", "sql": "SELECT DISTINCT country FROM singer WHERE age  >  20", "llm_calls": 0}
+{"id": "spider-dev-01011", "db_id": "singer", "sql": "SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00475", "db_id": "wta_1", "sql": "SELECT count(*) ,  country_code FROM players GROUP BY country_code", "llm_calls": 0}
+{"id": "spider-dev-00220", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport  =  T2.AirportCode JOIN AIRLINES AS T3 ON T3.uid  =  T1.Airline WHERE T2.City  =  \"Aberdeen\" AND T3.Airline  =  \"United Airlines\"", "llm_calls": 0}
+{"id": "spider-dev-00188", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES", "llm_calls": 0}
+{"id": "spider-dev-00938", "db_id": "dog_kennels", "sql": "SELECT T1.owner_id ,  T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id JOIN Treatments AS T3 ON T2.dog_id  =  T3.dog_id GROUP BY T1.owner_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00698", "db_id": "voter_1", "sql": "SELECT count(*) FROM contestants WHERE contestant_number NOT IN ( SELECT contestant_number FROM votes )", "llm_calls": 0}
+{"id": "spider-dev-00666", "db_id": "poker_player", "sql": "SELECT T1.Birth_Date FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00882", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler GROUP BY grade HAVING count(*)  >=  4", "llm_calls": 0}
+{"id": "spider-dev-00156", "db_id": "car_1", "sql": "SELECT T1.horsepower FROM CARS_DATA AS T1 ORDER BY T1.accelerate DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00379", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs GROUP BY document_id HAVING count(*) BETWEEN 1 AND 2", "llm_calls": 0}
+{"id": "spider-dev-00974", "db_id": "dog_kennels", "sql": "SELECT first_name ,  last_name ,  email_address FROM Owners WHERE state LIKE '%North%'", "llm_calls": 0}
+{"id": "spider-dev-00802", "db_id": "world_1", "sql": "SELECT Name ,  SurfaceArea FROM country ORDER BY SurfaceArea DESC LIMIT 5", "llm_calls": 0}
+{"id": "spider-dev-00347", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Templates EXCEPT SELECT template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id", "llm_calls": 0}
+{"id": "spider-dev-00570", "db_id": "student_transcripts_tracking", "sql": "SELECT transcript_date FROM Transcripts ORDER BY transcript_date DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00901", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id  =  T2.id", "llm_calls": 0}
+{"id": "spider-dev-00843", "db_id": "orchestra", "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID GROUP BY T2.Conductor_ID HAVING COUNT(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00315", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id FROM Documents GROUP BY template_id HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00538", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id GROUP BY T1.degree_summary_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01010", "db_id": "singer", "sql": "SELECT Name FROM singer WHERE Birth_Year  =  1948 OR Birth_Year  =  1949", "llm_calls": 0}
+{"id": "spider-dev-00474", "db_id": "wta_1", "sql": "SELECT count(*) ,  country_code FROM players GROUP BY country_code", "llm_calls": 0}
+{"id": "spider-dev-00937", "db_id": "dog_kennels", "sql": "SELECT T1.owner_id ,  T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id JOIN Treatments AS T3 ON T2.dog_id  =  T3.dog_id GROUP BY T1.owner_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00219", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T2.Airline  =  T1.uid WHERE T1.Airline  =  \"United Airlines\" AND T2.SourceAirport  =  \"AHD\"", "llm_calls": 0}
+{"id": "spider-dev-00187", "db_id": "flight_2", "sql": "SELECT AirportCode ,  AirportName FROM AIRPORTS WHERE city  =  \"Anthony\"", "llm_calls": 0}
+{"id": "spider-dev-00697", "db_id": "voter_1", "sql": "SELECT count(*) FROM votes WHERE state  =  'NY' OR state  =  'CA'", "llm_calls": 0}
+{"id": "spider-dev-00665", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Final_Table_Made", "llm_calls": 0}
+{"id": "spider-dev-00155", "db_id": "car_1", "sql": "select distinct year from cars_data where weight between 3000 and 4000;", "llm_calls": 0}
+{"id": "spider-dev-00973", "db_id": "dog_kennels", "sql": "SELECT first_name ,  last_name ,  email_address FROM Owners WHERE state LIKE '%North%'", "llm_calls": 0}
+{"id": "spider-dev-00378", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs GROUP BY document_id HAVING count(*) BETWEEN 1 AND 2", "llm_calls": 0}
+{"id": "spider-dev-00346", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Templates EXCEPT SELECT template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id", "llm_calls": 0}
+{"id": "spider-dev-00900", "db_id": "network_1", "sql": "SELECT student_id FROM Friend INTERSECT SELECT liked_id FROM Likes", "llm_calls": 0}
+{"id": "spider-dev-00875", "db_id": "network_1", "sql": "SELECT count(*) FROM Highschooler WHERE grade  =  9 OR grade  =  10", "llm_calls": 0}
+{"id": "spider-dev-00569", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) FROM Transcripts", "llm_calls": 0}
+{"id": "spider-dev-00314", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id FROM Documents GROUP BY template_id HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-01009", "db_id": "singer", "sql": "SELECT Name FROM singer WHERE Birth_Year  =  1948 OR Birth_Year  =  1949", "llm_calls": 0}
+{"id": "spider-dev-00537", "db_id": "student_transcripts_tracking", "sql": "SELECT DISTINCT T1.first_name ,  T1.middle_name ,  T1.last_name FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id JOIN Degree_Programs AS T3 ON T2.degree_program_id  =  T3.degree_program_id WHERE T3.degree_summary_name  =  'Bachelor'", "llm_calls": 0}
+{"id": "spider-dev-00936", "db_id": "dog_kennels", "sql": "SELECT T1.breed_name FROM Breeds AS T1 JOIN Dogs AS T2 ON T1.breed_code  =  T2.breed_code GROUP BY T1.breed_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00473", "db_id": "wta_1", "sql": "SELECT sum(ranking_points) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name", "llm_calls": 0}
+{"id": "spider-dev-00218", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T2.Airline  =  T1.uid WHERE T1.Airline  =  \"United Airlines\" AND T2.SourceAirport  =  \"AHD\"", "llm_calls": 0}
+{"id": "spider-dev-00186", "db_id": "flight_2", "sql": "SELECT AirportCode ,  AirportName FROM AIRPORTS WHERE city  =  \"Anthony\"", "llm_calls": 0}
+{"id": "spider-dev-00063", "db_id": "pets_1", "sql": "SELECT major ,  age FROM student WHERE stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat')", "llm_calls": 0}
+{"id": "spider-dev-00696", "db_id": "voter_1", "sql": "SELECT T1.contestant_number , T1.contestant_name FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number GROUP BY T1.contestant_number ORDER BY count(*) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00972", "db_id": "dog_kennels", "sql": "SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'", "llm_calls": 0}
+{"id": "spider-dev-00664", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Final_Table_Made", "llm_calls": 0}
+{"id": "spider-dev-00866", "db_id": "network_1", "sql": "SELECT name ,  grade FROM Highschooler", "llm_calls": 0}
+{"id": "spider-dev-00154", "db_id": "car_1", "sql": "select distinct year from cars_data where weight between 3000 and 4000;", "llm_calls": 0}
+{"id": "spider-dev-00899", "db_id": "network_1", "sql": "SELECT student_id FROM Friend INTERSECT SELECT liked_id FROM Likes", "llm_calls": 0}
+{"id": "spider-dev-00377", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs GROUP BY document_id ORDER BY count(*) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00345", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01008", "db_id": "singer", "sql": "SELECT Name FROM singer WHERE Citizenship != \"France\"", "llm_calls": 0}
+{"id": "spider-dev-00568", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) FROM Transcripts", "llm_calls": 0}
+{"id": "spider-dev-00313", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_id ,  T2.Template_Type_Code FROM Documents AS T1 JOIN Templates AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00935", "db_id": "dog_kennels", "sql": "SELECT T1.breed_name FROM Breeds AS T1 JOIN Dogs AS T2 ON T1.breed_code  =  T2.breed_code GROUP BY T1.breed_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00536", "db_id": "student_transcripts_tracking", "sql": "SELECT DISTINCT T1.first_name ,  T1.middle_name ,  T1.last_name FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id JOIN Degree_Programs AS T3 ON T2.degree_program_id  =  T3.degree_program_id WHERE T3.degree_summary_name  =  'Bachelor'", "llm_calls": 0}
+{"id": "spider-dev-00816", "db_id": "world_1", "sql": "SELECT LANGUAGE FROM countrylanguage GROUP BY LANGUAGE ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00008", "db_id": "concert_singer", "sql": "SELECT song_name ,  song_release_year FROM singer ORDER BY age LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00472", "db_id": "wta_1", "sql": "SELECT sum(ranking_points) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name", "llm_calls": 0}
+{"id": "spider-dev-00217", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T2.Airline  =  T1.uid WHERE T1.Airline  =  \"United Airlines\" AND T2.DestAirport  =  \"ASY\"", "llm_calls": 0}
+{"id": "spider-dev-00971", "db_id": "dog_kennels", "sql": "SELECT role_code ,  street ,  city ,  state FROM professionals WHERE city LIKE '%West%'", "llm_calls": 0}
+{"id": "spider-dev-00185", "db_id": "flight_2", "sql": "SELECT Airline ,  Abbreviation FROM AIRLINES WHERE Country  =  \"USA\"", "llm_calls": 0}
+{"id": "spider-dev-00113", "db_id": "car_1", "sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';", "llm_calls": 0}
+{"id": "spider-dev-00695", "db_id": "voter_1", "sql": "SELECT T1.contestant_number , T1.contestant_name FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number GROUP BY T1.contestant_number HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00663", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID WHERE T2.Earnings  >  300000", "llm_calls": 0}
+{"id": "spider-dev-00898", "db_id": "network_1", "sql": "SELECT name FROM Highschooler EXCEPT SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id", "llm_calls": 0}
+{"id": "spider-dev-00153", "db_id": "car_1", "sql": "SELECT DISTINCT T2.Model FROM CAR_NAMES AS T1 JOIN MODEL_LIST AS T2 ON T1.Model  =  T2.Model JOIN CAR_MAKERS AS T3 ON T2.Maker  =  T3.Id JOIN CARS_DATA AS T4 ON T1.MakeId  =  T4.Id WHERE T3.FullName  =  'General Motors' OR T4.weight  >  3500;", "llm_calls": 0}
+{"id": "spider-dev-00105", "db_id": "car_1", "sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.model  =  T2.model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.id WHERE T3.year  >  1980;", "llm_calls": 0}
+{"id": "spider-dev-00376", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs GROUP BY document_id ORDER BY count(*) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00097", "db_id": "car_1", "sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id ORDER BY T2.horsepower ASC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-01007", "db_id": "singer", "sql": "SELECT Name FROM singer WHERE Citizenship != \"France\"", "llm_calls": 0}
+{"id": "spider-dev-00344", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00567", "db_id": "student_transcripts_tracking", "sql": "SELECT transcript_date ,  other_details FROM Transcripts ORDER BY transcript_date ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00934", "db_id": "dog_kennels", "sql": "SELECT T1.professional_id ,  T1.role_code ,  T1.first_name FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00312", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_id ,  T2.Template_Type_Code FROM Documents AS T1 JOIN Templates AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00848", "db_id": "orchestra", "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID WHERE Year_of_Founded  >  2008", "llm_calls": 0}
+{"id": "spider-dev-00535", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.first_name ,  T1.middle_name ,  T1.last_name ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id HAVING count(*)  =  2", "llm_calls": 0}
+{"id": "spider-dev-00970", "db_id": "dog_kennels", "sql": "SELECT count(DISTINCT professional_id) FROM Treatments", "llm_calls": 0}
+{"id": "spider-dev-00471", "db_id": "wta_1", "sql": "SELECT avg(ranking) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name", "llm_calls": 0}
+{"id": "spider-dev-00216", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T2.Airline  =  T1.uid WHERE T1.Airline  =  \"United Airlines\" AND T2.DestAirport  =  \"ASY\"", "llm_calls": 0}
+{"id": "spider-dev-00881", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler GROUP BY grade HAVING count(*)  >=  4", "llm_calls": 0}
+{"id": "spider-dev-00184", "db_id": "flight_2", "sql": "SELECT Airline ,  Abbreviation FROM AIRLINES WHERE Country  =  \"USA\"", "llm_calls": 0}
+{"id": "spider-dev-00897", "db_id": "network_1", "sql": "SELECT name FROM Highschooler EXCEPT SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id", "llm_calls": 0}
+{"id": "spider-dev-00694", "db_id": "voter_1", "sql": "SELECT DISTINCT state ,  created FROM votes", "llm_calls": 0}
+{"id": "spider-dev-00662", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID WHERE T2.Earnings  >  300000", "llm_calls": 0}
+{"id": "spider-dev-01006", "db_id": "singer", "sql": "SELECT Birth_Year ,  Citizenship FROM singer", "llm_calls": 0}
+{"id": "spider-dev-00152", "db_id": "car_1", "sql": "SELECT DISTINCT T2.Model FROM CAR_NAMES AS T1 JOIN MODEL_LIST AS T2 ON T1.Model  =  T2.Model JOIN CAR_MAKERS AS T3 ON T2.Maker  =  T3.Id JOIN CARS_DATA AS T4 ON T1.MakeId  =  T4.Id WHERE T3.FullName  =  'General Motors' OR T4.weight  >  3500;", "llm_calls": 0}
+{"id": "spider-dev-00798", "db_id": "world_1", "sql": "SELECT sum(Population) ,  GovernmentForm FROM country GROUP BY GovernmentForm HAVING avg(LifeExpectancy)  >  72", "llm_calls": 0}
+{"id": "spider-dev-00375", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.document_id ,  T2.document_name FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id GROUP BY T1.document_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00015", "db_id": "concert_singer", "sql": "SELECT LOCATION ,  name FROM stadium WHERE capacity BETWEEN 5000 AND 10000", "llm_calls": 0}
+{"id": "spider-dev-00011", "db_id": "concert_singer", "sql": "SELECT country ,  count(*) FROM singer GROUP BY country", "llm_calls": 0}
+{"id": "spider-dev-00343", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_type_code ,  count(*) FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code", "llm_calls": 0}
+{"id": "spider-dev-00933", "db_id": "dog_kennels", "sql": "SELECT T1.professional_id ,  T1.role_code ,  T1.first_name FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00566", "db_id": "student_transcripts_tracking", "sql": "SELECT transcript_date ,  other_details FROM Transcripts ORDER BY transcript_date ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00311", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id ,  count(*) FROM Documents GROUP BY template_id", "llm_calls": 0}
+{"id": "spider-dev-00534", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.first_name ,  T1.middle_name ,  T1.last_name ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id HAVING count(*)  =  2", "llm_calls": 0}
+{"id": "spider-dev-00969", "db_id": "dog_kennels", "sql": "SELECT count(DISTINCT professional_id) FROM Treatments", "llm_calls": 0}
+{"id": "spider-dev-00470", "db_id": "wta_1", "sql": "SELECT avg(ranking) ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id GROUP BY T1.first_name", "llm_calls": 0}
+{"id": "spider-dev-00896", "db_id": "network_1", "sql": "SELECT id FROM Highschooler EXCEPT SELECT student_id FROM Friend", "llm_calls": 0}
+{"id": "spider-dev-00215", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRLINES AS T2 ON T1.Airline  =  T2.uid WHERE T2.Airline = \"JetBlue Airways\"", "llm_calls": 0}
+{"id": "spider-dev-00183", "db_id": "flight_2", "sql": "SELECT Abbreviation FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\"", "llm_calls": 0}
+{"id": "spider-dev-00693", "db_id": "voter_1", "sql": "SELECT contestant_name FROM contestants WHERE contestant_name != 'Jessie Alloway'", "llm_calls": 0}
+{"id": "spider-dev-01005", "db_id": "singer", "sql": "SELECT Birth_Year ,  Citizenship FROM singer", "llm_calls": 0}
+{"id": "spider-dev-00830", "db_id": "orchestra", "sql": "SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC", "llm_calls": 0}
+{"id": "spider-dev-00661", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID", "llm_calls": 0}
+{"id": "spider-dev-00151", "db_id": "car_1", "sql": "SELECT T1.FullName ,  T1.Id FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id HAVING count(*)  >  3;", "llm_calls": 0}
+{"id": "spider-dev-00871", "db_id": "network_1", "sql": "SELECT name FROM Highschooler WHERE grade  =  10", "llm_calls": 0}
+{"id": "spider-dev-00932", "db_id": "dog_kennels", "sql": "SELECT T1.owner_id ,  T2.first_name ,  T2.last_name FROM Dogs AS T1 JOIN Owners AS T2 ON T1.owner_id  =  T2.owner_id GROUP BY T1.owner_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00374", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.document_id ,  T2.document_name FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id GROUP BY T1.document_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00342", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_type_code ,  count(*) FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id GROUP BY T1.template_type_code", "llm_calls": 0}
+{"id": "spider-dev-00565", "db_id": "student_transcripts_tracking", "sql": "SELECT avg(transcript_date) FROM Transcripts", "llm_calls": 0}
+{"id": "spider-dev-00310", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id ,  count(*) FROM Documents GROUP BY template_id", "llm_calls": 0}
+{"id": "spider-dev-00968", "db_id": "dog_kennels", "sql": "SELECT count(DISTINCT dog_id) FROM Treatments", "llm_calls": 0}
+{"id": "spider-dev-00533", "db_id": "student_transcripts_tracking", "sql": "SELECT department_description FROM Departments WHERE department_name LIKE '%computer%'", "llm_calls": 0}
+{"id": "spider-dev-00469", "db_id": "wta_1", "sql": "SELECT winner_name ,  loser_name FROM matches ORDER BY minutes DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01004", "db_id": "singer", "sql": "SELECT Name FROM singer ORDER BY Net_Worth_Millions ASC", "llm_calls": 0}
+{"id": "spider-dev-00821", "db_id": "world_1", "sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode", "llm_calls": 0}
+{"id": "spider-dev-00214", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRLINES AS T2 ON T1.Airline  =  T2.uid WHERE T2.Airline = \"JetBlue Airways\"", "llm_calls": 0}
+{"id": "spider-dev-00182", "db_id": "flight_2", "sql": "SELECT Abbreviation FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\"", "llm_calls": 0}
+{"id": "spider-dev-00062", "db_id": "pets_1", "sql": "SELECT major ,  age FROM student WHERE stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat')", "llm_calls": 0}
+{"id": "spider-dev-00692", "db_id": "voter_1", "sql": "SELECT max(created) FROM votes WHERE state  =  'CA'", "llm_calls": 0}
+{"id": "spider-dev-00013", "db_id": "concert_singer", "sql": "SELECT song_name FROM singer WHERE age  >  (SELECT avg(age) FROM singer)", "llm_calls": 0}
+{"id": "spider-dev-00660", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID", "llm_calls": 0}
+{"id": "spider-dev-00931", "db_id": "dog_kennels", "sql": "SELECT T1.owner_id ,  T2.first_name ,  T2.last_name FROM Dogs AS T1 JOIN Owners AS T2 ON T1.owner_id  =  T2.owner_id GROUP BY T1.owner_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00150", "db_id": "car_1", "sql": "SELECT T1.FullName ,  T1.Id FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id HAVING count(*)  >  3;", "llm_calls": 0}
+{"id": "spider-dev-00373", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs GROUP BY document_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00341", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T2.document_name FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id WHERE T1.template_type_code  =  \"BK\"", "llm_calls": 0}
+{"id": "spider-dev-00967", "db_id": "dog_kennels", "sql": "SELECT count(DISTINCT dog_id) FROM Treatments", "llm_calls": 0}
+{"id": "spider-dev-00564", "db_id": "student_transcripts_tracking", "sql": "SELECT avg(transcript_date) FROM Transcripts", "llm_calls": 0}
+{"id": "spider-dev-00309", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Documents AS T1 JOIN Templates AS T2 ON T1.Template_ID  =  T2.Template_ID WHERE T2.Template_Type_Code  =  'PPT'", "llm_calls": 0}
+{"id": "spider-dev-00787", "db_id": "world_1", "sql": "select distinct t3.name from country as t1 join countrylanguage as t2 on t1.code  =  t2.countrycode join city as t3 on t1.code  =  t3.countrycode where t2.isofficial  =  't' and t2.language  =  'chinese' and t1.continent  =  \"asia\"", "llm_calls": 0}
+{"id": "spider-dev-00532", "db_id": "student_transcripts_tracking", "sql": "SELECT department_description FROM Departments WHERE department_name LIKE '%computer%'", "llm_calls": 0}
+{"id": "spider-dev-00853", "db_id": "orchestra", "sql": "SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01003", "db_id": "singer", "sql": "SELECT Name FROM singer ORDER BY Net_Worth_Millions ASC", "llm_calls": 0}
+{"id": "spider-dev-00468", "db_id": "wta_1", "sql": "SELECT winner_name ,  loser_name FROM matches ORDER BY minutes DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00213", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport  =  T2.AirportCode JOIN AIRPORTS AS T3 ON T1.SourceAirport  =  T3.AirportCode WHERE T2.City  =  \"Ashley\" AND T3.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00181", "db_id": "flight_2", "sql": "SELECT Country FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\"", "llm_calls": 0}
+{"id": "spider-dev-00112", "db_id": "car_1", "sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';", "llm_calls": 0}
+{"id": "spider-dev-00930", "db_id": "dog_kennels", "sql": "SELECT professional_id ,  role_code ,  email_address FROM Professionals EXCEPT SELECT T1.professional_id ,  T1.role_code ,  T1.email_address FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id", "llm_calls": 0}
+{"id": "spider-dev-00691", "db_id": "voter_1", "sql": "SELECT max(area_code) ,  min(area_code) FROM area_code_state", "llm_calls": 0}
+{"id": "spider-dev-00659", "db_id": "poker_player", "sql": "SELECT max(Final_Table_Made) FROM poker_player WHERE Earnings  <  200000", "llm_calls": 0}
+{"id": "spider-dev-00149", "db_id": "car_1", "sql": "SELECT count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker WHERE T1.FullName  =  'American Motor Company';", "llm_calls": 0}
+{"id": "spider-dev-00104", "db_id": "car_1", "sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.model  =  T2.model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.id WHERE T3.year  >  1980;", "llm_calls": 0}
+{"id": "spider-dev-00372", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id FROM Paragraphs GROUP BY document_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00096", "db_id": "car_1", "sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id ORDER BY T2.horsepower ASC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00966", "db_id": "dog_kennels", "sql": "SELECT date_arrived ,  date_departed FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00803", "db_id": "world_1", "sql": "SELECT Name FROM country ORDER BY Population DESC LIMIT 3", "llm_calls": 0}
+{"id": "spider-dev-00340", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T2.document_name FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id WHERE T1.template_type_code  =  \"BK\"", "llm_calls": 0}
+{"id": "spider-dev-00563", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.address_id ,  T1.line_1 ,  T1.line_2 FROM Addresses AS T1 JOIN Students AS T2 ON T1.address_id  =  T2.current_address_id GROUP BY T1.address_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00844", "db_id": "orchestra", "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID GROUP BY T2.Conductor_ID HAVING COUNT(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00308", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Documents AS T1 JOIN Templates AS T2 ON T1.Template_ID  =  T2.Template_ID WHERE T2.Template_Type_Code  =  'PPT'", "llm_calls": 0}
+{"id": "spider-dev-00017", "db_id": "concert_singer", "sql": "select max(capacity), average from stadium", "llm_calls": 0}
+{"id": "spider-dev-00786", "db_id": "world_1", "sql": "SELECT DISTINCT T2.Name FROM country AS T1 JOIN city AS T2 ON T2.CountryCode  =  T1.Code WHERE T1.Continent  =  'Europe' AND T1.Name NOT IN (SELECT T3.Name FROM country AS T3 JOIN countrylanguage AS T4 ON T3.Code  =  T4.CountryCode WHERE T4.IsOfficial  =  'T' AND T4.Language  =  'English')", "llm_calls": 0}
+{"id": "spider-dev-00531", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.semester_name ,  T1.semester_id FROM Semesters AS T1 JOIN Student_Enrolment AS T2 ON T1.semester_id  =  T2.semester_id GROUP BY T1.semester_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01002", "db_id": "singer", "sql": "SELECT count(*) FROM singer", "llm_calls": 0}
+{"id": "spider-dev-00467", "db_id": "wta_1", "sql": "SELECT winner_name FROM matches WHERE tourney_name  =  'Australian Open' ORDER BY winner_rank_points DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00929", "db_id": "dog_kennels", "sql": "SELECT professional_id ,  role_code ,  email_address FROM Professionals EXCEPT SELECT T1.professional_id ,  T1.role_code ,  T1.email_address FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id", "llm_calls": 0}
+{"id": "spider-dev-00892", "db_id": "network_1", "sql": "SELECT T3.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id JOIN Highschooler AS T3 ON T1.friend_id  =  T3.id WHERE T2.name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00212", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport  =  T2.AirportCode JOIN AIRPORTS AS T3 ON T1.SourceAirport  =  T3.AirportCode WHERE T2.City  =  \"Ashley\" AND T3.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00180", "db_id": "flight_2", "sql": "SELECT Country FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\"", "llm_calls": 0}
+{"id": "spider-dev-00690", "db_id": "voter_1", "sql": "SELECT vote_id ,  phone_number ,  state FROM votes", "llm_calls": 0}
+{"id": "spider-dev-00658", "db_id": "poker_player", "sql": "SELECT max(Final_Table_Made) FROM poker_player WHERE Earnings  <  200000", "llm_calls": 0}
+{"id": "spider-dev-00148", "db_id": "car_1", "sql": "SELECT count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker WHERE T1.FullName  =  'American Motor Company';", "llm_calls": 0}
+{"id": "spider-dev-00012", "db_id": "concert_singer", "sql": "SELECT country ,  count(*) FROM singer GROUP BY country", "llm_calls": 0}
+{"id": "spider-dev-00965", "db_id": "dog_kennels", "sql": "SELECT date_arrived ,  date_departed FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00371", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.document_id ,  T2.document_name ,  count(*) FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id GROUP BY T1.document_id", "llm_calls": 0}
+{"id": "spider-dev-00007", "db_id": "concert_singer", "sql": "SELECT song_name ,  song_release_year FROM singer ORDER BY age LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00339", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id WHERE T2.document_name  =  \"Data base\"", "llm_calls": 0}
+{"id": "spider-dev-00876", "db_id": "network_1", "sql": "SELECT count(*) FROM Highschooler WHERE grade  =  9 OR grade  =  10", "llm_calls": 0}
+{"id": "spider-dev-00562", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.address_id ,  T1.line_1 ,  T1.line_2 FROM Addresses AS T1 JOIN Students AS T2 ON T1.address_id  =  T2.current_address_id GROUP BY T1.address_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00307", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(DISTINCT template_id) FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-01001", "db_id": "singer", "sql": "SELECT count(*) FROM singer", "llm_calls": 0}
+{"id": "spider-dev-00785", "db_id": "world_1", "sql": "SELECT DISTINCT T2.Name FROM country AS T1 JOIN city AS T2 ON T2.CountryCode  =  T1.Code WHERE T1.Continent  =  'Europe' AND T1.Name NOT IN (SELECT T3.Name FROM country AS T3 JOIN countrylanguage AS T4 ON T3.Code  =  T4.CountryCode WHERE T4.IsOfficial  =  'T' AND T4.Language  =  'English')", "llm_calls": 0}
+{"id": "spider-dev-00530", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.semester_name ,  T1.semester_id FROM Semesters AS T1 JOIN Student_Enrolment AS T2 ON T1.semester_id  =  T2.semester_id GROUP BY T1.semester_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00928", "db_id": "dog_kennels", "sql": "SELECT first_name FROM Professionals UNION SELECT first_name FROM Owners EXCEPT SELECT name FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00466", "db_id": "wta_1", "sql": "SELECT winner_name FROM matches WHERE tourney_name  =  'Australian Open' ORDER BY winner_rank_points DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00211", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport  =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00179", "db_id": "car_1", "sql": "select t1.countryid ,  t1.countryname from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country group by t1.countryid having count(*)  >  3 union select t1.countryid ,  t1.countryname from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country join model_list as t3 on t2.id  =  t3.maker where t3.model  =  'fiat';", "llm_calls": 0}
+{"id": "spider-dev-00689", "db_id": "voter_1", "sql": "SELECT contestant_number ,  contestant_name FROM contestants ORDER BY contestant_name DESC", "llm_calls": 0}
+{"id": "spider-dev-00964", "db_id": "dog_kennels", "sql": "SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin'", "llm_calls": 0}
+{"id": "spider-dev-00657", "db_id": "poker_player", "sql": "SELECT Money_Rank FROM poker_player ORDER BY Earnings DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00867", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler", "llm_calls": 0}
+{"id": "spider-dev-00147", "db_id": "car_1", "sql": "SELECT count(*) FROM CARS_DATA WHERE YEAR  =  1980;", "llm_calls": 0}
+{"id": "spider-dev-00370", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.document_id ,  T2.document_name ,  count(*) FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id GROUP BY T1.document_id", "llm_calls": 0}
+{"id": "spider-dev-00338", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id  =  T2.template_id WHERE T2.document_name  =  \"Data base\"", "llm_calls": 0}
+{"id": "spider-dev-01000", "db_id": "dog_kennels", "sql": "SELECT DISTINCT T1.first_name ,  T3.treatment_type_description FROM professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id JOIN Treatment_types AS T3 ON T2.treatment_type_code  =  T3.treatment_type_code", "llm_calls": 0}
+{"id": "spider-dev-00561", "db_id": "student_transcripts_tracking", "sql": "SELECT first_name FROM Students WHERE current_address_id != permanent_address_id", "llm_calls": 0}
+{"id": "spider-dev-00306", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(DISTINCT template_id) FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00927", "db_id": "dog_kennels", "sql": "SELECT first_name FROM Professionals UNION SELECT first_name FROM Owners EXCEPT SELECT name FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00784", "db_id": "world_1", "sql": "SELECT Code FROM country WHERE GovernmentForm != \"Republic\" EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"", "llm_calls": 0}
+{"id": "spider-dev-00529", "db_id": "student_transcripts_tracking", "sql": "SELECT section_name FROM Sections ORDER BY section_name DESC", "llm_calls": 0}
+{"id": "spider-dev-00817", "db_id": "world_1", "sql": "SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode", "llm_calls": 0}
+{"id": "spider-dev-00465", "db_id": "wta_1", "sql": "SELECT winner_name ,  winner_rank_points FROM matches GROUP BY winner_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00210", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport  =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00963", "db_id": "dog_kennels", "sql": "SELECT email_address FROM Professionals WHERE state  =  'Hawaii' OR state  =  'Wisconsin'", "llm_calls": 0}
+{"id": "spider-dev-00178", "db_id": "car_1", "sql": "SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.countryId HAVING count(*)  >  3 UNION SELECT T1.countryId ,  T1.CountryName FROM Countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country JOIN MODEL_LIST AS T3 ON T2.Id  =  T3.Maker WHERE T3.Model  =  'fiat';", "llm_calls": 0}
+{"id": "spider-dev-00061", "db_id": "pets_1", "sql": "SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' INTERSECT SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog'", "llm_calls": 0}
+{"id": "spider-dev-00688", "db_id": "voter_1", "sql": "SELECT count(*) FROM area_code_state", "llm_calls": 0}
+{"id": "spider-dev-00656", "db_id": "poker_player", "sql": "SELECT Money_Rank FROM poker_player ORDER BY Earnings DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00146", "db_id": "car_1", "sql": "SELECT count(*) FROM CARS_DATA WHERE YEAR  =  1980;", "llm_calls": 0}
+{"id": "spider-dev-00369", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id ,  count(*) FROM Paragraphs GROUP BY document_id ORDER BY document_id", "llm_calls": 0}
+{"id": "spider-dev-00016", "db_id": "concert_singer", "sql": "SELECT LOCATION ,  name FROM stadium WHERE capacity BETWEEN 5000 AND 10000", "llm_calls": 0}
+{"id": "spider-dev-00006", "db_id": "concert_singer", "sql": "SELECT avg(age) ,  min(age) ,  max(age) FROM singer WHERE country  =  'France'", "llm_calls": 0}
+{"id": "spider-dev-00999", "db_id": "dog_kennels", "sql": "SELECT DISTINCT T1.first_name ,  T3.treatment_type_description FROM professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id JOIN Treatment_types AS T3 ON T2.treatment_type_code  =  T3.treatment_type_code", "llm_calls": 0}
+{"id": "spider-dev-00337", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT min(Version_Number) ,  template_type_code FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00560", "db_id": "student_transcripts_tracking", "sql": "SELECT first_name FROM Students WHERE current_address_id != permanent_address_id", "llm_calls": 0}
+{"id": "spider-dev-00926", "db_id": "dog_kennels", "sql": "select name from dogs where dog_id not in ( select dog_id from treatments group by dog_id having sum(cost_of_treatment)  >  1000 )", "llm_calls": 0}
+{"id": "spider-dev-00305", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id ,  template_id ,  Document_Description FROM Documents WHERE document_name  =  \"Robbin CV\"", "llm_calls": 0}
+{"id": "spider-dev-00849", "db_id": "orchestra", "sql": "SELECT Record_Company ,  COUNT(*) FROM orchestra GROUP BY Record_Company", "llm_calls": 0}
+{"id": "spider-dev-00783", "db_id": "world_1", "sql": "SELECT Code FROM country WHERE GovernmentForm != \"Republic\" EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"", "llm_calls": 0}
+{"id": "spider-dev-00528", "db_id": "student_transcripts_tracking", "sql": "SELECT section_name FROM Sections ORDER BY section_name DESC", "llm_calls": 0}
+{"id": "spider-dev-00962", "db_id": "dog_kennels", "sql": "SELECT T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T2.age  =  ( SELECT max(age) FROM Dogs )", "llm_calls": 0}
+{"id": "spider-dev-00464", "db_id": "wta_1", "sql": "SELECT winner_name ,  winner_rank_points FROM matches GROUP BY winner_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00209", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.SourceAirport  =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00177", "db_id": "car_1", "sql": "SELECT T1.Id ,  T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id HAVING count(*)  >=  2 INTERSECT SELECT T1.Id ,  T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker JOIN CAR_NAMES AS T3 ON T2.model  =  T3.model GROUP BY T1.Id HAVING count(*)  >  3;", "llm_calls": 0}
+{"id": "spider-dev-00111", "db_id": "car_1", "sql": "SELECT Count(*) ,  T2.FullName ,  T2.id FROM MODEL_LIST AS T1 JOIN CAR_MAKERS AS T2 ON T1.Maker  =  T2.Id GROUP BY T2.id;", "llm_calls": 0}
+{"id": "spider-dev-00687", "db_id": "poker_player", "sql": "SELECT count(DISTINCT Nationality) FROM people", "llm_calls": 0}
+{"id": "spider-dev-00655", "db_id": "poker_player", "sql": "SELECT avg(Earnings) FROM poker_player", "llm_calls": 0}
+{"id": "spider-dev-00145", "db_id": "car_1", "sql": "SELECT count(*) FROM CARS_DATA WHERE Cylinders  >  4;", "llm_calls": 0}
+{"id": "spider-dev-00103", "db_id": "car_1", "sql": "SELECT T2.Make ,  T1.Year FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T1.Year  =  (SELECT min(YEAR) FROM CARS_DATA);", "llm_calls": 0}
+{"id": "spider-dev-00998", "db_id": "dog_kennels", "sql": "SELECT DISTINCT breed_code ,  size_code FROM dogs", "llm_calls": 0}
+{"id": "spider-dev-00799", "db_id": "world_1", "sql": "SELECT sum(Population) ,  avg(LifeExpectancy) ,  Continent FROM country GROUP BY Continent HAVING avg(LifeExpectancy)  <  72", "llm_calls": 0}
+{"id": "spider-dev-00368", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id ,  count(*) FROM Paragraphs GROUP BY document_id ORDER BY document_id", "llm_calls": 0}
+{"id": "spider-dev-00095", "db_id": "car_1", "sql": "SELECT T1.FullName ,  T1.Id ,  count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id;", "llm_calls": 0}
+{"id": "spider-dev-00336", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT min(Version_Number) ,  template_type_code FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00925", "db_id": "dog_kennels", "sql": "select name from dogs where dog_id not in ( select dog_id from treatments group by dog_id having sum(cost_of_treatment)  >  1000 )", "llm_calls": 0}
+{"id": "spider-dev-00559", "db_id": "student_transcripts_tracking", "sql": "SELECT first_name ,  middle_name ,  last_name FROM Students ORDER BY date_left ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00304", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id ,  template_id ,  Document_Description FROM Documents WHERE document_name  =  \"Robbin CV\"", "llm_calls": 0}
+{"id": "spider-dev-01034", "db_id": "real_estate_properties", "sql": "SELECT property_name FROM Properties WHERE property_type_code  =  \"House\" UNION SELECT property_name FROM Properties WHERE property_type_code  =  \"Apartment\" AND room_count  >  1", "llm_calls": 0}
+{"id": "spider-dev-00782", "db_id": "world_1", "sql": "SELECT DISTINCT CountryCode FROM countrylanguage WHERE LANGUAGE != \"English\"", "llm_calls": 0}
+{"id": "spider-dev-00527", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.course_name ,  T1.course_id FROM Courses AS T1 JOIN Sections AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_id HAVING count(*)  <=  2", "llm_calls": 0}
+{"id": "spider-dev-00961", "db_id": "dog_kennels", "sql": "SELECT T1.last_name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T2.age  =  ( SELECT max(age) FROM Dogs )", "llm_calls": 0}
+{"id": "spider-dev-00463", "db_id": "wta_1", "sql": "SELECT YEAR FROM matches GROUP BY YEAR ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00208", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.SourceAirport  =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00176", "db_id": "car_1", "sql": "select t1.id ,  t1.maker from car_makers as t1 join model_list as t2 on t1.id  =  t2.maker group by t1.id having count(*)  >=  2 intersect select t1.id ,  t1.maker from car_makers as t1 join model_list as t2 on t1.id  =  t2.maker join car_names as t3 on t2.model  =  t3.model group by t1.id having count(*)  >  3;", "llm_calls": 0}
+{"id": "spider-dev-00686", "db_id": "poker_player", "sql": "SELECT count(DISTINCT Nationality) FROM people", "llm_calls": 0}
+{"id": "spider-dev-00997", "db_id": "dog_kennels", "sql": "SELECT DISTINCT breed_code ,  size_code FROM dogs", "llm_calls": 0}
+{"id": "spider-dev-00831", "db_id": "orchestra", "sql": "SELECT avg(Attendance) FROM SHOW", "llm_calls": 0}
+{"id": "spider-dev-00654", "db_id": "poker_player", "sql": "SELECT avg(Earnings) FROM poker_player", "llm_calls": 0}
+{"id": "spider-dev-00144", "db_id": "car_1", "sql": "SELECT count(*) FROM CARS_DATA WHERE Cylinders  >  4;", "llm_calls": 0}
+{"id": "spider-dev-00872", "db_id": "network_1", "sql": "SELECT name FROM Highschooler WHERE grade  =  10", "llm_calls": 0}
+{"id": "spider-dev-00924", "db_id": "dog_kennels", "sql": "SELECT professional_id ,  last_name ,  cell_number FROM Professionals WHERE state  =  'Indiana' UNION SELECT T1.professional_id ,  T1.last_name ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00367", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.paragraph_text FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id WHERE T2.document_name  =  \"Customer reviews\"", "llm_calls": 0}
+{"id": "spider-dev-00335", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Templates GROUP BY template_type_code HAVING count(*)  <  3", "llm_calls": 0}
+{"id": "spider-dev-00558", "db_id": "student_transcripts_tracking", "sql": "SELECT first_name ,  middle_name ,  last_name FROM Students ORDER BY date_left ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-01033", "db_id": "real_estate_properties", "sql": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code  =  T2.property_type_code GROUP BY T1.property_type_code", "llm_calls": 0}
+{"id": "spider-dev-00303", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_name ,  template_id FROM Documents WHERE Document_Description LIKE \"%w%\"", "llm_calls": 0}
+{"id": "spider-dev-00960", "db_id": "dog_kennels", "sql": "SELECT DISTINCT T1.date_arrived ,  T1.date_departed FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id", "llm_calls": 0}
+{"id": "spider-dev-00781", "db_id": "world_1", "sql": "SELECT DISTINCT CountryCode FROM countrylanguage WHERE LANGUAGE != \"English\"", "llm_calls": 0}
+{"id": "spider-dev-00526", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.course_name ,  T1.course_id FROM Courses AS T1 JOIN Sections AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_id HAVING count(*)  <=  2", "llm_calls": 0}
+{"id": "spider-dev-00462", "db_id": "wta_1", "sql": "SELECT YEAR FROM matches GROUP BY YEAR ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00822", "db_id": "world_1", "sql": "SELECT CountryCode ,  max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode", "llm_calls": 0}
+{"id": "spider-dev-00207", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS WHERE DestAirport  =  \"ATO\"", "llm_calls": 0}
+{"id": "spider-dev-00996", "db_id": "dog_kennels", "sql": "SELECT email_address ,  cell_number ,  home_phone FROM professionals", "llm_calls": 0}
+{"id": "spider-dev-00175", "db_id": "car_1", "sql": "SELECT CountryName FROM countries EXCEPT SELECT T1.CountryName FROM countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.countryId  =  T2.Country;", "llm_calls": 0}
+{"id": "spider-dev-00685", "db_id": "poker_player", "sql": "SELECT Name FROM people WHERE People_ID NOT IN (SELECT People_ID FROM poker_player)", "llm_calls": 0}
+{"id": "spider-dev-00653", "db_id": "poker_player", "sql": "SELECT Final_Table_Made ,  Best_Finish FROM poker_player", "llm_calls": 0}
+{"id": "spider-dev-00923", "db_id": "dog_kennels", "sql": "SELECT professional_id ,  last_name ,  cell_number FROM Professionals WHERE state  =  'Indiana' UNION SELECT T1.professional_id ,  T1.last_name ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00143", "db_id": "car_1", "sql": "SELECT Model FROM CAR_NAMES GROUP BY Model ORDER BY count(*) DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00366", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.paragraph_text FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id WHERE T2.document_name  =  \"Customer reviews\"", "llm_calls": 0}
+{"id": "spider-dev-00005", "db_id": "concert_singer", "sql": "SELECT avg(age) ,  min(age) ,  max(age) FROM singer WHERE country  =  'France'", "llm_calls": 0}
+{"id": "spider-dev-00334", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Templates GROUP BY template_type_code HAVING count(*)  <  3", "llm_calls": 0}
+{"id": "spider-dev-01032", "db_id": "real_estate_properties", "sql": "SELECT T2.feature_type_name FROM Other_Available_Features AS T1 JOIN Ref_Feature_Types AS T2 ON T1.feature_type_code  =  T2.feature_type_code WHERE T1.feature_name  =  \"AirCon\"", "llm_calls": 0}
+{"id": "spider-dev-00959", "db_id": "dog_kennels", "sql": "SELECT DISTINCT T1.date_arrived ,  T1.date_departed FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id", "llm_calls": 0}
+{"id": "spider-dev-00557", "db_id": "student_transcripts_tracking", "sql": "SELECT first_name ,  middle_name ,  last_name FROM Students ORDER BY date_first_registered ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00302", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_name ,  template_id FROM Documents WHERE Document_Description LIKE \"%w%\"", "llm_calls": 0}
+{"id": "spider-dev-00780", "db_id": "world_1", "sql": "SELECT CountryCode FROM countrylanguage EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"", "llm_calls": 0}
+{"id": "spider-dev-00525", "db_id": "student_transcripts_tracking", "sql": "SELECT section_name ,  section_description FROM Sections", "llm_calls": 0}
+{"id": "spider-dev-00854", "db_id": "orchestra", "sql": "SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00995", "db_id": "dog_kennels", "sql": "SELECT email_address ,  cell_number ,  home_phone FROM professionals", "llm_calls": 0}
+{"id": "spider-dev-00461", "db_id": "wta_1", "sql": "SELECT T1.country_code ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id ORDER BY T2.tours DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00206", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS WHERE DestAirport  =  \"ATO\"", "llm_calls": 0}
+{"id": "spider-dev-00174", "db_id": "car_1", "sql": "SELECT CountryName FROM countries EXCEPT SELECT T1.CountryName FROM countries AS T1 JOIN CAR_MAKERS AS T2 ON T1.countryId  =  T2.Country;", "llm_calls": 0}
+{"id": "spider-dev-00060", "db_id": "pets_1", "sql": "select t1.fname from student as t1 join has_pet as t2 on t1.stuid  =  t2.stuid join pets as t3 on t3.petid  =  t2.petid where t3.pettype  =  'cat' intersect select t1.fname from student as t1 join has_pet as t2 on t1.stuid  =  t2.stuid join pets as t3 on t3.petid  =  t2.petid where t3.pettype  =  'dog'", "llm_calls": 0}
+{"id": "spider-dev-00922", "db_id": "dog_kennels", "sql": "SELECT avg(age) FROM Dogs WHERE dog_id IN ( SELECT dog_id FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00684", "db_id": "poker_player", "sql": "SELECT Name FROM people WHERE People_ID NOT IN (SELECT People_ID FROM poker_player)", "llm_calls": 0}
+{"id": "spider-dev-00652", "db_id": "poker_player", "sql": "SELECT Final_Table_Made ,  Best_Finish FROM poker_player", "llm_calls": 0}
+{"id": "spider-dev-00142", "db_id": "car_1", "sql": "SELECT Model FROM CAR_NAMES GROUP BY Model ORDER BY count(*) DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-01031", "db_id": "real_estate_properties", "sql": "SELECT count(*) FROM Other_Available_Features", "llm_calls": 0}
+{"id": "spider-dev-00365", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.paragraph_id ,   T1.paragraph_text FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id WHERE T2.Document_Name  =  'Welcome to NY'", "llm_calls": 0}
+{"id": "spider-dev-00958", "db_id": "dog_kennels", "sql": "SELECT T1.first_name ,  T2.name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T1.state  =  'Virginia'", "llm_calls": 0}
+{"id": "spider-dev-00804", "db_id": "world_1", "sql": "SELECT Name FROM country ORDER BY Population DESC LIMIT 3", "llm_calls": 0}
+{"id": "spider-dev-00333", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Templates GROUP BY template_type_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00556", "db_id": "student_transcripts_tracking", "sql": "SELECT first_name ,  middle_name ,  last_name FROM Students ORDER BY date_first_registered ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00845", "db_id": "orchestra", "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID GROUP BY T2.Conductor_ID ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00301", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id ,  document_name ,  document_description FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00779", "db_id": "world_1", "sql": "SELECT CountryCode FROM countrylanguage EXCEPT SELECT CountryCode FROM countrylanguage WHERE LANGUAGE  =  \"English\"", "llm_calls": 0}
+{"id": "spider-dev-00524", "db_id": "student_transcripts_tracking", "sql": "SELECT section_name ,  section_description FROM Sections", "llm_calls": 0}
+{"id": "spider-dev-00994", "db_id": "dog_kennels", "sql": "SELECT max(charge_amount) FROM Charges", "llm_calls": 0}
+{"id": "spider-dev-00460", "db_id": "wta_1", "sql": "SELECT T1.country_code ,  T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id  =  T2.player_id ORDER BY T2.tours DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00921", "db_id": "dog_kennels", "sql": "SELECT avg(age) FROM Dogs WHERE dog_id IN ( SELECT dog_id FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00893", "db_id": "network_1", "sql": "SELECT count(*) FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id WHERE T2.name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00205", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS WHERE SourceAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00173", "db_id": "car_1", "sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.Model  =  T2.Model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.Id JOIN CAR_MAKERS AS T4 ON T1.Maker  =  T4.Id WHERE T3.weight  <  3500 AND T4.FullName != 'Ford Motor Company';", "llm_calls": 0}
+{"id": "spider-dev-00110", "db_id": "car_1", "sql": "select count(*) ,  t2.fullname from model_list as t1 join car_makers as t2 on t1.maker  =  t2.id group by t2.id;", "llm_calls": 0}
+{"id": "spider-dev-00683", "db_id": "poker_player", "sql": "SELECT Name FROM people WHERE Nationality != \"Russia\"", "llm_calls": 0}
+{"id": "spider-dev-00651", "db_id": "poker_player", "sql": "SELECT Earnings FROM poker_player ORDER BY Earnings DESC", "llm_calls": 0}
+{"id": "spider-dev-01030", "db_id": "singer", "sql": "SELECT Citizenship FROM singer WHERE Birth_Year  <  1945 INTERSECT SELECT Citizenship FROM singer WHERE Birth_Year  >  1955", "llm_calls": 0}
+{"id": "spider-dev-00141", "db_id": "car_1", "sql": "SELECT max(Accelerate) ,  Cylinders FROM CARS_DATA GROUP BY Cylinders;", "llm_calls": 0}
+{"id": "spider-dev-00102", "db_id": "car_1", "sql": "SELECT T2.Make ,  T1.Year FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T1.Year  =  (SELECT min(YEAR) FROM CARS_DATA);", "llm_calls": 0}
+{"id": "spider-dev-00957", "db_id": "dog_kennels", "sql": "SELECT T1.first_name ,  T2.name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id WHERE T1.state  =  'Virginia'", "llm_calls": 0}
+{"id": "spider-dev-00364", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T1.paragraph_id ,   T1.paragraph_text FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_id  =  T2.document_id WHERE T2.Document_Name  =  'Welcome to NY'", "llm_calls": 0}
+{"id": "spider-dev-00094", "db_id": "car_1", "sql": "SELECT T1.FullName ,  T1.Id ,  count(*) FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker GROUP BY T1.Id;", "llm_calls": 0}
+{"id": "spider-dev-00332", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Templates GROUP BY template_type_code ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00877", "db_id": "network_1", "sql": "SELECT grade ,  count(*) FROM Highschooler GROUP BY grade", "llm_calls": 0}
+{"id": "spider-dev-00555", "db_id": "student_transcripts_tracking", "sql": "select cell_mobile_number from students where first_name  =  'timmothy' and last_name  =  'ward'", "llm_calls": 0}
+{"id": "spider-dev-00300", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT document_id ,  document_name ,  document_description FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00993", "db_id": "dog_kennels", "sql": "SELECT max(charge_amount) FROM Charges", "llm_calls": 0}
+{"id": "spider-dev-00778", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\"  AND population  >  (SELECT min(population) FROM country WHERE Continent  =  \"Africa\")", "llm_calls": 0}
+{"id": "spider-dev-00523", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) FROM Departments AS T1 JOIN Degree_Programs AS T2 ON T1.department_id  =  T2.department_id WHERE T1.department_name  =  'engineer'", "llm_calls": 0}
+{"id": "spider-dev-00920", "db_id": "dog_kennels", "sql": "SELECT state FROM Owners INTERSECT SELECT state FROM Professionals", "llm_calls": 0}
+{"id": "spider-dev-00459", "db_id": "wta_1", "sql": "SELECT first_name ,  last_name FROM players WHERE hand  =  'L' ORDER BY birth_date", "llm_calls": 0}
+{"id": "spider-dev-00204", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS WHERE SourceAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00172", "db_id": "car_1", "sql": "SELECT DISTINCT T1.model FROM MODEL_LIST AS T1 JOIN CAR_NAMES AS T2 ON T1.Model  =  T2.Model JOIN CARS_DATA AS T3 ON T2.MakeId  =  T3.Id JOIN CAR_MAKERS AS T4 ON T1.Maker  =  T4.Id WHERE T3.weight  <  3500 AND T4.FullName != 'Ford Motor Company';", "llm_calls": 0}
+{"id": "spider-dev-01029", "db_id": "singer", "sql": "SELECT Citizenship FROM singer WHERE Birth_Year  <  1945 INTERSECT SELECT Citizenship FROM singer WHERE Birth_Year  >  1955", "llm_calls": 0}
+{"id": "spider-dev-00682", "db_id": "poker_player", "sql": "SELECT Name FROM people WHERE Nationality != \"Russia\"", "llm_calls": 0}
+{"id": "spider-dev-00956", "db_id": "dog_kennels", "sql": "SELECT T1.name ,  T2.date_of_treatment FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id WHERE T1.breed_code  =  ( SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY count(*) ASC LIMIT 1 )", "llm_calls": 0}
+{"id": "spider-dev-00650", "db_id": "poker_player", "sql": "SELECT Earnings FROM poker_player ORDER BY Earnings DESC", "llm_calls": 0}
+{"id": "spider-dev-00868", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler", "llm_calls": 0}
+{"id": "spider-dev-00140", "db_id": "car_1", "sql": "SELECT max(Accelerate) ,  Cylinders FROM CARS_DATA GROUP BY Cylinders;", "llm_calls": 0}
+{"id": "spider-dev-00363", "db_id": "cre_Doc_Template_Mgt", "sql": "select other_details from paragraphs where paragraph_text like 'korea'", "llm_calls": 0}
+{"id": "spider-dev-00331", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code ,  count(*) FROM Templates GROUP BY template_type_code", "llm_calls": 0}
+{"id": "spider-dev-00992", "db_id": "dog_kennels", "sql": "SELECT charge_type ,  charge_amount FROM Charges", "llm_calls": 0}
+{"id": "spider-dev-00554", "db_id": "student_transcripts_tracking", "sql": "SELECT cell_mobile_number FROM Students WHERE first_name  =  'Timmothy' AND last_name  =  'Ward'", "llm_calls": 0}
+{"id": "spider-dev-00299", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00919", "db_id": "dog_kennels", "sql": "SELECT state FROM Owners INTERSECT SELECT state FROM Professionals", "llm_calls": 0}
+{"id": "spider-dev-00777", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\"  AND population  >  (SELECT max(population) FROM country WHERE Continent  =  \"Africa\")", "llm_calls": 0}
+{"id": "spider-dev-00522", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) FROM Departments AS T1 JOIN Degree_Programs AS T2 ON T1.department_id  =  T2.department_id WHERE T1.department_name  =  'engineer'", "llm_calls": 0}
+{"id": "spider-dev-00818", "db_id": "world_1", "sql": "SELECT LANGUAGE ,  CountryCode ,  max(Percentage) FROM countrylanguage GROUP BY CountryCode", "llm_calls": 0}
+{"id": "spider-dev-00458", "db_id": "wta_1", "sql": "SELECT first_name ,  last_name FROM players WHERE hand  =  'L' ORDER BY birth_date", "llm_calls": 0}
+{"id": "spider-dev-01028", "db_id": "singer", "sql": "SELECT Name FROM singer WHERE Singer_ID NOT IN (SELECT Singer_ID FROM song)", "llm_calls": 0}
+{"id": "spider-dev-00203", "db_id": "flight_2", "sql": "SELECT AirportName FROM AIRPORTS WHERE City = \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00955", "db_id": "dog_kennels", "sql": "SELECT T1.name ,  T2.date_of_treatment FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id  =  T2.dog_id WHERE T1.breed_code  =  ( SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY count(*) ASC LIMIT 1 )", "llm_calls": 0}
+{"id": "spider-dev-00171", "db_id": "car_1", "sql": "select max(mpg) from cars_data where cylinders  =  8 or year  <  1980", "llm_calls": 0}
+{"id": "spider-dev-00681", "db_id": "poker_player", "sql": "SELECT Name ,  Birth_Date FROM people ORDER BY Name ASC", "llm_calls": 0}
+{"id": "spider-dev-00649", "db_id": "poker_player", "sql": "SELECT count(*) FROM poker_player", "llm_calls": 0}
+{"id": "spider-dev-00139", "db_id": "car_1", "sql": "SELECT avg(T2.edispl) FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T1.Model  =  'volvo';", "llm_calls": 0}
+{"id": "spider-dev-00362", "db_id": "cre_Doc_Template_Mgt", "sql": "select other_details from paragraphs where paragraph_text like 'korea'", "llm_calls": 0}
+{"id": "spider-dev-00991", "db_id": "dog_kennels", "sql": "SELECT charge_type ,  charge_amount FROM Charges", "llm_calls": 0}
+{"id": "spider-dev-00330", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code ,  count(*) FROM Templates GROUP BY template_type_code", "llm_calls": 0}
+{"id": "spider-dev-00553", "db_id": "student_transcripts_tracking", "sql": "SELECT T2.transcript_date ,  T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id  =  T2.transcript_id GROUP BY T1.transcript_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00918", "db_id": "network_1", "sql": "SELECT min(grade) FROM Highschooler WHERE id NOT IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)", "llm_calls": 0}
+{"id": "spider-dev-00298", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Documents", "llm_calls": 0}
+{"id": "spider-dev-00850", "db_id": "orchestra", "sql": "SELECT Record_Company ,  COUNT(*) FROM orchestra GROUP BY Record_Company", "llm_calls": 0}
+{"id": "spider-dev-00776", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE Continent  =  \"Africa\"  AND population  <  (SELECT min(population) FROM country WHERE Continent  =  \"Asia\")", "llm_calls": 0}
+{"id": "spider-dev-00521", "db_id": "student_transcripts_tracking", "sql": "SELECT count(DISTINCT degree_summary_name) FROM Degree_Programs", "llm_calls": 0}
+{"id": "spider-dev-01027", "db_id": "singer", "sql": "SELECT Name FROM singer WHERE Singer_ID NOT IN (SELECT Singer_ID FROM song)", "llm_calls": 0}
+{"id": "spider-dev-00954", "db_id": "dog_kennels", "sql": "SELECT T1.first_name ,  T2.name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id", "llm_calls": 0}
+{"id": "spider-dev-00457", "db_id": "wta_1", "sql": "SELECT first_name ,  last_name FROM players ORDER BY birth_date", "llm_calls": 0}
+{"id": "spider-dev-00202", "db_id": "flight_2", "sql": "SELECT AirportName FROM AIRPORTS WHERE City = \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00170", "db_id": "car_1", "sql": "select max(mpg) from cars_data where cylinders  =  8 or year  <  1980", "llm_calls": 0}
+{"id": "spider-dev-00059", "db_id": "pets_1", "sql": "SELECT DISTINCT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' OR T3.pettype  =  'dog'", "llm_calls": 0}
+{"id": "spider-dev-00680", "db_id": "poker_player", "sql": "SELECT Name ,  Birth_Date FROM people ORDER BY Name ASC", "llm_calls": 0}
+{"id": "spider-dev-00648", "db_id": "poker_player", "sql": "SELECT count(*) FROM poker_player", "llm_calls": 0}
+{"id": "spider-dev-00138", "db_id": "car_1", "sql": "SELECT avg(T2.edispl) FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T1.Model  =  'volvo';", "llm_calls": 0}
+{"id": "spider-dev-00990", "db_id": "dog_kennels", "sql": "SELECT max(age) FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00800", "db_id": "world_1", "sql": "SELECT sum(Population) ,  avg(LifeExpectancy) ,  Continent FROM country GROUP BY Continent HAVING avg(LifeExpectancy)  <  72", "llm_calls": 0}
+{"id": "spider-dev-00361", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_ID  =  T2.document_ID WHERE T2.document_name  =  'Summer Show'", "llm_calls": 0}
+{"id": "spider-dev-00329", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT version_number ,  template_type_code FROM Templates WHERE version_number  >  5", "llm_calls": 0}
+{"id": "spider-dev-00917", "db_id": "network_1", "sql": "SELECT min(grade) FROM Highschooler WHERE id NOT IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)", "llm_calls": 0}
+{"id": "spider-dev-00552", "db_id": "student_transcripts_tracking", "sql": "SELECT T2.transcript_date ,  T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id  =  T2.transcript_id GROUP BY T1.transcript_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00297", "db_id": "employee_hire_evaluation", "sql": "SELECT count(DISTINCT LOCATION) FROM shop", "llm_calls": 0}
+{"id": "spider-dev-01026", "db_id": "singer", "sql": "SELECT T1.Name ,  sum(T2.Sales) FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID GROUP BY T1.Name", "llm_calls": 0}
+{"id": "spider-dev-00775", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE Continent  =  \"Africa\"  AND population  <  (SELECT max(population) FROM country WHERE Continent  =  \"Asia\")", "llm_calls": 0}
+{"id": "spider-dev-00520", "db_id": "student_transcripts_tracking", "sql": "SELECT count(DISTINCT degree_summary_name) FROM Degree_Programs", "llm_calls": 0}
+{"id": "spider-dev-00953", "db_id": "dog_kennels", "sql": "SELECT T1.first_name ,  T2.name FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id", "llm_calls": 0}
+{"id": "spider-dev-00456", "db_id": "wta_1", "sql": "SELECT first_name ,  last_name FROM players ORDER BY birth_date", "llm_calls": 0}
+{"id": "spider-dev-00169", "db_id": "car_1", "sql": "select t2.makeid ,  t2.make from cars_data as t1 join car_names as t2 on t1.id  =  t2.makeid where t1.horsepower  >  (select min(horsepower) from cars_data) and t1.cylinders  <  4;", "llm_calls": 0}
+{"id": "spider-dev-00201", "db_id": "flight_2", "sql": "SELECT AirportName FROM AIRPORTS WHERE AirportCode  =  \"AKO\"", "llm_calls": 0}
+{"id": "spider-dev-00109", "db_id": "car_1", "sql": "SELECT T2.CountryName FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId GROUP BY T1.Country ORDER BY Count(*) DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00989", "db_id": "dog_kennels", "sql": "SELECT max(age) FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00832", "db_id": "orchestra", "sql": "SELECT avg(Attendance) FROM SHOW", "llm_calls": 0}
+{"id": "spider-dev-00679", "db_id": "poker_player", "sql": "SELECT Nationality FROM people GROUP BY Nationality HAVING COUNT(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00647", "db_id": "tvshow", "sql": "SELECT package_option FROM TV_Channel WHERE id NOT IN (SELECT channel FROM cartoon WHERE directed_by  =  'Ben Jones')", "llm_calls": 0}
+{"id": "spider-dev-00873", "db_id": "network_1", "sql": "SELECT ID FROM Highschooler WHERE name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00137", "db_id": "car_1", "sql": "select avg(horsepower) from cars_data where year  <  1980;", "llm_calls": 0}
+{"id": "spider-dev-00101", "db_id": "car_1", "sql": "SELECT DISTINCT T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker JOIN CAR_NAMES AS T3 ON T2.model  =  T3.model JOIN CARS_DATA AS T4 ON T3.MakeId  =  T4.id WHERE T4.year  =  '1970';", "llm_calls": 0}
+{"id": "spider-dev-00916", "db_id": "network_1", "sql": "SELECT avg(grade) FROM Highschooler WHERE id IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)", "llm_calls": 0}
+{"id": "spider-dev-00360", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Paragraphs AS T1 JOIN Documents AS T2 ON T1.document_ID  =  T2.document_ID WHERE T2.document_name  =  'Summer Show'", "llm_calls": 0}
+{"id": "spider-dev-00093", "db_id": "car_1", "sql": "SELECT count(*) FROM COUNTRIES;", "llm_calls": 0}
+{"id": "spider-dev-00004", "db_id": "concert_singer", "sql": "SELECT name ,  country ,  age FROM singer ORDER BY age DESC", "llm_calls": 0}
+{"id": "spider-dev-00328", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT version_number ,  template_type_code FROM Templates WHERE version_number  >  5", "llm_calls": 0}
+{"id": "spider-dev-00551", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id  =  T2.address_id WHERE T2.state_province_county  =  'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id  =  T4.student_id", "llm_calls": 0}
+{"id": "spider-dev-01025", "db_id": "singer", "sql": "SELECT T1.Name ,  sum(T2.Sales) FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID GROUP BY T1.Name", "llm_calls": 0}
+{"id": "spider-dev-00296", "db_id": "employee_hire_evaluation", "sql": "SELECT count(DISTINCT LOCATION) FROM shop", "llm_calls": 0}
+{"id": "spider-dev-00952", "db_id": "dog_kennels", "sql": "SELECT T1.first_name ,  T1.last_name ,  T2.size_code FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id", "llm_calls": 0}
+{"id": "spider-dev-00774", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE SurfaceArea  >  (SELECT min(SurfaceArea) FROM country WHERE Continent  =  \"Europe\")", "llm_calls": 0}
+{"id": "spider-dev-00519", "db_id": "student_transcripts_tracking", "sql": "SELECT count(DISTINCT department_id) FROM Degree_Programs", "llm_calls": 0}
+{"id": "spider-dev-00455", "db_id": "wta_1", "sql": "SELECT first_name ,  country_code FROM players ORDER BY birth_date LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00823", "db_id": "orchestra", "sql": "SELECT count(*) FROM conductor", "llm_calls": 0}
+{"id": "spider-dev-00200", "db_id": "flight_2", "sql": "SELECT AirportName FROM AIRPORTS WHERE AirportCode  =  \"AKO\"", "llm_calls": 0}
+{"id": "spider-dev-00988", "db_id": "dog_kennels", "sql": "SELECT avg(age) FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00168", "db_id": "car_1", "sql": "SELECT T2.MakeId ,  T2.Make FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T1.Horsepower  >  (SELECT min(Horsepower) FROM CARS_DATA) AND T1.Cylinders  <=  3;", "llm_calls": 0}
+{"id": "spider-dev-00678", "db_id": "poker_player", "sql": "SELECT Nationality FROM people GROUP BY Nationality HAVING COUNT(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00646", "db_id": "tvshow", "sql": "SELECT package_option FROM TV_Channel WHERE id NOT IN (SELECT channel FROM cartoon WHERE directed_by  =  'Ben Jones')", "llm_calls": 0}
+{"id": "spider-dev-00915", "db_id": "network_1", "sql": "SELECT avg(grade) FROM Highschooler WHERE id IN (SELECT T1.student_id FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id)", "llm_calls": 0}
+{"id": "spider-dev-00136", "db_id": "car_1", "sql": "SELECT avg(horsepower) FROM CARS_DATA WHERE YEAR  <  1980;", "llm_calls": 0}
+{"id": "spider-dev-00359", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Paragraphs", "llm_calls": 0}
+{"id": "spider-dev-00327", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Templates WHERE template_type_code  =  \"CV\"", "llm_calls": 0}
+{"id": "spider-dev-01024", "db_id": "singer", "sql": "SELECT T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID GROUP BY T1.Name HAVING COUNT(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00951", "db_id": "dog_kennels", "sql": "SELECT T1.first_name ,  T1.last_name ,  T2.size_code FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id", "llm_calls": 0}
+{"id": "spider-dev-00550", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.last_name FROM Students AS T1 JOIN Addresses AS T2 ON T1.current_address_id  =  T2.address_id WHERE T2.state_province_county  =  'NorthCarolina' EXCEPT SELECT DISTINCT T3.last_name FROM Students AS T3 JOIN Student_Enrolment AS T4 ON T3.student_id  =  T4.student_id", "llm_calls": 0}
+{"id": "spider-dev-00295", "db_id": "employee_hire_evaluation", "sql": "SELECT district FROM shop WHERE Number_products  <  3000 INTERSECT SELECT district FROM shop WHERE Number_products  >  10000", "llm_calls": 0}
+{"id": "spider-dev-00773", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE SurfaceArea  >  (SELECT min(SurfaceArea) FROM country WHERE Continent  =  \"Europe\")", "llm_calls": 0}
+{"id": "spider-dev-00518", "db_id": "student_transcripts_tracking", "sql": "SELECT count(DISTINCT department_id) FROM Degree_Programs", "llm_calls": 0}
+{"id": "spider-dev-00855", "db_id": "orchestra", "sql": "SELECT Orchestra FROM orchestra WHERE Orchestra_ID NOT IN (SELECT Orchestra_ID FROM performance)", "llm_calls": 0}
+{"id": "spider-dev-00987", "db_id": "dog_kennels", "sql": "SELECT avg(age) FROM Dogs", "llm_calls": 0}
+{"id": "spider-dev-00454", "db_id": "wta_1", "sql": "SELECT first_name ,  country_code FROM players ORDER BY birth_date LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00199", "db_id": "flight_2", "sql": "SELECT City ,  Country FROM AIRPORTS WHERE AirportName  =  \"Alton\"", "llm_calls": 0}
+{"id": "spider-dev-00167", "db_id": "car_1", "sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Cylinders  =  4 ORDER BY T2.horsepower DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00914", "db_id": "network_1", "sql": "SELECT count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id WHERE T2.name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00677", "db_id": "poker_player", "sql": "SELECT Nationality FROM people GROUP BY Nationality ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00645", "db_id": "tvshow", "sql": "SELECT id FROM TV_Channel EXCEPT SELECT channel FROM cartoon WHERE directed_by  =  'Ben Jones'", "llm_calls": 0}
+{"id": "spider-dev-00135", "db_id": "car_1", "sql": "select t1.model from car_names as t1 join cars_data as t2 on t1.makeid  =  t2.id order by t2.mpg desc limit 1;", "llm_calls": 0}
+{"id": "spider-dev-01023", "db_id": "singer", "sql": "SELECT T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID GROUP BY T1.Name HAVING COUNT(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00358", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Paragraphs", "llm_calls": 0}
+{"id": "spider-dev-00003", "db_id": "concert_singer", "sql": "SELECT name ,  country ,  age FROM singer ORDER BY age DESC", "llm_calls": 0}
+{"id": "spider-dev-00950", "db_id": "dog_kennels", "sql": "SELECT T1.cost_of_treatment ,  T2.treatment_type_description FROM Treatments AS T1 JOIN treatment_types AS T2 ON T1.treatment_type_code  =  T2.treatment_type_code", "llm_calls": 0}
+{"id": "spider-dev-00805", "db_id": "world_1", "sql": "SELECT Name FROM country ORDER BY Population ASC LIMIT 3", "llm_calls": 0}
+{"id": "spider-dev-00326", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Templates WHERE template_type_code  =  \"CV\"", "llm_calls": 0}
+{"id": "spider-dev-00549", "db_id": "student_transcripts_tracking", "sql": "SELECT  T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00846", "db_id": "orchestra", "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID GROUP BY T2.Conductor_ID ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00294", "db_id": "employee_hire_evaluation", "sql": "SELECT district FROM shop WHERE Number_products  <  3000 INTERSECT SELECT district FROM shop WHERE Number_products  >  10000", "llm_calls": 0}
+{"id": "spider-dev-00772", "db_id": "world_1", "sql": "SELECT count(DISTINCT T2.Language) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE  IndepYear  <  1930 AND T2.IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00517", "db_id": "student_transcripts_tracking", "sql": "select t2.department_name ,  t1.department_id from degree_programs as t1 join departments as t2 on t1.department_id  =  t2.department_id group by t1.department_id order by count(*) desc limit 1", "llm_calls": 0}
+{"id": "spider-dev-00986", "db_id": "dog_kennels", "sql": "SELECT name ,  age ,  weight FROM Dogs WHERE abandoned_yn  =  1", "llm_calls": 0}
+{"id": "spider-dev-00453", "db_id": "wta_1", "sql": "SELECT T1.country_code ,  T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE T2.tourney_name  =  'WTA Championships' INTERSECT SELECT T1.country_code ,  T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE T2.tourney_name  =  'Australian Open'", "llm_calls": 0}
+{"id": "spider-dev-00913", "db_id": "network_1", "sql": "SELECT count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id WHERE T2.name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00894", "db_id": "network_1", "sql": "SELECT count(*) FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id WHERE T2.name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00198", "db_id": "flight_2", "sql": "SELECT City ,  Country FROM AIRPORTS WHERE AirportName  =  \"Alton\"", "llm_calls": 0}
+{"id": "spider-dev-00166", "db_id": "car_1", "sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Cylinders  =  4 ORDER BY T2.horsepower DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00058", "db_id": "pets_1", "sql": "SELECT DISTINCT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' OR T3.pettype  =  'dog'", "llm_calls": 0}
+{"id": "spider-dev-00676", "db_id": "poker_player", "sql": "SELECT Nationality FROM people GROUP BY Nationality ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00644", "db_id": "tvshow", "sql": "SELECT id FROM TV_Channel EXCEPT SELECT channel FROM cartoon WHERE directed_by  =  'Ben Jones'", "llm_calls": 0}
+{"id": "spider-dev-01022", "db_id": "singer", "sql": "SELECT DISTINCT T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID WHERE T2.Sales  >  300000", "llm_calls": 0}
+{"id": "spider-dev-00134", "db_id": "car_1", "sql": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id ORDER BY T2.mpg DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00949", "db_id": "dog_kennels", "sql": "SELECT T1.cost_of_treatment ,  T2.treatment_type_description FROM Treatments AS T1 JOIN treatment_types AS T2 ON T1.treatment_type_code  =  T2.treatment_type_code", "llm_calls": 0}
+{"id": "spider-dev-00357", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T2.template_id FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code WHERE T1.template_type_description  =  \"Presentation\"", "llm_calls": 0}
+{"id": "spider-dev-00325", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id FROM Templates WHERE template_type_code  =  \"PP\" OR template_type_code  =  \"PPT\"", "llm_calls": 0}
+{"id": "spider-dev-00878", "db_id": "network_1", "sql": "SELECT grade ,  count(*) FROM Highschooler GROUP BY grade", "llm_calls": 0}
+{"id": "spider-dev-00548", "db_id": "student_transcripts_tracking", "sql": "SELECT  T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id GROUP BY T1.course_name ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00293", "db_id": "employee_hire_evaluation", "sql": "SELECT * FROM hiring", "llm_calls": 0}
+{"id": "spider-dev-00985", "db_id": "dog_kennels", "sql": "SELECT name ,  age ,  weight FROM Dogs WHERE abandoned_yn  =  1", "llm_calls": 0}
+{"id": "spider-dev-00771", "db_id": "world_1", "sql": "SELECT count(DISTINCT T2.Language) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE  IndepYear  <  1930 AND T2.IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00516", "db_id": "student_transcripts_tracking", "sql": "SELECT T2.department_name ,  T1.department_id FROM Degree_Programs AS T1 JOIN Departments AS T2 ON T1.department_id  =  T2.department_id GROUP BY T1.department_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00912", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id WHERE T2.grade  >  5 GROUP BY T1.student_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00452", "db_id": "wta_1", "sql": "SELECT T1.country_code ,  T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE T2.tourney_name  =  'WTA Championships' INTERSECT SELECT T1.country_code ,  T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE T2.tourney_name  =  'Australian Open'", "llm_calls": 0}
+{"id": "spider-dev-00165", "db_id": "car_1", "sql": "SELECT COUNT(*) FROM CARS_DATA WHERE Cylinders  >  6;", "llm_calls": 0}
+{"id": "spider-dev-00197", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES WHERE Country  =  \"USA\"", "llm_calls": 0}
+{"id": "spider-dev-00108", "db_id": "car_1", "sql": "SELECT T2.CountryName FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId GROUP BY T1.Country ORDER BY Count(*) DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00948", "db_id": "dog_kennels", "sql": "SELECT T1.date_of_treatment ,  T2.first_name FROM Treatments AS T1 JOIN Professionals AS T2 ON T1.professional_id  =  T2.professional_id", "llm_calls": 0}
+{"id": "spider-dev-01021", "db_id": "singer", "sql": "SELECT DISTINCT T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID WHERE T2.Sales  >  300000", "llm_calls": 0}
+{"id": "spider-dev-00675", "db_id": "poker_player", "sql": "SELECT Nationality ,  COUNT(*) FROM people GROUP BY Nationality", "llm_calls": 0}
+{"id": "spider-dev-00643", "db_id": "tvshow", "sql": "SELECT id FROM tv_channel GROUP BY country HAVING count(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00869", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler WHERE name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00133", "db_id": "car_1", "sql": "SELECT T2.horsepower ,  T1.Make FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.cylinders  =  3 ORDER BY T2.horsepower DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00100", "db_id": "car_1", "sql": "SELECT DISTINCT T1.Maker FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id  =  T2.Maker JOIN CAR_NAMES AS T3 ON T2.model  =  T3.model JOIN CARS_DATA AS T4 ON T3.MakeId  =  T4.id WHERE T4.year  =  '1970';", "llm_calls": 0}
+{"id": "spider-dev-00356", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT T2.template_id FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code WHERE T1.template_type_description  =  \"Presentation\"", "llm_calls": 0}
+{"id": "spider-dev-00092", "db_id": "car_1", "sql": "SELECT count(*) FROM COUNTRIES;", "llm_calls": 0}
+{"id": "spider-dev-00324", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id FROM Templates WHERE template_type_code  =  \"PP\" OR template_type_code  =  \"PPT\"", "llm_calls": 0}
+{"id": "spider-dev-00020", "db_id": "concert_singer", "sql": "SELECT name ,  capacity FROM stadium ORDER BY average DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00984", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Professionals WHERE professional_id NOT IN ( SELECT professional_id FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00547", "db_id": "student_transcripts_tracking", "sql": "SELECT DISTINCT T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id", "llm_calls": 0}
+{"id": "spider-dev-00292", "db_id": "employee_hire_evaluation", "sql": "SELECT * FROM hiring", "llm_calls": 0}
+{"id": "spider-dev-00911", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id WHERE T2.grade  >  5 GROUP BY T1.student_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00770", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.HeadOfState  =  \"Beatrix\" AND T2.IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00515", "db_id": "student_transcripts_tracking", "sql": "SELECT zip_postcode FROM Addresses WHERE city  =  'Port Chelsea'", "llm_calls": 0}
+{"id": "spider-dev-00819", "db_id": "world_1", "sql": "SELECT count(*) ,   max(Percentage) FROM countrylanguage WHERE LANGUAGE  =  \"Spanish\" GROUP BY CountryCode", "llm_calls": 0}
+{"id": "spider-dev-00014", "db_id": "concert_singer", "sql": "SELECT song_name FROM singer WHERE age  >  (SELECT avg(age) FROM singer)", "llm_calls": 0}
+{"id": "spider-dev-00451", "db_id": "wta_1", "sql": "SELECT count(*) FROM matches WHERE YEAR  =  2013 OR YEAR  =  2016", "llm_calls": 0}
+{"id": "spider-dev-01020", "db_id": "singer", "sql": "SELECT T2.Title ,  T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID", "llm_calls": 0}
+{"id": "spider-dev-00196", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRLINES WHERE Country  =  \"USA\"", "llm_calls": 0}
+{"id": "spider-dev-00947", "db_id": "dog_kennels", "sql": "SELECT T1.date_of_treatment ,  T2.first_name FROM Treatments AS T1 JOIN Professionals AS T2 ON T1.professional_id  =  T2.professional_id", "llm_calls": 0}
+{"id": "spider-dev-00164", "db_id": "car_1", "sql": "SELECT COUNT(*) FROM CARS_DATA WHERE Cylinders  >  6;", "llm_calls": 0}
+{"id": "spider-dev-00674", "db_id": "poker_player", "sql": "SELECT Nationality ,  COUNT(*) FROM people GROUP BY Nationality", "llm_calls": 0}
+{"id": "spider-dev-00642", "db_id": "tvshow", "sql": "SELECT id FROM tv_channel GROUP BY country HAVING count(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00883", "db_id": "network_1", "sql": "SELECT student_id ,  count(*) FROM Friend GROUP BY student_id", "llm_calls": 0}
+{"id": "spider-dev-00132", "db_id": "car_1", "sql": "SELECT T2.horsepower ,  T1.Make FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.cylinders  =  3 ORDER BY T2.horsepower DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00884", "db_id": "network_1", "sql": "SELECT student_id ,  count(*) FROM Friend GROUP BY student_id", "llm_calls": 0}
+{"id": "spider-dev-00355", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT DISTINCT T1.template_type_description FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code JOIN Documents AS T3 ON T2.Template_ID  =  T3.template_ID", "llm_calls": 0}
+{"id": "spider-dev-00983", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Professionals WHERE professional_id NOT IN ( SELECT professional_id FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00323", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT DISTINCT template_type_code FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00546", "db_id": "student_transcripts_tracking", "sql": "SELECT DISTINCT T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id  =  T2.course_id", "llm_calls": 0}
+{"id": "spider-dev-00910", "db_id": "network_1", "sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00291", "db_id": "employee_hire_evaluation", "sql": "SELECT sum(bonus) FROM evaluation", "llm_calls": 0}
+{"id": "spider-dev-00851", "db_id": "orchestra", "sql": "SELECT Major_Record_Format FROM orchestra GROUP BY Major_Record_Format ORDER BY COUNT(*) ASC", "llm_calls": 0}
+{"id": "spider-dev-00769", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.HeadOfState  =  \"Beatrix\" AND T2.IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00514", "db_id": "student_transcripts_tracking", "sql": "SELECT zip_postcode FROM Addresses WHERE city  =  'Port Chelsea'", "llm_calls": 0}
+{"id": "spider-dev-01019", "db_id": "singer", "sql": "SELECT T2.Title ,  T1.Name FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID  =  T2.Singer_ID", "llm_calls": 0}
+{"id": "spider-dev-00946", "db_id": "dog_kennels", "sql": "SELECT DISTINCT T1.first_name ,  T1.last_name FROM Professionals AS T1 JOIN Treatments AS T2 WHERE cost_of_treatment  <  ( SELECT avg(cost_of_treatment) FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00450", "db_id": "wta_1", "sql": "SELECT count(*) FROM matches WHERE YEAR  =  2013 OR YEAR  =  2016", "llm_calls": 0}
+{"id": "spider-dev-00195", "db_id": "flight_2", "sql": "SELECT Airline FROM AIRLINES WHERE Abbreviation  =  \"UAL\"", "llm_calls": 0}
+{"id": "spider-dev-00163", "db_id": "car_1", "sql": "select count(*) from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country group by t1.countryid having count(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00673", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings DESC", "llm_calls": 0}
+{"id": "spider-dev-00641", "db_id": "tvshow", "sql": "SELECT Pixel_aspect_ratio_PAR ,  country FROM tv_channel WHERE LANGUAGE != 'English'", "llm_calls": 0}
+{"id": "spider-dev-00131", "db_id": "car_1", "sql": "SELECT T1.CountryName FROM COUNTRIES AS T1 JOIN CONTINENTS AS T2 ON T1.Continent  =  T2.ContId JOIN CAR_MAKERS AS T3 ON T1.CountryId  =  T3.Country WHERE T2.Continent  =  'europe' GROUP BY T1.CountryName HAVING count(*)  >=  3;", "llm_calls": 0}
+{"id": "spider-dev-00982", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Owners WHERE owner_id NOT IN ( SELECT owner_id FROM Dogs )", "llm_calls": 0}
+{"id": "spider-dev-00801", "db_id": "world_1", "sql": "SELECT Name ,  SurfaceArea FROM country ORDER BY SurfaceArea DESC LIMIT 5", "llm_calls": 0}
+{"id": "spider-dev-00354", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT DISTINCT T1.template_type_description FROM Ref_template_types AS T1 JOIN Templates AS T2 ON T1.template_type_code  = T2.template_type_code JOIN Documents AS T3 ON T2.Template_ID  =  T3.template_ID", "llm_calls": 0}
+{"id": "spider-dev-00322", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT DISTINCT template_type_code FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00057", "db_id": "pets_1", "sql": "SELECT count(DISTINCT pettype) FROM pets", "llm_calls": 0}
+{"id": "spider-dev-00909", "db_id": "network_1", "sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00545", "db_id": "student_transcripts_tracking", "sql": "SELECT semester_name FROM Semesters WHERE semester_id NOT IN( SELECT semester_id FROM Student_Enrolment )", "llm_calls": 0}
+{"id": "spider-dev-00290", "db_id": "employee_hire_evaluation", "sql": "SELECT sum(bonus) FROM evaluation", "llm_calls": 0}
+{"id": "spider-dev-01018", "db_id": "singer", "sql": "SELECT Citizenship ,  max(Net_Worth_Millions) FROM singer GROUP BY Citizenship", "llm_calls": 0}
+{"id": "spider-dev-00768", "db_id": "world_1", "sql": "SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\")", "llm_calls": 0}
+{"id": "spider-dev-00513", "db_id": "student_transcripts_tracking", "sql": "SELECT course_description FROM Courses WHERE course_name  =  'math'", "llm_calls": 0}
+{"id": "spider-dev-00945", "db_id": "dog_kennels", "sql": "SELECT DISTINCT T1.first_name ,  T1.last_name FROM Professionals AS T1 JOIN Treatments AS T2 WHERE cost_of_treatment  <  ( SELECT avg(cost_of_treatment) FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00449", "db_id": "wta_1", "sql": "SELECT winner_name FROM matches WHERE YEAR  =  2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR  =  2016", "llm_calls": 0}
+{"id": "spider-dev-00194", "db_id": "flight_2", "sql": "SELECT Airline FROM AIRLINES WHERE Abbreviation  =  \"UAL\"", "llm_calls": 0}
+{"id": "spider-dev-00162", "db_id": "car_1", "sql": "select count(*) from countries as t1 join car_makers as t2 on t1.countryid  =  t2.country group by t1.countryid having count(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00981", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Owners WHERE owner_id NOT IN ( SELECT owner_id FROM Dogs )", "llm_calls": 0}
+{"id": "spider-dev-00672", "db_id": "poker_player", "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T2.Earnings DESC", "llm_calls": 0}
+{"id": "spider-dev-00889", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id HAVING count(*)  >=  3", "llm_calls": 0}
+{"id": "spider-dev-00833", "db_id": "orchestra", "sql": "SELECT max(SHARE) ,  min(SHARE) FROM performance WHERE TYPE != \"Live final\"", "llm_calls": 0}
+{"id": "spider-dev-00640", "db_id": "tvshow", "sql": "SELECT Pixel_aspect_ratio_PAR ,  country FROM tv_channel WHERE LANGUAGE != 'English'", "llm_calls": 0}
+{"id": "spider-dev-00130", "db_id": "car_1", "sql": "SELECT T1.CountryName FROM COUNTRIES AS T1 JOIN CONTINENTS AS T2 ON T1.Continent  =  T2.ContId JOIN CAR_MAKERS AS T3 ON T1.CountryId  =  T3.Country WHERE T2.Continent  =  'europe' GROUP BY T1.CountryName HAVING count(*)  >=  3;", "llm_calls": 0}
+{"id": "spider-dev-00874", "db_id": "network_1", "sql": "SELECT ID FROM Highschooler WHERE name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00908", "db_id": "network_1", "sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00353", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Ref_template_types WHERE template_type_description  =  \"Book\"", "llm_calls": 0}
+{"id": "spider-dev-00321", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id ,  version_number ,  template_type_code FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00544", "db_id": "student_transcripts_tracking", "sql": "SELECT semester_name FROM Semesters WHERE semester_id NOT IN( SELECT semester_id FROM Student_Enrolment )", "llm_calls": 0}
+{"id": "spider-dev-01017", "db_id": "singer", "sql": "SELECT Citizenship ,  max(Net_Worth_Millions) FROM singer GROUP BY Citizenship", "llm_calls": 0}
+{"id": "spider-dev-00289", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) ,  t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id  =  t2.shop_id GROUP BY t2.name", "llm_calls": 0}
+{"id": "spider-dev-00944", "db_id": "dog_kennels", "sql": "SELECT T1.professional_id ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00767", "db_id": "world_1", "sql": "SELECT sum(Population) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\")", "llm_calls": 0}
+{"id": "spider-dev-00512", "db_id": "student_transcripts_tracking", "sql": "SELECT course_description FROM Courses WHERE course_name  =  'math'", "llm_calls": 0}
+{"id": "spider-dev-00002", "db_id": "concert_singer", "sql": "SELECT count(*) FROM singer", "llm_calls": 0}
+{"id": "spider-dev-00448", "db_id": "wta_1", "sql": "SELECT winner_name FROM matches WHERE YEAR  =  2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR  =  2016", "llm_calls": 0}
+{"id": "spider-dev-00824", "db_id": "orchestra", "sql": "SELECT count(*) FROM conductor", "llm_calls": 0}
+{"id": "spider-dev-00193", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS", "llm_calls": 0}
+{"id": "spider-dev-00980", "db_id": "dog_kennels", "sql": "select count(*) from dogs where dog_id not in ( select dog_id from treatments )", "llm_calls": 0}
+{"id": "spider-dev-00161", "db_id": "car_1", "sql": "SELECT COUNT(*) FROM CARS_DATA WHERE Accelerate  >  ( SELECT Accelerate FROM CARS_DATA ORDER BY Horsepower DESC LIMIT 1 );", "llm_calls": 0}
+{"id": "spider-dev-00107", "db_id": "car_1", "sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;", "llm_calls": 0}
+{"id": "spider-dev-00671", "db_id": "poker_player", "sql": "SELECT avg(T2.Earnings) FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID WHERE T1.Height  >  200", "llm_calls": 0}
+{"id": "spider-dev-00639", "db_id": "tvshow", "sql": "SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Michael Chang' INTERSECT SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Ben Jones'", "llm_calls": 0}
+{"id": "spider-dev-00907", "db_id": "network_1", "sql": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00099", "db_id": "car_1", "sql": "SELECT T1.model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Weight  <  (SELECT avg(Weight) FROM CARS_DATA)", "llm_calls": 0}
+{"id": "spider-dev-00352", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_code FROM Ref_template_types WHERE template_type_description  =  \"Book\"", "llm_calls": 0}
+{"id": "spider-dev-00091", "db_id": "car_1", "sql": "SELECT T1.ContId ,  T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.Continent GROUP BY T1.ContId;", "llm_calls": 0}
+{"id": "spider-dev-00320", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_id ,  version_number ,  template_type_code FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-01016", "db_id": "singer", "sql": "select citizenship from singer group by citizenship order by count(*) desc limit 1", "llm_calls": 0}
+{"id": "spider-dev-00943", "db_id": "dog_kennels", "sql": "SELECT T1.professional_id ,  T1.cell_number FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id  =  T2.professional_id GROUP BY T1.professional_id HAVING count(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00543", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.student_id ,  T1.first_name ,  T1.middle_name ,  T1.last_name ,  count(*) ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00847", "db_id": "orchestra", "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID WHERE Year_of_Founded  >  2008", "llm_calls": 0}
+{"id": "spider-dev-00288", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) ,  t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id  =  t2.shop_id GROUP BY t2.name", "llm_calls": 0}
+{"id": "spider-dev-00766", "db_id": "world_1", "sql": "SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\")", "llm_calls": 0}
+{"id": "spider-dev-00511", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) FROM Courses", "llm_calls": 0}
+{"id": "spider-dev-00856", "db_id": "orchestra", "sql": "SELECT Orchestra FROM orchestra WHERE Orchestra_ID NOT IN (SELECT Orchestra_ID FROM performance)", "llm_calls": 0}
+{"id": "spider-dev-00979", "db_id": "dog_kennels", "sql": "SELECT count(*) FROM Dogs WHERE dog_id NOT IN ( SELECT dog_id FROM Treatments )", "llm_calls": 0}
+{"id": "spider-dev-00447", "db_id": "wta_1", "sql": "SELECT tourney_name FROM matches GROUP BY tourney_name HAVING count(*)  >  10", "llm_calls": 0}
+{"id": "spider-dev-00192", "db_id": "flight_2", "sql": "SELECT count(*) FROM FLIGHTS", "llm_calls": 0}
+{"id": "spider-dev-00160", "db_id": "car_1", "sql": "SELECT COUNT(*) FROM CARS_DATA WHERE Accelerate  >  ( SELECT Accelerate FROM CARS_DATA ORDER BY Horsepower DESC LIMIT 1 );", "llm_calls": 0}
+{"id": "spider-dev-00056", "db_id": "pets_1", "sql": "SELECT count(DISTINCT pettype) FROM pets", "llm_calls": 0}
+{"id": "spider-dev-00906", "db_id": "network_1", "sql": "SELECT T2.name ,  count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id", "llm_calls": 0}
+{"id": "spider-dev-00670", "db_id": "poker_player", "sql": "SELECT avg(T2.Earnings) FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID WHERE T1.Height  >  200", "llm_calls": 0}
+{"id": "spider-dev-00638", "db_id": "tvshow", "sql": "SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Michael Chang' INTERSECT SELECT T1.series_name ,  T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by  =  'Ben Jones'", "llm_calls": 0}
+{"id": "spider-dev-01015", "db_id": "singer", "sql": "SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00351", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_description FROM Ref_template_types WHERE template_type_code  =  \"AD\"", "llm_calls": 0}
+{"id": "spider-dev-00942", "db_id": "dog_kennels", "sql": "SELECT T1.owner_id ,  T1.zip_code FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id JOIN Treatments AS T3 ON T2.dog_id  =  T3.dog_id GROUP BY T1.owner_id ORDER BY sum(T3.cost_of_treatment) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00806", "db_id": "world_1", "sql": "SELECT Name FROM country ORDER BY Population ASC LIMIT 3", "llm_calls": 0}
+{"id": "spider-dev-00319", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00542", "db_id": "student_transcripts_tracking", "sql": "SELECT T1.student_id ,  T1.first_name ,  T1.middle_name ,  T1.last_name ,  count(*) ,  T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00287", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM shop WHERE shop_id NOT IN (SELECT shop_id FROM hiring)", "llm_calls": 0}
+{"id": "spider-dev-00765", "db_id": "world_1", "sql": "SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\")", "llm_calls": 0}
+{"id": "spider-dev-00510", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) FROM Courses", "llm_calls": 0}
+{"id": "spider-dev-00978", "db_id": "dog_kennels", "sql": "SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00446", "db_id": "wta_1", "sql": "SELECT tourney_name FROM matches GROUP BY tourney_name HAVING count(*)  >  10", "llm_calls": 0}
+{"id": "spider-dev-00905", "db_id": "network_1", "sql": "SELECT T2.name ,  count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id", "llm_calls": 0}
+{"id": "spider-dev-00895", "db_id": "network_1", "sql": "SELECT id FROM Highschooler EXCEPT SELECT student_id FROM Friend", "llm_calls": 0}
+{"id": "spider-dev-00191", "db_id": "flight_2", "sql": "SELECT count(*) FROM AIRPORTS", "llm_calls": 0}
+{"id": "spider-dev-00159", "db_id": "car_1", "sql": "SELECT T1.cylinders FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Model  =  'volvo' ORDER BY T1.accelerate ASC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00669", "db_id": "poker_player", "sql": "SELECT T2.Money_Rank FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T1.Height DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00637", "db_id": "tvshow", "sql": "SELECT country FROM TV_Channel EXCEPT SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey'", "llm_calls": 0}
+{"id": "spider-dev-01014", "db_id": "singer", "sql": "SELECT Citizenship ,  COUNT(*) FROM singer GROUP BY Citizenship", "llm_calls": 0}
+{"id": "spider-dev-00941", "db_id": "dog_kennels", "sql": "SELECT T1.owner_id ,  T1.zip_code FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id  =  T2.owner_id JOIN Treatments AS T3 ON T2.dog_id  =  T3.dog_id GROUP BY T1.owner_id ORDER BY sum(T3.cost_of_treatment) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00350", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT template_type_description FROM Ref_template_types WHERE template_type_code  =  \"AD\"", "llm_calls": 0}
+{"id": "spider-dev-00318", "db_id": "cre_Doc_Template_Mgt", "sql": "SELECT count(*) FROM Templates", "llm_calls": 0}
+{"id": "spider-dev-00286", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM shop WHERE shop_id NOT IN (SELECT shop_id FROM hiring)", "llm_calls": 0}
+{"id": "spider-dev-00037", "db_id": "concert_singer", "sql": "SELECT T2.name ,  count(*) FROM singer_in_concert AS T1 JOIN singer AS T2 ON T1.singer_id  =  T2.singer_id GROUP BY T2.singer_id", "llm_calls": 0}
+{"id": "spider-dev-00764", "db_id": "world_1", "sql": "SELECT Name ,  Population ,  LifeExpectancy FROM country WHERE Continent  =  \"Asia\" ORDER BY SurfaceArea DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00509", "db_id": "student_transcripts_tracking", "sql": "SELECT line_1 ,  line_2 FROM addresses", "llm_calls": 0}
+{"id": "spider-dev-00254", "db_id": "flight_2", "sql": "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport   =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00732", "db_id": "world_1", "sql": "SELECT avg(GNP) ,  sum(population) FROM country WHERE GovernmentForm  =  \"US Territory\"", "llm_calls": 0}
+{"id": "spider-dev-00072", "db_id": "pets_1", "sql": "SELECT avg(pet_age) ,  max(pet_age) ,  pettype FROM pets GROUP BY pettype", "llm_calls": 0}
+{"id": "spider-dev-00042", "db_id": "concert_singer", "sql": "SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2014 INTERSECT SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2015", "llm_calls": 0}
+{"id": "spider-dev-00445", "db_id": "wta_1", "sql": "SELECT count(DISTINCT loser_name) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00413", "db_id": "museum_visit", "sql": "SELECT name FROM visitor WHERE Level_of_membership  >  4 ORDER BY Level_of_membership DESC", "llm_calls": 0}
+{"id": "spider-dev-00636", "db_id": "tvshow", "sql": "SELECT country FROM TV_Channel EXCEPT SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey'", "llm_calls": 0}
+{"id": "spider-dev-00604", "db_id": "tvshow", "sql": "SELECT count(*) FROM TV_Channel WHERE LANGUAGE = \"English\";", "llm_calls": 0}
+{"id": "spider-dev-00082", "db_id": "pets_1", "sql": "SELECT T1.fname ,  T1.sex FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00285", "db_id": "employee_hire_evaluation", "sql": "SELECT t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id  =  t2.shop_id GROUP BY t1.shop_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00763", "db_id": "world_1", "sql": "SELECT Name ,  Population ,  LifeExpectancy FROM country WHERE Continent  =  \"Asia\" ORDER BY SurfaceArea DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00508", "db_id": "student_transcripts_tracking", "sql": "SELECT line_1 ,  line_2 FROM addresses", "llm_calls": 0}
+{"id": "spider-dev-00055", "db_id": "pets_1", "sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T1.sex  =  'F' AND T3.pettype  =  'dog'", "llm_calls": 0}
+{"id": "spider-dev-00253", "db_id": "flight_2", "sql": "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.SourceAirport   =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00122", "db_id": "car_1", "sql": "SELECT Maker ,  Model FROM MODEL_LIST;", "llm_calls": 0}
+{"id": "spider-dev-00731", "db_id": "world_1", "sql": "SELECT avg(GNP) ,  sum(population) FROM country WHERE GovernmentForm  =  \"US Territory\"", "llm_calls": 0}
+{"id": "spider-dev-00861", "db_id": "orchestra", "sql": "SELECT Year_of_Founded FROM orchestra AS T1 JOIN performance AS T2 ON T1.Orchestra_ID  =  T2.Orchestra_ID GROUP BY T2.Orchestra_ID HAVING COUNT(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00444", "db_id": "wta_1", "sql": "SELECT count(DISTINCT loser_name) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00412", "db_id": "museum_visit", "sql": "SELECT count(*) FROM visitor WHERE age  <  30", "llm_calls": 0}
+{"id": "spider-dev-00635", "db_id": "tvshow", "sql": "SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey'", "llm_calls": 0}
+{"id": "spider-dev-00603", "db_id": "tvshow", "sql": "SELECT Package_Option FROM TV_Channel WHERE series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00090", "db_id": "car_1", "sql": "SELECT T1.ContId ,  T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.Continent GROUP BY T1.ContId;", "llm_calls": 0}
+{"id": "spider-dev-00811", "db_id": "world_1", "sql": "select sum(population) ,  avg(surfacearea) from country where continent  =  \"north america\" and surfacearea  >  3000", "llm_calls": 0}
+{"id": "spider-dev-00284", "db_id": "employee_hire_evaluation", "sql": "SELECT t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id  =  t2.shop_id GROUP BY t1.shop_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00762", "db_id": "world_1", "sql": "SELECT T1.Name ,  T1.Population FROM city AS T1 JOIN countrylanguage AS T2 ON T1.CountryCode  =  T2.CountryCode WHERE T2.Language  =  \"English\" ORDER BY T1.Population DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00507", "db_id": "battle_death", "sql": "SELECT note FROM death WHERE note LIKE '%East%'", "llm_calls": 0}
+{"id": "spider-dev-00252", "db_id": "flight_2", "sql": "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.SourceAirport   =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00730", "db_id": "world_1", "sql": "SELECT sum(Population) FROM city WHERE District  =  \"Gelderland\"", "llm_calls": 0}
+{"id": "spider-dev-00443", "db_id": "wta_1", "sql": "SELECT count(DISTINCT country_code) FROM players", "llm_calls": 0}
+{"id": "spider-dev-00411", "db_id": "course_teach", "sql": "SELECT Name FROM teacher WHERE Teacher_id NOT IN (SELECT Teacher_id FROM course_arrange)", "llm_calls": 0}
+{"id": "spider-dev-00797", "db_id": "world_1", "sql": "SELECT sum(Population) ,  GovernmentForm FROM country GROUP BY GovernmentForm HAVING avg(LifeExpectancy)  >  72", "llm_calls": 0}
+{"id": "spider-dev-00634", "db_id": "tvshow", "sql": "SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by  =  'Todd Casey'", "llm_calls": 0}
+{"id": "spider-dev-00602", "db_id": "tvshow", "sql": "SELECT Package_Option FROM TV_Channel WHERE series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00010", "db_id": "concert_singer", "sql": "SELECT DISTINCT country FROM singer WHERE age  >  20", "llm_calls": 0}
+{"id": "spider-dev-00001", "db_id": "concert_singer", "sql": "SELECT count(*) FROM singer", "llm_calls": 0}
+{"id": "spider-dev-00283", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM employee WHERE Employee_ID NOT IN (SELECT Employee_ID FROM evaluation)", "llm_calls": 0}
+{"id": "spider-dev-00041", "db_id": "concert_singer", "sql": "SELECT name ,  country FROM singer WHERE song_name LIKE '%Hey%'", "llm_calls": 0}
+{"id": "spider-dev-00761", "db_id": "world_1", "sql": "SELECT T1.Name ,  T1.Population FROM city AS T1 JOIN countrylanguage AS T2 ON T1.CountryCode  =  T2.CountryCode WHERE T2.Language  =  \"English\" ORDER BY T1.Population DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00506", "db_id": "battle_death", "sql": "SELECT name ,  RESULT ,  bulgarian_commander FROM battle EXCEPT SELECT T1.name ,  T1.result ,  T1.bulgarian_commander FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.location  =  'English Channel'", "llm_calls": 0}
+{"id": "spider-dev-00251", "db_id": "flight_2", "sql": "SELECT FlightNo FROM FLIGHTS WHERE DestAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00729", "db_id": "world_1", "sql": "SELECT sum(Population) FROM city WHERE District  =  \"Gelderland\"", "llm_calls": 0}
+{"id": "spider-dev-00442", "db_id": "wta_1", "sql": "SELECT count(DISTINCT country_code) FROM players", "llm_calls": 0}
+{"id": "spider-dev-00410", "db_id": "course_teach", "sql": "SELECT Name FROM teacher WHERE Teacher_id NOT IN (SELECT Teacher_id FROM course_arrange)", "llm_calls": 0}
+{"id": "spider-dev-00834", "db_id": "orchestra", "sql": "SELECT max(SHARE) ,  min(SHARE) FROM performance WHERE TYPE != \"Live final\"", "llm_calls": 0}
+{"id": "spider-dev-00633", "db_id": "tvshow", "sql": "SELECT package_option ,  series_name FROM TV_Channel WHERE hight_definition_TV  =  \"yes\"", "llm_calls": 0}
+{"id": "spider-dev-00601", "db_id": "tvshow", "sql": "SELECT Content FROM TV_Channel WHERE series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00081", "db_id": "pets_1", "sql": "select count(*) ,  t1.stuid from student as t1 join has_pet as t2 on t1.stuid  =  t2.stuid group by t1.stuid", "llm_calls": 0}
+{"id": "spider-dev-00054", "db_id": "pets_1", "sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T1.sex  =  'F' AND T3.pettype  =  'dog'", "llm_calls": 0}
+{"id": "spider-dev-00282", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM employee WHERE Employee_ID NOT IN (SELECT Employee_ID FROM evaluation)", "llm_calls": 0}
+{"id": "spider-dev-00760", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.GovernmentForm  =  \"Republic\" GROUP BY T2.Language HAVING COUNT(*)  =  1", "llm_calls": 0}
+{"id": "spider-dev-00505", "db_id": "battle_death", "sql": "SELECT T1.name ,  T1.date FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.name  =  'Lettice' INTERSECT SELECT T1.name ,  T1.date FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.name  =  'HMS Atalanta'", "llm_calls": 0}
+{"id": "spider-dev-00250", "db_id": "flight_2", "sql": "SELECT FlightNo FROM FLIGHTS WHERE DestAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00728", "db_id": "world_1", "sql": "SELECT sum(SurfaceArea) FROM country WHERE Continent  =  \"Asia\" OR Continent  =  \"Europe\"", "llm_calls": 0}
+{"id": "spider-dev-00071", "db_id": "pets_1", "sql": "SELECT petid ,  weight FROM pets WHERE pet_age  >  1", "llm_calls": 0}
+{"id": "spider-dev-00825", "db_id": "orchestra", "sql": "SELECT Name FROM conductor ORDER BY Age ASC", "llm_calls": 0}
+{"id": "spider-dev-00441", "db_id": "wta_1", "sql": "SELECT min(loser_rank) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00409", "db_id": "course_teach", "sql": "SELECT T2.Name FROM course_arrange AS T1 JOIN teacher AS T2 ON T1.Teacher_ID  =  T2.Teacher_ID GROUP BY T2.Name HAVING COUNT(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00793", "db_id": "world_1", "sql": "SELECT COUNT(T2.Language) ,  T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Name HAVING COUNT(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00632", "db_id": "tvshow", "sql": "SELECT package_option ,  series_name FROM TV_Channel WHERE hight_definition_TV  =  \"yes\"", "llm_calls": 0}
+{"id": "spider-dev-00600", "db_id": "tvshow", "sql": "SELECT Content FROM TV_Channel WHERE series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00281", "db_id": "employee_hire_evaluation", "sql": "SELECT t1.name FROM employee AS t1 JOIN evaluation AS t2 ON t1.Employee_ID  =  t2.Employee_ID ORDER BY t2.bonus DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00029", "db_id": "concert_singer", "sql": "SELECT name FROM stadium WHERE stadium_id NOT IN (SELECT stadium_id FROM concert)", "llm_calls": 0}
+{"id": "spider-dev-00759", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.GovernmentForm  =  \"Republic\" GROUP BY T2.Language HAVING COUNT(*)  =  1", "llm_calls": 0}
+{"id": "spider-dev-00504", "db_id": "battle_death", "sql": "SELECT count(*) FROM battle WHERE id NOT IN ( SELECT lost_in_battle FROM ship WHERE tonnage  =  '225' );", "llm_calls": 0}
+{"id": "spider-dev-00129", "db_id": "car_1", "sql": "SELECT avg(Weight) ,  YEAR FROM CARS_DATA GROUP BY YEAR;", "llm_calls": 0}
+{"id": "spider-dev-00857", "db_id": "orchestra", "sql": "SELECT Record_Company FROM orchestra WHERE Year_of_Founded  <  2003 INTERSECT SELECT Record_Company FROM orchestra WHERE Year_of_Founded  >  2003", "llm_calls": 0}
+{"id": "spider-dev-00249", "db_id": "flight_2", "sql": "SELECT FlightNo FROM FLIGHTS WHERE SourceAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00121", "db_id": "car_1", "sql": "select min(weight) from cars_data where cylinders  =  8 and year  =  1974", "llm_calls": 0}
+{"id": "spider-dev-00040", "db_id": "concert_singer", "sql": "SELECT name ,  country FROM singer WHERE song_name LIKE '%Hey%'", "llm_calls": 0}
+{"id": "spider-dev-00887", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00727", "db_id": "world_1", "sql": "SELECT sum(SurfaceArea) FROM country WHERE Continent  =  \"Asia\" OR Continent  =  \"Europe\"", "llm_calls": 0}
+{"id": "spider-dev-00440", "db_id": "wta_1", "sql": "SELECT min(loser_rank) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00408", "db_id": "course_teach", "sql": "SELECT T2.Name FROM course_arrange AS T1 JOIN teacher AS T2 ON T1.Teacher_ID  =  T2.Teacher_ID GROUP BY T2.Name HAVING COUNT(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00631", "db_id": "tvshow", "sql": "select production_code ,  channel from cartoon order by original_air_date desc limit 1", "llm_calls": 0}
+{"id": "spider-dev-00599", "db_id": "tvshow", "sql": "SELECT count(DISTINCT series_name) ,  count(DISTINCT content) FROM TV_Channel;", "llm_calls": 0}
+{"id": "spider-dev-00089", "db_id": "car_1", "sql": "SELECT count(*) FROM CONTINENTS;", "llm_calls": 0}
+{"id": "spider-dev-00807", "db_id": "world_1", "sql": "SELECT count(*) FROM country WHERE continent  =  \"Asia\"", "llm_calls": 0}
+{"id": "spider-dev-00280", "db_id": "employee_hire_evaluation", "sql": "SELECT t1.name FROM employee AS t1 JOIN evaluation AS t2 ON t1.Employee_ID  =  t2.Employee_ID ORDER BY t2.bonus DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00758", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Continent  =  \"Asia\" GROUP BY T2.Language ORDER BY COUNT (*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00503", "db_id": "battle_death", "sql": "SELECT count(DISTINCT RESULT) FROM battle", "llm_calls": 0}
+{"id": "spider-dev-00248", "db_id": "flight_2", "sql": "SELECT FlightNo FROM FLIGHTS WHERE SourceAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00726", "db_id": "world_1", "sql": "SELECT avg(LifeExpectancy) FROM country WHERE Continent  =  \"Africa\" AND GovernmentForm  =  \"Republic\"", "llm_calls": 0}
+{"id": "spider-dev-00053", "db_id": "pets_1", "sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20", "llm_calls": 0}
+{"id": "spider-dev-00439", "db_id": "wta_1", "sql": "SELECT avg(winner_rank) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00407", "db_id": "course_teach", "sql": "SELECT T2.Name ,  COUNT(*) FROM course_arrange AS T1 JOIN teacher AS T2 ON T1.Teacher_ID  =  T2.Teacher_ID GROUP BY T2.Name", "llm_calls": 0}
+{"id": "spider-dev-00630", "db_id": "tvshow", "sql": "select production_code ,  channel from cartoon order by original_air_date desc limit 1", "llm_calls": 0}
+{"id": "spider-dev-00839", "db_id": "orchestra", "sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00598", "db_id": "tvshow", "sql": "SELECT count(DISTINCT series_name) ,  count(DISTINCT content) FROM TV_Channel;", "llm_calls": 0}
+{"id": "spider-dev-00080", "db_id": "pets_1", "sql": "SELECT count(*) ,  T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid", "llm_calls": 0}
+{"id": "spider-dev-00279", "db_id": "employee_hire_evaluation", "sql": "SELECT t1.name FROM employee AS t1 JOIN evaluation AS t2 ON t1.Employee_ID  =  t2.Employee_ID GROUP BY t2.Employee_ID ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00028", "db_id": "concert_singer", "sql": "SELECT YEAR FROM concert GROUP BY YEAR ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00757", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Continent  =  \"Asia\" GROUP BY T2.Language ORDER BY COUNT (*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00502", "db_id": "battle_death", "sql": "SELECT name FROM battle WHERE bulgarian_commander  =  'Kaloyan' AND latin_commander  =  'Baldwin I'", "llm_calls": 0}
+{"id": "spider-dev-00247", "db_id": "flight_2", "sql": "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRLINES AS T2 ON T2.uid  =  T1.Airline WHERE T2.Airline  =  \"United Airlines\"", "llm_calls": 0}
+{"id": "spider-dev-00725", "db_id": "world_1", "sql": "SELECT avg(LifeExpectancy) FROM country WHERE Continent  =  \"Africa\" AND GovernmentForm  =  \"Republic\"", "llm_calls": 0}
+{"id": "spider-dev-00789", "db_id": "world_1", "sql": "SELECT Name ,  SurfaceArea ,  IndepYear FROM country ORDER BY Population LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00438", "db_id": "wta_1", "sql": "SELECT avg(winner_rank) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00406", "db_id": "course_teach", "sql": "SELECT T2.Name ,  COUNT(*) FROM course_arrange AS T1 JOIN teacher AS T2 ON T1.Teacher_ID  =  T2.Teacher_ID GROUP BY T2.Name", "llm_calls": 0}
+{"id": "spider-dev-00039", "db_id": "concert_singer", "sql": "SELECT T2.name FROM singer_in_concert AS T1 JOIN singer AS T2 ON T1.singer_id  =  T2.singer_id JOIN concert AS T3 ON T1.concert_id  =  T3.concert_id WHERE T3.year  =  2014", "llm_calls": 0}
+{"id": "spider-dev-00629", "db_id": "tvshow", "sql": "SELECT count(*) ,  Directed_by FROM cartoon GROUP BY Directed_by", "llm_calls": 0}
+{"id": "spider-dev-00597", "db_id": "tvshow", "sql": "SELECT Country ,  count(*) FROM TV_Channel GROUP BY Country ORDER BY count(*) DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00278", "db_id": "employee_hire_evaluation", "sql": "SELECT t1.name FROM employee AS t1 JOIN evaluation AS t2 ON t1.Employee_ID  =  t2.Employee_ID GROUP BY t2.Employee_ID ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00756", "db_id": "world_1", "sql": "SELECT * FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND IsOfficial  =  \"T\" UNION SELECT * FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Dutch\" AND IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00501", "db_id": "battle_death", "sql": "SELECT T2.id ,  T2.name FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id  =  T2.id GROUP BY T2.id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00246", "db_id": "flight_2", "sql": "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRLINES AS T2 ON T2.uid  =  T1.Airline WHERE T2.Airline  =  \"United Airlines\"", "llm_calls": 0}
+{"id": "spider-dev-00724", "db_id": "world_1", "sql": "SELECT sum(Population) ,  max(GNP) FROM country WHERE Continent  =  \"Asia\"", "llm_calls": 0}
+{"id": "spider-dev-00070", "db_id": "pets_1", "sql": "SELECT petid ,  weight FROM pets WHERE pet_age  >  1", "llm_calls": 0}
+{"id": "spider-dev-00862", "db_id": "orchestra", "sql": "SELECT Year_of_Founded FROM orchestra AS T1 JOIN performance AS T2 ON T1.Orchestra_ID  =  T2.Orchestra_ID GROUP BY T2.Orchestra_ID HAVING COUNT(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00437", "db_id": "wta_1", "sql": "SELECT avg(loser_age) ,  avg(winner_age) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00405", "db_id": "course_teach", "sql": "SELECT T3.Name FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID WHERE T2.Course  =  \"Math\"", "llm_calls": 0}
+{"id": "spider-dev-00628", "db_id": "tvshow", "sql": "SELECT count(*) ,  Directed_by FROM cartoon GROUP BY Directed_by", "llm_calls": 0}
+{"id": "spider-dev-00596", "db_id": "tvshow", "sql": "SELECT Country ,  count(*) FROM TV_Channel GROUP BY Country ORDER BY count(*) DESC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00812", "db_id": "world_1", "sql": "select sum(population) ,  avg(surfacearea) from country where continent  =  \"north america\" and surfacearea  >  3000", "llm_calls": 0}
+{"id": "spider-dev-00277", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM shop WHERE number_products  >  (SELECT avg(number_products) FROM shop)", "llm_calls": 0}
+{"id": "spider-dev-00052", "db_id": "pets_1", "sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20", "llm_calls": 0}
+{"id": "spider-dev-00755", "db_id": "world_1", "sql": "select t1.name from country as t1 join countrylanguage as t2 on t1.code  =  t2.countrycode where t2.language  =  \"english\" and isofficial  =  \"t\" union select t1.name from country as t1 join countrylanguage as t2 on t1.code  =  t2.countrycode where t2.language  =  \"dutch\" and isofficial  =  \"t\"", "llm_calls": 0}
+{"id": "spider-dev-00500", "db_id": "battle_death", "sql": "SELECT T1.id ,  T1.name FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle JOIN death AS T3 ON T2.id  =  T3.caused_by_ship_id GROUP BY T1.id HAVING sum(T3.killed)  >  10", "llm_calls": 0}
+{"id": "spider-dev-00128", "db_id": "car_1", "sql": "SELECT avg(Weight) ,  YEAR FROM CARS_DATA GROUP BY YEAR;", "llm_calls": 0}
+{"id": "spider-dev-00245", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline HAVING count(*)  <  200", "llm_calls": 0}
+{"id": "spider-dev-00120", "db_id": "car_1", "sql": "select min(weight) from cars_data where cylinders  =  8 and year  =  1974", "llm_calls": 0}
+{"id": "spider-dev-00723", "db_id": "world_1", "sql": "SELECT sum(Population) ,  max(GNP) FROM country WHERE Continent  =  \"Asia\"", "llm_calls": 0}
+{"id": "spider-dev-00436", "db_id": "wta_1", "sql": "SELECT avg(loser_age) ,  avg(winner_age) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00404", "db_id": "course_teach", "sql": "SELECT T3.Name FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID WHERE T2.Course  =  \"Math\"", "llm_calls": 0}
+{"id": "spider-dev-00627", "db_id": "tvshow", "sql": "SELECT T2.Episode FROM TV_Channel AS T1 JOIN TV_series AS T2 ON T1.id = T2.Channel WHERE T1.series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00595", "db_id": "tvshow", "sql": "SELECT Title FROM Cartoon WHERE Directed_by = \"Ben Jones\" OR Directed_by = \"Brandon Vietti\";", "llm_calls": 0}
+{"id": "spider-dev-00088", "db_id": "car_1", "sql": "SELECT count(*) FROM CONTINENTS;", "llm_calls": 0}
+{"id": "spider-dev-00079", "db_id": "pets_1", "sql": "SELECT T2.petid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.Lname  =  'Smith'", "llm_calls": 0}
+{"id": "spider-dev-00276", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM shop WHERE number_products  >  (SELECT avg(number_products) FROM shop)", "llm_calls": 0}
+{"id": "spider-dev-00027", "db_id": "concert_singer", "sql": "SELECT YEAR FROM concert GROUP BY YEAR ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00754", "db_id": "world_1", "sql": "SELECT DISTINCT T1.Region FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" OR T2.Language  =  \"Dutch\"", "llm_calls": 0}
+{"id": "spider-dev-00499", "db_id": "battle_death", "sql": "SELECT DISTINCT T1.id ,  T1.name FROM battle AS T1 JOIN ship AS T2 ON T1.id  =  T2.lost_in_battle WHERE T2.ship_type  =  'Brig'", "llm_calls": 0}
+{"id": "spider-dev-00244", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline HAVING count(*)  <  200", "llm_calls": 0}
+{"id": "spider-dev-00880", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler GROUP BY grade ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00722", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\" ORDER BY LifeExpectancy LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00435", "db_id": "wta_1", "sql": "SELECT first_name ,  birth_date FROM players WHERE country_code  =  'USA'", "llm_calls": 0}
+{"id": "spider-dev-00403", "db_id": "course_teach", "sql": "SELECT T3.Name ,  T2.Course FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID ORDER BY T3.Name", "llm_calls": 0}
+{"id": "spider-dev-00835", "db_id": "orchestra", "sql": "SELECT count(DISTINCT Nationality) FROM conductor", "llm_calls": 0}
+{"id": "spider-dev-00626", "db_id": "tvshow", "sql": "SELECT T2.Episode FROM TV_Channel AS T1 JOIN TV_series AS T2 ON T1.id = T2.Channel WHERE T1.series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00594", "db_id": "tvshow", "sql": "SELECT Title FROM Cartoon WHERE Directed_by = \"Ben Jones\" OR Directed_by = \"Brandon Vietti\";", "llm_calls": 0}
+{"id": "spider-dev-00275", "db_id": "employee_hire_evaluation", "sql": "SELECT name ,  LOCATION ,  district FROM shop ORDER BY number_products DESC", "llm_calls": 0}
+{"id": "spider-dev-00753", "db_id": "world_1", "sql": "SELECT DISTINCT T1.Region FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" OR T2.Language  =  \"Dutch\"", "llm_calls": 0}
+{"id": "spider-dev-00498", "db_id": "battle_death", "sql": "SELECT name ,  RESULT FROM battle WHERE bulgarian_commander != 'Boril'", "llm_calls": 0}
+{"id": "spider-dev-00243", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline HAVING count(*)  >  10", "llm_calls": 0}
+{"id": "spider-dev-00721", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE Continent  =  \"Asia\" ORDER BY LifeExpectancy LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00826", "db_id": "orchestra", "sql": "SELECT Name FROM conductor ORDER BY Age ASC", "llm_calls": 0}
+{"id": "spider-dev-00434", "db_id": "wta_1", "sql": "SELECT first_name ,  birth_date FROM players WHERE country_code  =  'USA'", "llm_calls": 0}
+{"id": "spider-dev-00402", "db_id": "course_teach", "sql": "SELECT T3.Name ,  T2.Course FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID ORDER BY T3.Name", "llm_calls": 0}
+{"id": "spider-dev-00794", "db_id": "world_1", "sql": "SELECT COUNT(T2.Language) ,  T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Name HAVING COUNT(*)  >  2", "llm_calls": 0}
+{"id": "spider-dev-00051", "db_id": "pets_1", "sql": "SELECT max(weight) ,  petType FROM pets GROUP BY petType", "llm_calls": 0}
+{"id": "spider-dev-00625", "db_id": "tvshow", "sql": "SELECT T1.series_name FROM TV_Channel AS T1 JOIN TV_series AS T2 ON T1.id = T2.Channel WHERE T2.Episode = \"A Love of a Lifetime\";", "llm_calls": 0}
+{"id": "spider-dev-00593", "db_id": "tvshow", "sql": "SELECT title ,  Directed_by FROM Cartoon ORDER BY Original_air_date", "llm_calls": 0}
+{"id": "spider-dev-00274", "db_id": "employee_hire_evaluation", "sql": "SELECT name ,  LOCATION ,  district FROM shop ORDER BY number_products DESC", "llm_calls": 0}
+{"id": "spider-dev-00752", "db_id": "world_1", "sql": "SELECT COUNT( DISTINCT Continent) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Chinese\"", "llm_calls": 0}
+{"id": "spider-dev-00497", "db_id": "battle_death", "sql": "SELECT T1.killed ,  T1.injured FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id  =  T2.id WHERE T2.tonnage  =  't'", "llm_calls": 0}
+{"id": "spider-dev-00242", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline HAVING count(*)  >  10", "llm_calls": 0}
+{"id": "spider-dev-00858", "db_id": "orchestra", "sql": "SELECT Record_Company FROM orchestra WHERE Year_of_Founded  <  2003 INTERSECT SELECT Record_Company FROM orchestra WHERE Year_of_Founded  >  2003", "llm_calls": 0}
+{"id": "spider-dev-00720", "db_id": "world_1", "sql": "SELECT avg(LifeExpectancy) FROM country WHERE Region  =  \"Central Africa\"", "llm_calls": 0}
+{"id": "spider-dev-00069", "db_id": "pets_1", "sql": "SELECT pettype ,  weight FROM pets ORDER BY pet_age LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00433", "db_id": "wta_1", "sql": "SELECT count(*) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00401", "db_id": "course_teach", "sql": "SELECT T3.Name ,  T2.Course FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID", "llm_calls": 0}
+{"id": "spider-dev-00624", "db_id": "tvshow", "sql": "SELECT T1.series_name FROM TV_Channel AS T1 JOIN TV_series AS T2 ON T1.id = T2.Channel WHERE T2.Episode = \"A Love of a Lifetime\";", "llm_calls": 0}
+{"id": "spider-dev-00592", "db_id": "tvshow", "sql": "SELECT title ,  Directed_by FROM Cartoon ORDER BY Original_air_date", "llm_calls": 0}
+{"id": "spider-dev-00078", "db_id": "pets_1", "sql": "SELECT T2.petid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.Lname  =  'Smith'", "llm_calls": 0}
+{"id": "spider-dev-00808", "db_id": "world_1", "sql": "SELECT count(*) FROM country WHERE continent  =  \"Asia\"", "llm_calls": 0}
+{"id": "spider-dev-00273", "db_id": "employee_hire_evaluation", "sql": "SELECT min(Number_products) ,  max(Number_products) FROM shop", "llm_calls": 0}
+{"id": "spider-dev-00751", "db_id": "world_1", "sql": "SELECT COUNT( DISTINCT Continent) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Chinese\"", "llm_calls": 0}
+{"id": "spider-dev-00496", "db_id": "battle_death", "sql": "SELECT avg(injured) FROM death", "llm_calls": 0}
+{"id": "spider-dev-00127", "db_id": "car_1", "sql": "SELECT count(*) FROM CARS_DATA WHERE horsepower  >  150;", "llm_calls": 0}
+{"id": "spider-dev-00241", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"CVO\" EXCEPT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00119", "db_id": "car_1", "sql": "SELECT avg(mpg) FROM CARS_DATA WHERE Cylinders  =  4;", "llm_calls": 0}
+{"id": "spider-dev-00719", "db_id": "world_1", "sql": "SELECT avg(LifeExpectancy) FROM country WHERE Region  =  \"Central Africa\"", "llm_calls": 0}
+{"id": "spider-dev-00432", "db_id": "wta_1", "sql": "SELECT count(*) FROM matches", "llm_calls": 0}
+{"id": "spider-dev-00886", "db_id": "network_1", "sql": "SELECT T2.name ,  count(*) FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id", "llm_calls": 0}
+{"id": "spider-dev-00400", "db_id": "course_teach", "sql": "SELECT T3.Name ,  T2.Course FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID  =  T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID  =  T3.Teacher_ID", "llm_calls": 0}
+{"id": "spider-dev-00026", "db_id": "concert_singer", "sql": "select t2.name ,  t2.capacity from concert as t1 join stadium as t2 on t1.stadium_id  =  t2.stadium_id where t1.year  >  2013 group by t2.stadium_id order by count(*) desc limit 1", "llm_calls": 0}
+{"id": "spider-dev-00623", "db_id": "tvshow", "sql": "SELECT Weekly_Rank FROM TV_series WHERE Episode = \"A Love of a Lifetime\";", "llm_calls": 0}
+{"id": "spider-dev-00840", "db_id": "orchestra", "sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00591", "db_id": "tvshow", "sql": "SELECT count(*) FROM Cartoon WHERE Written_by = \"Joseph Kuhr\";", "llm_calls": 0}
+{"id": "spider-dev-00087", "db_id": "pets_1", "sql": "select avg(age) from student where stuid not in (select stuid from has_pet)", "llm_calls": 0}
+{"id": "spider-dev-00272", "db_id": "employee_hire_evaluation", "sql": "SELECT min(Number_products) ,  max(Number_products) FROM shop", "llm_calls": 0}
+{"id": "spider-dev-00879", "db_id": "network_1", "sql": "SELECT grade FROM Highschooler GROUP BY grade ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00750", "db_id": "world_1", "sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"French\" AND T2.IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00495", "db_id": "battle_death", "sql": "SELECT max(killed) ,  min(killed) FROM death", "llm_calls": 0}
+{"id": "spider-dev-00240", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"CVO\" EXCEPT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"APG\"", "llm_calls": 0}
+{"id": "spider-dev-00050", "db_id": "pets_1", "sql": "SELECT max(weight) ,  petType FROM pets GROUP BY petType", "llm_calls": 0}
+{"id": "spider-dev-00718", "db_id": "world_1", "sql": "SELECT Population ,  Region FROM country WHERE Name  =  \"Angola\"", "llm_calls": 0}
+{"id": "spider-dev-00790", "db_id": "world_1", "sql": "SELECT Name ,  SurfaceArea ,  IndepYear FROM country ORDER BY Population LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00431", "db_id": "wta_1", "sql": "SELECT count(*) FROM players", "llm_calls": 0}
+{"id": "spider-dev-00399", "db_id": "course_teach", "sql": "SELECT Hometown FROM teacher GROUP BY Hometown HAVING COUNT(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00622", "db_id": "tvshow", "sql": "SELECT Weekly_Rank FROM TV_series WHERE Episode = \"A Love of a Lifetime\";", "llm_calls": 0}
+{"id": "spider-dev-00590", "db_id": "tvshow", "sql": "SELECT count(*) FROM Cartoon WHERE Written_by = \"Joseph Kuhr\";", "llm_calls": 0}
+{"id": "spider-dev-00890", "db_id": "network_1", "sql": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id HAVING count(*)  >=  3", "llm_calls": 0}
+{"id": "spider-dev-00271", "db_id": "employee_hire_evaluation", "sql": "SELECT manager_name ,  district FROM shop ORDER BY number_products DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00749", "db_id": "world_1", "sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" AND T2.IsOfficial  =  \"T\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"French\" AND T2.IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00494", "db_id": "battle_death", "sql": "SELECT name ,  date FROM battle", "llm_calls": 0}
+{"id": "spider-dev-00239", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"APG\" INTERSECT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"CVO\"", "llm_calls": 0}
+{"id": "spider-dev-00717", "db_id": "world_1", "sql": "SELECT Population ,  Region FROM country WHERE Name  =  \"Angola\"", "llm_calls": 0}
+{"id": "spider-dev-00036", "db_id": "concert_singer", "sql": "SELECT T2.name ,  count(*) FROM singer_in_concert AS T1 JOIN singer AS T2 ON T1.singer_id  =  T2.singer_id GROUP BY T2.singer_id", "llm_calls": 0}
+{"id": "spider-dev-00863", "db_id": "network_1", "sql": "SELECT count(*) FROM Highschooler", "llm_calls": 0}
+{"id": "spider-dev-00430", "db_id": "wta_1", "sql": "SELECT count(*) FROM players", "llm_calls": 0}
+{"id": "spider-dev-00398", "db_id": "course_teach", "sql": "SELECT Hometown FROM teacher GROUP BY Hometown HAVING COUNT(*)  >=  2", "llm_calls": 0}
+{"id": "spider-dev-00621", "db_id": "tvshow", "sql": "SELECT Air_Date FROM TV_series WHERE Episode = \"A Love of a Lifetime\";", "llm_calls": 0}
+{"id": "spider-dev-00589", "db_id": "tvshow", "sql": "SELECT Title FROM Cartoon WHERE Directed_by = \"Ben Jones\";", "llm_calls": 0}
+{"id": "spider-dev-00077", "db_id": "pets_1", "sql": "SELECT DISTINCT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid", "llm_calls": 0}
+{"id": "spider-dev-00813", "db_id": "world_1", "sql": "SELECT name FROM city WHERE Population BETWEEN 160000 AND 900000", "llm_calls": 0}
+{"id": "spider-dev-00270", "db_id": "employee_hire_evaluation", "sql": "SELECT manager_name ,  district FROM shop ORDER BY number_products DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00748", "db_id": "world_1", "sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"French\"", "llm_calls": 0}
+{"id": "spider-dev-00493", "db_id": "battle_death", "sql": "SELECT name ,  tonnage FROM ship ORDER BY name DESC", "llm_calls": 0}
+{"id": "spider-dev-00238", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"APG\" INTERSECT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"CVO\"", "llm_calls": 0}
+{"id": "spider-dev-00716", "db_id": "world_1", "sql": "SELECT Population ,  LifeExpectancy FROM country WHERE Name  =  \"Brazil\"", "llm_calls": 0}
+{"id": "spider-dev-00068", "db_id": "pets_1", "sql": "SELECT pettype ,  weight FROM pets ORDER BY pet_age LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00429", "db_id": "museum_visit", "sql": "SELECT count(*) FROM museum WHERE open_year  >  2013 OR open_year  <  2008", "llm_calls": 0}
+{"id": "spider-dev-00397", "db_id": "course_teach", "sql": "SELECT Hometown FROM teacher GROUP BY Hometown ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00025", "db_id": "concert_singer", "sql": "SELECT T2.name ,  T2.capacity FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.year  >=  2014 GROUP BY T2.stadium_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00620", "db_id": "tvshow", "sql": "SELECT Air_Date FROM TV_series WHERE Episode = \"A Love of a Lifetime\";", "llm_calls": 0}
+{"id": "spider-dev-00588", "db_id": "tvshow", "sql": "SELECT Title FROM Cartoon WHERE Directed_by = \"Ben Jones\";", "llm_calls": 0}
+{"id": "spider-dev-00049", "db_id": "pets_1", "sql": "SELECT weight FROM pets ORDER BY pet_age LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00269", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) ,  LOCATION FROM shop GROUP BY LOCATION", "llm_calls": 0}
+{"id": "spider-dev-00747", "db_id": "world_1", "sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"French\"", "llm_calls": 0}
+{"id": "spider-dev-00492", "db_id": "battle_death", "sql": "SELECT count(*) FROM ship WHERE disposition_of_ship  =  'Captured'", "llm_calls": 0}
+{"id": "spider-dev-00126", "db_id": "car_1", "sql": "SELECT count(*) FROM CARS_DATA WHERE horsepower  >  150;", "llm_calls": 0}
+{"id": "spider-dev-00237", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.DestAirport  =  \"AHD\"", "llm_calls": 0}
+{"id": "spider-dev-00118", "db_id": "car_1", "sql": "SELECT avg(mpg) FROM CARS_DATA WHERE Cylinders  =  4;", "llm_calls": 0}
+{"id": "spider-dev-00715", "db_id": "world_1", "sql": "SELECT Population ,  LifeExpectancy FROM country WHERE Name  =  \"Brazil\"", "llm_calls": 0}
+{"id": "spider-dev-00428", "db_id": "museum_visit", "sql": "SELECT count(*) FROM visitor WHERE id NOT IN (SELECT t2.visitor_id FROM museum AS t1 JOIN visit AS t2 ON t1.Museum_ID  =  t2.Museum_ID WHERE t1.open_year  >  2010)", "llm_calls": 0}
+{"id": "spider-dev-00396", "db_id": "course_teach", "sql": "SELECT Hometown FROM teacher GROUP BY Hometown ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00836", "db_id": "orchestra", "sql": "SELECT count(DISTINCT Nationality) FROM conductor", "llm_calls": 0}
+{"id": "spider-dev-00619", "db_id": "tvshow", "sql": "SELECT max(SHARE) , min(SHARE) FROM TV_series;", "llm_calls": 0}
+{"id": "spider-dev-00587", "db_id": "tvshow", "sql": "SELECT Title FROM Cartoon ORDER BY title", "llm_calls": 0}
+{"id": "spider-dev-00086", "db_id": "pets_1", "sql": "select avg(age) from student where stuid not in (select stuid from has_pet)", "llm_calls": 0}
+{"id": "spider-dev-00268", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) ,  LOCATION FROM shop GROUP BY LOCATION", "llm_calls": 0}
+{"id": "spider-dev-00030", "db_id": "concert_singer", "sql": "SELECT name FROM stadium WHERE stadium_id NOT IN (SELECT stadium_id FROM concert)", "llm_calls": 0}
+{"id": "spider-dev-00746", "db_id": "world_1", "sql": "SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Dutch\")", "llm_calls": 0}
+{"id": "spider-dev-00491", "db_id": "wta_1", "sql": "SELECT count(*) ,  hand FROM players GROUP BY hand", "llm_calls": 0}
+{"id": "spider-dev-00236", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.DestAirport  =  \"AHD\"", "llm_calls": 0}
+{"id": "spider-dev-00714", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Aruba\" ORDER BY Percentage DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00827", "db_id": "orchestra", "sql": "SELECT Name FROM conductor WHERE Nationality != 'USA'", "llm_calls": 0}
+{"id": "spider-dev-00035", "db_id": "concert_singer", "sql": "select t2.concert_name ,  t2.theme ,  count(*) from singer_in_concert as t1 join concert as t2 on t1.concert_id  =  t2.concert_id group by t2.concert_id", "llm_calls": 0}
+{"id": "spider-dev-00427", "db_id": "museum_visit", "sql": "SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  <  2009 INTERSECT SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID  =  t2.Museum_ID WHERE t3.open_year  >  2011", "llm_calls": 0}
+{"id": "spider-dev-00395", "db_id": "course_teach", "sql": "SELECT Hometown ,  COUNT(*) FROM teacher GROUP BY Hometown", "llm_calls": 0}
+{"id": "spider-dev-00795", "db_id": "world_1", "sql": "SELECT count(*) ,  District FROM city WHERE Population  >  (SELECT avg(Population) FROM city) GROUP BY District", "llm_calls": 0}
+{"id": "spider-dev-00618", "db_id": "tvshow", "sql": "SELECT max(SHARE) , min(SHARE) FROM TV_series;", "llm_calls": 0}
+{"id": "spider-dev-00586", "db_id": "tvshow", "sql": "SELECT Title FROM Cartoon ORDER BY title", "llm_calls": 0}
+{"id": "spider-dev-00076", "db_id": "pets_1", "sql": "SELECT DISTINCT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid", "llm_calls": 0}
+{"id": "spider-dev-00267", "db_id": "employee_hire_evaluation", "sql": "SELECT city FROM employee WHERE age  <  30 GROUP BY city HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00745", "db_id": "world_1", "sql": "SELECT COUNT(*) FROM (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"English\" INTERSECT SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Language  =  \"Dutch\")", "llm_calls": 0}
+{"id": "spider-dev-00490", "db_id": "wta_1", "sql": "SELECT count(*) ,  hand FROM players GROUP BY hand", "llm_calls": 0}
+{"id": "spider-dev-00235", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"AHD\"", "llm_calls": 0}
+{"id": "spider-dev-00859", "db_id": "orchestra", "sql": "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format  =  \"CD\" OR Major_Record_Format  =  \"DVD\"", "llm_calls": 0}
+{"id": "spider-dev-00713", "db_id": "world_1", "sql": "SELECT T2.Language FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Aruba\" ORDER BY Percentage DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00426", "db_id": "museum_visit", "sql": "SELECT sum(t2.Total_spent) FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id WHERE t1.Level_of_membership  =  1", "llm_calls": 0}
+{"id": "spider-dev-00394", "db_id": "course_teach", "sql": "SELECT Hometown ,  COUNT(*) FROM teacher GROUP BY Hometown", "llm_calls": 0}
+{"id": "spider-dev-00048", "db_id": "pets_1", "sql": "SELECT weight FROM pets ORDER BY pet_age LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00617", "db_id": "tvshow", "sql": "SELECT Episode ,  Rating FROM TV_series ORDER BY Rating DESC LIMIT 3;", "llm_calls": 0}
+{"id": "spider-dev-00585", "db_id": "student_transcripts_tracking", "sql": "select t1.first_name from students as t1 join addresses as t2 on t1.permanent_address_id  =  t2.address_id where t2.country  =  'haiti' or t1.cell_mobile_number  =  '09700166582'", "llm_calls": 0}
+{"id": "spider-dev-00809", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE continent  =  \"Europe\" AND Population  =  \"80000\"", "llm_calls": 0}
+{"id": "spider-dev-00266", "db_id": "employee_hire_evaluation", "sql": "SELECT city FROM employee WHERE age  <  30 GROUP BY city HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00024", "db_id": "concert_singer", "sql": "SELECT T2.name ,  count(*) FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id GROUP BY T1.stadium_id", "llm_calls": 0}
+{"id": "spider-dev-00744", "db_id": "world_1", "sql": "SELECT T1.Continent FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Continent ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00489", "db_id": "wta_1", "sql": "SELECT T1.first_name ,  T1.country_code ,  T1.birth_date FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id ORDER BY T2.winner_rank_points DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00234", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  \"AHD\"", "llm_calls": 0}
+{"id": "spider-dev-00712", "db_id": "world_1", "sql": "SELECT Region FROM country AS T1 JOIN city AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Name  =  \"Kabul\"", "llm_calls": 0}
+{"id": "spider-dev-00067", "db_id": "pets_1", "sql": "SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog' AND T1.stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat')", "llm_calls": 0}
+{"id": "spider-dev-00425", "db_id": "museum_visit", "sql": "SELECT avg(num_of_ticket) ,  max(num_of_ticket) FROM visit", "llm_calls": 0}
+{"id": "spider-dev-00393", "db_id": "course_teach", "sql": "SELECT Hometown FROM teacher ORDER BY Age ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00616", "db_id": "tvshow", "sql": "SELECT Episode ,  Rating FROM TV_series ORDER BY Rating DESC LIMIT 3;", "llm_calls": 0}
+{"id": "spider-dev-00841", "db_id": "orchestra", "sql": "SELECT T1.Name ,  T2.Orchestra FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID", "llm_calls": 0}
+{"id": "spider-dev-00584", "db_id": "student_transcripts_tracking", "sql": "select t1.first_name from students as t1 join addresses as t2 on t1.permanent_address_id  =  t2.address_id where t2.country  =  'haiti' or t1.cell_mobile_number  =  '09700166582'", "llm_calls": 0}
+{"id": "spider-dev-00018", "db_id": "concert_singer", "sql": "select avg(capacity) ,  max(capacity) from stadium", "llm_calls": 0}
+{"id": "spider-dev-00265", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) ,  city FROM employee GROUP BY city", "llm_calls": 0}
+{"id": "spider-dev-00743", "db_id": "world_1", "sql": "SELECT T1.Continent FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Continent ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00488", "db_id": "wta_1", "sql": "SELECT T1.first_name ,  T1.country_code ,  T1.birth_date FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id ORDER BY T2.winner_rank_points DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00125", "db_id": "car_1", "sql": "SELECT T1.CountryName ,  T1.CountryId FROM COUNTRIES AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.CountryId HAVING count(*)  >=  1;", "llm_calls": 0}
+{"id": "spider-dev-00233", "db_id": "flight_2", "sql": "SELECT T1.Abbreviation ,  T1.Country FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline ORDER BY count(*) LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00117", "db_id": "car_1", "sql": "SELECT count(*) FROM MODEL_LIST AS T1 JOIN CAR_MAKERS AS T2 ON T1.Maker  =  T2.Id JOIN COUNTRIES AS T3 ON T2.Country  =  T3.CountryId WHERE T3.CountryName  =  'usa';", "llm_calls": 0}
+{"id": "spider-dev-00711", "db_id": "world_1", "sql": "SELECT Region FROM country AS T1 JOIN city AS T2 ON T1.Code  =  T2.CountryCode WHERE T2.Name  =  \"Kabul\"", "llm_calls": 0}
+{"id": "spider-dev-00791", "db_id": "world_1", "sql": "SELECT Name ,  population ,  HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00034", "db_id": "concert_singer", "sql": "SELECT T2.concert_name ,  T2.theme ,  count(*) FROM singer_in_concert AS T1 JOIN concert AS T2 ON T1.concert_id  =  T2.concert_id GROUP BY T2.concert_id", "llm_calls": 0}
+{"id": "spider-dev-00424", "db_id": "museum_visit", "sql": "SELECT t1.name ,  t1.age FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id ORDER BY t2.num_of_ticket DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00392", "db_id": "course_teach", "sql": "SELECT Hometown FROM teacher ORDER BY Age ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00615", "db_id": "tvshow", "sql": "SELECT Episode FROM TV_series ORDER BY rating", "llm_calls": 0}
+{"id": "spider-dev-00583", "db_id": "student_transcripts_tracking", "sql": "SELECT section_description FROM Sections WHERE section_name  =  'h'", "llm_calls": 0}
+{"id": "spider-dev-00085", "db_id": "pets_1", "sql": "SELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pet_age  =  3 AND T3.pettype  =  'cat'", "llm_calls": 0}
+{"id": "spider-dev-00075", "db_id": "pets_1", "sql": "SELECT avg(weight) ,  pettype FROM pets GROUP BY pettype", "llm_calls": 0}
+{"id": "spider-dev-00264", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) ,  city FROM employee GROUP BY city", "llm_calls": 0}
+{"id": "spider-dev-00742", "db_id": "world_1", "sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Name ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00487", "db_id": "wta_1", "sql": "SELECT count(DISTINCT winner_name) FROM matches WHERE tourney_name  =  'WTA Championships' AND winner_hand  =  'L'", "llm_calls": 0}
+{"id": "spider-dev-00047", "db_id": "pets_1", "sql": "SELECT count(*) FROM pets WHERE weight  >  10", "llm_calls": 0}
+{"id": "spider-dev-00232", "db_id": "flight_2", "sql": "SELECT T1.Abbreviation ,  T1.Country FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline ORDER BY count(*) LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00710", "db_id": "world_1", "sql": "SELECT Continent FROM country WHERE Name  =  \"Anguilla\"", "llm_calls": 0}
+{"id": "spider-dev-00864", "db_id": "network_1", "sql": "SELECT count(*) FROM Highschooler", "llm_calls": 0}
+{"id": "spider-dev-00423", "db_id": "museum_visit", "sql": "SELECT name FROM museum WHERE Museum_ID NOT IN (SELECT museum_id FROM visit)", "llm_calls": 0}
+{"id": "spider-dev-00391", "db_id": "course_teach", "sql": "SELECT Name FROM teacher WHERE Age  =  32 OR Age  =  33", "llm_calls": 0}
+{"id": "spider-dev-00614", "db_id": "tvshow", "sql": "SELECT Episode FROM TV_series ORDER BY rating", "llm_calls": 0}
+{"id": "spider-dev-00885", "db_id": "network_1", "sql": "SELECT T2.name ,  count(*) FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id GROUP BY T1.student_id", "llm_calls": 0}
+{"id": "spider-dev-00582", "db_id": "student_transcripts_tracking", "sql": "SELECT section_description FROM Sections WHERE section_name  =  'h'", "llm_calls": 0}
+{"id": "spider-dev-00038", "db_id": "concert_singer", "sql": "SELECT T2.name FROM singer_in_concert AS T1 JOIN singer AS T2 ON T1.singer_id  =  T2.singer_id JOIN concert AS T3 ON T1.concert_id  =  T3.concert_id WHERE T3.year  =  2014", "llm_calls": 0}
+{"id": "spider-dev-00814", "db_id": "world_1", "sql": "select name from city where population between 160000 and 900000", "llm_calls": 0}
+{"id": "spider-dev-00263", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM employee ORDER BY age", "llm_calls": 0}
+{"id": "spider-dev-00741", "db_id": "world_1", "sql": "SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode GROUP BY T1.Name ORDER BY COUNT(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00486", "db_id": "wta_1", "sql": "SELECT count(DISTINCT winner_name) FROM matches WHERE tourney_name  =  'WTA Championships' AND winner_hand  =  'L'", "llm_calls": 0}
+{"id": "spider-dev-00231", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00709", "db_id": "world_1", "sql": "SELECT Continent FROM country WHERE Name  =  \"Anguilla\"", "llm_calls": 0}
+{"id": "spider-dev-00422", "db_id": "museum_visit", "sql": "SELECT t2.Museum_ID ,  t1.name FROM museum AS t1 JOIN visit AS t2 ON t1.Museum_ID  =  t2.Museum_ID GROUP BY t2.Museum_ID ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00390", "db_id": "course_teach", "sql": "SELECT Name FROM teacher WHERE Age  =  32 OR Age  =  33", "llm_calls": 0}
+{"id": "spider-dev-00613", "db_id": "tvshow", "sql": "SELECT T2.Title FROM TV_Channel AS T1 JOIN Cartoon AS T2 ON T1.id = T2.Channel WHERE T1.series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00581", "db_id": "student_transcripts_tracking", "sql": "SELECT other_student_details FROM Students ORDER BY other_student_details DESC", "llm_calls": 0}
+{"id": "spider-dev-00262", "db_id": "employee_hire_evaluation", "sql": "SELECT name FROM employee ORDER BY age", "llm_calls": 0}
+{"id": "spider-dev-00740", "db_id": "world_1", "sql": "SELECT COUNT(*) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Afghanistan\" AND IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00485", "db_id": "wta_1", "sql": "SELECT DISTINCT winner_name ,  winner_rank FROM matches ORDER BY winner_age LIMIT 3", "llm_calls": 0}
+{"id": "spider-dev-00230", "db_id": "flight_2", "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00708", "db_id": "world_1", "sql": "SELECT sum(SurfaceArea) FROM country WHERE Region  =  \"Caribbean\"", "llm_calls": 0}
+{"id": "spider-dev-00066", "db_id": "pets_1", "sql": "SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog' AND T1.stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat')", "llm_calls": 0}
+{"id": "spider-dev-00421", "db_id": "museum_visit", "sql": "SELECT t2.visitor_id ,  t1.name ,  t1.Level_of_membership FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id GROUP BY t2.visitor_id ORDER BY sum(t2.Total_spent) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00389", "db_id": "course_teach", "sql": "select name from teacher where hometown != \"little lever urban district\"", "llm_calls": 0}
+{"id": "spider-dev-00837", "db_id": "orchestra", "sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC", "llm_calls": 0}
+{"id": "spider-dev-00612", "db_id": "tvshow", "sql": "SELECT T2.Title FROM TV_Channel AS T1 JOIN Cartoon AS T2 ON T1.id = T2.Channel WHERE T1.series_name = \"Sky Radio\";", "llm_calls": 0}
+{"id": "spider-dev-00580", "db_id": "student_transcripts_tracking", "sql": "SELECT other_student_details FROM Students ORDER BY other_student_details DESC", "llm_calls": 0}
+{"id": "spider-dev-00074", "db_id": "pets_1", "sql": "SELECT avg(weight) ,  pettype FROM pets GROUP BY pettype", "llm_calls": 0}
+{"id": "spider-dev-00046", "db_id": "pets_1", "sql": "SELECT count(*) FROM pets WHERE weight  >  10", "llm_calls": 0}
+{"id": "spider-dev-00033", "db_id": "concert_singer", "sql": "SELECT name FROM stadium EXCEPT SELECT T2.name FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.year  =  2014", "llm_calls": 0}
+{"id": "spider-dev-00261", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) FROM employee", "llm_calls": 0}
+{"id": "spider-dev-00739", "db_id": "world_1", "sql": "SELECT COUNT(*) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Afghanistan\" AND IsOfficial  =  \"T\"", "llm_calls": 0}
+{"id": "spider-dev-00484", "db_id": "wta_1", "sql": "SELECT DISTINCT winner_name ,  winner_rank FROM matches ORDER BY winner_age LIMIT 3", "llm_calls": 0}
+{"id": "spider-dev-00124", "db_id": "car_1", "sql": "SELECT T1.CountryName ,  T1.CountryId FROM COUNTRIES AS T1 JOIN CAR_MAKERS AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.CountryId HAVING count(*)  >=  1;", "llm_calls": 0}
+{"id": "spider-dev-00229", "db_id": "flight_2", "sql": "SELECT T1.AirportCode FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport OR T1.AirportCode  =  T2.SourceAirport GROUP BY T1.AirportCode ORDER BY count(*) LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00116", "db_id": "car_1", "sql": "SELECT count(*) FROM MODEL_LIST AS T1 JOIN CAR_MAKERS AS T2 ON T1.Maker  =  T2.Id JOIN COUNTRIES AS T3 ON T2.Country  =  T3.CountryId WHERE T3.CountryName  =  'usa';", "llm_calls": 0}
+{"id": "spider-dev-00707", "db_id": "world_1", "sql": "SELECT sum(SurfaceArea) FROM country WHERE Region  =  \"Caribbean\"", "llm_calls": 0}
+{"id": "spider-dev-00828", "db_id": "orchestra", "sql": "SELECT Name FROM conductor WHERE Nationality != 'USA'", "llm_calls": 0}
+{"id": "spider-dev-00420", "db_id": "museum_visit", "sql": "SELECT t1.id ,  t1.name ,  t1.age FROM visitor AS t1 JOIN visit AS t2 ON t1.id  =  t2.visitor_id GROUP BY t1.id HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00388", "db_id": "course_teach", "sql": "select name from teacher where hometown != \"little lever urban district\"", "llm_calls": 0}
+{"id": "spider-dev-00796", "db_id": "world_1", "sql": "SELECT count(*) ,  District FROM city WHERE Population  >  (SELECT avg(Population) FROM city) GROUP BY District", "llm_calls": 0}
+{"id": "spider-dev-00611", "db_id": "tvshow", "sql": "SELECT T1.series_name FROM TV_Channel AS T1 JOIN Cartoon AS T2 ON T1.id = T2.Channel WHERE T2.Title = \"The Rise of the Blue Beetle!\";", "llm_calls": 0}
+{"id": "spider-dev-00579", "db_id": "student_transcripts_tracking", "sql": "SELECT count(DISTINCT current_address_id) FROM Students", "llm_calls": 0}
+{"id": "spider-dev-00084", "db_id": "pets_1", "sql": "SELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pet_age  =  3 AND T3.pettype  =  'cat'", "llm_calls": 0}
+{"id": "spider-dev-00260", "db_id": "employee_hire_evaluation", "sql": "SELECT count(*) FROM employee", "llm_calls": 0}
+{"id": "spider-dev-00738", "db_id": "world_1", "sql": "SELECT COUNT(T2.Language) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Aruba\"", "llm_calls": 0}
+{"id": "spider-dev-00483", "db_id": "wta_1", "sql": "SELECT count(*) ,  YEAR FROM matches GROUP BY YEAR", "llm_calls": 0}
+{"id": "spider-dev-00228", "db_id": "flight_2", "sql": "SELECT T1.AirportCode FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport OR T1.AirportCode  =  T2.SourceAirport GROUP BY T1.AirportCode ORDER BY count(*) LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00860", "db_id": "orchestra", "sql": "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format  =  \"CD\" OR Major_Record_Format  =  \"DVD\"", "llm_calls": 0}
+{"id": "spider-dev-00706", "db_id": "world_1", "sql": "SELECT count(*) FROM country WHERE GovernmentForm  =  \"Republic\"", "llm_calls": 0}
+{"id": "spider-dev-00419", "db_id": "museum_visit", "sql": "SELECT name FROM museum WHERE num_of_staff  >  (SELECT min(num_of_staff) FROM museum WHERE open_year  >  2010)", "llm_calls": 0}
+{"id": "spider-dev-00387", "db_id": "course_teach", "sql": "SELECT Age ,  Hometown FROM teacher", "llm_calls": 0}
+{"id": "spider-dev-00045", "db_id": "concert_singer", "sql": "select count(*) from concert where stadium_id = (select stadium_id from stadium order by capacity desc limit 1)", "llm_calls": 0}
+{"id": "spider-dev-00610", "db_id": "tvshow", "sql": "SELECT T1.series_name FROM TV_Channel AS T1 JOIN Cartoon AS T2 ON T1.id = T2.Channel WHERE T2.Title = \"The Rise of the Blue Beetle!\";", "llm_calls": 0}
+{"id": "spider-dev-00578", "db_id": "student_transcripts_tracking", "sql": "SELECT count(DISTINCT current_address_id) FROM Students", "llm_calls": 0}
+{"id": "spider-dev-00810", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE continent  =  \"Europe\" AND Population  =  \"80000\"", "llm_calls": 0}
+{"id": "spider-dev-00259", "db_id": "flight_2", "sql": "SELECT AirportName FROM Airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM Flights UNION SELECT DestAirport FROM Flights)", "llm_calls": 0}
+{"id": "spider-dev-00737", "db_id": "world_1", "sql": "SELECT COUNT(T2.Language) FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode WHERE T1.Name  =  \"Aruba\"", "llm_calls": 0}
+{"id": "spider-dev-00482", "db_id": "wta_1", "sql": "SELECT count(*) ,  YEAR FROM matches GROUP BY YEAR", "llm_calls": 0}
+{"id": "spider-dev-00227", "db_id": "flight_2", "sql": "SELECT T1.AirportCode FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport OR T1.AirportCode  =  T2.SourceAirport GROUP BY T1.AirportCode ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00705", "db_id": "world_1", "sql": "SELECT count(*) FROM country WHERE GovernmentForm  =  \"Republic\"", "llm_calls": 0}
+{"id": "spider-dev-00891", "db_id": "network_1", "sql": "SELECT T3.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id  =  T2.id JOIN Highschooler AS T3 ON T1.friend_id  =  T3.id WHERE T2.name  =  \"Kyle\"", "llm_calls": 0}
+{"id": "spider-dev-00418", "db_id": "museum_visit", "sql": "SELECT Num_of_Staff ,  Open_Year FROM museum WHERE name  =  'Plaza Museum'", "llm_calls": 0}
+{"id": "spider-dev-00386", "db_id": "course_teach", "sql": "SELECT Age ,  Hometown FROM teacher", "llm_calls": 0}
+{"id": "spider-dev-00609", "db_id": "tvshow", "sql": "SELECT LANGUAGE ,  count(*) FROM TV_Channel GROUP BY LANGUAGE", "llm_calls": 0}
+{"id": "spider-dev-00842", "db_id": "orchestra", "sql": "SELECT T1.Name ,  T2.Orchestra FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID  =  T2.Conductor_ID", "llm_calls": 0}
+{"id": "spider-dev-00577", "db_id": "student_transcripts_tracking", "sql": "SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id WHERE degree_summary_name  =  'Master' INTERSECT SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id WHERE degree_summary_name  =  'Bachelor'", "llm_calls": 0}
+{"id": "spider-dev-00032", "db_id": "concert_singer", "sql": "SELECT name FROM stadium EXCEPT SELECT T2.name FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.year  =  2014", "llm_calls": 0}
+{"id": "spider-dev-00258", "db_id": "flight_2", "sql": "SELECT AirportName FROM Airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM Flights UNION SELECT DestAirport FROM Flights)", "llm_calls": 0}
+{"id": "spider-dev-00736", "db_id": "world_1", "sql": "SELECT count(DISTINCT GovernmentForm) FROM country WHERE Continent  =  \"Africa\"", "llm_calls": 0}
+{"id": "spider-dev-00481", "db_id": "wta_1", "sql": "SELECT sum(tours) ,  ranking_date FROM rankings GROUP BY ranking_date", "llm_calls": 0}
+{"id": "spider-dev-00073", "db_id": "pets_1", "sql": "SELECT avg(pet_age) ,  max(pet_age) ,  pettype FROM pets GROUP BY pettype", "llm_calls": 0}
+{"id": "spider-dev-00019", "db_id": "concert_singer", "sql": "SELECT name ,  capacity FROM stadium ORDER BY average DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00226", "db_id": "flight_2", "sql": "SELECT T1.AirportCode FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport OR T1.AirportCode  =  T2.SourceAirport GROUP BY T1.AirportCode ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00704", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE IndepYear  >  1950", "llm_calls": 0}
+{"id": "spider-dev-00065", "db_id": "pets_1", "sql": "SELECT stuid FROM student EXCEPT SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat'", "llm_calls": 0}
+{"id": "spider-dev-00792", "db_id": "world_1", "sql": "SELECT Name ,  population ,  HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00417", "db_id": "museum_visit", "sql": "SELECT avg(num_of_staff) FROM museum WHERE open_year  <  2009", "llm_calls": 0}
+{"id": "spider-dev-00385", "db_id": "course_teach", "sql": "SELECT Name FROM teacher ORDER BY Age ASC", "llm_calls": 0}
+{"id": "spider-dev-00021", "db_id": "concert_singer", "sql": "SELECT count(*) FROM concert WHERE YEAR  =  2014 OR YEAR  =  2015", "llm_calls": 0}
+{"id": "spider-dev-00608", "db_id": "tvshow", "sql": "SELECT LANGUAGE ,  count(*) FROM TV_Channel GROUP BY LANGUAGE", "llm_calls": 0}
+{"id": "spider-dev-00576", "db_id": "student_transcripts_tracking", "sql": "SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id WHERE degree_summary_name  =  'Master' INTERSECT SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id  =  T2.degree_program_id WHERE degree_summary_name  =  'Bachelor'", "llm_calls": 0}
+{"id": "spider-dev-00044", "db_id": "concert_singer", "sql": "select count(*) from concert where stadium_id = (select stadium_id from stadium order by capacity desc limit 1)", "llm_calls": 0}
+{"id": "spider-dev-00257", "db_id": "flight_2", "sql": "SELECT count(*) FROM Flights AS T1 JOIN Airports AS T2 ON T1.DestAirport  =  T2.AirportCode WHERE T2.city  =  \"Aberdeen\" OR T2.city  =  \"Abilene\"", "llm_calls": 0}
+{"id": "spider-dev-00735", "db_id": "world_1", "sql": "SELECT count(DISTINCT GovernmentForm) FROM country WHERE Continent  =  \"Africa\"", "llm_calls": 0}
+{"id": "spider-dev-00480", "db_id": "wta_1", "sql": "SELECT sum(tours) ,  ranking_date FROM rankings GROUP BY ranking_date", "llm_calls": 0}
+{"id": "spider-dev-00123", "db_id": "car_1", "sql": "SELECT Maker ,  Model FROM MODEL_LIST;", "llm_calls": 0}
+{"id": "spider-dev-00225", "db_id": "flight_2", "sql": "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.SourceAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00115", "db_id": "car_1", "sql": "SELECT count(*) FROM CAR_MAKERS AS T1 JOIN COUNTRIES AS T2 ON T1.Country  =  T2.CountryId WHERE T2.CountryName  =  'france';", "llm_calls": 0}
+{"id": "spider-dev-00703", "db_id": "world_1", "sql": "SELECT Name FROM country WHERE IndepYear  >  1950", "llm_calls": 0}
+{"id": "spider-dev-00865", "db_id": "network_1", "sql": "SELECT name ,  grade FROM Highschooler", "llm_calls": 0}
+{"id": "spider-dev-00416", "db_id": "museum_visit", "sql": "SELECT museum_id ,  name FROM museum ORDER BY num_of_staff DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00022", "db_id": "concert_singer", "sql": "SELECT count(*) FROM concert WHERE YEAR  =  2014 OR YEAR  =  2015", "llm_calls": 0}
+{"id": "spider-dev-00384", "db_id": "course_teach", "sql": "SELECT Name FROM teacher ORDER BY Age ASC", "llm_calls": 0}
+{"id": "spider-dev-00083", "db_id": "pets_1", "sql": "SELECT T1.fname ,  T1.sex FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid HAVING count(*)  >  1", "llm_calls": 0}
+{"id": "spider-dev-00607", "db_id": "tvshow", "sql": "SELECT LANGUAGE ,  count(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY count(*) ASC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00575", "db_id": "student_transcripts_tracking", "sql": "SELECT T2.transcript_date ,  T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id  =  T2.transcript_id GROUP BY T1.transcript_id ORDER BY count(*) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00815", "db_id": "world_1", "sql": "SELECT LANGUAGE FROM countrylanguage GROUP BY LANGUAGE ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00256", "db_id": "flight_2", "sql": "SELECT count(*) FROM Flights AS T1 JOIN Airports AS T2 ON T1.DestAirport  =  T2.AirportCode WHERE T2.city  =  \"Aberdeen\" OR T2.city  =  \"Abilene\"", "llm_calls": 0}
+{"id": "spider-dev-00043", "db_id": "concert_singer", "sql": "SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2014 INTERSECT SELECT T2.name ,  T2.location FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id WHERE T1.Year  =  2015", "llm_calls": 0}
+{"id": "spider-dev-00023", "db_id": "concert_singer", "sql": "SELECT T2.name ,  count(*) FROM concert AS T1 JOIN stadium AS T2 ON T1.stadium_id  =  T2.stadium_id GROUP BY T1.stadium_id", "llm_calls": 0}
+{"id": "spider-dev-00734", "db_id": "world_1", "sql": "SELECT count(DISTINCT LANGUAGE) FROM countrylanguage", "llm_calls": 0}
+{"id": "spider-dev-00479", "db_id": "wta_1", "sql": "SELECT country_code FROM players GROUP BY country_code HAVING count(*)  >  50", "llm_calls": 0}
+{"id": "spider-dev-00224", "db_id": "flight_2", "sql": "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.SourceAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00702", "db_id": "voter_1", "sql": "select contestant_name from contestants where contestant_name like \"%al%\"", "llm_calls": 0}
+{"id": "spider-dev-00415", "db_id": "museum_visit", "sql": "SELECT name ,  Level_of_membership FROM visitor WHERE Level_of_membership  >  4 ORDER BY age DESC", "llm_calls": 0}
+{"id": "spider-dev-00383", "db_id": "course_teach", "sql": "SELECT count(*) FROM teacher", "llm_calls": 0}
+{"id": "spider-dev-00838", "db_id": "orchestra", "sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC", "llm_calls": 0}
+{"id": "spider-dev-00606", "db_id": "tvshow", "sql": "SELECT LANGUAGE ,  count(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY count(*) ASC LIMIT 1;", "llm_calls": 0}
+{"id": "spider-dev-00574", "db_id": "student_transcripts_tracking", "sql": "SELECT T2.transcript_date ,  T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id  =  T2.transcript_id GROUP BY T1.transcript_id ORDER BY count(*) ASC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00031", "db_id": "concert_singer", "sql": "SELECT country FROM singer WHERE age  >  40 INTERSECT SELECT country FROM singer WHERE age  <  30", "llm_calls": 0}
+{"id": "spider-dev-00255", "db_id": "flight_2", "sql": "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport   =  T2.AirportCode WHERE T2.City  =  \"Aberdeen\"", "llm_calls": 0}
+{"id": "spider-dev-00733", "db_id": "world_1", "sql": "SELECT count(DISTINCT LANGUAGE) FROM countrylanguage", "llm_calls": 0}
+{"id": "spider-dev-00478", "db_id": "wta_1", "sql": "SELECT country_code FROM players GROUP BY country_code HAVING count(*)  >  50", "llm_calls": 0}
+{"id": "spider-dev-00223", "db_id": "flight_2", "sql": "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}
+{"id": "spider-dev-00701", "db_id": "voter_1", "sql": "SELECT T3.area_code FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number JOIN area_code_state AS T3 ON T2.state  =  T3.state WHERE T1.contestant_name  =  'Tabatha Gehling' INTERSECT SELECT T3.area_code FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number  =  T2.contestant_number JOIN area_code_state AS T3 ON T2.state  =  T3.state WHERE T1.contestant_name  =  'Kelly Clauss'", "llm_calls": 0}
+{"id": "spider-dev-00788", "db_id": "world_1", "sql": "SELECT DISTINCT T3.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code  =  T2.CountryCode JOIN city AS T3 ON T1.Code  =  T3.CountryCode WHERE T2.IsOfficial  =  'T' AND T2.Language  =  'Chinese' AND T1.Continent  =  \"Asia\"", "llm_calls": 0}
+{"id": "spider-dev-00414", "db_id": "museum_visit", "sql": "SELECT avg(age) FROM visitor WHERE Level_of_membership  <=  4", "llm_calls": 0}
+{"id": "spider-dev-00382", "db_id": "course_teach", "sql": "SELECT count(*) FROM teacher", "llm_calls": 0}
+{"id": "spider-dev-00605", "db_id": "tvshow", "sql": "SELECT count(*) FROM TV_Channel WHERE LANGUAGE = \"English\";", "llm_calls": 0}
+{"id": "spider-dev-00573", "db_id": "student_transcripts_tracking", "sql": "SELECT count(*) ,  student_course_id FROM Transcript_Contents GROUP BY student_course_id ORDER BY count(*) DESC LIMIT 1", "llm_calls": 0}

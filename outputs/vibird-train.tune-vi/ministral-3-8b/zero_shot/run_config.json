@@ -1,0 +1,39 @@
+{
+  "dataset": "vibird",
+  "split": "train",
+  "subset": "tune",
+  "lang": "vi",
+  "method": "zero_shot",
+  "model": "ministral-3-8b",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "served_model": null,
+  "sample_rows": 0,
+  "limit": null,
+  "shuffle": null,
+  "workers": 64,
+  "timeout": 30.0,
+  "tag": null,
+  "out": "/content/TLCN2/outputs",
+  "fb_trigger": "empty",
+  "fb_value_hints": true,
+  "fb_rows": 0,
+  "fb_rounds": 2,
+  "invocations": [
+    {
+      "started_at": "2026-11-17T09:12:09+00:00",
+      "git_commit": null,
+      "git_dirty": false,
+      "base_url": "http://127.0.0.1:8000/v1",
+      "served_model": "ministral-3-8b",
+      "hf_id": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+      "revision": "f6fae9795746f63c9be8344932f01275f3c63734",
+      "request": {
+        "temperature": 0.0,
+        "max_tokens": 1024
+      },
+      "generated": 560,
+      "generate_seconds": 79.9,
+      "evaluate_seconds": 17.0
+    }
+  ]
+}

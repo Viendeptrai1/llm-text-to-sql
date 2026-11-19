@@ -1,0 +1,430 @@
+<title>Bản đồ chia dữ liệu ViText2SQL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a to-scale strip per benchmark, then the detail that explains it. */
+:root {
+  --bg: #f3f5f7;
+  --surface: #fcfcfb;
+  --ink: #111418;
+  --ink-2: #4a5058;
+  --muted: #767c84;
+  --line: #e1e4e8;
+  --tune: #2a78d6;
+  --fit: #1baf7a;
+  --dev: #eb6834;
+  --test: #6250d6;
+  --excl: #a3a8ae;
+  --excl-ink: #6f757c;
+  --on-fill: #ffffff;
+  --font-text: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111315; --surface: #1a1c1e; --ink: #eef0f2; --ink-2: #bfc4ca; --muted: #8b9097;
+    --line: #2c2f33; --tune: #3987e5; --fit: #199e70; --dev: #d95926; --test: #9085e9;
+    --excl: #5c6167; --excl-ink: #a3a8ae; --on-fill: #ffffff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111315; --surface: #1a1c1e; --ink: #eef0f2; --ink-2: #bfc4ca; --muted: #8b9097;
+  --line: #2c2f33; --tune: #3987e5; --fit: #199e70; --dev: #d95926; --test: #9085e9;
+  --excl: #5c6167; --excl-ink: #a3a8ae; --on-fill: #ffffff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-text);
+  font-size: 15px; line-height: 1.55; font-variant-numeric: tabular-nums;
+}
+.page {
+  max-width: 980px; margin: 0 auto;
+  padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; }
+h2 { font-size: 20px; font-weight: 650; }
+h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; color: var(--ink-2); }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+section { display: grid; gap: 16px; min-width: 0; }
+.head { display: grid; gap: 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 4px; }
+.fact { display: grid; gap: 0; }
+.fact b { font-size: 22px; font-weight: 650; }
+.fact span { font-size: 13px; color: var(--muted); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 18px; min-width: 0; }
+
+/* legend */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.key { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sw.tune { background: var(--tune); } .sw.fit { background: var(--fit); }
+.sw.dev { background: var(--dev); } .sw.test { background: var(--test); }
+.sw.excl, .seg.excl, .rbar.excl { background: repeating-linear-gradient(135deg, var(--excl) 0 4px, color-mix(in srgb, var(--excl) 55%, var(--surface)) 4px 7px); }
+
+/* strip */
+.strip { display: grid; gap: 8px; }
+.strip-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.strip-top .total { font-size: 13px; color: var(--muted); }
+.bar { display: flex; gap: 2px; height: 34px; }
+.seg {
+  height: 100%; min-width: 3px; display: flex; align-items: center; padding: 0 8px; overflow: hidden;
+  color: var(--on-fill); font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: default;
+  transition: filter .15s;
+}
+.seg:first-child { border-radius: 4px 0 0 4px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.seg:hover, .seg:focus-visible { filter: brightness(1.12); outline: none; }
+.seg.tune { background: var(--tune); } .seg.fit { background: var(--fit); }
+.seg.dev { background: var(--dev); } .seg.test { background: var(--test); }
+.seg.excl { color: var(--ink); }
+.seg .lbl { pointer-events: none; }
+.scale-note { font-size: 12.5px; color: var(--muted); }
+.bracket { display: flex; gap: 2px; font-size: 12px; color: var(--muted); }
+.bracket div { border-top: 1px solid var(--line); padding-top: 4px; text-align: center; white-space: nowrap; overflow: hidden; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); }
+
+/* tables */
+.tablewrap { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.num { text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+td .tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
+tr.group td { background: color-mix(in srgb, var(--line) 45%, transparent); font-weight: 600; font-size: 13px; color: var(--ink-2); }
+.state { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.state.used { border-color: color-mix(in srgb, var(--tune) 45%, var(--line)); color: var(--tune); }
+.state.locked { border-color: color-mix(in srgb, var(--dev) 45%, var(--line)); color: var(--dev); }
+
+/* reasons */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.reasons { display: grid; gap: 14px; }
+.reason { display: grid; gap: 5px; }
+.reason-head { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.reason-head b { font-weight: 600; }
+.track { height: 10px; background: color-mix(in srgb, var(--line) 60%, transparent); border-radius: 4px; overflow: hidden; }
+.rbar { height: 100%; border-radius: 0 4px 4px 0; }
+.reason small { color: var(--muted); font-size: 12.5px; }
+
+/* composition */
+.comp { display: grid; gap: 10px; }
+.crow { display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: center; }
+.crow .name { font-size: 12.5px; color: var(--ink-2); font-family: var(--font-mono); text-align: right; }
+.cbars { display: grid; gap: 2px; position: relative; }
+.cbars::before { content: ""; position: absolute; left: 0; top: -2px; bottom: -2px; width: 1px; background: var(--line); }
+.cb { height: 7px; border-radius: 0 4px 4px 0; min-width: 2px; cursor: default; }
+.cb.tune { background: var(--tune); } .cb.fit { background: var(--fit); } .cb.dev { background: var(--dev); }
+.axis { display: grid; grid-template-columns: 118px 1fr; gap: 10px; font-size: 11.5px; color: var(--muted); }
+.axis .ticks { display: flex; justify-content: space-between; }
+
+.dbs { display: grid; gap: 7px; }
+.db { display: grid; grid-template-columns: minmax(0, 210px) 1fr 42px; gap: 10px; align-items: center; font-size: 13px; }
+.db .n { font-family: var(--font-mono); text-align: right; color: var(--ink-2); }
+.db .dbname { font-family: var(--font-mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db .t { height: 8px; border-radius: 0 4px 4px 0; background: var(--tune); }
+
+ol.rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); max-width: 72ch; }
+ol.rules b { color: var(--ink); font-weight: 600; }
+.files { font-size: 13px; color: var(--muted); }
+
+#tip {
+  position: fixed; z-index: 20; pointer-events: none; max-width: 280px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 9px 11px; font-size: 13px; line-height: 1.45;
+  box-shadow: 0 6px 24px rgba(0,0,0,.14);
+}
+#tip b { display: block; margin-bottom: 2px; }
+#tip span { color: var(--ink-2); }
+@media (max-width: 520px) {
+  .crow, .axis { grid-template-columns: 92px 1fr; }
+  .db { grid-template-columns: minmax(0, 150px) 1fr 36px; }
+  .panel { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .seg { transition: none; } }
+</style>
+
+<main class="page">
+  <header class="head">
+    <div class="eyebrow">Text-to-SQL tiếng Việt · dữ liệu</div>
+    <h1>Bản đồ chia dữ liệu</h1>
+    <p>Mỗi câu hỏi trong ViSpider và ViBIRD thuộc đúng một nhóm. <b>tune</b> để chọn mô hình và chỉnh phương pháp, <b>fit</b> để fine-tune, <b>dev/test</b> chỉ để báo cáo kết quả cuối. Các câu không chấm được bằng thực thi bị loại khỏi train, kèm lý do.</p>
+    <div class="facts">
+      <div class="fact"><b>22.802</b><span>câu hỏi tất cả</span></div>
+      <div class="fact"><b>1.096</b><span>câu tune (16 database)</span></div>
+      <div class="fact"><b>14.873</b><span>câu fit</span></div>
+      <div class="fact"><b>0</b><span>câu dev/test bị lọc</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Toàn cảnh, vẽ đúng tỉ lệ</h2>
+    <div class="panel">
+      <div class="legend" aria-label="Chú thích">
+        <span class="key"><span class="sw tune"></span>tune</span>
+        <span class="key"><span class="sw fit"></span>fit</span>
+        <span class="key"><span class="sw excl"></span>bị loại</span>
+        <span class="key"><span class="sw dev"></span>dev</span>
+        <span class="key"><span class="sw test"></span>test</span>
+      </div>
+      <div id="strips" style="display:grid;gap:26px"></div>
+      <div class="scale-note">Hai thanh dùng chung một thang (ViSpider dài hơn vì có thêm tập test). Rê chuột lên từng đoạn để xem chi tiết.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mỗi tập dùng để làm gì</h2>
+    <div class="panel tablewrap">
+      <table>
+        <thead><tr><th>Tập</th><th class="num">Số câu</th><th class="num">Database</th><th>Lấy từ</th><th>Dùng cho</th><th>Trạng thái</th></tr></thead>
+        <tbody id="usage"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Câu bị loại khỏi train và lý do</h2>
+    <p>Chỉ loại những câu mà phép chấm bằng thực thi không đáng tin. Câu hỏi về thứ database thật sự không có (đáp án rỗng là đúng) vẫn được giữ.</p>
+    <div class="two" id="reasons"></div>
+  </section>
+
+  <section>
+    <h2>tune có giống phần còn lại không</h2>
+    <p>Database của tune được bốc ngẫu nhiên theo seed; trong 200 seed, giữ seed cho tỉ lệ loại câu SQL gần với toàn bộ train nhất. Dev đặt cạnh để so.</p>
+    <div class="two" id="comp"></div>
+  </section>
+
+  <section>
+    <h2>Database trong tune</h2>
+    <p>Trọn database, nên với mô hình đây là schema chưa từng thấy, giống dev và test. Không database nào ở tune xuất hiện trong fit.</p>
+    <div class="two" id="tunedbs"></div>
+  </section>
+
+  <section>
+    <h2>Cách dịch câu hỏi</h2>
+    <p>Câu hỏi tiếng Việt đến từ ba nguồn dịch. Dev và test dịch toàn bộ bằng mô hình mã nguồn mở, còn train trộn cả ba. Khi phân tích trên tune có thể tách riêng nhóm “mô hình mã nguồn mở” để sát điều kiện dev/test.</p>
+    <div class="panel tablewrap">
+      <table>
+        <thead><tr><th>Tập</th><th class="num">Người dịch</th><th class="num">GPT</th><th class="num">Mô hình mã nguồn mở</th></tr></thead>
+        <tbody id="trans"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quy tắc</h2>
+    <ol class="rules">
+      <li><b>Dev và test chỉ để báo cáo.</b> Mỗi cấu hình cuối chạy trên đó đúng một lần. Mọi việc chọn mô hình, thiết kế bộ phản hồi, viết prompt đều làm trên tune.</li>
+      <li><b>Chia theo database, không theo câu.</b> Một database nằm trọn trong tune hoặc trọn trong fit. Database của dev/test vốn đã khác train (theo thiết kế của Spider và BIRD).</li>
+      <li><b>Fine-tune và ví dụ few-shot chỉ lấy từ fit.</b> Nhờ vậy mô hình đã fine-tune vẫn đo được công bằng trên tune.</li>
+      <li><b>Chỉ lọc train.</b> Câu gold lỗi, chạy quá 30 giây, đọc bảng rỗng, hoặc lọc theo giá trị mà database lưu ở dạng khác bị loại khỏi tune/fit. Dev/test giữ nguyên; khi báo cáo thì tách riêng nhóm câu gold có vấn đề để giải thích.</li>
+    </ol>
+    <div class="files">Danh sách id và lý do loại từng câu: <code>splits/vispider_train.json</code>, <code>splits/vibird_train.json</code> (tạo bởi <code>scripts/make_splits.py</code> và <code>scripts/check_gold.py</code>). Chạy trên một tập con: <code>vits-run --split train --subset tune</code>.</div>
+  </section>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const D = {
+  vispider: {
+    name: "ViSpider", trainDbs: 146,
+    parts: [
+      { k: "tune", n: 545, dbs: 9 },
+      { k: "fit", n: 6603, dbs: 137 },
+      { k: "excl", n: 1511 },
+      { k: "dev", n: 1034, dbs: 20 },
+      { k: "test", n: 2147, dbs: 40 },
+    ],
+    excluded: [
+      { r: "Đọc bảng không có dòng nào", n: 1495, note: "Gần hết thuộc các database train_others (geo, scholar, academic, restaurants, imdb, yelp) mà bản Spider gốc phát hành gần như trống." },
+      { r: "Giá trị lưu ở dạng khác", n: 13, note: "'C Programming' trong khi database lưu 'C  Programming'; 'OTHA' so với ' OTHA'; 'Matter of Time' so với 'A Matter of Time'." },
+      { r: "SQL gold lỗi hoặc quá 30 giây", n: 3, note: "Ví dụ bảng Ref_Company_Types không tồn tại; ORDER BY đặt trước INTERSECT." },
+    ],
+    comp: {
+      cats: ["JOIN","GROUP_BY","AGG_ONLY","SELECT_WHERE","ORDER_LIMIT","NESTED","SET_OP","GROUP_HAVING","SIMPLE","JOIN_ORDER"],
+      tune: {GROUP_BY:16.9,JOIN:24.8,NESTED:7.3,SIMPLE:5.1,JOIN_ORDER:3.3,ORDER_LIMIT:8.4,SELECT_WHERE:11.7,SET_OP:9.2,AGG_ONLY:8.4,GROUP_HAVING:4.8},
+      fit: {AGG_ONLY:13.8,ORDER_LIMIT:9.3,SIMPLE:4.4,SELECT_WHERE:11.6,JOIN:20.6,GROUP_HAVING:5.4,GROUP_BY:18.2,NESTED:7.0,SET_OP:7.0,JOIN_ORDER:2.8},
+      dev: {AGG_ONLY:17.0,ORDER_LIMIT:9.2,SELECT_WHERE:11.6,GROUP_BY:18.8,NESTED:7.6,SET_OP:7.7,JOIN:14.6,GROUP_HAVING:6.9,JOIN_ORDER:3.0,SIMPLE:3.6},
+    },
+    tuneDbs: {department_store:88,customers_and_addresses:88,chinook_1:84,cre_Drama_Workshop_Groups:82,student_assessment:53,tracking_software_problems:48,party_people:44,store_product:44,soccer_1:14},
+    trans: { tune: [14.9, 29.5, 55.6], fit: [17.8, 28.1, 54.1], dev: [0, 0, 100], test: [0, 0, 100] },
+  },
+  vibird: {
+    name: "ViBIRD", trainDbs: 69,
+    parts: [
+      { k: "tune", n: 551, dbs: 7 },
+      { k: "fit", n: 8270, dbs: 62 },
+      { k: "excl", n: 607 },
+      { k: "dev", n: 1534, dbs: 11 },
+    ],
+    excluded: [
+      { r: "SQL gold lỗi hoặc quá 30 giây", n: 479, note: "330 câu thuộc database retail_world: gold gọi bảng/cột (Order Details, CompanyName…) mà bản phát hành không có. 125 câu chạy quá 30 giây." },
+      { r: "Giá trị lưu ở dạng khác", n: 103, note: "'Cuba' so với 'CUBA'; 'Little Mermaid' so với 'The Little Mermaid'; '2005-07-28 12:27:27' so với '…27.0'. Thường do evidence ghi sai giá trị." },
+      { r: "Đọc bảng không có dòng nào", n: 25, note: "Bảng mountain và Customer trống." },
+    ],
+    comp: {
+      cats: ["JOIN","AGG_ONLY","JOIN_ORDER","GROUP_BY","SELECT_WHERE","NESTED","ORDER_LIMIT","GROUP_HAVING"],
+      tune: {JOIN:56.4,JOIN_ORDER:9.3,GROUP_BY:8.2,GROUP_HAVING:0.9,NESTED:6.4,SELECT_WHERE:7.3,AGG_ONLY:8.7,ORDER_LIMIT:2.9},
+      fit: {ORDER_LIMIT:2.8,GROUP_BY:7.4,AGG_ONLY:9.6,JOIN:55.6,JOIN_ORDER:8.8,SELECT_WHERE:7.2,GROUP_HAVING:1.0,NESTED:7.3},
+      dev: {ORDER_LIMIT:3.2,JOIN:55.0,JOIN_ORDER:10.4,NESTED:8.0,AGG_ONLY:9.8,GROUP_HAVING:0.7,GROUP_BY:5.0,SELECT_WHERE:7.8},
+    },
+    tuneDbs: {law_episode:114,disney:112,menu:104,food_inspection:80,college_completion:76,human_resources:59,craftbeer:6},
+    trans: { tune: [23.2, 39.2, 37.6], fit: [14.6, 25.0, 60.4], dev: [0, 0, 100] },
+  },
+};
+const NAME = { tune: "tune", fit: "fit", excl: "bị loại", dev: "dev", test: "test" };
+const USE = {
+  tune: "Chọn mô hình, thiết kế và chỉnh bộ phản hồi thực thi, viết prompt",
+  fit: "Dữ liệu fine-tune, nguồn ví dụ few-shot",
+  excl: "Không dùng: phép chấm bằng thực thi không đáng tin",
+  dev: "Báo cáo kết quả cuối",
+  test: "Báo cáo kết quả cuối",
+};
+const FROM = { tune: "train", fit: "train", excl: "train", dev: "dev gốc", test: "test gốc" };
+const STATE = {
+  tune: ["used", "Đã dùng: chọn 12 mô hình, bộ phản hồi vòng 1–2"],
+  fit: ["", "Chưa dùng, dành cho fine-tune"],
+  excl: ["", "Liệt kê kèm lý do trong splits/"],
+  dev: ["locked", "Chưa chạy mô hình, chỉ kiểm tra bộ chấm bằng gold"],
+  test: ["locked", "Chưa chạy mô hình, chỉ kiểm tra bộ chấm bằng gold"],
+};
+const fmt = (n) => n.toLocaleString("vi-VN");
+const pct = (x) => x.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%";
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
+
+const totals = Object.values(D).map((d) => d.parts.reduce((s, p) => s + p.n, 0));
+const maxTotal = Math.max(...totals);
+
+// strips
+const strips = document.getElementById("strips");
+for (const d of Object.values(D)) {
+  const total = d.parts.reduce((s, p) => s + p.n, 0);
+  const wrap = el("div", { class: "strip" });
+  const top = el("div", { class: "strip-top" }, `<h3>${d.name}</h3><span class="total">${fmt(total)} câu</span>`);
+  const bar = el("div", { class: "bar", style: `width:${(100 * total / maxTotal).toFixed(2)}%` });
+  for (const p of d.parts) {
+    const share = p.n / total;
+    const seg = el("div", { class: `seg ${p.k}`, tabindex: "0", style: `flex:${p.n} 1 0` });
+    if (share > 0.085) seg.innerHTML = `<span class="lbl">${NAME[p.k]} ${fmt(p.n)}</span>`;
+    seg.dataset.tip = `<b>${d.name} · ${NAME[p.k]}</b><span>${fmt(p.n)} câu (${pct(100 * share)})${p.dbs ? ` · ${p.dbs} database` : ""}<br>${USE[p.k]}</span>`;
+    bar.append(seg);
+  }
+  const trainN = d.parts.filter((p) => ["tune", "fit", "excl"].includes(p.k)).reduce((s, p) => s + p.n, 0);
+  const bracket = el("div", { class: "bracket", style: `width:${(100 * total / maxTotal).toFixed(2)}%` });
+  bracket.append(el("div", { style: `flex:${trainN} 1 0` }, `train gốc · ${fmt(trainN)} câu · ${d.trainDbs} database`));
+  for (const p of d.parts.filter((p) => ["dev", "test"].includes(p.k))) bracket.append(el("div", { style: `flex:${p.n} 1 0` }, p.k));
+  const chips = el("div", { class: "chips" }, d.parts.map((p) => `<span class="key"><span class="sw ${p.k}"></span>${NAME[p.k]} <b>${fmt(p.n)}</b></span>`).join(""));
+  wrap.append(top, bar, bracket, chips);
+  strips.append(wrap);
+}
+
+// usage table
+const usage = document.getElementById("usage");
+for (const d of Object.values(D)) {
+  usage.append(el("tr", { class: "group" }, `<td colspan="6">${d.name}</td>`));
+  for (const p of d.parts) {
+    const [cls, txt] = STATE[p.k];
+    usage.append(el("tr", {}, `
+      <td><span class="tag"><span class="sw ${p.k}"></span>${NAME[p.k]}</span></td>
+      <td class="num">${fmt(p.n)}</td>
+      <td class="num">${p.dbs ?? "–"}</td>
+      <td>${FROM[p.k]}</td>
+      <td>${USE[p.k]}</td>
+      <td><span class="state ${cls}">${txt}</span></td>`));
+  }
+}
+
+// reasons
+const reasons = document.getElementById("reasons");
+const maxReason = Math.max(...Object.values(D).flatMap((d) => d.excluded.map((x) => x.n)));
+for (const d of Object.values(D)) {
+  const total = d.excluded.reduce((s, x) => s + x.n, 0);
+  const panel = el("div", { class: "panel" }, `<div class="strip-top"><h3>${d.name}</h3><span class="total">${fmt(total)} câu bị loại</span></div>`);
+  const list = el("div", { class: "reasons" });
+  for (const x of d.excluded) {
+    const r = el("div", { class: "reason" }, `
+      <div class="reason-head"><b>${x.r}</b><span class="mono">${fmt(x.n)}</span></div>
+      <div class="track"><div class="rbar excl" style="width:${Math.max(0.8, 100 * x.n / maxReason).toFixed(2)}%"></div></div>
+      <small>${x.note}</small>`);
+    list.append(r);
+  }
+  panel.append(list);
+  reasons.append(panel);
+}
+
+// composition
+const comp = document.getElementById("comp");
+for (const d of Object.values(D)) {
+  const c = d.comp;
+  const max = Math.ceil(Math.max(...["tune", "fit", "dev"].flatMap((k) => Object.values(c[k]))) / 10) * 10;
+  const panel = el("div", { class: "panel" }, `<div class="strip-top"><h3>${d.name}</h3><span class="total">% câu theo loại SQL</span></div>
+    <div class="legend"><span class="key"><span class="sw tune"></span>tune</span><span class="key"><span class="sw fit"></span>fit</span><span class="key"><span class="sw dev"></span>dev</span></div>`);
+  const box = el("div", { class: "comp" });
+  for (const cat of c.cats) {
+    const row = el("div", { class: "crow" }, `<div class="name">${cat}</div>`);
+    const bars = el("div", { class: "cbars" });
+    for (const k of ["tune", "fit", "dev"]) {
+      const v = c[k][cat] ?? 0;
+      const b = el("div", { class: `cb ${k}`, style: `width:${(100 * v / max).toFixed(2)}%` });
+      b.dataset.tip = `<b>${d.name} · ${cat}</b><span>${NAME[k]}: ${pct(v)}<br>tune ${pct(c.tune[cat] ?? 0)} · fit ${pct(c.fit[cat] ?? 0)} · dev ${pct(c.dev[cat] ?? 0)}</span>`;
+      bars.append(b);
+    }
+    row.append(bars);
+    box.append(row);
+  }
+  const ticks = [0, max / 2, max].map((t) => `<span>${t}%</span>`).join("");
+  box.append(el("div", { class: "axis" }, `<div></div><div class="ticks">${ticks}</div>`));
+  panel.append(box);
+  comp.append(panel);
+}
+
+// tune dbs
+const tunedbs = document.getElementById("tunedbs");
+for (const d of Object.values(D)) {
+  const entries = Object.entries(d.tuneDbs);
+  const max = Math.max(...entries.map(([, n]) => n));
+  const total = entries.reduce((s, [, n]) => s + n, 0);
+  const panel = el("div", { class: "panel" }, `<div class="strip-top"><h3>${d.name}</h3><span class="total">${entries.length} database · ${fmt(total)} câu</span></div>`);
+  const list = el("div", { class: "dbs" });
+  for (const [name, n] of entries) {
+    const row = el("div", { class: "db" }, `<span class="dbname" title="${name}">${name}</span><div><div class="t" style="width:${(100 * n / max).toFixed(2)}%"></div></div><span class="n">${n}</span>`);
+    list.append(row);
+  }
+  panel.append(list);
+  tunedbs.append(panel);
+}
+
+// translation table
+const trans = document.getElementById("trans");
+for (const d of Object.values(D)) {
+  trans.append(el("tr", { class: "group" }, `<td colspan="4">${d.name}</td>`));
+  for (const [k, v] of Object.entries(d.trans)) {
+    trans.append(el("tr", {}, `<td><span class="tag"><span class="sw ${k}"></span>${NAME[k]}</span></td>${v.map((x) => `<td class="num">${pct(x)}</td>`).join("")}`));
+  }
+}
+
+// tooltip
+const tip = document.getElementById("tip");
+function show(e) {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.hidden = true; return; }
+  tip.innerHTML = t.dataset.tip;
+  tip.hidden = false;
+  const r = t.getBoundingClientRect();
+  const x = e.clientX ?? r.left + r.width / 2;
+  const y = e.clientY ?? r.top;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - w - 12, Math.max(12, x + 14)) + "px";
+  tip.style.top = (y - h - 12 < 8 ? y + 18 : y - h - 12) + "px";
+}
+document.addEventListener("mousemove", show);
+document.addEventListener("focusin", (e) => show({ target: e.target, clientX: undefined, clientY: undefined }));
+document.addEventListener("focusout", () => { tip.hidden = true; });
+document.addEventListener("mouseleave", () => { tip.hidden = true; });
+</script>

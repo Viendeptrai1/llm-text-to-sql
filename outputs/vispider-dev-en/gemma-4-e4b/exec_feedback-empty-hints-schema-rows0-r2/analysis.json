@@ -1,0 +1,221 @@
+{
+  "n": 1034,
+  "missing_predictions": 0,
+  "run": {
+    "fb_trigger": "empty",
+    "fb_value_hints": true,
+    "fb_rows": 0,
+    "fb_rounds": 2
+  },
+  "grid": [
+    {
+      "trigger": "error",
+      "rounds": 0,
+      "ex": 78.24,
+      "ex_ci95": [
+        75.62,
+        80.65
+      ],
+      "ex_initial": 78.24,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 473.6,
+      "completion_tokens_per_example": 51.9,
+      "llm_seconds_per_example": 3.6,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "error",
+      "rounds": 1,
+      "ex": 78.53,
+      "ex_ci95": [
+        75.92,
+        80.92
+      ],
+      "ex_initial": 78.24,
+      "fixed": 3,
+      "broken": 0,
+      "p_value": 0.25,
+      "calls_per_example": 1.006,
+      "prompt_tokens_per_example": 477.1,
+      "completion_tokens_per_example": 52.2,
+      "llm_seconds_per_example": 3.63,
+      "tokens_per_net_fix": 182456
+    },
+    {
+      "trigger": "error",
+      "rounds": 2,
+      "ex": 78.53,
+      "ex_ci95": [
+        75.92,
+        80.92
+      ],
+      "ex_initial": 78.24,
+      "fixed": 3,
+      "broken": 0,
+      "p_value": 0.25,
+      "calls_per_example": 1.006,
+      "prompt_tokens_per_example": 477.1,
+      "completion_tokens_per_example": 52.2,
+      "llm_seconds_per_example": 3.63,
+      "tokens_per_net_fix": 182456
+    },
+    {
+      "trigger": "empty",
+      "rounds": 0,
+      "ex": 78.24,
+      "ex_ci95": [
+        75.62,
+        80.65
+      ],
+      "ex_initial": 78.24,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 473.6,
+      "completion_tokens_per_example": 51.9,
+      "llm_seconds_per_example": 3.6,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "empty",
+      "rounds": 1,
+      "ex": 79.11,
+      "ex_ci95": [
+        76.53,
+        81.48
+      ],
+      "ex_initial": 78.24,
+      "fixed": 27,
+      "broken": 18,
+      "p_value": 0.2327,
+      "calls_per_example": 1.079,
+      "prompt_tokens_per_example": 521.1,
+      "completion_tokens_per_example": 56.9,
+      "llm_seconds_per_example": 3.96,
+      "tokens_per_net_fix": 66400
+    },
+    {
+      "trigger": "empty",
+      "rounds": 2,
+      "ex": 79.11,
+      "ex_ci95": [
+        76.53,
+        81.48
+      ],
+      "ex_initial": 78.24,
+      "fixed": 27,
+      "broken": 18,
+      "p_value": 0.2327,
+      "calls_per_example": 1.102,
+      "prompt_tokens_per_example": 536.3,
+      "completion_tokens_per_example": 58.4,
+      "llm_seconds_per_example": 4.05,
+      "tokens_per_net_fix": 68327
+    }
+  ],
+  "oracle_ex": 80.95,
+  "transitions_by_first_status": {
+    "empty": {
+      "right>right": 24,
+      "wrong>right": 22,
+      "right>wrong": 18,
+      "wrong>wrong": 10
+    },
+    "error": {
+      "wrong>right": 3,
+      "wrong>wrong": 3
+    },
+    "null": {
+      "wrong>right": 2
+    },
+    "ok": {
+      "right>right": 767,
+      "wrong>wrong": 185
+    }
+  },
+  "first_attempt_empty": {
+    "with_hint": {
+      "final_right": 26,
+      "final_wrong": 22
+    },
+    "without_hint": {
+      "final_right": 22,
+      "final_wrong": 6
+    }
+  },
+  "stop_reasons": {
+    "accepted": 1006,
+    "repeated": 7,
+    "max_rounds": 11,
+    "unchanged": 10
+  },
+  "fallback_used": 7,
+  "replies_truncated": 0,
+  "repair_changed_sql_but_not_result": 22,
+  "max_prompt_tokens": 1434,
+  "by_metadata": {
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 176,
+        "initial": 162,
+        "final": 164
+      },
+      "GROUP_BY": {
+        "n": 194,
+        "initial": 123,
+        "final": 123
+      },
+      "GROUP_HAVING": {
+        "n": 71,
+        "initial": 53,
+        "final": 57
+      },
+      "JOIN": {
+        "n": 151,
+        "initial": 122,
+        "final": 124
+      },
+      "JOIN_ORDER": {
+        "n": 31,
+        "initial": 24,
+        "final": 25
+      },
+      "NESTED": {
+        "n": 79,
+        "initial": 53,
+        "final": 54
+      },
+      "ORDER_LIMIT": {
+        "n": 95,
+        "initial": 85,
+        "final": 86
+      },
+      "SELECT_WHERE": {
+        "n": 120,
+        "initial": 103,
+        "final": 101
+      },
+      "SET_OP": {
+        "n": 80,
+        "initial": 53,
+        "final": 53
+      },
+      "SIMPLE": {
+        "n": 37,
+        "initial": 31,
+        "final": 31
+      }
+    },
+    "translation_method": {
+      "oss": {
+        "n": 1034,
+        "initial": 809,
+        "final": 818
+      }
+    }
+  }
+}

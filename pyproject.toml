@@ -14,6 +14,7 @@ dependencies = [
 [project.scripts]
 vits-run = "vitext2sql.run:main"
 vits-eval = "vitext2sql.evaluate:main"
+vits-analyze = "vitext2sql.analyze:main"
 
 [dependency-groups]
 dev = [
