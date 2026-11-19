@@ -2,6 +2,11 @@
 
     uv run python scripts/select_models.py --gpu l4 [--models a b ...] [--vllm /path/to/vllm]
 
+    # final runs on the reporting sets, several methods per served model:
+    uv run python scripts/select_models.py --models qwen2.5-coder-7b \
+        --sets vispider:dev vispider:test vibird:dev --runs final.jsonl \
+        --variant "" "--method zero_shot" --variant "" "--method zero_shot --lang en"
+
     # execution feedback, one or more variants per model (TAG and vits-run flags):
     uv run python scripts/select_models.py --models qwen2.5-coder-7b --method exec_feedback \
         --variant always-hints-rows5-r4 "--fb-trigger always --fb-rows 5 --fb-rounds 4" \
@@ -51,7 +56,7 @@ from vllm_cmd import PORT, command  # noqa: E402
 from vitext2sql.llm import load_model_config  # noqa: E402
 
 OUT = ROOT / "outputs" / "model_selection"
-DATASETS = ("vispider", "vibird")
+DEFAULT_SETS = ("vispider:train:tune", "vibird:train:tune")  # dataset:split[:subset]
 STARTUP_TIMEOUT = 45 * 60
 LOG_PATTERNS = re.compile(
     r"(downloading weights|Loading weights took|Model loading took|KV cache|"
@@ -137,11 +142,29 @@ def log_facts(log_path: Path) -> list[str]:
     return [ln[-300:] for ln in lines if LOG_PATTERNS.search(ln)][-25:]
 
 
+def variant_args(extra: list[str], default_method: str) -> tuple[str, str]:
+    """(method, lang) a variant's extra vits-run flags select."""
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--method", default=default_method)
+    ap.add_argument("--lang", default="vi")
+    known, _ = ap.parse_known_args(extra)
+    return known.method, known.lang
+
+
 def run_dataset(
-    model: str, dataset: str, workers: int, method: str = "zero_shot", tag: str = "", extra=()
+    model: str,
+    target: str,
+    workers: int,
+    method: str = "zero_shot",
+    tag: str = "",
+    extra=(),
 ) -> dict:
+    dataset, split, *rest = target.split(":")
+    subset = rest[0] if rest else None
+    method, lang = variant_args(list(extra), method)
     cmd = [
-        "vits-run", "--dataset", dataset, "--split", "train", "--subset", "tune",
+        "vits-run", "--dataset", dataset, "--split", split,
+        *(["--subset", subset] if subset else []),
         "--model", model, "--method", method,
         "--base-url", f"http://127.0.0.1:{PORT}/v1", "--workers", str(workers),
         *(["--tag", tag] if tag else []), *extra,
@@ -150,8 +173,10 @@ def run_dataset(
     proc = subprocess.run(cmd, capture_output=True, text=True)
     wall = round(time.monotonic() - t0, 1)
     method_dir = method + (f"-{tag}" if tag else "")
-    out_dir = ROOT / "outputs" / f"{dataset}-train.tune-vi" / model / method_dir
-    row = {"dataset": dataset, "method": method, "tag": tag, "wall_seconds": wall,
+    split_dir = split + (f".{subset}" if subset else "")
+    out_dir = ROOT / "outputs" / f"{dataset}-{split_dir}-{lang}" / model / method_dir
+    row = {"dataset": dataset, "split": split, "subset": subset, "lang": lang, "method": method,
+           "tag": tag, "out_dir": str(out_dir.relative_to(ROOT)), "wall_seconds": wall,
            "returncode": proc.returncode}  # fmt: skip
     if proc.returncode != 0 or not (out_dir / "metrics.json").exists():
         row["error"] = (proc.stdout + proc.stderr)[-2000:]
@@ -204,6 +229,10 @@ def main() -> None:
         help="output tag and extra vits-run flags (repeatable); default: one untagged run",
     )  # fmt: skip
     ap.add_argument("--runs", default="runs.jsonl", help="results file in outputs/model_selection")
+    ap.add_argument(
+        "--sets", nargs="+", default=list(DEFAULT_SETS),
+        help="dataset:split[:subset] to run, e.g. vispider:dev vispider:test vibird:dev",
+    )  # fmt: skip
     args = ap.parse_args()
     variants = [(tag, shlex.split(extra)) for tag, extra in args.variant or [("", "")]]
 
@@ -233,11 +262,12 @@ def main() -> None:
         else:
             print(f"[{now()}] {model}: ready after {startup} s", flush=True)
             for tag, extra in variants:
-                for dataset in DATASETS:
-                    row = run_dataset(model, dataset, args.workers, args.method, tag, extra)
+                for target in args.sets:
+                    row = run_dataset(model, target, args.workers, args.method, tag, extra)
                     rows.append(base | row)
                     print(
-                        f"[{now()}] {model} {tag or args.method} {dataset}: EX={row.get('ex')} "
+                        f"[{now()}] {model} {row['method']}{'-' + tag if tag else ''} "
+                        f"{row['lang']} {target}: EX={row.get('ex')} "
                         f"calls/ex={row.get('calls_per_example')} "
                         f"gen={row.get('generate_seconds')}s err={row.get('error', '')[:200]}",
                         flush=True,

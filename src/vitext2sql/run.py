@@ -105,8 +105,12 @@ def provenance(args: argparse.Namespace) -> dict:
     """What a number in the report must be traceable to: code, weights, endpoint, time."""
     info = {
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain")),
+        # Runs on a copy of the repo without .git (e.g. a Colab VM) take the commit
+        # from VITS_GIT_COMMIT, set from the machine that copied the code.
+        "git_commit": _git("rev-parse", "HEAD") or os.environ.get("VITS_GIT_COMMIT"),
+        "git_dirty": bool(_git("status", "--porcelain"))
+        if _git("rev-parse", "HEAD")
+        else os.environ.get("VITS_GIT_DIRTY") == "1",
     }
     if args.method not in NO_LLM:
         load_dotenv(ROOT / ".env")
