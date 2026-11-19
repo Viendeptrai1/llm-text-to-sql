@@ -33,9 +33,9 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 - [x] Phản hồi thực thi: vòng 1 và vòng 2 (gợi ý schema) trên `tune`
 - [x] Dev/test cho 4 cấu hình (2 mô hình × zero-shot / phản hồi), câu hỏi tiếng Việt và tiếng Anh
 - [x] Đối chứng "thang thông tin" (tự xem lại, tín hiệu sai): `tune` và dev/test, 19/11/2026
-- [ ] Baseline few-shot (ví dụ lấy từ `fit`), và few-shot + phản hồi thực thi
+- [x] Baseline few-shot (ví dụ lấy từ `fit`), và few-shot + phản hồi thực thi: `tune` và dev/test, 19/11/2026
 - [ ] Fine-tune
-  - [ ] Chốt ngân sách: (A) mua thêm CU, làm đủ cả 2 mô hình; (B) giữ 16,58 CU, ưu tiên Qwen
+  - [ ] Chốt ngân sách: (A) mua thêm CU, làm đủ cả 2 mô hình; (B) giữ 9,12 CU còn lại, ưu tiên Qwen
   - [ ] Script: tạo dữ liệu SFT, huấn luyện LoRA, sinh nhiều mẫu + lọc bằng thực thi, nạp adapter vào vLLM (thử local trước)
   - [ ] SFT trên SQL chuẩn của `fit`
   - [ ] SFT trên dữ liệu tự sinh đã lọc bằng thực thi

@@ -198,7 +198,7 @@ Cấu hình riêng của cả 12 mô hình ứng viên ở Phụ lục B.
 
 ### 4.2.3. Prompt và cấu hình phương pháp
 
-Mọi phương pháp dùng chung một prompt cơ sở (mục 3.3): lời dặn hệ thống, schema dưới dạng các câu `CREATE TABLE` gốc của database, kiến thức ngoài (chỉ ViBIRD) và câu hỏi. Prompt không kèm dòng dữ liệu mẫu và không có ví dụ (zero-shot).
+Mọi phương pháp dùng chung một prompt cơ sở (mục 3.3): lời dặn hệ thống, schema dưới dạng các câu `CREATE TABLE` gốc của database, kiến thức ngoài (chỉ ViBIRD) và câu hỏi. Prompt không kèm dòng dữ liệu mẫu và không có ví dụ, trừ baseline few-shot (mục 3.5.2).
 
 Phương pháp phản hồi thực thi dùng cấu hình đã chốt trên tập `tune` (mục 4.4), cố định trước khi chạy dev/test:
 
@@ -429,6 +429,32 @@ Trên `tune`, L4 cao nhất ở cả bốn cột. So từng câu, L4 hơn mọi 
 
 Tự xem lại mọi câu (L1) tốn khoảng gấp đôi số lần gọi và có tác dụng trái ngược ở hai mô hình: Qwen2.5-Coder không tăng (sửa đúng và sửa hỏng gần bằng nhau), Gemma 4 tăng khoảng 1,3 điểm. Kết quả này khớp với `always` ở vòng 1 (mục 4.4.1), cũng có lợi với Gemma 4 nhưng không với Qwen2.5-Coder.
 
+### 4.4.6. Chọn cấu hình few-shot trên `tune`
+
+Ba cấu hình few-shot (mục 3.5.2) được chạy với cả hai mô hình trên hai bộ `tune`, code ở commit `bc3eb4c`. Cấu hình được chọn theo quy tắc đã định trước: EX trung bình cao nhất trên bốn ô.
+
+**Bảng 4.16b.** Few-shot trên `tune`: EX (%). Trong ngoặc: số câu chỉ few-shot đúng / chỉ zero-shot đúng; * là p < 0,05 (McNemar so với zero-shot).
+
+| Mô hình, bộ | Zero-shot | Ngẫu nhiên, 3 ví dụ | Gần nhất, 3 ví dụ | Gần nhất, 5 ví dụ |
+|---|---|---|---|---|
+| Qwen2.5-Coder, ViSpider | 75,96 | **77,06** (30/24) | 74,68 (37/44) | 73,03 (40/56) |
+| Qwen2.5-Coder, ViBIRD | **58,80** | 57,71 (29/35) | 54,08 (28/54)* | 54,45 (30/54)* |
+| Gemma 4, ViSpider | 77,80 | 77,80 (23/23) | **80,55** (33/18)* | 80,18 (28/15) |
+| Gemma 4, ViBIRD | 54,08 | 51,91 (20/32) | 53,18 (30/35) | **54,26** (35/34) |
+| Trung bình 4 ô | **66,66** | 66,12 | 65,62 | 65,48 |
+
+<!-- Nguồn: outputs/fewshot/report.json, trường "grid" (scripts/report_fewshot.py); thư mục outputs/*-train.tune-vi/<model>/few_shot-{random-k3,similar-k3,similar-k5}/; p-value tính bằng compare() của scripts/report_controls.py trên các thư mục này. -->
+
+Quy tắc chọn **ngẫu nhiên với 3 ví dụ**, hơn hai cấu hình còn lại 0,5–0,6 điểm trung bình. Bảng cho thấy ba điều:
+
+- **Không cấu hình nào hơn zero-shot về trung bình.** Few-shot chỉ hơn zero-shot có ý nghĩa ở một ô (Gemma 4 trên ViSpider, gần nhất với 3 ví dụ, p = 0,049), và kém có ý nghĩa ở hai ô (Qwen2.5-Coder trên ViBIRD, cả hai cấu hình gần nhất).
+- **Hai mô hình phản ứng ngược nhau với cách chọn ví dụ.** Qwen2.5-Coder hợp với ví dụ ngẫu nhiên, Gemma 4 hợp với ví dụ gần nhất.
+- **Thêm ví dụ không giúp:** 5 ví dụ không hơn 3 ví dụ ở ô nào một cách rõ rệt.
+
+Cấu hình được chọn vì vậy là cấu hình "ít hại nhất" chứ không phải cấu hình có lợi rõ. Vẫn chạy nó trên các tập báo cáo vì đó là cách duy nhất để so sánh few-shot với phản hồi thực thi trên cùng các tập.
+
+**Một lần chạy bị bỏ.** Bản đầu tiên của prompt few-shot đặt các ví dụ **trước** schema. Vì phần đầu prompt khác nhau giữa các câu hỏi, vLLM gần như không dùng lại được phần prompt đã tính (tỉ lệ dùng lại 8%, so với khoảng 72% khi schema đứng đầu), và lần chạy chậm khoảng 4 lần. Lần chạy đó bị dừng giữa chừng và bỏ đi. Thứ tự được đổi thành schema → ví dụ → câu hỏi (commit `bc3eb4c`) chỉ vì tốc độ; quyết định dựa vào tỉ lệ dùng lại prefix cache, không dựa vào EX. Mọi số liệu few-shot trong báo cáo đến từ commit `bc3eb4c`. Pha chọn cấu hình chạy qua hai phiên máy (phiên đầu bị dừng); phiên sau tiếp tục từ các câu chưa có kết quả, cùng phiên bản vLLM, cùng trọng số và cùng cách giải mã.
+
 ## 4.5. Kết quả trên dev/test
 
 ### 4.5.1. Zero-shot và phản hồi thực thi
@@ -578,7 +604,48 @@ Cả ba bước đều đóng góp. Bước cuối, phần nội dung của ph�
 - Phản hồi đầy đủ tốt hơn tự xem lại ở 5/6 tổ hợp (trừ Gemma 4 trên ViSpider dev), với khoảng một nửa số lần gọi mô hình.
 - Phản hồi đầy đủ tốt hơn tín hiệu sai đơn thuần ở 5/6 tổ hợp (cũng trừ Gemma 4 trên ViSpider dev).
 
-**[CẦN CHẠY]** Few-shot và few-shot + phản hồi thực thi (mục 3.5.2).
+**Few-shot.** Cấu hình chọn ở mục 4.4.6 (ngẫu nhiên, 3 ví dụ) được chạy một lần trên các tập báo cáo, một mình (FS) và làm lần sinh đầu của phản hồi thực thi (FS + phản hồi). Code ở commit `bc3eb4c`. Zero-shot và phản hồi thực thi lấy từ các lần chạy ở mục 4.5.1.
+
+**Bảng 4.20c.** Few-shot trên các tập báo cáo: EX (%), câu hỏi tiếng Việt.
+
+| Mô hình | Tập | Zero-shot | Few-shot | Phản hồi thực thi | Few-shot + phản hồi |
+|---|---|---|---|---|---|
+| Qwen2.5-Coder | ViSpider dev | 70,60 | 71,57 | 72,53 | **73,21** |
+| | ViSpider test | 72,05 | 72,24 | 74,85 | **75,64** |
+| | ViBIRD dev | 47,59 | 44,78 | **51,56** | 50,72 |
+| Gemma 4 | ViSpider dev | 72,82 | 73,50 | **74,47** | **74,47** |
+| | ViSpider test | 76,80 | 76,76 | **79,46** | 79,41 |
+| | ViBIRD dev | 51,37 | 48,57 | **56,58** | 55,80 |
+| Lần gọi / câu | | 1,00 | 1,00 | 1,10–1,30 | 1,10–1,34 |
+
+**Bảng 4.20d.** So từng câu: số câu chỉ vế đầu đúng / chỉ vế sau đúng, và p (McNemar chính xác).
+
+| Mô hình | Tập | Few-shot so với zero-shot | Phản hồi so với few-shot | Few-shot + phản hồi so với phản hồi |
+|---|---|---|---|---|
+| Qwen2.5-Coder | ViSpider dev | 51 / 41, p = 0,35 | 64 / 54, p = 0,41 | 48 / 41, p = 0,53 |
+| | ViSpider test | 86 / 82, p = 0,82 | 135 / 79, p < 0,001 | 86 / 69, p = 0,20 |
+| | ViBIRD dev | 89 / 132, **p = 0,005** | 172 / 68, p < 0,001 | 89 / 102, p = 0,39 |
+| Gemma 4 | ViSpider dev | 46 / 39, p = 0,52 | 63 / 53, p = 0,40 | 37 / 37, p = 1 |
+| | ViSpider test | 76 / 77, p = 1 | 120 / 62, p < 0,001 | 64 / 65, p = 1 |
+| | ViBIRD dev | 88 / 131, **p = 0,004** | 194 / 71, p < 0,001 | 91 / 103, p = 0,43 |
+
+<!-- Nguồn: outputs/fewshot/report.json, trường "final" (scripts/report_fewshot.py); thư mục outputs/{vispider-dev,vispider-test,vibird-dev}-vi/<model>/{few_shot-random-k3,exec_feedback-empty-hints-schema-rows0-r2-fs-random-k3}/; docs/few-shot.md. -->
+
+**Few-shot một mình không giúp, và có hại trên ViBIRD.** Trên ViSpider, few-shot ngang zero-shot (chênh lệch −0,04 đến +1,0 điểm, không có ý nghĩa). Trên ViBIRD dev, few-shot kém zero-shot 2,8 điểm ở cả hai mô hình, có ý nghĩa thống kê (p ≤ 0,005).
+
+Phần kém trên ViBIRD đi kèm với nhiều câu báo lỗi hơn: số câu báo lỗi tăng từ 172 lên 246 (Qwen2.5-Coder) và từ 100 lên 129 (Gemma 4), chủ yếu là lỗi "không có cột" và "không có bảng". Có thể nghĩ mô hình chép tên cột từ ví dụ sang, nhưng nhật ký cho thấy điều đó hiếm khi xảy ra. Trong các câu few-shot báo lỗi tên mà zero-shot chạy được, tên sai xuất hiện trong SQL của ví dụ ở 12/119 câu (Qwen2.5-Coder) và 1/57 câu (Gemma 4). Phần lớn tên sai do mô hình tự đặt ra. Ví dụ: viết `NSLP_Provision_Status` thay cho cột có khoảng trắng `` `NSLP Provision Status` ``, hoặc nối tới một bảng `staff` không có trong database. Có vẻ các ví dụ từ database khác làm mô hình bám schema đang hỏi kém đi. Đây là giải thích từ quan sát, chưa được kiểm chứng bằng thí nghiệm riêng.
+
+**Phản hồi thực thi hơn few-shot** có ý nghĩa ở 4/6 tổ hợp (ViSpider test và ViBIRD dev, p < 0,001). Trên ViSpider dev, phản hồi cao hơn khoảng 1 điểm nhưng chưa có ý nghĩa (p ≥ 0,40). Phản hồi chỉ tốn thêm 0,1–0,3 lần gọi mô hình mỗi câu, còn few-shot làm prompt dài thêm 35–46% ở mọi câu (mục 4.6.5).
+
+**Ghép few-shot với phản hồi không cộng dồn.** Few-shot + phản hồi không khác phản hồi một mình có ý nghĩa ở tổ hợp nào (p ≥ 0,20; chênh lệch −0,8 đến +0,8 điểm). Phản hồi kéo few-shot lên gần mức của phản hồi một mình: trên ViBIRD dev, few-shot + phản hồi hơn few-shot 93 câu và chỉ kém 2 câu (Qwen2.5-Coder; Gemma 4: 118 / 7). Trong 93 câu sửa được của Qwen2.5-Coder, 66 câu là câu few-shot báo lỗi, đúng loại câu mà phản hồi chỉ có lợi (mục 4.6.1); ở Gemma 4 tỉ lệ này là 47/118. Ngược lại, trong các câu chỉ phản hồi một mình làm đúng, 62–83% (tùy mô hình và tập) là câu mà few-shot + phản hồi không gọi lại mô hình lần nào: lần sinh đầu bằng prompt few-shot chạy ra kết quả trông bình thường nhưng sai, nên phản hồi không được kích hoạt.
+
+**Kết luận của phần few-shot.**
+
+- Với hai mô hình nhỏ và cách đưa ví dụ không kèm schema, few-shot không phải baseline mạnh: không hơn zero-shot, và kém zero-shot trên ViBIRD.
+- Phản hồi thực thi hơn few-shot ở các tập lớn, với chi phí thấp hơn về token vào.
+- Cấu hình cuối cùng vẫn là phản hồi thực thi với prompt zero-shot; thêm ví dụ không đem lại gì.
+
+Kết luận này chỉ áp dụng cho cách làm few-shot ở đây. Ví dụ kèm schema, hoặc chọn ví dụ theo cấu trúc SQL thay vì theo câu hỏi, có thể cho kết quả khác; đây là việc chưa làm.
 
 ### 4.5.3. Fine-tune và kết hợp với phản hồi thực thi
 
@@ -790,7 +857,9 @@ Mỗi cấu hình được chạy thêm với câu hỏi và kiến thức ngoà
 
 Phản hồi thực thi tốn thêm 10–30% số lần gọi mô hình và 17–37% token vào. Chi phí tăng ít vì chỉ các câu thất bại (7–23% mỗi tập, Bảng 4.20) mới được gọi thêm, và đa số chỉ cần một vòng. Phản hồi tốn nhiều nhất ở ViBIRD, nơi tỉ lệ câu thất bại cao nhất, và đó cũng là nơi mức tăng EX lớn nhất.
 
-Để so sánh: cấu hình `always` (mục 4.4.1) tốn hơn 2 lần gọi mỗi câu trên `tune`.
+Để so sánh: cấu hình `always` (mục 4.4.1) tốn hơn 2 lần gọi mỗi câu trên `tune`. Few-shot với 3 ví dụ (mục 4.5.2) giữ 1 lần gọi mỗi câu nhưng làm token vào tăng ở mọi câu: thêm 178–194 token trên ViSpider và 362–384 token trên ViBIRD dev, tức tăng 35–46%, nhiều hơn mức tăng của phản hồi thực thi.
+
+<!-- Nguồn token few-shot: trung bình prompt_tokens của lần gọi đầu trong outputs/{vispider-dev,vispider-test,vibird-dev}-vi/<model>/{zero_shot,few_shot-random-k3}/predictions.jsonl. -->
 
 Toàn bộ 24 lần chạy trên các tập báo cáo (2 mô hình × 2 phương pháp × 3 tập × 2 ngôn ngữ) mất khoảng 2 compute unit Colab, tương đương khoảng 1 giờ GPU L4.
 

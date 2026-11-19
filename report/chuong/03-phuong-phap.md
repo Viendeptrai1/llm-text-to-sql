@@ -375,7 +375,34 @@ Trích dẫn cần kiểm tra: Huang et al., "Large Language Models Cannot Self-
 
 ### 3.5.2. Few-shot
 
-<!-- CẦN CHẠY. Ví dụ lấy từ `fit` (không trùng database với tune/dev/test). -->
+Few-shot là cách cải thiện rẻ nhất, chỉ cần sửa prompt: trước câu hỏi thật, mô hình được xem vài câu hỏi đã có lời giải. Đối chứng này trả lời hai câu hỏi:
+
+- phản hồi thực thi có hơn một baseline chỉ sửa prompt không;
+- nếu ghép hai cách, các mức tăng có cộng dồn được không.
+
+**Nguồn ví dụ.** Ví dụ lấy từ tập `fit` của cùng bộ dữ liệu (mục 4.1.2). Database trong `fit` không xuất hiện trong `tune`, dev hay test, và câu có SQL chuẩn lỗi đã bị loại. SQL chuẩn của `fit` là dữ liệu huấn luyện nên được phép cho mô hình xem. SQL chuẩn của chính câu đang hỏi không bao giờ được dùng.
+
+**Một ví dụ** gồm câu hỏi (kèm kiến thức ngoài với ViBIRD), cùng ngôn ngữ với lần chạy, và SQL chuẩn, đã gộp khoảng trắng. Ví dụ **không kèm schema** của database mà nó thuộc về. Lý do là schema của BIRD có thể dài hàng nghìn token, và ba ví dụ có schema sẽ làm prompt dài gấp nhiều lần.
+
+**Cách chọn ví dụ.** Có hai cách, cho k ví dụ mỗi câu hỏi:
+
+- **Ngẫu nhiên** (`random`): rút k ví dụ từ `fit`. Hạt giống ngẫu nhiên suy ra từ mã câu hỏi, nên chạy lại cho đúng các ví dụ cũ.
+- **Gần nhất** (`similar`): k câu trong `fit` có câu hỏi gần câu đang hỏi nhất, đo bằng độ tương đồng cosin trên vectơ TF-IDF của từ đơn và cặp từ liền nhau. Câu gần nhất được đặt sát câu hỏi thật.
+
+**Prompt.** Tin nhắn hệ thống giữ nguyên như zero-shot (mục 3.3). Tin nhắn người dùng gồm, theo thứ tự:
+
+1. schema của database đang hỏi;
+2. dòng `Examples of questions and their SQL queries, on other databases:`, rồi các ví dụ;
+3. dòng `Now write the query for the database above.`;
+4. kiến thức ngoài (ViBIRD) và câu hỏi, như zero-shot.
+
+Câu dẫn ở bước 2 và 3 nhắc mô hình rằng ví dụ thuộc database khác, còn câu SQL phải viết cho database ở trên.
+
+**Ghép với phản hồi thực thi.** Prompt few-shot được dùng cho lần sinh đầu tiên của vòng lặp ở Thuật toán 3.1. Các vòng sửa sau đó giữ nguyên như phản hồi thực thi phiên bản 2 (Bảng 3.2).
+
+**Chọn cấu hình.** Ba cấu hình được thử trên `tune`: ngẫu nhiên với 3 ví dụ, gần nhất với 3 ví dụ, gần nhất với 5 ví dụ. Quy tắc chọn được định trước khi chạy: lấy cấu hình có EX trung bình cao nhất trên bốn ô (2 mô hình × 2 bộ `tune`); nếu hòa thì chọn cấu hình ít ví dụ hơn, rồi đến cách chọn gần nhất. Cấu hình được chọn chạy một lần trên các tập báo cáo, một mình và ghép với phản hồi (mục 4.4.6, 4.5.2).
+
+<!-- Nguồn: src/vitext2sql/fewshot.py (Retriever, choose_shots, shots_for), prompts.py (few_shot_messages, shot_block), methods/__init__.py (few_shot, exec_feedback với --shots); tests/test_fewshot.py; docs/few-shot.md. -->
 
 ## 3.6. Fine-tune với tín hiệu thực thi
 

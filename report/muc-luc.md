@@ -52,9 +52,9 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng. Số 
   - [x] 3.4.2. Các trục thiết kế (kèm 2 ví dụ thật)
   - [x] 3.4.3. Vòng lặp sửa (Thuật toán 3.1)
   - [x] 3.4.4. Quy trình phát triển trên tập `tune`
-- [ ] 3.5. Các phương pháp đối chứng
+- [x] 3.5. Các phương pháp đối chứng
   - [x] 3.5.1. Thang thông tin: tự xem lại và tín hiệu sai — bản nháp 1, chờ duyệt
-  - [ ] 3.5.2. Few-shot
+  - [x] 3.5.2. Few-shot — bản nháp 1, chờ duyệt
 - [ ] 3.6. Fine-tune với tín hiệu thực thi — cần chạy
   - [ ] 3.6.1. SFT trên SQL chuẩn
   - [ ] 3.6.2. Sinh dữ liệu và lọc bằng thực thi
@@ -69,10 +69,10 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng. Số 
   - [x] 4.1.4. Kiểm tra bộ chấm bằng SQL chuẩn
 - [x] 4.2. Thiết lập thực nghiệm — bản nháp 1, chờ duyệt
 - [x] 4.3. Chọn mô hình — bản nháp 1, chờ duyệt
-- [x] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — bản nháp 1, chờ duyệt (kể cả 4.4.5 đối chứng)
+- [x] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — bản nháp 1, chờ duyệt (kể cả 4.4.5 đối chứng, 4.4.6 few-shot)
 - [ ] 4.5. Kết quả trên dev/test
   - [x] 4.5.1. Zero-shot và phản hồi thực thi — bản nháp 1, chờ duyệt
-  - [x] 4.5.2. So với các phương pháp đối chứng — thang thông tin: bản nháp 1; few-shot: cần chạy
+  - [x] 4.5.2. So với các phương pháp đối chứng — thang thông tin và few-shot: bản nháp 1, chờ duyệt
   - [ ] 4.5.3. Fine-tune và kết hợp với phản hồi thực thi — cần chạy
 - [x] 4.6. Phân tích — bản nháp 1, chờ duyệt
   - [x] 4.6.1. Phản hồi thực thi giúp ở đâu (kể cả ảnh hưởng của SQL chuẩn lỗi)
