@@ -28,7 +28,7 @@ from tqdm import tqdm
 from .data import DATASETS, ROOT, select_examples
 from .evaluate import evaluate_file, print_metrics, read_jsonl
 from .evaluation import TIMEOUT
-from .feedback import TRIGGERS, FeedbackConfig
+from .feedback import CONTENTS, TRIGGERS, FeedbackConfig
 from .llm import LLM, load_model_config
 from .methods import METHODS, NO_LLM
 
@@ -80,6 +80,14 @@ def parse_args() -> argparse.Namespace:
     )
     fb.add_argument("--fb-rows", type=int, default=d.show_rows, help="result rows shown to model")
     fb.add_argument("--fb-rounds", type=int, default=d.max_rounds, help="max repair rounds")
+    fb.add_argument(
+        "--fb-content",
+        default=d.content,
+        choices=CONTENTS,
+        help="control experiments: what the model learns from execution. full = the method; "
+        "signal = only that something looks wrong; none = self-review (with --fb-trigger "
+        "always, execution is used for nothing). signal/none send no hints and no rows",
+    )
     args = ap.parse_args()
     if args.method not in NO_LLM and not args.model:
         ap.error(f"--model is required for --method {args.method}")

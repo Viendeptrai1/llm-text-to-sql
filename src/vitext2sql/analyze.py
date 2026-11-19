@@ -32,11 +32,17 @@ from tqdm import tqdm
 from .data import Example, select_examples
 from .evaluate import read_jsonl
 from .evaluation import TIMEOUT, score
-from .feedback import EMPTY, NULL, TRIGGERS, pick_final, should_trigger
+from .feedback import EMPTY, NULL, TRIGGERS, allows_fallback, pick_final, should_trigger
 
 
-def derive(pred: dict, trigger: str, rounds: int) -> dict:
-    """What the run would have submitted with a weaker trigger and/or fewer rounds."""
+def derive(pred: dict, trigger: str, rounds: int, content: str = "full") -> dict:
+    """What the run would have submitted with a weaker trigger and/or fewer rounds.
+
+    `content` is the run's FeedbackConfig.content; it decides whether the derived
+    variant may pick the submitted attempt by whether it runs (self-review on every
+    example may not, the same messages sent only to failing queries may).
+    """
+    fallback = allows_fallback(trigger, content)
     trace, last = pred["trace"], len(pred["trace"]) - 1
     for i, step in enumerate(trace):
         if not should_trigger(step["status"], trigger):
@@ -51,11 +57,11 @@ def derive(pred: dict, trigger: str, rounds: int) -> dict:
     # A reply that repeated a query cost a call but produced no new attempt.
     if stop in ("unchanged", "repeated"):
         return {
-            "chosen": pick_final(trace, pred.get("answer_attempt")),
+            "chosen": pick_final(trace, pred.get("answer_attempt"), fallback),
             "stop": stop,
             "n_calls": i + 2,
         }
-    return {"chosen": pick_final(trace[: i + 1]), "stop": stop, "n_calls": i + 1}
+    return {"chosen": pick_final(trace[: i + 1], None, fallback), "stop": stop, "n_calls": i + 1}
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -83,7 +89,14 @@ def _tokens(calls: list[dict]) -> tuple[int, int]:
     )
 
 
-def variant_row(examples: list[Example], preds: dict, correct: dict, trigger: str, rounds: int):
+def variant_row(
+    examples: list[Example],
+    preds: dict,
+    correct: dict,
+    trigger: str,
+    rounds: int,
+    content: str = "full",
+):
     """One line of the ablation grid. Examples without a prediction count as wrong."""
     n = len(examples)
     ex_final = ex_initial = fixed = broken = calls = p_tok = c_tok = seconds = 0
@@ -91,7 +104,7 @@ def variant_row(examples: list[Example], preds: dict, correct: dict, trigger: st
         pred = preds.get(ex.id)
         if pred is None:
             continue
-        d = derive(pred, trigger, rounds)
+        d = derive(pred, trigger, rounds, content)
         before, after = correct[ex.id][0], correct[ex.id][d["chosen"]]
         ex_initial += before
         ex_final += after
@@ -147,9 +160,10 @@ def analyze(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -> dict
             f.write(json.dumps(row) + "\n")
 
     n = len(examples)
+    content = run.get("fb_content", "full")  # runs from before the control variants
     levels = TRIGGERS[: TRIGGERS.index(run["fb_trigger"]) + 1]
     grid = [
-        variant_row(examples, preds, correct, t, r)
+        variant_row(examples, preds, correct, t, r, content)
         for t in levels
         for r in range(run["fb_rounds"] + 1)
     ]
@@ -183,7 +197,8 @@ def analyze(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -> dict
     out = {
         "n": n,
         "missing_predictions": n - len(preds),
-        "run": {k: run[k] for k in ("fb_trigger", "fb_value_hints", "fb_rows", "fb_rounds")},
+        "run": {k: run[k] for k in ("fb_trigger", "fb_value_hints", "fb_rows", "fb_rounds")}
+        | {"fb_content": content},
         "grid": grid,
         "oracle_ex": round(100 * oracle / n, 2),
         "transitions_by_first_status": {k: dict(v) for k, v in sorted(transitions.items())},

@@ -272,3 +272,66 @@ def test_schema_hint_table_and_ambiguous(credits_db):
 def test_slug_marks_schema_hints_and_keeps_v1_names():
     assert FeedbackConfig().slug() == "empty-hints-schema-rows0-r2"
     assert FeedbackConfig(schema_hints=False).slug() == "empty-hints-rows0-r2"
+
+
+# ---------------------------------------------------------------- control variants
+
+
+def test_control_configs_are_validated_and_named():
+    assert FeedbackConfig(trigger="always", content="none").slug() == "always-review-r2"
+    assert FeedbackConfig(content="signal", max_rounds=1).slug() == "empty-signal-r1"
+    with pytest.raises(ValueError):
+        FeedbackConfig(trigger="always", content="none", show_rows=3)  # rows are execution
+    with pytest.raises(ValueError):
+        FeedbackConfig(trigger="always", content="signal")  # would say nothing
+    with pytest.raises(ValueError):
+        FeedbackConfig(content="maybe")
+
+
+def test_control_messages_hide_the_execution(db):
+    review = FeedbackConfig(trigger="always", content="none")
+    signal = FeedbackConfig(content="signal")
+    outcomes = [execute(db, q) for q in ("SELECT nope FROM hero", BAD_VALUE, GOOD)]
+    hint = ["- race.race has no value 'human'. Stored values include: 'Human'."]
+    for cfg in (review, signal):
+        messages = {build_feedback(res, cfg, hint, schema=["- x"]) for res in outcomes}
+        assert len(messages) == 1  # the same text whatever happened
+        (text,) = messages
+        assert "nope" not in text and "Human" not in text and "0 rows" not in text
+    assert "executed" not in build_feedback(outcomes[0], review)
+
+
+def test_self_review_checks_every_query_and_uses_no_execution(db):
+    llm = FakeLLM(GOOD, GOOD)
+    out = run(db, llm, trigger="always", content="none")
+    assert out["llm_calls"] == 2 and out["stop"] == "unchanged" and out["sql"] == GOOD
+    assert "Review your query" in llm.seen[1][-1]["content"]
+    assert out["trace"][0]["hints"] == [] and out["trace"][0]["schema_hints"] == []
+    # A review that breaks a working query is submitted as is: no fallback on execution.
+    broken = "SELECT nope FROM hero"
+    out = run(db, FakeLLM(GOOD, broken), trigger="always", content="none", rounds=1)
+    assert out["sql"] == broken and out["chosen_attempt"] == 1
+
+
+def test_signal_tells_only_that_something_is_wrong(db):
+    llm = FakeLLM(BAD_VALUE, GOOD)
+    out = run(db, llm, content="signal")
+    assert out["sql"] == GOOD and out["trace"][0]["hints"] == []
+    sent = llm.seen[1][-1]["content"]
+    assert "does not answer the question" in sent and "Human" not in sent
+    # Execution chose when to ask, so the fallback to a runnable attempt still applies.
+    out = run(db, FakeLLM(BAD_VALUE, "SELECT nope FROM hero"), content="signal", rounds=1)
+    assert out["sql"] == BAD_VALUE
+
+
+def test_derive_review_only_on_failing_queries_from_a_self_review_run(db):
+    broken = "SELECT nope FROM hero"
+    review = run(db, FakeLLM(BAD_VALUE, GOOD, broken), trigger="always", content="none", rounds=2)
+    assert [s["status"] for s in review["trace"]] == ["empty", "ok", "error"]
+    assert review["sql"] == broken  # self-review on every example: no fallback
+    assert derive(review, "always", 2, "none") == {"chosen": 2, "stop": "max_rounds", "n_calls": 3}
+    # Reviewing only queries that fail stops at the first one that runs with rows...
+    assert derive(review, "empty", 2, "none") == {"chosen": 1, "stop": "accepted", "n_calls": 2}
+    # ...which is what a real run with that configuration does.
+    real = run(db, FakeLLM(BAD_VALUE, GOOD), trigger="empty", content="none", rounds=2)
+    assert real["sql"] == GOOD and real["llm_calls"] == 2

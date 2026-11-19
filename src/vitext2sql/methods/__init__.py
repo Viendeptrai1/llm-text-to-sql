@@ -68,6 +68,12 @@ def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
     rounds, weaker trigger) from one run.
 
     `run_query` lets an interactive caller bound and retain the displayed rows.
+
+    The control variants (FeedbackConfig.content "signal" / "none") run the same
+    loop with a message that hides the execution detail; with content "none" and
+    trigger "always" (self-review) queries are still executed, but only to log
+    their status for the analysis: nothing the model sees or what gets submitted
+    depends on it.
     """
     fb = FeedbackConfig.from_cfg(cfg)
     messages = zero_shot_messages(ex, cfg.sample_rows)
@@ -100,9 +106,9 @@ def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
         if rnd == fb.max_rounds:
             break
 
-        use_hints = fb.value_hints and status in (EMPTY, NULL)
+        use_hints = fb.uses_hints and fb.value_hints and status in (EMPTY, NULL)
         step["hints"] = value_hints(ex.db_path, sql) if use_hints else []
-        use_schema = fb.schema_hints and status == ERROR
+        use_schema = fb.uses_hints and fb.schema_hints and status == ERROR
         step["schema_hints"] = schema_hints(ex.db_path, sql, res.error) if use_schema else []
         step["feedback"] = build_feedback(
             res, fb, step["hints"], cfg.timeout, schema=step["schema_hints"]
@@ -123,7 +129,7 @@ def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
             break
         sql = new_sql
 
-    chosen = pick_final(trace, answer)
+    chosen = pick_final(trace, answer, fb.fallback)
     return {
         "sql": trace[chosen]["sql"],
         "sql_initial": trace[0]["sql"],
