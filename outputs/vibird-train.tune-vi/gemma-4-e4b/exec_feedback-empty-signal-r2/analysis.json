@@ -1,0 +1,223 @@
+{
+  "n": 551,
+  "missing_predictions": 0,
+  "run": {
+    "fb_trigger": "empty",
+    "fb_value_hints": true,
+    "fb_rows": 0,
+    "fb_rounds": 2,
+    "fb_content": "signal"
+  },
+  "grid": [
+    {
+      "trigger": "error",
+      "rounds": 0,
+      "ex": 54.08,
+      "ex_ci95": [
+        49.91,
+        58.2
+      ],
+      "ex_initial": 54.08,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 612.6,
+      "completion_tokens_per_example": 76.6,
+      "llm_seconds_per_example": 5.23,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "error",
+      "rounds": 1,
+      "ex": 55.72,
+      "ex_ci95": [
+        51.54,
+        59.81
+      ],
+      "ex_initial": 54.08,
+      "fixed": 9,
+      "broken": 0,
+      "p_value": 0.0039,
+      "calls_per_example": 1.04,
+      "prompt_tokens_per_example": 649.4,
+      "completion_tokens_per_example": 80.7,
+      "llm_seconds_per_example": 5.48,
+      "tokens_per_net_fix": 44695
+    },
+    {
+      "trigger": "error",
+      "rounds": 2,
+      "ex": 55.72,
+      "ex_ci95": [
+        51.54,
+        59.81
+      ],
+      "ex_initial": 54.08,
+      "fixed": 9,
+      "broken": 0,
+      "p_value": 0.0039,
+      "calls_per_example": 1.049,
+      "prompt_tokens_per_example": 658.7,
+      "completion_tokens_per_example": 81.5,
+      "llm_seconds_per_example": 5.53,
+      "tokens_per_net_fix": 45317
+    },
+    {
+      "trigger": "empty",
+      "rounds": 0,
+      "ex": 54.08,
+      "ex_ci95": [
+        49.91,
+        58.2
+      ],
+      "ex_initial": 54.08,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 612.6,
+      "completion_tokens_per_example": 76.6,
+      "llm_seconds_per_example": 5.23,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "empty",
+      "rounds": 1,
+      "ex": 56.44,
+      "ex_ci95": [
+        52.27,
+        60.52
+      ],
+      "ex_initial": 54.08,
+      "fixed": 13,
+      "broken": 0,
+      "p_value": 0.0002,
+      "calls_per_example": 1.142,
+      "prompt_tokens_per_example": 733.7,
+      "completion_tokens_per_example": 91.0,
+      "llm_seconds_per_example": 6.16,
+      "tokens_per_net_fix": 34952
+    },
+    {
+      "trigger": "empty",
+      "rounds": 2,
+      "ex": 56.62,
+      "ex_ci95": [
+        52.45,
+        60.7
+      ],
+      "ex_initial": 54.08,
+      "fixed": 14,
+      "broken": 0,
+      "p_value": 0.0001,
+      "calls_per_example": 1.216,
+      "prompt_tokens_per_example": 812.6,
+      "completion_tokens_per_example": 99.7,
+      "llm_seconds_per_example": 6.67,
+      "tokens_per_net_fix": 35906
+    }
+  ],
+  "oracle_ex": 56.62,
+  "transitions_by_first_status": {
+    "empty": {
+      "wrong>wrong": 35,
+      "wrong>right": 4,
+      "right>right": 9
+    },
+    "error": {
+      "wrong>right": 8,
+      "wrong>wrong": 11
+    },
+    "null": {
+      "wrong>wrong": 7,
+      "wrong>right": 1
+    },
+    "ok": {
+      "right>right": 289,
+      "wrong>wrong": 184
+    },
+    "timeout": {
+      "wrong>wrong": 2,
+      "wrong>right": 1
+    }
+  },
+  "first_attempt_empty": {
+    "with_hint": {},
+    "without_hint": {
+      "final_wrong": 42,
+      "final_right": 14
+    }
+  },
+  "stop_reasons": {
+    "accepted": 498,
+    "max_rounds": 21,
+    "unchanged": 18,
+    "repeated": 14
+  },
+  "fallback_used": 16,
+  "replies_truncated": 1,
+  "repair_changed_sql_but_not_result": 31,
+  "max_prompt_tokens": 1888,
+  "by_metadata": {
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 48,
+        "initial": 31,
+        "final": 31
+      },
+      "GROUP_BY": {
+        "n": 45,
+        "initial": 20,
+        "final": 21
+      },
+      "GROUP_HAVING": {
+        "n": 5,
+        "initial": 1,
+        "final": 1
+      },
+      "JOIN": {
+        "n": 311,
+        "initial": 181,
+        "final": 189
+      },
+      "JOIN_ORDER": {
+        "n": 51,
+        "initial": 19,
+        "final": 19
+      },
+      "NESTED": {
+        "n": 35,
+        "initial": 9,
+        "final": 12
+      },
+      "ORDER_LIMIT": {
+        "n": 16,
+        "initial": 10,
+        "final": 10
+      },
+      "SELECT_WHERE": {
+        "n": 40,
+        "initial": 27,
+        "final": 29
+      }
+    },
+    "translation_method": {
+      "gpt": {
+        "n": 216,
+        "initial": 106,
+        "final": 114
+      },
+      "human": {
+        "n": 128,
+        "initial": 80,
+        "final": 82
+      },
+      "oss": {
+        "n": 207,
+        "initial": 112,
+        "final": 116
+      }
+    }
+  }
+}

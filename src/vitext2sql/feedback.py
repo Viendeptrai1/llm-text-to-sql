@@ -12,6 +12,12 @@ The design has five knobs (FeedbackConfig), each one an ablation axis:
     show_rows     how many result rows the model is shown (0 = none)
     max_rounds    how many repair attempts are allowed
 
+A sixth knob, `content`, exists for control experiments: how much of the
+execution the model is told about. "full" is the method; "signal" says only that
+something looks wrong (one bit, from execution); "none" is self-review: the model
+is asked to check its query and learns nothing from execution. With trigger
+"always", "none" uses execution for nothing at all.
+
 Nothing in this module may look at gold SQL: the only inputs are the database
 and the model's own query.
 """
@@ -27,6 +33,7 @@ from pathlib import Path
 from .executor import ExecResult, execute
 
 TRIGGERS = ("error", "empty", "always")
+CONTENTS = ("full", "signal", "none")  # what the model learns from execution
 
 # Outcome of one execution, from the feedback point of view.
 ERROR, TIMEOUT, EMPTY, NULL, OK = "error", "timeout", "empty", "null", "ok"
@@ -43,14 +50,30 @@ class FeedbackConfig:
     show_rows: int = 0
     max_rounds: int = 2
     schema_hints: bool = True  # added in design version 2; off reproduces version 1.1
+    content: str = "full"  # control experiments: "signal" or "none" (self-review)
 
     def __post_init__(self):
         if self.trigger not in TRIGGERS:
             raise ValueError(f"trigger must be one of {TRIGGERS}, got {self.trigger!r}")
-        if self.trigger == "always" and self.show_rows < 1:
-            raise ValueError("trigger='always' asks the model to check the result: set show_rows")
+        if self.content not in CONTENTS:
+            raise ValueError(f"content must be one of {CONTENTS}, got {self.content!r}")
         if self.max_rounds < 0 or self.show_rows < 0:
             raise ValueError("max_rounds and show_rows must be >= 0")
+        if self.content == "full" and self.trigger == "always" and self.show_rows < 1:
+            raise ValueError("trigger='always' asks the model to check the result: set show_rows")
+        if self.content != "full" and self.show_rows:
+            raise ValueError(f"content={self.content!r} shows no result rows: set show_rows to 0")
+        if self.content == "signal" and self.trigger == "always":
+            raise ValueError("content='signal' with trigger='always' would tell the model nothing")
+
+    @property
+    def uses_hints(self) -> bool:
+        """Value and schema hints are execution detail: only the full method sends them."""
+        return self.content == "full"
+
+    @property
+    def fallback(self) -> bool:
+        return allows_fallback(self.trigger, self.content)
 
     @classmethod
     def from_cfg(cls, cfg) -> FeedbackConfig:
@@ -62,10 +85,14 @@ class FeedbackConfig:
             show_rows=getattr(cfg, "fb_rows", d.show_rows),
             max_rounds=getattr(cfg, "fb_rounds", d.max_rounds),
             schema_hints=getattr(cfg, "fb_schema_hints", d.schema_hints),
+            content=getattr(cfg, "fb_content", d.content),
         )
 
     def slug(self) -> str:
         """Short name of this variant, used as the default output-folder tag."""
+        if self.content != "full":  # no hints, no rows: only trigger and rounds matter
+            name = "review" if self.content == "none" else "signal"
+            return f"{self.trigger}-{name}-r{self.max_rounds}"
         hints = "hints" if self.value_hints else "nohints"
         schema = "-schema" if self.schema_hints else ""  # version-1 names stay valid
         return f"{self.trigger}-{hints}{schema}-rows{self.show_rows}-r{self.max_rounds}"
@@ -81,6 +108,14 @@ def diagnose(res: ExecResult) -> str:
     if not res.truncated and all(v is None for row in res.rows for v in row):
         return NULL
     return OK
+
+
+def allows_fallback(trigger: str, content: str) -> bool:
+    """May the submitted attempt be chosen by whether it runs (pick_final)?
+
+    Not for self-review on every example: that control must use execution for nothing.
+    """
+    return not (content == "none" and trigger == "always")
 
 
 def should_trigger(status: str, trigger: str) -> bool:
@@ -336,6 +371,19 @@ def result_preview(res: ExecResult, show_rows: int) -> str:
 
 _REPLY_FORMAT = "Return only the SQL query inside a ```sql code block."
 
+# Control messages. Same text whatever happened when the query ran.
+REVIEW_MESSAGE = (
+    "Review your query against the question and the database schema: the tables and "
+    "columns it uses, the joins, the filter values, and the columns it returns. If the "
+    "query is correct, return the same query unchanged. If it is not, return a corrected "
+    f"query. {_REPLY_FORMAT}"
+)
+SIGNAL_MESSAGE = (
+    "I executed your query on the database, and the outcome suggests that it does not "
+    "answer the question. Check the query and fix it so that it answers the question. If "
+    f"you are sure it is correct, return the same query unchanged. {_REPLY_FORMAT}"
+)
+
 
 def build_feedback(
     res: ExecResult,
@@ -345,6 +393,10 @@ def build_feedback(
     schema: list[str] | None = None,
 ) -> str:
     """The user message sent back to the model after its query was executed."""
+    if cfg.content == "none":
+        return REVIEW_MESSAGE
+    if cfg.content == "signal":
+        return SIGNAL_MESSAGE
     status = diagnose(res)
     parts = []
     if status == ERROR:
@@ -391,15 +443,16 @@ def build_feedback(
     return "\n\n".join(parts)
 
 
-def pick_final(trace: list[dict], answer: int | None = None) -> int:
+def pick_final(trace: list[dict], answer: int | None = None, fallback: bool = True) -> int:
     """Index of the attempt to submit.
 
     `answer` is the attempt the model ended on: the last one, unless it went back
     to an earlier query. It is submitted unless it fails to run while another
     attempt did run (a repair must not leave us worse off than before it).
+    `fallback=False` always submits `answer` (self-review uses no execution).
     """
     answer = len(trace) - 1 if answer is None else answer
-    if trace[answer]["status"] in (ERROR, TIMEOUT):
+    if fallback and trace[answer]["status"] in (ERROR, TIMEOUT):
         for i in range(len(trace) - 1, -1, -1):
             if trace[i]["status"] not in (ERROR, TIMEOUT):
                 return i

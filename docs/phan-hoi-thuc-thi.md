@@ -223,6 +223,36 @@ Quyết định: phiên bản 2 là thiết kế mặc định (`schema_hints` b
 
 Câu còn sai sau phiên bản 2 phần lớn (70–85%) là câu chạy được nhưng sai nghĩa. Cấu hình chính không phản hồi những câu này; muốn chạm tới chúng phải cho mô hình tự kiểm tra kết quả (`always`, vòng 1 cho thấy lợi ít, tuỳ mô hình, tốn gấp đôi) hoặc thay đổi chính mô hình (fine-tune).
 
+## Đối chứng: thông tin thực thi có thật sự cần không (19/11/2026)
+
+Câu hỏi: phần tăng có đến từ thông tin thực thi, hay chỉ vì mô hình được làm thêm một lần? Trục `--fb-content` biến cùng vòng lặp thành các đối chứng, xếp thành một "thang thông tin" (tối đa 2 vòng ở mọi nấc):
+
+| Nấc | Cấu hình | Khi nào gọi lại | Mô hình được biết gì |
+|---|---|---|---|
+| L0 | `zero_shot` | không | |
+| L1 | `--fb-trigger always --fb-content none` | mọi câu | không gì cả: "xem lại câu SQL" (không dùng thực thi, kể cả quy tắc chọn câu chạy được) |
+| L2 | suy ra từ L1, mức `empty` | câu lỗi hoặc rỗng | không gì cả (cùng lời nhắn với L1) |
+| L3 | `--fb-content signal` | câu lỗi hoặc rỗng | chỉ biết "kết quả cho thấy câu SQL chưa đúng" |
+| L4 | phiên bản 2 (`empty-hints-schema-rows0-r2`) | câu lỗi hoặc rỗng | lỗi, số dòng, gợi ý giá trị, gợi ý schema |
+
+Lời nhắn của L1/L2 và L3 giống hệt nhau bất kể câu SQL lỗi, rỗng hay chạy được (có test). Chạy trên `tune` và dev/test trong một phiên Colab L4, commit `b56536f`; L4 trên `tune` được chạy lại trong cùng phiên (thư mục `...-rerun`), L4 trên dev/test lấy từ lần chạy ngày 19/11. Tổng hợp: `uv run python scripts/report_controls.py` → `outputs/controls/report.json`.
+
+EX (%) trên các tập báo cáo:
+
+| Mô hình | Tập | L0 | L1 | L2 | L3 | L4 |
+|---|---|---|---|---|---|---|
+| Qwen2.5-Coder | ViSpider dev | 70,60 | 70,60 | 71,28 | 70,41 | **72,53** |
+| | ViSpider test | 72,05 | 72,52 | 72,52 | 72,71 | **74,85** |
+| | ViBIRD dev | 47,59 | 46,61 | 48,50 | 49,15 | **51,56** |
+| Gemma 4 | ViSpider dev | 72,82 | 74,66 | 74,18 | **74,76** | 74,47 |
+| | ViSpider test | 76,80 | 78,06 | 77,88 | 77,97 | **79,46** |
+| | ViBIRD dev | 51,37 | 53,46 | 53,26 | 54,63 | **56,58** |
+| Lần gọi/câu | | 1,0 | 2,1–2,3 | 1,1–1,3 | 1,1–1,3 | 1,1–1,3 |
+
+- L4 hơn mọi đối chứng có ý nghĩa (McNemar, p < 0,001) ở ViSpider test và ViBIRD dev cho cả hai mô hình. Trên ViSpider dev: Qwen L4 hơn L1 (p = 0,02) và L3 (p = 0,003), chưa hơn L2 có ý nghĩa (p = 0,09); Gemma L1–L3 ngang L4.
+- Tự xem lại (L1) phụ thuộc mô hình: Qwen không tăng (ViBIRD dev giảm 1 điểm), Gemma tăng 1,3–2,1 điểm (p ≤ 0,009) nhưng tốn gấp đôi lần gọi.
+- Trên ViBIRD dev, phần nội dung phản hồi (L3 → L4) thêm 2,4 điểm (Qwen) và 2,0 điểm (Gemma); biết câu nào cần sửa (L0 → L2) thêm 0,9 và 1,9; được báo là sai (L2 → L3) thêm 0,7 và 1,4.
+
 ## Giới hạn và việc chưa làm
 
 - Prompt phản hồi mới là bản đầu tiên. Khi chỉnh phải chỉnh trên phần tách từ train, không dùng dev.
