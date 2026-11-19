@@ -19,6 +19,7 @@ Mục tiêu thực nghiệm là so sánh nhiều mô hình và nhiều phương 
 | Baseline zero-shot | Xong; 12 mô hình trên `tune` ([docs/chon-mo-hinh.md](docs/chon-mo-hinh.md)); kết quả chính thức trên dev/test: [docs/ket-qua-dev-test.md](docs/ket-qua-dev-test.md) |
 | Phục vụ mô hình bằng vLLM | Chạy trên Colab L4 (`scripts/colab_setup.sh`, `scripts/vllm_cmd.py`); script Modal đã viết, chưa deploy |
 | Phương pháp tự sửa bằng phản hồi thực thi (`exec_feedback`) | Phiên bản 2 (gợi ý giá trị + gợi ý schema); trên `tune` tăng 2–5 điểm EX so với zero-shot. Thiết kế và kết quả: [docs/phan-hoi-thuc-thi.md](docs/phan-hoi-thuc-thi.md) |
+| Baseline few-shot (ví dụ từ `fit`, chọn ngẫu nhiên hoặc theo TF-IDF) | Xong; không hơn zero-shot, kém trên ViBIRD; ghép với phản hồi không cộng dồn ([docs/few-shot.md](docs/few-shot.md)) |
 | Fine-tune với tín hiệu thực thi | Chưa làm |
 
 ## Dữ liệu
