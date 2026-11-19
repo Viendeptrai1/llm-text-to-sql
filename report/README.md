@@ -32,7 +32,7 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 - [x] Chọn mô hình: 12 mô hình zero-shot trên `tune`
 - [x] Phản hồi thực thi: vòng 1 và vòng 2 (gợi ý schema) trên `tune`
 - [x] Dev/test cho 4 cấu hình (2 mô hình × zero-shot / phản hồi), câu hỏi tiếng Việt và tiếng Anh
-- [ ] Đối chứng "tự sửa không chạy SQL" (self-review): thiết kế trên `tune`, sau đó dev/test một lần
+- [x] Đối chứng "thang thông tin" (tự xem lại, tín hiệu sai): `tune` và dev/test, 19/11/2026
 - [ ] Baseline few-shot (ví dụ lấy từ `fit`), và few-shot + phản hồi thực thi
 - [ ] Fine-tune
   - [ ] Chốt ngân sách: (A) mua thêm CU, làm đủ cả 2 mô hình; (B) giữ 16,58 CU, ưu tiên Qwen
@@ -47,7 +47,7 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 
 - [ ] Phân tích lỗi thủ công khoảng 100 câu sai (chia đều 2 bộ dữ liệu, 2 mô hình)
 - [ ] Bảng so sánh với các công trình đã công bố
-- [ ] Ghi thông số máy còn thiếu: CPU, RAM, driver, CUDA, PyTorch (lần mở Colab tới)
+- [x] Ghi thông số máy: CPU, RAM, driver, CUDA, PyTorch
 - [ ] Hình vẽ
   - [ ] Sơ đồ luồng hệ thống
   - [ ] Sơ đồ vòng lặp phản hồi thực thi

@@ -29,6 +29,7 @@ Danh sách đọc. Tick cột "Đã đọc" khi đọc xong, cột "Đã kiểm 
 | MBR-exec (Shi et al., 2022) | 1.4 | [ ] | [ ] |
 | Self-Debugging (Chen et al., 2023) | 1.4, 3.4 | [ ] | [ ] |
 | STaR (Zelikman et al., 2022) | 1.4, 3.6.2 | [ ] | [ ] |
+| LLM chưa tự sửa được suy luận khi không có phản hồi ngoài (Huang et al., "Large Language Models Cannot Self-Correct Reasoning Yet") | 3.5.1, 4.5.2 | [ ] | [ ] |
 | Học tăng cường với phần thưởng thực thi cho Text-to-SQL (2025): tìm công trình tiêu biểu | 1.4, hướng phát triển | [ ] | [ ] |
 
 ## Mô hình và công cụ

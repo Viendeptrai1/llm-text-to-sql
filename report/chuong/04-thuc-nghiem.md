@@ -155,15 +155,17 @@ Mọi thí nghiệm chạy trên một GPU NVIDIA L4 24 GB thuê theo giờ trê
 | Thành phần | Cấu hình |
 |---|---|
 | GPU | 1 × NVIDIA L4, 24 GB VRAM (Google Colab) |
-| CPU, RAM | [bổ sung khi mở máy lần tới] |
-| Driver, CUDA, PyTorch | [bổ sung khi mở máy lần tới] |
-| Phục vụ mô hình | vLLM 0.34.0, Python 3.12 |
+| CPU, RAM | 12 vCPU, 52 GB RAM |
+| Driver, CUDA, PyTorch | NVIDIA driver 580.82.07, CUDA 13.0, PyTorch 2.14.0 |
+| Phục vụ mô hình | vLLM 0.34.0 (Python 3.12) |
+| Chương trình thực nghiệm | Python 3.11, SQLite 3.53.1 |
 | Kiểu số | bf16 (đúng kiểu của checkpoint), không lượng tử hóa |
 | Song song | 1 GPU, không chia mô hình |
 | Số câu hỏi gửi đồng thời | 64 |
 | Chạy SQL | SQLite 3, mở database chỉ đọc, giới hạn 30 giây mỗi câu |
 
-<!-- Nguồn: scripts/vllm_cmd.py (cờ --dtype auto, --tensor-parallel-size 1), scripts/colab_setup.sh (VLLM_VERSION=0.34.0, Python 3.12), run_config.json (workers 64, timeout 30). -->
+<!-- Nguồn: scripts/vllm_cmd.py (cờ --dtype auto, --tensor-parallel-size 1), scripts/colab_setup.sh (VLLM_VERSION=0.34.0, Python 3.12), run_config.json (workers 64, timeout 30).
+CPU, RAM, driver, CUDA, PyTorch, SQLite: đo trên máy Colab L4 ngày 19/11/2026 (nproc, free, nvidia-smi, torch.version.cuda; outputs/model_selection/logs/controls-driver.log). -->
 
 Với cấu hình này, một mô hình 7–8B sinh SQL cho toàn bộ ViSpider dev (1.034 câu) trong 1–2 phút, ViBIRD dev (1.534 câu) trong 2–5 phút tùy phương pháp (chi tiết ở mục 4.6.5). Thời gian khởi động máy chủ (tải trọng số, biên dịch) khoảng 2–4 phút mỗi mô hình.
 
@@ -408,7 +410,24 @@ So với lần thử đầu trong cùng lần chạy, cấu hình này tăng EX 
 
 Sau phiên bản 2, 70–85% số câu còn sai là câu chạy được, có kết quả, nhưng trả lời sai câu hỏi. Cấu hình chính không phản hồi những câu này, vì kết quả trông bình thường. Muốn chạm tới nhóm này phải cho mô hình tự kiểm tra kết quả (`always`, lợi ít và tùy mô hình như vòng 1 cho thấy) hoặc cải thiện chính mô hình. Đây là động lực cho phần fine-tune (mục 3.6, 4.5.3).
 
-**[CẦN CHẠY]** Đối chứng "tự xem lại, không chạy SQL" (mục 3.5.1) trên `tune`. Đối chứng này dùng cùng số vòng nhưng không có thông tin thực thi, để tách tác dụng của thông tin thực thi khỏi tác dụng của việc được làm thêm một lần.
+### 4.4.5. Đối chứng trên `tune`
+
+Sau khi chốt cấu hình, phương pháp được so với các đối chứng của thang thông tin (mục 3.5.1) trên `tune`. Các đối chứng được thiết kế trước và không chỉnh theo kết quả, nên dev/test được chạy cùng phiên máy (mục 4.5.2). Để loại ảnh hưởng của việc vLLM không tất định giữa các phiên, L4 trên `tune` được chạy lại trong cùng phiên với các đối chứng; số của L4 trong Bảng 4.16a lấy từ lần chạy lại này, lệch tới 0,74 điểm so với Bảng 4.15 (Qwen2.5-Coder trên ViSpider: 80,18 so với 80,92).
+
+**Bảng 4.16a.** Thang thông tin trên `tune`: EX (%) và số lần gọi mô hình mỗi câu (in nhỏ). Trong ngoặc: số câu chỉ nấc đó đúng / chỉ zero-shot đúng; * là p < 0,05 (McNemar so với L0).
+
+| Mô hình, bộ | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại câu thất bại | L3 tín hiệu sai | L4 phản hồi đầy đủ |
+|---|---|---|---|---|---|
+| Qwen2.5-Coder, ViSpider | 75,96 | 76,33 (14/12) · 2,13 | 77,61 (10/1)* · 1,14 | 77,43 (8/0)* · 1,14 | **80,18** (29/6)* · 1,13 |
+| Qwen2.5-Coder, ViBIRD | 58,80 | 58,26 (11/14) · 2,20 | 59,53 (6/2) · 1,19 | 58,62 (3/4) · 1,19 | **62,43** (23/3)* · 1,19 |
+| Gemma 4, ViSpider | 77,80 | 79,08 (10/3) · 2,20 | 77,43 (3/5) · 1,08 | 78,35 (8/5) · 1,09 | **79,63** (16/6) · 1,08 |
+| Gemma 4, ViBIRD | 54,08 | 55,35 (15/8) · 2,26 | 55,54 (9/1)* · 1,18 | 56,62 (15/1)* · 1,22 | **57,89** (23/2)* · 1,19 |
+
+<!-- Nguồn: outputs/controls/report.json (scripts/report_controls.py); thư mục outputs/*-train.tune-vi/<model>/exec_feedback-{always-review-r2,empty-signal-r2,empty-hints-schema-rows0-r2-rerun}/. L0 là lần chạy zero-shot riêng lúc chọn mô hình. -->
+
+Trên `tune`, L4 cao nhất ở cả bốn cột. So từng câu, L4 hơn mọi đối chứng có ý nghĩa thống kê ở Qwen2.5-Coder (p ≤ 0,024 ở cả hai bộ). Ở Gemma 4, L4 hơn L2 có ý nghĩa ở cả hai bộ (p ≤ 0,017), hơn L1 có ý nghĩa trên ViBIRD (p = 0,029), nhưng chưa có ý nghĩa so với L1 trên ViSpider và so với L3 ở cả hai bộ. Tập `tune` nhỏ (khoảng 550 câu), nên kết luận chính dựa trên các tập báo cáo lớn hơn (mục 4.5.2).
+
+Tự xem lại mọi câu (L1) tốn khoảng gấp đôi số lần gọi và có tác dụng trái ngược ở hai mô hình: Qwen2.5-Coder không tăng (sửa đúng và sửa hỏng gần bằng nhau), Gemma 4 tăng khoảng 1,3 điểm. Kết quả này khớp với `always` ở vòng 1 (mục 4.4.1), cũng có lợi với Gemma 4 nhưng không với Qwen2.5-Coder.
 
 ## 4.5. Kết quả trên dev/test
 
@@ -500,7 +519,66 @@ Thứ hạng hai mô hình trên dev/test không được dùng để chọn l�
 
 ### 4.5.2. So với các phương pháp đối chứng
 
-<!-- CẦN CHẠY: self-review, few-shot, few-shot + phản hồi; (tùy) chọn SQL bằng thực thi. -->
+**Thang thông tin.** Các đối chứng ở mục 3.5.1 được chạy một lần trên các tập báo cáo, trong cùng phiên máy với phần chạy trên `tune` (mục 4.4.5). Code ở commit `b56536f`. L0 và L4 lấy từ các lần chạy ở mục 4.5.1.
+
+**Bảng 4.20a.** Thang thông tin trên các tập báo cáo: EX (%), câu hỏi tiếng Việt. Trong ngoặc: số câu chỉ nấc đó đúng / chỉ zero-shot đúng; * là p < 0,05 (McNemar so với L0).
+
+| Mô hình | Tập | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại câu thất bại | L3 tín hiệu sai | L4 phản hồi đầy đủ |
+|---|---|---|---|---|---|---|
+| Qwen2.5-Coder | ViSpider dev | 70,60 | 70,60 (14/14) | 71,28 (9/2) | 70,41 (3/5) | **72,53** (33/13)* |
+| | ViSpider test | 72,05 | 72,52 (30/20) | 72,52 (14/4)* | 72,71 (25/11)* | **74,85** (69/9)* |
+| | ViBIRD dev | 47,59 | 46,61 (23/38) | 48,50 (18/4)* | 49,15 (29/5)* | **51,56** (66/5)* |
+| Gemma 4 | ViSpider dev | 72,82 | 74,66 (34/15)* | 74,18 (15/1)* | **74,76** (24/4)* | 74,47 (40/23)* |
+| | ViSpider test | 76,80 | 78,06 (51/24)* | 77,88 (24/1)* | 77,97 (30/5)* | **79,46** (68/11)* |
+| | ViBIRD dev | 51,37 | 53,46 (57/25)* | 53,26 (33/4)* | 54,63 (52/2)* | **56,58** (83/3)* |
+| Lần gọi / câu | | 1,00 | 2,12–2,28 | 1,09–1,29 | 1,11–1,30 | 1,10–1,30 |
+
+**Bảng 4.20b.** L4 so với từng đối chứng, so từng câu: số câu chỉ L4 đúng / chỉ đối chứng đúng, và p (McNemar chính xác).
+
+| Mô hình | Tập | L4 so với L1 | L4 so với L2 | L4 so với L3 |
+|---|---|---|---|---|
+| Qwen2.5-Coder | ViSpider dev | 44 / 24, p = 0,021 | 32 / 19, p = 0,092 | 36 / 14, p = 0,003 |
+| | ViSpider test | 80 / 30, p < 0,001 | 62 / 12, p < 0,001 | 55 / 9, p < 0,001 |
+| | ViBIRD dev | 90 / 14, p < 0,001 | 58 / 11, p < 0,001 | 48 / 11, p < 0,001 |
+| Gemma 4 | ViSpider dev | 43 / 45, p = 0,92 | 27 / 24, p = 0,78 | 21 / 24, p = 0,77 |
+| | ViSpider test | 71 / 41, p = 0,006 | 46 / 12, p < 0,001 | 44 / 12, p < 0,001 |
+| | ViBIRD dev | 87 / 39, p < 0,001 | 61 / 10, p < 0,001 | 47 / 17, p < 0,001 |
+
+<!-- Nguồn: outputs/controls/report.json (scripts/report_controls.py), trường vs_L0 và vs_L4; thư mục outputs/{vispider-dev,vispider-test,vibird-dev}-vi/<model>/exec_feedback-{always-review-r2,empty-signal-r2}/. -->
+
+**Phản hồi thực thi đầy đủ hơn mọi đối chứng ở 4/6 tổ hợp.** Trên ViSpider test và ViBIRD dev, với cả hai mô hình, L4 cao hơn L1, L2 và L3 với p ≤ 0,006. Trên ViSpider dev, kết quả kém rõ ràng hơn:
+
+- Qwen2.5-Coder: L4 hơn L1 (p = 0,021) và L3 (p = 0,003), nhưng chưa hơn L2 có ý nghĩa (p = 0,092).
+- Gemma 4: cả ba đối chứng ngang L4, khoảng 74,2–74,8, không có khác biệt có ý nghĩa.
+
+ViSpider dev là tập nhỏ nhất trong ba tập, và có 31 câu mà SQL chuẩn lọc theo giá trị lưu ở dạng khác (mục 4.6.1). Ở những câu này, gợi ý giá trị của L4 đưa mô hình tới đáp án đúng theo câu hỏi nhưng bị chấm sai, còn các đối chứng không có gợi ý nên không gặp vấn đề này. Trên ViSpider dev, Gemma 4 có 23 câu bị L4 sửa hỏng, trong đó 17 câu thuộc nhóm này (Bảng 4.22).
+
+**Tự xem lại (L1) không phải là cách thay thế ổn định.**
+
+- Với Qwen2.5-Coder, L1 không tăng có ý nghĩa ở tập nào (nhiều nhất +0,5 điểm trên ViSpider test, p = 0,20), và trên ViBIRD dev còn giảm 1 điểm (sửa đúng 23 câu, sửa hỏng 38 câu).
+- Với Gemma 4, L1 tăng 1,3–2,1 điểm, có ý nghĩa ở cả ba tập, nhưng vẫn thấp hơn L4 ở ViSpider test và ViBIRD dev.
+- L1 tốn khoảng gấp đôi số lần gọi so với L4, vì mọi câu đều được xem lại.
+
+Phân tích nhật ký của Qwen2.5-Coder cho thấy lý do. Khi tự xem lại, mô hình trả lại nguyên câu cũ ở khoảng 90% số câu. Ở 10% còn lại, mô hình đổi câu SQL nhưng số câu sửa đúng và sửa hỏng xấp xỉ nhau. Mô hình cũng không tự sửa được lỗi tên cột, vì không biết cột đó không tồn tại: trên ViSpider dev, số câu báo lỗi là 41 trước khi tự xem lại và 43 sau đó, trong khi L4 giảm từ 39 xuống 4.
+
+**Phần tăng chia theo từng bước của thang.** Trên ViBIRD dev, tập có nhiều câu thất bại nhất:
+
+| Bước | Ý nghĩa | Qwen2.5-Coder | Gemma 4 |
+|---|---|---:|---:|
+| L0 → L2 | Biết câu nào cần xem lại | +0,9 | +1,9 |
+| L2 → L3 | Được báo là câu có vấn đề | +0,7 | +1,4 |
+| L3 → L4 | Được biết vấn đề cụ thể: lỗi, gợi ý giá trị, gợi ý schema | **+2,4** | **+2,0** |
+| L0 → L4 | Tổng | +4,0 | +5,2 |
+
+Cả ba bước đều đóng góp. Bước cuối, phần nội dung của phản hồi và cũng là phần đóng góp riêng của phương pháp, lớn nhất ở Qwen2.5-Coder và ngang hai bước còn lại ở Gemma 4. Hai bước đầu cho thấy riêng việc dùng kết quả thực thi để chọn câu cần sửa đã có giá trị. Bước cuối cho thấy giá trị đó tăng thêm khi mô hình được biết cụ thể chỗ sai.
+
+**Kết luận của mục này.**
+
+- Phần lớn mức tăng của phản hồi thực thi đến từ thông tin thực thi, không phải từ việc mô hình được gọi thêm một lần.
+- Phản hồi đầy đủ tốt hơn tự xem lại ở 5/6 tổ hợp (trừ Gemma 4 trên ViSpider dev), với khoảng một nửa số lần gọi mô hình.
+- Phản hồi đầy đủ tốt hơn tín hiệu sai đơn thuần ở 5/6 tổ hợp (cũng trừ Gemma 4 trên ViSpider dev).
+
+**[CẦN CHẠY]** Few-shot và few-shot + phản hồi thực thi (mục 3.5.2).
 
 ### 4.5.3. Fine-tune và kết hợp với phản hồi thực thi
 

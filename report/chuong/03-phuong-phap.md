@@ -1,6 +1,6 @@
 # Chương 3. Phương pháp
 
-Chương này mô tả hệ thống thực nghiệm và các phương pháp được đánh giá. Phương pháp chính của đề tài là **phản hồi thực thi lúc suy luận** (mục 3.4): mô hình sinh câu SQL, hệ thống chạy câu SQL đó trên database, và khi kết quả cho thấy câu SQL có vấn đề thì gửi lại cho mô hình một thông điệp mô tả điều đã xảy ra, kèm các gợi ý lấy từ database, để mô hình sửa. Các phương pháp đối chứng (mục 3.5) và phần fine-tune (mục 3.6) dùng chung hạ tầng ở các mục 3.1–3.3.
+Chương này mô tả hệ thống thực nghiệm và các phương pháp được đánh giá. Phương pháp chính của đề tài là **phản hồi thực thi lúc suy luận** (mục 3.4): mô hình sinh câu SQL, hệ thống chạy câu SQL đó trên database, và khi kết quả cho thấy câu SQL có vấn đề thì gửi lại cho mô hình một thông điệp mô tả điều đã xảy ra, kèm các gợi ý lấy từ database, để mô hình sửa. Các phương pháp đối chứng (mục 3.5) và phần fine-tune (mục 3.6) dùng chung hạ tầng ở các mục 3.1–3.3; các đối chứng dùng chung cả vòng lặp ở mục 3.4.
 
 ## 3.1. Tổng quan hệ thống
 
@@ -323,10 +323,55 @@ Phiên bản 2 với cấu hình ở Bảng 3.2 là phương pháp được báo
 
 ## 3.5. Các phương pháp đối chứng
 
-### 3.5.1. Tự sửa không chạy SQL (self-review)
+### 3.5.1. Thang thông tin: tự xem lại và tín hiệu sai
 
-<!-- CẦN CHẠY. Mô hình xem lại SQL của mình, không có kết quả thực thi. Cùng số vòng tối đa với phản hồi thực thi.
-Mục đích: tách tác dụng của thông tin thực thi khỏi tác dụng của việc được gọi thêm một lần. -->
+Phản hồi thực thi khác zero-shot ở hai điểm cùng lúc:
+
+- mô hình được gọi thêm một lần để sửa;
+- mô hình được cho biết điều đã xảy ra khi chạy câu SQL.
+
+Nếu chỉ so với zero-shot thì không biết phần tăng đến từ điểm nào. Các nghiên cứu trước cho thấy LLM tự sửa mà không có phản hồi từ bên ngoài thường không cải thiện được, thậm chí còn kém đi [cần trích dẫn]. Vì vậy cần một đối chứng được gọi thêm số lần tương đương nhưng không có thông tin thực thi.
+
+Đề tài xây dựng một **thang thông tin** gồm năm nấc. Mỗi nấc cho mô hình biết nhiều hơn nấc trước một chút về kết quả thực thi (Bảng 3.4). Mọi nấc dùng chung vòng lặp ở Thuật toán 3.1, cùng prompt ban đầu và cùng số vòng sửa tối đa (2). Chỉ khác nhau ở hai điểm:
+
+- **khi nào** mô hình được gọi lại (điều kiện kích hoạt);
+- **thông điệp** gửi cho mô hình.
+
+**Bảng 3.4.** Thang thông tin.
+
+| Nấc | Tên | Khi nào gọi lại | Mô hình được biết gì |
+|---|---|---|---|
+| L0 | Zero-shot | không | |
+| L1 | Tự xem lại mọi câu | mọi câu | không gì cả |
+| L2 | Tự xem lại câu thất bại | câu lỗi, quá thời gian hoặc rỗng | không gì cả (cùng thông điệp với L1) |
+| L3 | Tín hiệu sai | câu lỗi, quá thời gian hoặc rỗng | chỉ biết là kết quả cho thấy câu SQL chưa đúng |
+| L4 | Phản hồi thực thi đầy đủ (mục 3.4) | câu lỗi, quá thời gian hoặc rỗng | thông báo lỗi, số dòng, gợi ý giá trị, gợi ý schema |
+
+Thông điệp của L1 và L2 (giữ nguyên tiếng Anh như khi gửi cho mô hình):
+
+> Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a \`\`\`sql code block.
+
+Thông điệp của L3:
+
+> I executed your query on the database, and the outcome suggests that it does not answer the question. Check the query and fix it so that it answers the question. If you are sure it is correct, return the same query unchanged. Return only the SQL query inside a \`\`\`sql code block.
+
+Đọc dọc thang, mỗi bước trả lời một câu hỏi:
+
+- **L0 → L1:** chỉ được làm thêm một lần, không có thông tin gì mới, thì có tốt hơn không?
+- **L1 → L2:** chọn đúng những câu cần xem lại, bằng cách chạy SQL, thì có tốt hơn xem lại mọi câu không?
+- **L2 → L3:** thêm việc cho mô hình biết là câu của nó có vấn đề thì có giúp không?
+- **L3 → L4:** cho biết vấn đề cụ thể là gì (thông báo lỗi, gợi ý giá trị, gợi ý schema) thì có giúp không? Bước này đo phần đóng góp riêng của phương pháp đề xuất.
+
+Để so sánh công bằng, các đối chứng tuân theo ba quy tắc:
+
+- **L1 không dùng thực thi ở bất kỳ đâu.** Câu SQL vẫn được chạy, nhưng chỉ để ghi nhật ký phục vụ phân tích. Câu được nộp luôn là câu mô hình dừng lại ở đó; quy tắc "nộp lần thử chạy được gần nhất" (mục 3.4.3) bị tắt, vì quy tắc đó dựa vào kết quả thực thi. Ở L2, L3, L4, thực thi đã được dùng để chọn câu cần sửa, nên quy tắc này được giữ.
+- **Thông điệp đối chứng không đổi theo kết quả.** Thông điệp của L1/L2 và của L3 giống hệt nhau dù câu SQL báo lỗi, trả về rỗng hay chạy bình thường, và không chứa thông báo lỗi, số dòng hay giá trị nào. Điều này được kiểm tra bằng test tự động.
+- **L2 được suy ra từ lần chạy L1, không chạy riêng.** L1 và L2 gửi cùng một thông điệp, chỉ khác điều kiện kích hoạt, nên L2 đi đúng con đường của L1 cho tới lần thử đầu tiên chạy ra dữ liệu, rồi dừng ở đó. Đây là cùng cách suy ra đã dùng ở mục 3.4.4.
+
+Trong chương trình, các nấc là một trục thứ sáu của cấu hình, gọi là nội dung phản hồi, với ba giá trị: đầy đủ (L4), tín hiệu (L3), không có (L1, L2). Nhờ vậy, các đối chứng dùng đúng vòng lặp, cách ghi nhật ký và công cụ phân tích của phương pháp chính.
+
+<!-- Nguồn: src/vitext2sql/feedback.py (CONTENTS, REVIEW_MESSAGE, SIGNAL_MESSAGE, allows_fallback), methods/__init__.py, analyze.py (derive với content), tests/test_feedback.py (các test "control"); docs/phan-hoi-thuc-thi.md mục "Đối chứng".
+Trích dẫn cần kiểm tra: Huang et al., "Large Language Models Cannot Self-Correct Reasoning Yet". -->
 
 ### 3.5.2. Few-shot
 
