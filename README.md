@@ -16,7 +16,7 @@ Mục tiêu thực nghiệm là so sánh nhiều mô hình và nhiều phương 
 | Tải dữ liệu ViSpider, ViBIRD và database gốc | Xong |
 | Thực thi SQL an toàn trên SQLite (chỉ đọc, có giới hạn thời gian) | Xong |
 | Chấm Execution Accuracy (EX), phân tích theo độ khó và loại SQL | Xong |
-| Baseline zero-shot | Xong; đã chạy 12 mô hình trên tập `tune` để chọn mô hình: [docs/chon-mo-hinh.md](docs/chon-mo-hinh.md) |
+| Baseline zero-shot | Xong; 12 mô hình trên `tune` ([docs/chon-mo-hinh.md](docs/chon-mo-hinh.md)); kết quả chính thức trên dev/test: [docs/ket-qua-dev-test.md](docs/ket-qua-dev-test.md) |
 | Phục vụ mô hình bằng vLLM | Chạy trên Colab L4 (`scripts/colab_setup.sh`, `scripts/vllm_cmd.py`); script Modal đã viết, chưa deploy |
 | Phương pháp tự sửa bằng phản hồi thực thi (`exec_feedback`) | Phiên bản 2 (gợi ý giá trị + gợi ý schema); trên `tune` tăng 2–5 điểm EX so với zero-shot. Thiết kế và kết quả: [docs/phan-hoi-thuc-thi.md](docs/phan-hoi-thuc-thi.md) |
 | Fine-tune với tín hiệu thực thi | Chưa làm |

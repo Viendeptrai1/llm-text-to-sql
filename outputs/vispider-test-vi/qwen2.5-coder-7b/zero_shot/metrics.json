@@ -1,0 +1,22 @@
+{
+  "n": 2147,
+  "ex": 72.05,
+  "executable": 97.07,
+  "timeouts": 1,
+  "gold_errors": 0,
+  "breakdown": {
+    "sql_class": {
+      "": {
+        "n": 2147,
+        "ex": 72.05
+      }
+    },
+    "translation_method": {
+      "oss": {
+        "n": 2147,
+        "ex": 72.05
+      }
+    }
+  },
+  "missing_predictions": 0
+}
