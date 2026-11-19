@@ -46,6 +46,19 @@ def test_execute_is_read_only(db):
     assert execute(db, "SELECT count(*) FROM product").rows == [(3,)]
 
 
+def test_select_only_restricts_sqlite_authorizer(db, tmp_path):
+    query = "WITH p AS (SELECT price FROM product) SELECT COUNT(*) FROM p"
+    assert execute(db, query, select_only=True).rows == [(3,)]
+    other_db = tmp_path / "other.sqlite"
+    for statement in (
+        f"ATTACH DATABASE '{other_db}' AS other",
+        "PRAGMA database_list",
+        "WITH p AS (SELECT id FROM product) DELETE FROM product WHERE id IN p",
+    ):
+        assert not execute(db, statement, select_only=True).ok
+    assert not other_db.exists()
+
+
 def test_execute_times_out(db):
     endless = (
         "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c"

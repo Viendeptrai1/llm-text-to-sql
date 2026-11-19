@@ -48,7 +48,7 @@ def _prompt_sha(messages: list[dict]) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
 
-def exec_feedback(ex: Example, llm: LLM, cfg) -> dict:
+def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
     """Zero-shot, then repair rounds driven by executing the model's own SQL.
 
     Each round: run the current query, decide from the outcome whether the model
@@ -66,6 +66,8 @@ def exec_feedback(ex: Example, llm: LLM, cfg) -> dict:
              repeated the previous query has no trace entry.
     `vits-analyze` scores every attempt and derives the smaller variants (fewer
     rounds, weaker trigger) from one run.
+
+    `run_query` lets an interactive caller bound and retain the displayed rows.
     """
     fb = FeedbackConfig.from_cfg(cfg)
     messages = zero_shot_messages(ex, cfg.sample_rows)
@@ -77,7 +79,7 @@ def exec_feedback(ex: Example, llm: LLM, cfg) -> dict:
 
     for rnd in range(fb.max_rounds + 1):
         if sql:
-            res = execute(ex.db_path, sql, cfg.timeout)
+            res = run_query(ex.db_path, sql, cfg.timeout)
         else:
             res = ExecResult(ok=False, error="No SQL query found in your reply.")
         status = diagnose(res)

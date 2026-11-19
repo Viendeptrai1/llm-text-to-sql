@@ -28,16 +28,38 @@ class ExecResult:
     elapsed: float = 0.0
 
 
+def _authorize_select(action, _table, detail, database, _trigger) -> int:
+    """Allow reads from the main database and ordinary SELECT operations."""
+    if action == sqlite3.SQLITE_READ:
+        # SQLite omits the database name for a table read without a column (COUNT(*)).
+        if database == "main" or (database is None and detail == ""):
+            return sqlite3.SQLITE_OK
+        return sqlite3.SQLITE_DENY
+    if action == sqlite3.SQLITE_FUNCTION:
+        name = (detail or "").lower()
+        return (
+            sqlite3.SQLITE_DENY
+            if name == "load_extension" or name.startswith("pragma_")
+            else sqlite3.SQLITE_OK
+        )
+    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE):
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+
+
 def execute(
     db_path: str | Path,
     sql: str,
     timeout: float = 30.0,
     max_rows: int | None = None,
+    *,
+    select_only: bool = False,
 ) -> ExecResult:
     """Execute one statement. Never raises for SQL-level failures.
 
     max_rows caps how many rows are fetched (use it when the result is only
     going to be shown to a model). Leave it None for evaluation.
+    select_only restricts SQLite to reads from the opened database.
     """
     path = Path(db_path)
     if not path.exists():
@@ -48,6 +70,9 @@ def execute(
     conn = sqlite3.connect(f"file:{quote(str(path))}?mode=ro", uri=True, check_same_thread=False)
     # Some Spider databases contain bytes that are not valid UTF-8.
     conn.text_factory = lambda b: b.decode("utf-8", errors="replace")
+    if select_only:
+        conn.set_authorizer(_authorize_select)
+        conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
     # Returning non-zero from the progress handler aborts the running query.
     conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
     try:

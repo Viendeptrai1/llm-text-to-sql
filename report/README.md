@@ -56,8 +56,8 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 
 ### Kỹ thuật
 
-- [ ] Commit phần web demo (`demo/`) và các thay đổi đi kèm trong `executor.py`, `feedback.py`, `methods/`
-- [ ] Merge nhánh `exec-feedback-v1` vào `main`
+- [x] Commit phần web demo (`demo/`) và các thay đổi đi kèm trong `executor.py`, `feedback.py`, `methods/`
+- [x] Merge nhánh `exec-feedback-v1` vào `main`; việc mới làm trên nhánh riêng tách từ `main`
 - [ ] Sửa số tham số Gemma 4 trong `docs/chon-mo-hinh.md` thành "8,0B (4,5B hiệu dụng)"
 
 ### Hình thức

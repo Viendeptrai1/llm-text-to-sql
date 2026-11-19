@@ -1,0 +1,1 @@
+"""Local ViSQL demonstration application."""

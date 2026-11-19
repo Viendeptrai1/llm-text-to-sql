@@ -65,6 +65,12 @@ def test_diagnose(db):
     assert diagnose(execute(db, "SELECT name FROM hero")) == "ok"
 
 
+def test_diagnose_cannot_call_truncated_preview_all_null(db):
+    preview = execute(db, "SELECT height FROM hero ORDER BY id DESC", max_rows=1)
+    assert preview.rows == [(None,)] and preview.truncated
+    assert diagnose(preview) == "ok"
+
+
 def test_trigger_levels_are_nested():
     fired = {t: [s for s in ("error", "timeout", "empty", "null", "ok") if should_trigger(s, t)]
              for t in ("error", "empty", "always")}  # fmt: skip

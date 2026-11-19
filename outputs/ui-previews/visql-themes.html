@@ -11,7 +11,7 @@
             <h2>Tra cứu cửa hàng</h2>
             <div class="vsql-input-panel" data-question></div>
             <section class="vsql-result" data-result></section>
-            <details class="vsql-details" data-trace></details>
+            <details class="vsql-details" data-trace open></details>
           </main>
           <aside class="vsql-aside" aria-label="Cơ sở dữ liệu">
             <h3>Cơ sở dữ liệu</h3>
@@ -39,7 +39,7 @@
         </div>
         <div class="vsql-input-panel" data-question></div>
         <section class="vsql-result" data-result></section>
-        <details class="vsql-details" data-trace></details>
+        <details class="vsql-details" data-trace open></details>
       </div>
     </div>
   </section>
@@ -104,6 +104,7 @@ WHERE product_type_code = <mark class="vsql-after">'Clothes'</mark></code></pre>
   </template>
 </div>
 <style>
+  #visql-themes > section[data-variant] { min-height: 682px; }
   #visql-themes > section[hidden] { display: none; }
   #visql-themes .vsql {
     --accent: #24549b;
@@ -119,7 +120,7 @@ WHERE product_type_code = <mark class="vsql-after">'Clothes'</mark></code></pre>
     --ok-ink: #236044;
     --section-gap: 16px;
     --button-ink: #fff;
-    min-height: 525px;
+    min-height: 550px;
     width: 100%;
     background: var(--ground);
     color: var(--ink);
@@ -282,7 +283,11 @@ WHERE product_type_code = <mark class="vsql-after">'Clothes'</mark></code></pre>
   #visql-themes .vsql-inspector { border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
   #visql-themes .vsql-inspector > h3 { padding: 9px 13px; background: var(--quiet); border-bottom: 1px solid var(--line); }
   #visql-themes .vsql-inspector .vsql-details { border: 0; margin-top: 0; }
+  @media (max-width: 840px) {
+    #visql-themes > section[data-variant] { min-height: 740px; }
+  }
   @media (max-width: 620px) {
+    #visql-themes > section[data-variant] { min-height: 860px; }
     #visql-themes .vsql-main { padding: 16px 13px; }
     #visql-themes .vsql-header { padding-inline: 13px; }
     #visql-themes .vsql .vsql-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -291,6 +296,7 @@ WHERE product_type_code = <mark class="vsql-after">'Clothes'</mark></code></pre>
     #visql-themes .vsql-aside li { border-top: 0; }
   }
   @media (max-width: 440px) {
+    #visql-themes > section[data-variant] { min-height: 940px; }
     #visql-themes .vsql-input-panel { display: grid; justify-items: start; }
     #visql-themes .vsql-field { width: 100%; }
   }

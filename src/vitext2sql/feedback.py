@@ -78,7 +78,7 @@ def diagnose(res: ExecResult) -> str:
         return ERROR
     if not res.rows:
         return EMPTY
-    if all(v is None for row in res.rows for v in row):
+    if not res.truncated and all(v is None for row in res.rows for v in row):
         return NULL
     return OK
 
