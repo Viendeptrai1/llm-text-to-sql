@@ -58,6 +58,9 @@ def test_few_shot_prompt_shows_examples_but_not_the_target_gold(db):
     assert "SQL: SELECT count(*) FROM singer" in user  # whitespace normalised
     assert "External knowledge: a là b" in user and "secret" not in user
     assert user.index("Câu hỏi?") < user.index("Có bao nhiêu ca sĩ đến từ Pháp?")
+    # The schema comes first, as in zero-shot: prompts on one database share a prefix.
+    zero = zero_shot_messages(target)[-1]["content"]
+    assert user.startswith(zero.split("\n\nQuestion:")[0])
     assert msgs[0] == zero_shot_messages(target)[0]  # same system message
     assert few_shot_messages(target, []) == zero_shot_messages(target)
 

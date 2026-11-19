@@ -16,12 +16,18 @@ SYSTEM = (
 )
 
 
-def question_block(ex: Example, sample_rows: int = 0) -> str:
-    parts = [f"Database schema:\n{schema_text(ex.db_path, sample_rows)}"]
-    if ex.evidence:
-        parts.append(f"External knowledge: {ex.evidence}")
+def schema_block(ex: Example, sample_rows: int = 0) -> str:
+    return f"Database schema:\n{schema_text(ex.db_path, sample_rows)}"
+
+
+def task_block(ex: Example) -> str:
+    parts = [f"External knowledge: {ex.evidence}"] if ex.evidence else []
     parts.append(f"Question: {ex.question}")
     return "\n\n".join(parts)
+
+
+def question_block(ex: Example, sample_rows: int = 0) -> str:
+    return f"{schema_block(ex, sample_rows)}\n\n{task_block(ex)}"
 
 
 def zero_shot_messages(ex: Example, sample_rows: int = 0) -> list[dict]:
@@ -41,19 +47,23 @@ def shot_block(shot: Example) -> str:
 
 
 def few_shot_messages(ex: Example, shots: list[Example], sample_rows: int = 0) -> list[dict]:
-    """Zero-shot prompt with solved examples from other databases in front of the task.
+    """Zero-shot prompt with solved examples from other databases between the schema
+    and the task.
 
-    Same system message and task block as zero-shot, so the two differ only by the
-    examples. With no shots this is exactly zero_shot_messages.
+    Same system message, schema and task block as zero-shot, so the two differ only
+    by the examples; with no shots this is exactly zero_shot_messages. The schema stays
+    first so that questions on the same database share a prompt prefix (vLLM prefix
+    caching): with the examples in front, every prompt was computed from scratch.
     """
     if not shots:
         return zero_shot_messages(ex, sample_rows)
     examples = "\n\n".join(shot_block(s) for s in shots)
     content = (
+        f"{schema_block(ex, sample_rows)}\n\n"
         "Examples of questions and their SQL queries, on other databases:\n\n"
         f"{examples}\n\n"
-        "Now write the query for this database and question.\n\n"
-        f"{question_block(ex, sample_rows)}"
+        "Now write the query for the database above.\n\n"
+        f"{task_block(ex)}"
     )
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
 
