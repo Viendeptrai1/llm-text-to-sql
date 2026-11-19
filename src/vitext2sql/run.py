@@ -29,6 +29,7 @@ from .data import DATASETS, ROOT, select_examples
 from .evaluate import evaluate_file, print_metrics, read_jsonl
 from .evaluation import TIMEOUT
 from .feedback import CONTENTS, TRIGGERS, FeedbackConfig
+from .fewshot import SELECTIONS
 from .llm import LLM, load_model_config
 from .methods import METHODS, NO_LLM
 
@@ -57,6 +58,14 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--timeout", type=float, default=TIMEOUT, help="seconds per SQL execution")
     ap.add_argument("--tag", help="suffix for the output folder, to keep variants apart")
     ap.add_argument("--out", type=Path, default=ROOT / "outputs")
+    fs = ap.add_argument_group("few-shot (--method few_shot, or exec_feedback started few-shot)")
+    fs.add_argument("--shots", type=int, default=0, help="solved examples from the fit pool")
+    fs.add_argument(
+        "--shot-select",
+        default="similar",
+        choices=SELECTIONS,
+        help="similar = closest pool questions (TF-IDF); random = seeded by question id",
+    )
     fb = ap.add_argument_group("execution feedback (--method exec_feedback)")
     d = FeedbackConfig()
     fb.add_argument(
@@ -91,13 +100,20 @@ def parse_args() -> argparse.Namespace:
     args = ap.parse_args()
     if args.method not in NO_LLM and not args.model:
         ap.error(f"--model is required for --method {args.method}")
+    if args.method == "few_shot" and args.shots < 1:
+        ap.error("--method few_shot needs --shots 1 or more")
+    if args.method in ("zero_shot", "gold") and args.shots:
+        ap.error(f"--method {args.method} takes no --shots (use few_shot)")
+    shots_tag = f"{args.shot_select}-k{args.shots}" if args.shots else ""
+    if args.method == "few_shot":
+        args.tag = args.tag or shots_tag
     if args.method == "exec_feedback":
         try:
             variant = FeedbackConfig.from_cfg(args)
         except ValueError as e:
             ap.error(str(e))
         # Each variant gets its own folder, so resuming never mixes two configurations.
-        args.tag = args.tag or variant.slug()
+        args.tag = args.tag or variant.slug() + (f"-fs-{shots_tag}" if shots_tag else "")
     return args
 
 
