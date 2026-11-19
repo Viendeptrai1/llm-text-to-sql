@@ -62,24 +62,24 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
 
 ## [Chương 4. Thực nghiệm và đánh giá](chuong/04-thuc-nghiem.md)
 
-- [ ] 4.1. Dữ liệu — có số liệu
-  - [ ] 4.1.1. ViSpider, ViBIRD và database gốc
-  - [ ] 4.1.2. Chia train thành `tune` và `fit`
-  - [ ] 4.1.3. Loại câu có SQL chuẩn lỗi
-  - [ ] 4.1.4. Kiểm tra bộ chấm bằng SQL chuẩn
-- [ ] 4.2. Thiết lập thực nghiệm — có số liệu (thiếu CPU, RAM, CUDA)
-- [ ] 4.3. Chọn mô hình — có số liệu
-- [ ] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — có số liệu; thêm đối chứng self-review: cần chạy
+- [x] 4.1. Dữ liệu — bản nháp 1, chờ duyệt
+  - [x] 4.1.1. ViSpider, ViBIRD và database gốc
+  - [x] 4.1.2. Chia train thành `tune` và `fit`
+  - [x] 4.1.3. Loại câu có SQL chuẩn lỗi
+  - [x] 4.1.4. Kiểm tra bộ chấm bằng SQL chuẩn
+- [x] 4.2. Thiết lập thực nghiệm — bản nháp 1, chờ duyệt (còn thiếu CPU, RAM, CUDA)
+- [x] 4.3. Chọn mô hình — bản nháp 1, chờ duyệt
+- [x] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — bản nháp 1, chờ duyệt; còn thiếu đối chứng self-review: cần chạy
 - [ ] 4.5. Kết quả trên dev/test
-  - [ ] 4.5.1. Zero-shot và phản hồi thực thi — có số liệu
+  - [x] 4.5.1. Zero-shot và phản hồi thực thi — bản nháp 1, chờ duyệt
   - [ ] 4.5.2. So với các phương pháp đối chứng — cần chạy
   - [ ] 4.5.3. Fine-tune và kết hợp với phản hồi thực thi — cần chạy
-- [ ] 4.6. Phân tích
-  - [ ] 4.6.1. Sửa đúng, sửa hỏng và ảnh hưởng của SQL chuẩn lỗi — có số liệu
-  - [ ] 4.6.2. Theo độ khó — có số liệu
-  - [ ] 4.6.3. Loại lỗi: tự động (có số liệu) và thủ công (cần chạy)
-  - [ ] 4.6.4. Khoảng cách tiếng Việt – tiếng Anh — có số liệu
-  - [ ] 4.6.5. Chi phí: số lần gọi, token, thời gian — có số liệu
+- [x] 4.6. Phân tích — bản nháp 1, chờ duyệt
+  - [x] 4.6.1. Phản hồi thực thi giúp ở đâu (kể cả ảnh hưởng của SQL chuẩn lỗi)
+  - [x] 4.6.2. Theo độ khó
+  - [ ] 4.6.3. Loại lỗi: phần tự động đã viết; phân tích thủ công: cần làm
+  - [x] 4.6.4. Khoảng cách tiếng Việt – tiếng Anh
+  - [x] 4.6.5. Chi phí
 - [ ] 4.7. So sánh với các công trình đã công bố — cần tài liệu
 
 ## [Chương 5. Ứng dụng minh họa](chuong/05-ung-dung.md)

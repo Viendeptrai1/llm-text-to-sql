@@ -146,7 +146,7 @@ Số câu: dev 244 / 477 / 109 / 204; test 461 / 988 / 297 / 401. Phản hồi g
 
 - Câu hỏi tiếng Việt kém tiếng Anh 2,1–6,9 điểm EX, có ý nghĩa thống kê ở cả 6 tổ hợp (p ≤ 0,003).
 - Phản hồi thực thi tăng điểm cho cả hai ngôn ngữ với mức tương đương (vi +1,6 đến +5,2; en +1,0 đến +5,0), nên không làm hẹp khoảng cách một cách hệ thống.
-- Với phản hồi, câu hỏi tiếng Việt đạt hoặc vượt mức zero-shot của tiếng Anh trên ViSpider test và ViBIRD dev ở cả hai mô hình.
+- Với phản hồi, câu hỏi tiếng Việt đạt hoặc vượt mức zero-shot của tiếng Anh trên ViSpider test (cả hai mô hình) và ViBIRD dev (chỉ Gemma 4: 56,58 so với 54,56; Qwen2.5-Coder 51,56 so với 52,80 chưa đạt).
 
 ## 7. Ghi chú khi viết báo cáo
 
