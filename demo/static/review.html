@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rà lại nhãn phân tích lỗi và nhãn chất lượng bản dịch.">
+  <title>ViSQL — Rà nhãn</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/review.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-content">
+      <a class="brand" href="/" aria-label="ViSQL — Trang tra cứu"><span aria-hidden="true">Vi</span>ViSQL</a>
+      <nav class="nav" aria-label="Trang">
+        <a href="/">Tra cứu</a>
+        <a href="/review" aria-current="page">Rà nhãn</a>
+      </nav>
+      <span id="progress" class="model" role="status">Đang tải…</span>
+    </div>
+  </header>
+
+  <main class="shell workspace">
+    <div class="intro">
+      <h1>Rà nhãn</h1>
+      <nav class="subtabs" aria-label="Việc rà nhãn">
+        <a href="/review?task=errors" data-task="errors">Lỗi của mô hình</a>
+        <a href="/review?task=translation" data-task="translation">Chất lượng bản dịch</a>
+      </nav>
+      <p id="task-intro"></p>
+    </div>
+    <p id="load-error" class="form-error" role="alert" hidden></p>
+
+    <div class="layout review-layout">
+      <section class="main-column" aria-label="Câu đang rà">
+        <article class="panel">
+          <div class="item-header">
+            <h2 id="item-title" class="panel-title">—</h2>
+            <div class="item-nav">
+              <button id="prev" class="button" type="button" aria-keyshortcuts="ArrowLeft">← Câu trước</button>
+              <button id="next" class="button" type="button" aria-keyshortcuts="ArrowRight">Câu sau →</button>
+            </div>
+          </div>
+          <div class="details-body item-body">
+            <div id="item-badges" class="summary flush"></div>
+            <dl id="error-question" class="facts question-facts">
+              <div><dt>Câu hỏi</dt><dd id="q-vi"></dd></div>
+              <div><dt>Bản gốc</dt><dd id="q-en"></dd></div>
+              <div id="evidence-row"><dt>Kiến thức ngoài</dt><dd id="evidence"></dd></div>
+            </dl>
+            <div id="translation-view" class="comparison">
+              <article class="compare-panel">
+                <h3>Bản tiếng Việt</h3>
+                <dl class="facts translation-text">
+                  <div><dt>Câu hỏi</dt><dd id="t-q-vi" lang="vi"></dd></div>
+                  <div class="t-evidence"><dt>Kiến thức ngoài</dt><dd id="t-ev-vi" lang="vi"></dd></div>
+                </dl>
+              </article>
+              <article class="compare-panel">
+                <h3>Bản gốc tiếng Anh</h3>
+                <dl class="facts translation-text">
+                  <div><dt>Question</dt><dd id="t-q-en" lang="en"></dd></div>
+                  <div class="t-evidence"><dt>Evidence</dt><dd id="t-ev-en" lang="en"></dd></div>
+                </dl>
+              </article>
+            </div>
+            <details id="translation-sql" class="code-details">
+              <summary>SQL chuẩn (để đối chiếu ý nghĩa)</summary>
+              <pre><code id="t-gold-sql"></code></pre>
+            </details>
+            <div id="error-view" class="comparison">
+              <article class="compare-panel">
+                <h3>SQL chuẩn</h3>
+                <pre><code id="gold-sql"></code></pre>
+                <div id="gold-result"></div>
+              </article>
+              <article class="compare-panel">
+                <h3>SQL của mô hình</h3>
+                <pre><code id="pred-sql"></code></pre>
+                <div id="pred-result"></div>
+              </article>
+            </div>
+          </div>
+        </article>
+
+        <section class="panel" aria-labelledby="claude-title">
+          <h2 id="claude-title" class="panel-title">Nhãn của Claude</h2>
+          <div class="details-body">
+            <p id="claude-hidden" class="context">Câu này thuộc tập gán mù. Nhãn của Claude sẽ hiện sau khi bạn lưu nhãn của mình.</p>
+            <div id="claude-label"></div>
+          </div>
+        </section>
+
+        <form id="review-form" class="panel review-form">
+          <fieldset>
+            <legend id="choice-legend" class="field-title">Nhãn chính</legend>
+            <div id="choices" class="categories"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="field-title">Cờ</legend>
+            <div id="flags" class="flag-list"></div>
+          </fieldset>
+          <label class="field-title" for="note">Ghi chú</label>
+          <textarea id="note" rows="2" maxlength="1000" placeholder="Lý do, hoặc lỗi thứ hai nếu có"></textarea>
+          <div class="query-actions">
+            <span id="save-state" class="context" role="status"></span>
+            <div class="item-nav">
+              <button id="agree" class="button" type="button">Đồng ý với Claude</button>
+              <button id="save" class="button primary" type="submit">Lưu và sang câu sau</button>
+            </div>
+          </div>
+          <p id="save-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <aside class="sidebar" aria-label="Danh sách câu">
+        <section class="panel">
+          <h2 class="panel-title">Tiến độ</h2>
+          <dl id="summary" class="facts details-body"></dl>
+        </section>
+        <section class="panel">
+          <h2 class="panel-title">Danh sách</h2>
+          <div class="details-body sidebar-settings">
+            <label class="field-title" for="filter">Hiển thị</label>
+            <select id="filter">
+              <option value="all">Tất cả</option>
+              <option value="todo">Chưa rà</option>
+              <option value="blind">Tập gán mù</option>
+              <option value="changed">Khác nhãn Claude</option>
+            </select>
+          </div>
+          <ol id="item-list" class="item-list"></ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
