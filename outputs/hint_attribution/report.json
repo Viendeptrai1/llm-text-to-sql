@@ -1,0 +1,268 @@
+[
+ {
+  "model": "qwen2.5-coder-7b",
+  "dataset": "vispider",
+  "split": "dev",
+  "cells": [
+   {
+    "state": "error",
+    "hints": "none",
+    "n": 1,
+    "fixed": 0,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "schema",
+    "n": 33,
+    "fixed": 11,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "both",
+    "n": 3,
+    "fixed": 1,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "none",
+    "n": 28,
+    "fixed": 0,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "value",
+    "n": 46,
+    "fixed": 18,
+    "broken": 13
+   },
+   {
+    "state": "empty",
+    "hints": "schema",
+    "n": 1,
+    "fixed": 0,
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "model": "qwen2.5-coder-7b",
+  "dataset": "vispider",
+  "split": "test",
+  "cells": [
+   {
+    "state": "error",
+    "hints": "none",
+    "n": 15,
+    "fixed": 12,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "schema",
+    "n": 47,
+    "fixed": 23,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "both",
+    "n": 2,
+    "fixed": 1,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "none",
+    "n": 63,
+    "fixed": 3,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "value",
+    "n": 76,
+    "fixed": 31,
+    "broken": 7
+   }
+  ]
+ },
+ {
+  "model": "qwen2.5-coder-7b",
+  "dataset": "vibird",
+  "split": "dev",
+  "cells": [
+   {
+    "state": "error",
+    "hints": "none",
+    "n": 11,
+    "fixed": 5,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "schema",
+    "n": 154,
+    "fixed": 31,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "both",
+    "n": 7,
+    "fixed": 0,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "none",
+    "n": 76,
+    "fixed": 4,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "value",
+    "n": 101,
+    "fixed": 19,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "schema",
+    "n": 4,
+    "fixed": 0,
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "model": "gemma-4-e4b",
+  "dataset": "vispider",
+  "split": "dev",
+  "cells": [
+   {
+    "state": "error",
+    "hints": "schema",
+    "n": 13,
+    "fixed": 7,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "both",
+    "n": 1,
+    "fixed": 0,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "none",
+    "n": 32,
+    "fixed": 3,
+    "broken": 1
+   },
+   {
+    "state": "empty",
+    "hints": "value",
+    "n": 53,
+    "fixed": 23,
+    "broken": 17
+   }
+  ]
+ },
+ {
+  "model": "gemma-4-e4b",
+  "dataset": "vispider",
+  "split": "test",
+  "cells": [
+   {
+    "state": "error",
+    "hints": "none",
+    "n": 8,
+    "fixed": 5,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "schema",
+    "n": 18,
+    "fixed": 11,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "none",
+    "n": 55,
+    "fixed": 8,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "value",
+    "n": 74,
+    "fixed": 42,
+    "broken": 7
+   },
+   {
+    "state": "empty",
+    "hints": "schema",
+    "n": 1,
+    "fixed": 0,
+    "broken": 0
+   }
+  ]
+ },
+ {
+  "model": "gemma-4-e4b",
+  "dataset": "vibird",
+  "split": "dev",
+  "cells": [
+   {
+    "state": "error",
+    "hints": "none",
+    "n": 14,
+    "fixed": 4,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "schema",
+    "n": 80,
+    "fixed": 28,
+    "broken": 0
+   },
+   {
+    "state": "error",
+    "hints": "both",
+    "n": 4,
+    "fixed": 1,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "none",
+    "n": 63,
+    "fixed": 11,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "value",
+    "n": 109,
+    "fixed": 40,
+    "broken": 0
+   },
+   {
+    "state": "empty",
+    "hints": "schema",
+    "n": 2,
+    "fixed": 0,
+    "broken": 0
+   }
+  ]
+ }
+]
