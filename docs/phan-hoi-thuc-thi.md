@@ -253,6 +253,33 @@ EX (%) trên các tập báo cáo:
 - Tự xem lại (L1) phụ thuộc mô hình: Qwen không tăng (ViBIRD dev giảm 1 điểm), Gemma tăng 1,3–2,1 điểm (p ≤ 0,009) nhưng tốn gấp đôi lần gọi.
 - Trên ViBIRD dev, phần nội dung phản hồi (L3 → L4) thêm 2,4 điểm (Qwen) và 2,0 điểm (Gemma); biết câu nào cần sửa (L0 → L2) thêm 0,9 và 1,9; được báo là sai (L2 → L3) thêm 0,7 và 1,4.
 
+## Ablation nội dung phản hồi trên dev/test (20/11/2026)
+
+Thang thông tin gộp ba thành phần của bước L3 → L4: thông báo lỗi, gợi ý giá trị và gợi ý schema. Để tách chúng, bốn biến thể của phiên bản 2 được chạy trên các tập báo cáo. Bốn biến thể cùng kích hoạt `empty`, tối đa 2 vòng, không cho xem dòng kết quả, và chỉ khác nhau ở thông điệp. Mỗi mô hình chạy trên một máy Colab L4 riêng, cả bốn biến thể cùng một phiên; code ở commit `cdca6d8`. Cấu hình chính đã chốt từ trước, nên đây chỉ là phân tích, không dùng để chọn gì trên dev/test. Tổng hợp: `uv run python scripts/report_hint_ablation.py` → `outputs/hint_ablation/report.json`.
+
+| Mô hình | Tập | Zero-shot | Không gợi ý | + giá trị | + schema | Cả hai (v2, chạy lại) |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen2.5-Coder | ViSpider dev | 70,60 | 72,24 | 72,63 | 71,86 | 72,44 |
+| | ViSpider test | 72,05 | 73,31 | 74,62 | 73,50 | 74,90 |
+| | ViBIRD dev | 47,59 | 50,33 | 51,37 | 50,78 | 51,89 |
+| Gemma 4 | ViSpider dev | 72,82 | 74,66 | 74,66 | 74,85 | 74,66 |
+| | ViSpider test | 76,80 | 78,57 | 79,51 | 78,67 | 79,41 |
+| | ViBIRD dev | 51,37 | 55,22 | 56,39 | 55,67 | 56,91 |
+
+- **Không gợi ý** (chỉ thông báo lỗi của SQLite hoặc câu báo "trả về 0 dòng") hơn zero-shot có ý nghĩa ở cả 6 tổ hợp (p ≤ 0,001). Riêng phần này chiếm 44–100% mức tăng của v2.
+- **Gợi ý giá trị** thêm khoảng 1–1,3 điểm, có ý nghĩa trên ViSpider test và ViBIRD dev ở cả hai mô hình (so với không gợi ý: p ≤ 0,004; v2 so với chỉ schema: p ≤ 0,026). Trên ViSpider dev, số câu sửa đúng gần bằng số câu sửa hỏng (19/15 và 21/21), do SQL chuẩn lỗi trên tập này.
+- **Gợi ý schema** dùng một mình không có ý nghĩa ở tổ hợp nào (p ≥ 0,09). Thêm vào sau gợi ý giá trị, nó cho khoảng +0,5 điểm trên ViBIRD dev, luôn theo chiều có lợi (12/4 và 11/3), nhưng p chỉ là 0,06–0,08.
+- Bản v2 chạy lại lệch tới 0,4 điểm so với lần chạy ngày 19/11 (ví dụ Qwen trên ViBIRD dev: 51,89 so với 51,56), do vLLM không hoàn toàn tất định.
+
+**Gợi ý nào đi kèm câu sửa được** (`scripts/report_hint_attribution.py`). Số liệu lấy từ nhật ký của lần chạy v2, gộp cả 6 tổ hợp. Đây là tương quan, không phải nhân quả.
+
+| Lần thử đầu | Thông điệp có | Số câu | Sửa đúng | Sửa hỏng |
+|---|---|---:|---:|---:|
+| lỗi | gợi ý schema | 345 | 111 (32%) | 0 |
+| lỗi | chỉ thông báo lỗi | 49 | 26 (53%) | 0 |
+| rỗng | gợi ý giá trị | 459 | 173 (38%) | 44 |
+| rỗng | không có gợi ý | 317 | 29 (9%) | 1 |
+
 ## Giới hạn và việc chưa làm
 
 - Prompt phản hồi mới là bản đầu tiên. Khi chỉnh phải chỉnh trên phần tách từ train, không dùng dev.

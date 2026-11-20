@@ -1,0 +1,109 @@
+{
+ "all": {
+  "n": 100,
+  "categories": {
+   "schema": 15,
+   "filter": 9,
+   "join": 3,
+   "aggregation": 11,
+   "structure": 11,
+   "order_limit": 2,
+   "output": 21,
+   "evidence": 5,
+   "question": 4,
+   "gold": 19
+  },
+  "acceptable": 38,
+  "vietnamese": 12,
+  "count_zero": 7
+ },
+ "vibird": {
+  "n": 50,
+  "categories": {
+   "schema": 8,
+   "filter": 7,
+   "join": 1,
+   "aggregation": 8,
+   "structure": 1,
+   "order_limit": 1,
+   "output": 8,
+   "evidence": 5,
+   "question": 3,
+   "gold": 8
+  },
+  "acceptable": 15,
+  "vietnamese": 6,
+  "count_zero": 5
+ },
+ "vispider": {
+  "n": 50,
+  "categories": {
+   "schema": 7,
+   "filter": 2,
+   "join": 2,
+   "aggregation": 3,
+   "structure": 10,
+   "order_limit": 1,
+   "output": 13,
+   "evidence": 0,
+   "question": 1,
+   "gold": 11
+  },
+  "acceptable": 23,
+  "vietnamese": 6,
+  "count_zero": 2
+ },
+ "gemma-4-e4b": {
+  "n": 50,
+  "categories": {
+   "schema": 7,
+   "filter": 6,
+   "join": 1,
+   "aggregation": 6,
+   "structure": 4,
+   "order_limit": 0,
+   "output": 11,
+   "evidence": 1,
+   "question": 2,
+   "gold": 12
+  },
+  "acceptable": 22,
+  "vietnamese": 7,
+  "count_zero": 5
+ },
+ "qwen2.5-coder-7b": {
+  "n": 50,
+  "categories": {
+   "schema": 8,
+   "filter": 3,
+   "join": 2,
+   "aggregation": 5,
+   "structure": 7,
+   "order_limit": 2,
+   "output": 10,
+   "evidence": 4,
+   "question": 2,
+   "gold": 7
+  },
+  "acceptable": 16,
+  "vietnamese": 5,
+  "count_zero": 2
+ },
+ "source": {
+  "reviewed": 0,
+  "claude_only": 100
+ },
+ "agreement": {
+  "n_blind": 0,
+  "category_agree": 0,
+  "category_kappa": null,
+  "acceptable_agree": 0,
+  "vietnamese_agree": 0,
+  "final_changed": 0
+ },
+ "acceptable_by_category": {
+  "gold": 19,
+  "output": 18,
+  "question": 1
+ }
+}

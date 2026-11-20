@@ -1,0 +1,189 @@
+{
+ "source": {
+  "reviewed": 0,
+  "claude_only": 397,
+  "blind": 0,
+  "blind_agree": 0,
+  "blind_kappa": null,
+  "blind_serious_agree": 0
+ },
+ "per_set": {
+  "vibird-dev": {
+   "counts": {
+    "ok": 96,
+    "minor": 4,
+    "meaning": 0,
+    "broken": 0
+   },
+   "minor": {
+    "k": 4,
+    "n": 100,
+    "pct": 4.0,
+    "ci95": [
+     1.57,
+     9.84
+    ]
+   },
+   "serious": {
+    "k": 0,
+    "n": 100,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     3.7
+    ]
+   },
+   "term": {
+    "k": 1,
+    "n": 100,
+    "pct": 1.0,
+    "ci95": [
+     0.18,
+     5.45
+    ]
+   },
+   "evidence": {
+    "k": 1,
+    "n": 100,
+    "pct": 1.0,
+    "ci95": [
+     0.18,
+     5.45
+    ]
+   }
+  },
+  "vispider-dev": {
+   "counts": {
+    "ok": 95,
+    "minor": 3,
+    "meaning": 1,
+    "broken": 1
+   },
+   "minor": {
+    "k": 3,
+    "n": 100,
+    "pct": 3.0,
+    "ci95": [
+     1.03,
+     8.45
+    ]
+   },
+   "serious": {
+    "k": 2,
+    "n": 100,
+    "pct": 2.0,
+    "ci95": [
+     0.55,
+     7.0
+    ]
+   },
+   "term": {
+    "k": 3,
+    "n": 100,
+    "pct": 3.0,
+    "ci95": [
+     1.03,
+     8.45
+    ]
+   },
+   "evidence": {
+    "k": 0,
+    "n": 100,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     3.7
+    ]
+   }
+  },
+  "vispider-test": {
+   "counts": {
+    "ok": 93,
+    "minor": 7,
+    "meaning": 0,
+    "broken": 0
+   },
+   "minor": {
+    "k": 7,
+    "n": 100,
+    "pct": 7.0,
+    "ci95": [
+     3.43,
+     13.75
+    ]
+   },
+   "serious": {
+    "k": 0,
+    "n": 100,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     3.7
+    ]
+   },
+   "term": {
+    "k": 5,
+    "n": 100,
+    "pct": 5.0,
+    "ci95": [
+     2.15,
+     11.18
+    ]
+   },
+   "evidence": {
+    "k": 0,
+    "n": 100,
+    "pct": 0.0,
+    "ci95": [
+     0.0,
+     3.7
+    ]
+   }
+  }
+ },
+ "per_source": {
+  "random": {
+   "k": 2,
+   "n": 300,
+   "pct": 0.7,
+   "ci95": [
+    0.18,
+    2.4
+   ]
+  },
+  "en_wins": {
+   "k": 8,
+   "n": 75,
+   "pct": 10.7,
+   "ci95": [
+    5.5,
+    19.66
+   ]
+  },
+  "vi_wins": {
+   "k": 0,
+   "n": 25,
+   "pct": 0.0,
+   "ci95": [
+    0.0,
+    13.32
+   ]
+  }
+ },
+ "ex_by_quality": {
+  "ok": {
+   "n": 284,
+   "qwen2.5-coder-7b/vi": 65.5,
+   "qwen2.5-coder-7b/en": 68.0,
+   "gemma-4-e4b/vi": 70.4,
+   "gemma-4-e4b/en": 71.8
+  },
+  "not_ok": {
+   "n": 16,
+   "qwen2.5-coder-7b/vi": 50.0,
+   "qwen2.5-coder-7b/en": 81.2,
+   "gemma-4-e4b/vi": 56.2,
+   "gemma-4-e4b/en": 75.0
+  }
+ }
+}
