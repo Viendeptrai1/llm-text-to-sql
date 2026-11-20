@@ -596,7 +596,7 @@ Phân tích nhật ký của Qwen2.5-Coder cho thấy lý do. Khi tự xem lại
 | L3 → L4 | Được biết vấn đề cụ thể: lỗi, gợi ý giá trị, gợi ý schema | **+2,4** | **+2,0** |
 | L0 → L4 | Tổng | +4,0 | +5,2 |
 
-Cả ba bước đều đóng góp. Bước cuối, phần nội dung của phản hồi và cũng là phần đóng góp riêng của phương pháp, lớn nhất ở Qwen2.5-Coder và ngang hai bước còn lại ở Gemma 4. Hai bước đầu cho thấy riêng việc dùng kết quả thực thi để chọn câu cần sửa đã có giá trị. Bước cuối cho thấy giá trị đó tăng thêm khi mô hình được biết cụ thể chỗ sai.
+Cả ba bước đều đóng góp. Bước cuối, phần nội dung của phản hồi và cũng là phần đóng góp riêng của phương pháp, lớn nhất ở Qwen2.5-Coder và ngang hai bước còn lại ở Gemma 4. Hai bước đầu cho thấy riêng việc dùng kết quả thực thi để chọn câu cần sửa đã có giá trị. Bước cuối cho thấy giá trị đó tăng thêm khi mô hình được biết cụ thể chỗ sai. Bước cuối gộp ba thành phần: thông báo lỗi, gợi ý giá trị và gợi ý schema. Mục 4.6.1 tách riêng từng thành phần.
 
 **Kết luận của mục này.**
 
@@ -732,6 +732,72 @@ Bỏ các câu có SQL chuẩn lỗi ra thì mức tăng trên ViSpider lớn h�
 
 Sau khi bỏ các câu này, mức tăng trên ViSpider (+3,0 đến +3,4 điểm) gần với ViBIRD dev (+4,0 và +5,2). Một phần đáng kể khoảng cách giữa hai bộ dữ liệu ở Bảng 4.17 do lỗi gán nhãn, không phải do phương pháp kém hiệu quả trên ViSpider.
 
+**Đóng góp của từng phần thông điệp.** Thông điệp phản hồi có ba thành phần: thông báo kết quả (lỗi của SQLite, hoặc "trả về 0 dòng"), gợi ý giá trị và gợi ý schema. Để tách đóng góp của từng phần, bốn biến thể của phương pháp được chạy trên các tập báo cáo. Bốn biến thể giống hệt nhau ở điều kiện kích hoạt, số vòng và quy tắc chọn câu nộp, chỉ khác ở thông điệp:
+
+- **không gợi ý:** chỉ có thông báo kết quả;
+- **+ giá trị:** thêm gợi ý giá trị;
+- **+ schema:** thêm gợi ý schema;
+- **cả hai:** phương pháp chính.
+
+Để loại ảnh hưởng của việc vLLM không tất định giữa các phiên (mục 4.2.5), bốn biến thể của mỗi mô hình chạy trong cùng một phiên máy, và phương pháp chính cũng được chạy lại trong phiên đó. Cấu hình chính đã chốt từ trước (mục 4.4), nên các lần chạy này chỉ để phân tích, không dùng để chọn gì trên dev/test. Code ở commit `cdca6d8`.
+
+**Bảng 4.23a.** EX (%) theo nội dung thông điệp phản hồi.
+
+| Mô hình | Tập | Zero-shot | Không gợi ý | + giá trị | + schema | Cả hai |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen2.5-Coder | ViSpider dev | 70,60 | 72,24 | **72,63** | 71,86 | 72,44 |
+| | ViSpider test | 72,05 | 73,31 | 74,62 | 73,50 | **74,90** |
+| | ViBIRD dev | 47,59 | 50,33 | 51,37 | 50,78 | **51,89** |
+| Gemma 4 | ViSpider dev | 72,82 | 74,66 | 74,66 | **74,85** | 74,66 |
+| | ViSpider test | 76,80 | 78,57 | **79,51** | 78,67 | 79,41 |
+| | ViBIRD dev | 51,37 | 55,22 | 56,39 | 55,67 | **56,91** |
+
+**Bảng 4.23b.** So từng câu: số câu chỉ biến thể sau đúng / chỉ biến thể trước đúng, và p (McNemar chính xác). Tác dụng của mỗi loại gợi ý được đo hai lần: thêm vào bản không gợi ý, và thêm vào bản đã có loại gợi ý kia.
+
+| Mô hình | Tập | Không gợi ý so với zero-shot | + giá trị so với không gợi ý | Cả hai so với + schema | + schema so với không gợi ý | Cả hai so với + giá trị |
+|---|---|---|---|---|---|---|
+| Qwen2.5-Coder | ViSpider dev | 20 / 3, p = 0,001 | 19 / 15, p = 0,61 | 20 / 14, p = 0,39 | 3 / 7, p = 0,34 | 4 / 6, p = 0,75 |
+| | ViSpider test | 31 / 4, p < 0,001 | 36 / 8, p < 0,001 | 37 / 7, p < 0,001 | 8 / 4, p = 0,39 | 10 / 4, p = 0,18 |
+| | ViBIRD dev | 47 / 5, p < 0,001 | 20 / 4, p = 0,002 | 20 / 3, p = 0,001 | 13 / 6, p = 0,17 | 12 / 4, p = 0,077 |
+| Gemma 4 | ViSpider dev | 24 / 5, p = 0,001 | 21 / 21, p = 1 | 18 / 20, p = 0,87 | 6 / 4, p = 0,75 | 2 / 2, p = 1 |
+| | ViSpider test | 44 / 6, p < 0,001 | 33 / 13, p = 0,004 | 31 / 15, p = 0,026 | 4 / 2, p = 0,69 | 1 / 3, p = 0,63 |
+| | ViBIRD dev | 62 / 3, p < 0,001 | 26 / 8, p = 0,003 | 25 / 6, p = 0,001 | 10 / 3, p = 0,092 | 11 / 3, p = 0,057 |
+
+<!-- Nguồn: outputs/hint_ablation/report.json (scripts/report_hint_ablation.py); thư mục outputs/{vispider-dev,vispider-test,vibird-dev}-vi/<model>/exec_feedback-empty-{nohints,hints,nohints-schema}-rows0-r2/ và exec_feedback-empty-hints-schema-rows0-r2-rerun/; docs/phan-hoi-thuc-thi.md mục "Ablation nội dung phản hồi". -->
+
+- **Thông báo kết quả, dù không kèm gợi ý, đã cho phần lớn mức tăng.** Bản không gợi ý hơn zero-shot có ý nghĩa ở cả 6 tổ hợp (p ≤ 0,001), và chiếm 44–100% mức tăng của phương pháp chính. Với câu báo lỗi, mô hình đọc được thông báo của SQLite. Với câu rỗng, mô hình chỉ biết câu SQL trả về 0 dòng.
+- **Gợi ý giá trị là thành phần thêm vào có ích nhất.** Nó thêm khoảng 1 điểm (0,9–1,4), có ý nghĩa trên ViSpider test và ViBIRD dev ở cả hai mô hình, dù thêm vào bản không gợi ý hay bản đã có gợi ý schema. Trên ViSpider dev, số câu nó sửa đúng xấp xỉ số câu nó làm hỏng (19 / 15 và 21 / 21). Đây là ảnh hưởng của các câu có SQL chuẩn lọc theo giá trị lưu ở dạng khác (Bảng 4.22).
+- **Gợi ý schema đóng góp nhỏ và chưa có ý nghĩa thống kê.** Dùng một mình, nó không có ý nghĩa ở tổ hợp nào. Thêm vào sau gợi ý giá trị, nó cho khoảng +0,5 điểm trên ViBIRD dev ở cả hai mô hình, luôn theo chiều có lợi (12 / 4 và 11 / 3), với p = 0,06–0,08. Điều này khớp với kết quả trên `tune` (mục 4.4.3): lợi ích tập trung ở câu lỗi tên cột, vốn chỉ chiếm một phần nhỏ các tập báo cáo.
+- **Độ lệch giữa các phiên.** Phương pháp chính chạy lại lệch tối đa 0,4 điểm so với lần chạy ở mục 4.5.1 (ví dụ Qwen2.5-Coder trên ViBIRD dev: 51,89 so với 51,56). Các so sánh trong Bảng 4.23b đều nằm trong cùng một phiên.
+
+Ghép với thang thông tin ở mục 4.5.2, phần tăng trên ViBIRD dev chia được như sau (Qwen2.5-Coder / Gemma 4):
+
+| Bước | Qwen2.5-Coder | Gemma 4 |
+|---|---:|---:|
+| Biết câu nào cần sửa và được báo là có vấn đề (L0 → L3) | +1,6 | +3,3 |
+| Thông báo lỗi cụ thể (L3 → không gợi ý) | +1,2 | +0,6 |
+| Gợi ý giá trị (không gợi ý → + giá trị) | +1,0 | +1,2 |
+| Gợi ý schema (+ giá trị → cả hai) | +0,5 | +0,5 |
+
+Bước thứ hai so sánh hai lần chạy ở hai phiên máy khác nhau, nên có thể lệch vài phần mười điểm. Tổng của bảng là mức tăng của lần chạy lại, không phải của Bảng 4.16.
+
+**Loại gợi ý mà các câu sửa được đã nhận.** Bảng 4.23c đếm, trong lần chạy phương pháp chính, những câu được phản hồi theo trạng thái lần thử đầu và loại gợi ý có trong thông điệp. Bảng này chỉ cho thấy tương quan, vì các nhóm khác nhau về độ khó. Ví dụ, gợi ý giá trị chỉ xuất hiện khi câu SQL có chuỗi để dò.
+
+**Bảng 4.23c.** Câu được phản hồi, gộp 6 tổ hợp mô hình × tập.
+
+| Lần thử đầu | Thông điệp có | Số câu | Sửa đúng | Sửa hỏng |
+|---|---|---:|---:|---:|
+| lỗi | gợi ý schema | 345 | 111 (32%) | 0 |
+| lỗi | chỉ thông báo lỗi | 49 | 26 (53%) | 0 |
+| lỗi | cả hai loại gợi ý | 17 | 3 (18%) | 0 |
+| rỗng | gợi ý giá trị | 459 | 173 (38%) | 44 |
+| rỗng | không có gợi ý | 317 | 29 (9%) | 1 |
+| rỗng | gợi ý schema | 8 | 0 | 0 |
+
+<!-- Nguồn: outputs/hint_attribution/report.json (scripts/report_hint_attribution.py), đọc trường trace của predictions.jsonl. -->
+
+Với câu rỗng, mô hình gần như không tự sửa được nếu không có gợi ý (9%), nhưng sửa được 38% khi được cho các giá trị thật trong database. Kết quả này khớp với Bảng 4.23b. Gần như mọi câu sửa hỏng (44/45) cũng nằm ở nhóm có gợi ý giá trị, và tập trung ở ViSpider, nơi có SQL chuẩn lỗi.
+
 ### 4.6.2. Theo độ khó
 
 ViBIRD dev có nhãn độ khó chính thức của BIRD. ViSpider không có sẵn nhãn độ khó, nên độ khó được tính xấp xỉ từ SQL chuẩn theo các quy tắc của Spider: đếm số thành phần như JOIN, GROUP BY, câu lồng, phép toán tập hợp. Cách tính dùng biểu thức chính quy thay cho bộ phân tích SQL chính thức của Spider, nên số câu mỗi nhóm có thể lệch so với nhãn gốc.
@@ -801,15 +867,46 @@ Lỗi tên cột (`no such column`) chiếm 65–85% số câu không chạy đ�
 
 Đây là các lỗi về nghĩa: chọn sai cột, sai điều kiện, sai cách gộp nhóm, hiểu sai câu hỏi. Kết quả chạy trông bình thường nên không có tín hiệu nào từ việc thực thi. Nhóm lỗi này chiếm 61–87% số câu sai còn lại, và là giới hạn chính của phản hồi thực thi lúc suy luận. Muốn giảm nhóm này phải cải thiện chính mô hình. Đây là động lực cho phần fine-tune.
 
-**[CẦN LÀM] Phân tích lỗi thủ công.** Đọc khoảng 100 câu còn sai, chia đều hai bộ dữ liệu và hai mô hình, và gán nhóm lỗi:
+**Phân tích từng câu của nhóm còn sai.** Để biết nhóm lỗi về nghĩa gồm những gì, 100 câu thuộc nhóm này được đọc và gán nhãn từng câu.
 
-- chọn sai bảng hoặc cột;
-- sai giá trị lọc, ví dụ dịch giá trị sang tiếng Việt;
-- sai JOIN, GROUP BY hoặc câu lồng;
-- hiểu sai câu hỏi tiếng Việt;
-- SQL chuẩn sai.
+- **Mẫu:** câu mà câu SQL nộp cuối (phản hồi thực thi) chạy ra dữ liệu nhưng bị chấm sai. Rút ngẫu nhiên 25 câu cho mỗi tổ hợp mô hình × tập, từ ViSpider test và ViBIRD dev.
+- **Bỏ ViSpider dev**, vì đã biết tập này có nhiều SQL chuẩn lỗi (Bảng 4.22).
+- **Người gán nhãn** đọc câu hỏi tiếng Việt và bản gốc tiếng Anh, kiến thức ngoài, SQL chuẩn, SQL dự đoán và năm dòng kết quả đầu của cả hai. Mỗi câu nhận một nhãn chính (Bảng 4.26a) và ba cờ.
 
-Kèm vài ví dụ tiêu biểu cho từng nhóm.
+**[CHỜ RÀ]** Nhãn dưới đây là nhãn lượt đầu do Claude (LLM) gán. Tác giả rà lại toàn bộ trên tab Rà nhãn của ứng dụng minh họa (chương 5), trong đó 30 câu được gán mù để đo độ đồng thuận giữa tác giả và LLM. Số liệu và độ đồng thuận sẽ được cập nhật sau khi rà xong.
+
+**Bảng 4.26a.** Nhãn chính của 100 câu chạy ra dữ liệu nhưng bị chấm sai.
+
+| Nhãn | Ý nghĩa | Tổng | ViSpider test | ViBIRD dev |
+|---|---|---:|---:|---:|
+| Cột trả về | thừa, thiếu, khác thứ tự hoặc khác định dạng | 21 | 13 | 8 |
+| SQL chuẩn | SQL chuẩn sai, quá khắt khe hoặc câu hỏi mơ hồ | 19 | 11 | 8 |
+| Schema | chọn sai cột hoặc bảng | 15 | 7 | 8 |
+| Gộp nhóm | sai hàm gộp, thiếu `GROUP BY` hoặc `DISTINCT` | 11 | 3 | 8 |
+| Cấu trúc | giao (cả A và B), phủ định, lượng từ, tự nối | 11 | 10 | 1 |
+| Điều kiện lọc | thiếu, thừa, sai, hoặc giá trị khác dạng lưu | 9 | 2 | 7 |
+| Kiến thức ngoài | không theo hoặc hiểu sai evidence | 5 | 0 | 5 |
+| Câu hỏi | câu hỏi tiếng Việt dịch sai hoặc mất ý | 4 | 1 | 3 |
+| JOIN | nối sai hoặc thiếu điều kiện nối | 3 | 2 | 1 |
+| Sắp xếp | sai sắp xếp hoặc cực trị | 2 | 1 | 1 |
+| *Cờ: câu trả lời chấp nhận được* | | *38* | *23* | *15* |
+| *Cờ: dính tới tiếng Việt* | | *12* | *6* | *6* |
+| *Cờ: `COUNT` trả về 0* | | *7* | *2* | *5* |
+
+<!-- Nguồn: outputs/error_analysis/{sample,labels,report}.json(l) (scripts/error_sample.py, scripts/report_error_analysis.py); docs/phan-tich-loi.md. Sau khi tác giả rà: review.jsonl, chạy lại report_error_analysis.py. -->
+
+Nhận xét:
+
+1. **Khoảng một phần ba nhóm này không phải lỗi thật của mô hình.** 38/100 câu là câu trả lời chấp nhận được:
+   - 19 câu do SQL chuẩn sai hoặc quá khắt khe, ví dụ so sánh với chuỗi `'null'` thay vì `IS NULL`, nối sai khóa, hoặc mâu thuẫn với chính kiến thức ngoài đi kèm câu hỏi;
+   - 18 câu chỉ khác thứ tự cột hoặc định dạng, ví dụ phần trăm thay cho tỉ lệ, cả ngày sinh thay cho năm sinh.
+
+   Vì EX so tập dòng và giữ thứ tự cột (mục 2.5), những câu này bị tính sai. Con số này không làm đổi kết luận về các phương pháp, vì mọi phương pháp được chấm cùng một cách.
+2. **Lỗi thật hay gặp nhất là chọn sai cột/bảng, gộp nhóm và cấu trúc logic.**
+   - Trên ViSpider, gần như mọi lỗi cấu trúc là câu hỏi "cả A và B" bị viết thành `IN (A, B)`, tức là "A hoặc B", thay vì phép giao.
+   - Trên ViBIRD, lỗi tập trung ở gộp nhóm (thiếu `DISTINCT` khi một thực thể có nhiều dòng), điều kiện lọc và kiến thức ngoài.
+3. **Có một điểm mù của điều kiện kích hoạt.** 7 câu là phép đếm trả về 0 vì giá trị viết khác dạng lưu, ví dụ `'Canada'` thay cho `'CANADA'`, hay `'Czech Republic'` thay cho `'CZE'`. Gợi ý giá trị sửa được đúng loại lỗi này, nhưng phản hồi không được kích hoạt, vì `COUNT` luôn trả về một dòng. Coi "đếm được 0" như kết quả rỗng là hướng cải tiến trực tiếp. Hướng này cần được thiết kế và đánh giá trên `tune`, không dựa vào mẫu dev/test này.
+4. **12 câu có lỗi dính tới tiếng Việt**, trong đó 4 câu do bản dịch sai hẳn. Mục 4.6.4 ước lượng tỉ lệ dịch sai trên toàn bộ các tập báo cáo.
 
 ### 4.6.4. Khoảng cách tiếng Việt – tiếng Anh
 
@@ -835,6 +932,56 @@ Mỗi cấu hình được chạy thêm với câu hỏi và kiến thức ngoà
 
   Khoảng cách hẹp lại ở 3 tổ hợp và rộng ra ở 3 tổ hợp, mỗi lần thay đổi không quá 0,8 điểm. Điều này hợp lý: phản hồi thực thi sửa lỗi tên cột và lỗi giá trị, là những lỗi xảy ra như nhau ở cả hai ngôn ngữ. Còn phần khó riêng của tiếng Việt, là hiểu câu hỏi và nối từ tiếng Việt với tên cột tiếng Anh, phần lớn nằm ở nhóm lỗi về nghĩa mà phản hồi không chạm tới (mục 4.6.3).
 - **Một phần khoảng cách được bù lại.** Với phản hồi thực thi, câu hỏi tiếng Việt đạt hoặc vượt mức zero-shot của tiếng Anh ở ViSpider test (cả hai mô hình) và ViBIRD dev (Gemma 4: 56,58 so với 54,56). Ở ViSpider dev và ở Qwen2.5-Coder trên ViBIRD dev thì chưa đạt.
+
+**Khoảng cách có phải do bản dịch?** ViSpider và ViBIRD được nhóm khác dịch từ tiếng Anh. Phân tích lỗi ở mục 4.6.3 gặp vài câu bị dịch sai, nên cần biết lỗi dịch giải thích được bao nhiêu phần khoảng cách. Một mẫu 397 câu được rút từ ba tập báo cáo và gán nhãn chất lượng bản dịch. Mẫu gồm ba nhóm:
+
+- **ngẫu nhiên:** 100 câu mỗi tập, để ước lượng tỉ lệ dịch lỗi;
+- **chỉ đúng với tiếng Anh:** tối đa 25 câu mỗi tập, gồm các câu mà cả hai mô hình làm đúng với câu tiếng Anh và sai với câu tiếng Việt (zero-shot);
+- **chỉ đúng với tiếng Việt:** tối đa 10 câu mỗi tập, nhóm ngược lại, dùng làm đối chứng.
+
+Người gán nhãn đọc câu tiếng Việt, bản gốc tiếng Anh, kiến thức ngoài hai ngôn ngữ và SQL chuẩn, theo thứ tự xáo trộn. Người gán không biết câu thuộc nhóm nào, cũng không biết mô hình làm đúng hay sai. Mỗi câu được xếp vào một trong bốn mức:
+
+- **đúng nghĩa**;
+- **sai nhẹ:** diễn đạt vụng hoặc dùng từ lỏng, nhưng SQL đúng không đổi;
+- **sai nghĩa:** một ràng buộc bị mất, thêm hoặc đổi, nên SQL đúng sẽ khác;
+- **hỏng:** không còn là câu hỏi dùng được.
+
+"Nghiêm trọng" gồm sai nghĩa và hỏng. Cũng như mục 4.6.3, đây là **[CHỜ RÀ]** nhãn lượt đầu do Claude gán, chờ tác giả rà lại, có 30 câu gán mù.
+
+**Bảng 4.27a.** Chất lượng bản dịch theo nhóm. Trong ngoặc: khoảng tin cậy Wilson 95%.
+
+| Nhóm | Số câu | Đúng nghĩa | Sai nhẹ | Nghiêm trọng |
+|---|---:|---:|---:|---|
+| Ngẫu nhiên, ViSpider dev | 100 | 95 | 3 | 2 (0,6–7,0%) |
+| Ngẫu nhiên, ViSpider test | 100 | 93 | 7 | 0 (0–3,7%) |
+| Ngẫu nhiên, ViBIRD dev | 100 | 96 | 4 | 0 (0–3,7%) |
+| **Ngẫu nhiên, cả ba tập** | 300 | 284 | 14 | **2 = 0,7% (0,2–2,4%)** |
+| Chỉ đúng với tiếng Anh | 75 | 54 | 13 | **8 = 10,7% (5,5–19,7%)** |
+| Chỉ đúng với tiếng Việt | 25 | 25 | 0 | 0 (0–13,3%) |
+
+**Bảng 4.27b.** EX zero-shot (%) trên mẫu ngẫu nhiên, theo chất lượng bản dịch.
+
+| Bản dịch | Số câu | Qwen2.5-Coder vi | Qwen2.5-Coder en | Gemma 4 vi | Gemma 4 en |
+|---|---:|---:|---:|---:|---:|
+| Đúng nghĩa | 284 | 65,5 | 68,0 | 70,4 | 71,8 |
+| Có vấn đề | 16 | 50,0 | 81,2 | 56,2 | 75,0 |
+
+<!-- Nguồn: outputs/translation_check/{sample,labels,report}.json(l) (scripts/translation_sample.py, scripts/report_translation.py); docs/chat-luong-ban-dich.md. -->
+
+- **Lỗi dịch nghiêm trọng hiếm**, khoảng 0,7% số câu, cận trên 2,4%. Lỗi nhẹ khoảng 5%.
+- **Lỗi dịch chỉ giải thích một phần nhỏ khoảng cách.**
+  - Giả sử mọi câu dịch sai nghĩa đều khiến mô hình trả lời sai, chúng cũng chỉ chiếm khoảng 0,7 điểm, nhiều nhất 2,4 điểm, trong khoảng cách 2,1–6,9 điểm ở Bảng 4.27.
+  - Trong nhóm "chỉ đúng với tiếng Anh", 72% câu được dịch đúng nghĩa.
+  - Phần lớn khoảng cách vì vậy đến từ việc mô hình xử lý câu hỏi tiếng Việt kém hơn, nhất là việc nối từ tiếng Việt với tên bảng, tên cột tiếng Anh, chứ không phải từ chất lượng bộ dữ liệu.
+- **Nhưng lỗi dịch có thật, và rơi đúng chỗ mô hình thua.** Câu có vấn đề về bản dịch chiếm 28% nhóm "chỉ đúng với tiếng Anh", 5% mẫu ngẫu nhiên và 0% nhóm đối chứng. Trên 16 câu có vấn đề của mẫu ngẫu nhiên, khoảng cách Việt–Anh lên tới 19–31 điểm. Con số này tính trên mẫu nhỏ nên chỉ là chỉ báo.
+- **Các kiểu lỗi gặp lại nhiều lần:**
+  - đảo nghĩa: "shortest life" thành "sống lâu nhất", "lowest grade" thành "độ cao nhất", "Mars" thành "Mộc Tinh";
+  - mất ràng buộc: "youngest" thành "nhỏ nhất", phần "time and content" bị bỏ;
+  - thuật ngữ gắn với tên cột bị dịch lệch: "detention" thành "kỷ luật", "biographical information" thành "thông tin sinh viên";
+  - lẫn chữ Hán, cho thấy bộ dữ liệu được dịch bằng máy;
+  - kiến thức ngoài của ViBIRD làm rơi giá trị cần lọc (`'CZE'`).
+
+Lỗi dịch hạ EX tuyệt đối của mọi phương pháp như nhau, vì các phương pháp được so trên cùng các câu tiếng Việt. Theo quy ước của đề tài (mục 4.1), các tập báo cáo không bị lọc; tỉ lệ ở Bảng 4.27a được báo cáo như một đặc điểm của bộ dữ liệu.
 
 ### 4.6.5. Chi phí
 

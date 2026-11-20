@@ -1,6 +1,6 @@
 # Chương 5. Ứng dụng minh họa
 
-<!-- Nguồn: demo/README.md (web demo ViSQL, đang làm, chưa commit). -->
+<!-- Nguồn: demo/README.md (web demo ViSQL). Hai trang: Tra cứu (hỏi đáp có phản hồi thực thi) và Rà nhãn (công cụ rà nhãn phân tích lỗi và chất lượng bản dịch, mục 4.6.3–4.6.4; chạy không cần mô hình với --review-only, có tập gán mù 30 câu mỗi việc). -->
 
 ## 5.1. Kiến trúc
 

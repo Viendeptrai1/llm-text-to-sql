@@ -45,7 +45,11 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 
 ### Phân tích
 
-- [ ] Phân tích lỗi thủ công khoảng 100 câu sai (chia đều 2 bộ dữ liệu, 2 mô hình)
+- [x] Ablation nội dung thông điệp phản hồi trên dev/test (không gợi ý / giá trị / schema / cả hai), 20/11/2026
+- [x] Phân tích lỗi 100 câu chạy ra dữ liệu nhưng sai: nhãn lượt đầu của Claude
+- [x] Kiểm tra chất lượng bản dịch 397 câu: nhãn lượt đầu của Claude
+- [ ] **Tác giả rà nhãn** cả hai việc trên tab Rà nhãn (`uv run --frozen python -m demo --review-only`), rồi chạy lại `scripts/report_error_analysis.py`, `scripts/report_translation.py` và cập nhật mục 4.6.3, 4.6.4 (bỏ nhãn [CHỜ RÀ], thêm độ đồng thuận)
+- [ ] (Tùy) Coi "COUNT trả về 0" như kết quả rỗng khi kích hoạt phản hồi: thiết kế và đánh giá trên `tune`
 - [ ] Bảng so sánh với các công trình đã công bố
 - [x] Ghi thông số máy: CPU, RAM, driver, CUDA, PyTorch
 - [ ] Hình vẽ

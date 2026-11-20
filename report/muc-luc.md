@@ -75,10 +75,10 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng. Số 
   - [x] 4.5.2. So với các phương pháp đối chứng — thang thông tin và few-shot: bản nháp 1, chờ duyệt
   - [ ] 4.5.3. Fine-tune và kết hợp với phản hồi thực thi — cần chạy
 - [x] 4.6. Phân tích — bản nháp 1, chờ duyệt
-  - [x] 4.6.1. Phản hồi thực thi giúp ở đâu (kể cả ảnh hưởng của SQL chuẩn lỗi)
+  - [x] 4.6.1. Phản hồi thực thi giúp ở đâu (kể cả ảnh hưởng của SQL chuẩn lỗi, ablation nội dung thông điệp trên dev/test)
   - [x] 4.6.2. Theo độ khó
-  - [ ] 4.6.3. Loại lỗi: phần tự động đã viết; phân tích thủ công: cần làm
-  - [x] 4.6.4. Khoảng cách tiếng Việt – tiếng Anh
+  - [x] 4.6.3. Loại lỗi — bản nháp 1; phân tích 100 câu: nhãn lượt đầu của Claude, chờ tác giả rà
+  - [x] 4.6.4. Khoảng cách tiếng Việt – tiếng Anh — bản nháp 1; chất lượng bản dịch: nhãn lượt đầu, chờ rà
   - [x] 4.6.5. Chi phí
 - [ ] 4.7. So sánh với các công trình đã công bố — cần tài liệu
 
