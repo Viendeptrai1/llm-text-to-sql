@@ -1,8 +1,8 @@
-"""Write the fixed subsets of the train splits to splits/<dataset>_train.json.
+"""Write the fixed subsets of the ViBIRD train split to splits/vibird_train.json.
 
     uv run python scripts/make_splits.py
 
-Each train split is divided into two subsets of whole databases:
+The train split is divided into two subsets of whole databases:
 
     tune   held out for developing methods (execution-feedback design, prompts)
            and for picking models; never used to train or as few-shot examples
@@ -14,23 +14,23 @@ JOIN queries than the rest of train), so seeds 0..N_SEEDS-1 are tried and the
 one whose sql_class mix is closest to the whole train split (total variation
 distance) is kept. translation_method is not balanced: train mixes human, GPT
 and open-source-model translations (15/25/60%) with a roughly fixed number of
-human and GPT questions per database (ViSpider ~9 + ~20, ViBIRD ~21 + ~39), so
-its mix follows database size and cannot be matched with a few small databases.
-Dev and test are 100% open-source-model translations; analyses can restrict to
-those with the translation_method field. Only train labels are used to choose;
-dev and test play no part.
+human and GPT questions per database (about 21 and 39 respectively), so its
+mix follows database size and cannot be matched with a few small databases.
+Dev translations are 100% open-source-model translations; analyses can restrict
+to those with the translation_method field. Only train labels are used to choose;
+dev plays no part.
 
 Examples whose gold SQL fails on its database (an error, or the 30 s timeout),
 and examples whose gold answer is empty for the wrong reason (it reads a table
 with no rows, or filters on a value the database stores in another form; see
 scripts/check_gold.py), are left out of both and listed under "excluded" with
-the reason. They are read
-from the gold run `vits-run --dataset <d> --split train --method gold`; when
-that run is missing, nothing is excluded and the file says so. Re-running this
-script after the gold run keeps the same databases in `tune`, since the choice
-of databases does not depend on the exclusions.
+the reason. Gold errors are read from `vits-run --dataset vibird --split train
+--method gold`; empty-answer checks are read from scripts/check_gold.py output.
+When either result is missing, its exclusions are omitted and the file says so.
+Re-running the script after the gold run keeps the same databases in `tune`,
+since the choice of databases does not depend on the exclusions.
 
-Dev and test are never filtered: they are reported in full.
+Dev is never filtered: it is reported in full.
 """
 
 from __future__ import annotations
@@ -48,7 +48,6 @@ from vitext2sql.data import DATA_DIR, SPLITS_DIR, split_by_db  # noqa: E402
 N_SEEDS = 200
 # target examples in `tune`, and the largest database allowed in it
 PLAN = {
-    "vispider": {"target": 500, "max_db_size": 100},
     "vibird": {"target": 500, "max_db_size": 120},
 }
 

@@ -5,12 +5,16 @@ import pytest
 pd = pytest.importorskip("pandas")
 pytest.importorskip("sqlglot")
 
-from EDA.eda_utils.query_analysis import COMPONENTS, analyze_questions  # noqa: E402
+from notebooks.EDA.eda_utils.query_analysis import (  # noqa: E402
+    COMPONENTS,
+    analyze_questions,
+    physical_tables,
+)
 
 
 def analyze(sql, **metadata):
-    record = {"id": "q1", "db_id": "example", "query": sql, **metadata}
-    return analyze_questions({"dev": [record]}, "query").iloc[0]
+    record = {"id": "q1", "db_id": "example", "SQL": sql, **metadata}
+    return analyze_questions({"dev": [record]}).iloc[0]
 
 
 @pytest.mark.parametrize(
@@ -81,6 +85,16 @@ def test_cte_lexical_scopes_and_definition_depth(sql, n_tables, depth):
     assert row.parse_ok, row.parse_error
     assert row.n_tables == n_tables
     assert row.subquery_depth == depth
+
+
+def test_physical_table_names_exclude_cte_aliases_but_keep_qualified_tables():
+    sql = (
+        "WITH chosen AS (SELECT * FROM main.People) "
+        "SELECT * FROM chosen JOIN Orders ON chosen.id = Orders.person_id"
+    )
+    assert physical_tables(sql) == {("main", "people"), ("orders",)}
+    with pytest.raises(ValueError, match="exactly one"):
+        physical_tables("SELECT 1; SELECT 2")
 
 
 @pytest.mark.parametrize(
@@ -160,12 +174,13 @@ def test_broken_sql_preserves_every_record_missing_labels_and_known_tokens():
         }
         for index, label in enumerate([None, "", "  ", "  easy  "])
     ]
-    frame = analyze_questions({"train": records, "dev": [records[0]]}, "SQL")
+    frame = analyze_questions({"train": records, "dev": [records[0]]})
     assert len(frame) == 5
     assert frame["split"].tolist() == ["train"] * 4 + ["dev"]
     assert frame["id"].tolist() == ["q0", "q1", "q2", "q3", "q0"]
     assert frame["sql"].tolist() == [sql] * 5
-    assert frame["question_vi"].tolist() == ["Câu hỏi?"] * 5
+    assert frame["question"].tolist() == ["English question?"] * 5
+    assert "question_vi" not in frame
     assert frame["sql_class"].tolist() == ["Chưa có nhãn"] * 3 + ["easy", "Chưa có nhãn"]
     assert frame["sql_class_missing"].tolist() == [True, True, True, False, True]
     assert not frame["parse_ok"].any()
@@ -197,21 +212,45 @@ def test_unusable_or_unsupported_queries_have_diagnostics_not_zero_features(sql,
 
 def test_duplicate_queries_preserve_records_and_supplied_labels():
     records = [
-        {"id": "a", "query": "SELECT 1", "sql_class": "easy", "question_vi": "Một?"},
-        {"id": "b", "query": "SELECT 1", "sql_class": "hard", "question_vi": "Mấy?"},
+        {"id": "a", "SQL": "SELECT 1", "sql_class": "easy", "question": "Which one?"},
+        {"id": "b", "SQL": "SELECT 1", "sql_class": "hard", "question": "How many?"},
     ]
-    frame = analyze_questions({"dev": records}, "query")
+    frame = analyze_questions({"dev": records})
     assert frame["id"].tolist() == ["a", "b"]
     assert frame["sql_class"].tolist() == ["easy", "hard"]
-    assert frame["question_vi"].tolist() == ["Một?", "Mấy?"]
+    assert frame["question"].tolist() == ["Which one?", "How many?"]
     assert frame["parse_ok"].all()
     assert frame["parse_error"].isna().all()
 
 
 def test_empty_input_retains_exported_schema_and_nullable_types():
-    frame = analyze_questions({"dev": []}, "query")
+    frame = analyze_questions({"dev": []})
     assert frame.empty
     assert tuple(frame.columns[-len(COMPONENTS) :]) == COMPONENTS
     assert str(frame["token_count"].dtype) == "Int64"
     assert str(frame["WHERE"].dtype) == "boolean"
     assert str(frame["parse_ok"].dtype) == "bool"
+
+
+def test_comparison_does_not_clip_larger_second_split():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    from notebooks.EDA.eda_utils.query_plots import plot_table_counts
+
+    frame = pd.DataFrame({
+        "split": ["train", "train", "dev", "dev"],
+        "parse_ok": [True, True, True, True],
+        "n_tables": [1, 2, 2, 2],
+    })
+    figures = []
+    plot_table_counts(
+        frame,
+        dataset="ViBIRD",
+        palette={"blue_main": "#0F4D92", "green": "#8BCF8B"},
+        finalize=lambda fig, name: figures.append(fig),
+    )
+    try:
+        ax = figures[0].axes[1]
+        assert max(bar.get_height() for bar in ax.patches) == 100
+        assert ax.get_ylim()[1] > 100
+    finally:
+        plt.close(figures[0])

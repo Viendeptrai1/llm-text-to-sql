@@ -6,11 +6,9 @@ Danh sách đọc. Tick cột "Đã đọc" khi đọc xong, cột "Đã kiểm 
 
 | Tài liệu | Dùng ở | Đã đọc | Đã kiểm tra |
 |---|---|---|---|
-| Spider (Yu et al., 2018) | 1.2, 4.1 | [ ] | [ ] |
 | BIRD (Li et al., 2023) | 1.2, 2.5, 4.1 | [ ] | [ ] |
 | ViText2SQL (Nguyen et al., 2020) | 1.2, 1.5 | [ ] | [ ] |
-| Nguồn của ViSpider / ViBIRD (`hoadm/vispider`, `hoadm/vibird`): tìm bài báo hoặc trang mô tả | 1.2, 4.1 | [ ] | [ ] |
-| Test-suite evaluation cho Spider (Zhong et al., 2020) | 2.5, 4.7 | [ ] | [ ] |
+| Nguồn của ViBIRD (`hoadm/vibird`): tìm bài báo hoặc trang mô tả | 1.2, 4.1 | [ ] | [ ] |
 
 ## Prompting và fine-tune cho Text-to-SQL
 

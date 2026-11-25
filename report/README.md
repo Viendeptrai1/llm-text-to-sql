@@ -17,9 +17,9 @@ Thư mục này chứa bản nháp báo cáo, viết bằng Markdown, mỗi chư
 - Mọi con số lấy từ `docs/` hoặc `outputs/`, ghi rõ nguồn ngay dưới bảng trong bản nháp. Không gõ tay số không có file gốc.
 - Phân biệt rõ hai loại kết quả:
   - kết quả trên `tune` (một phần của train) chỉ dùng cho chọn mô hình, thiết kế phương pháp, ablation;
-  - kết quả trên ViSpider dev, ViSpider test, ViBIRD dev là kết quả báo cáo chính, mỗi cấu hình chạy đúng một lần.
-- Không báo cáo EX trên train.
-- Nhắc mỗi lần so với số của bài báo khác: EX ở đây so tập dòng kết quả (định nghĩa của BIRD), có thể lệch nhẹ so với bộ chấm test-suite của Spider.
+  - kết quả trên ViBIRD dev là kết quả báo cáo chính, mỗi cấu hình cuối chạy một lần; thử bổ sung sau khi đã xem dev phải ghi rõ.
+- Không báo cáo EX trên train ngoài các tập con `tune` dùng để phát triển.
+- Khi so với bài báo khác, nêu EX ở đây so tập dòng kết quả theo định nghĩa BIRD và chỉ rõ khác biệt về bộ chấm, tập dữ liệu.
 - Thuật ngữ theo [thuat-ngu.md](thuat-ngu.md).
 
 ## Checklist công việc
@@ -29,29 +29,32 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 ### Thực nghiệm
 
 - [x] Chia train thành `tune` / `fit` theo database, loại câu có SQL chuẩn lỗi
-- [x] Chọn mô hình: 12 mô hình zero-shot trên `tune`
+- [x] Chọn mô hình: 12 mô hình zero-shot trên `tune` của hai bộ trong lần chọn lịch sử, gồm ViBIRD
 - [x] Phản hồi thực thi: vòng 1 và vòng 2 (gợi ý schema) trên `tune`
-- [x] Dev/test cho 4 cấu hình (2 mô hình × zero-shot / phản hồi), câu hỏi tiếng Việt và tiếng Anh
-- [ ] Đối chứng "tự sửa không chạy SQL" (self-review): thiết kế trên `tune`, sau đó dev/test một lần
-- [ ] Baseline few-shot (ví dụ lấy từ `fit`), và few-shot + phản hồi thực thi
-- [ ] Fine-tune
-  - [ ] Chốt ngân sách: (A) mua thêm CU, làm đủ cả 2 mô hình; (B) giữ 16,58 CU, ưu tiên Qwen
-  - [ ] Script: tạo dữ liệu SFT, huấn luyện LoRA, sinh nhiều mẫu + lọc bằng thực thi, nạp adapter vào vLLM (thử local trước)
-  - [ ] SFT trên SQL chuẩn của `fit`
-  - [ ] SFT trên dữ liệu tự sinh đã lọc bằng thực thi
-  - [ ] Bảng 2×2: có/không fine-tune × có/không phản hồi thực thi
-- [ ] (Tùy thời gian) Chọn SQL bằng thực thi: sinh 5–8 mẫu, chọn kết quả xuất hiện nhiều nhất
-- [ ] (Tùy thời gian) Một mô hình lớn làm mốc tham chiếu
+- [x] ViBIRD dev cho 4 cấu hình (2 mô hình × zero-shot / phản hồi), câu hỏi tiếng Việt và tiếng Anh
+- [x] Đối chứng self-review trên `tune` và ViBIRD dev; L2 suy ra từ L1, không phải lần chạy độc lập
+- [x] Gói SFT tiếng Việt: 8.162 train thuộc `fit`, 551 tune, toàn bộ mô tả cột có sẵn
+- [ ] SFT trực tiếp câu hỏi/evidence tiếng Việt → gold SQL với `Qwen/Qwen2.5-Coder-7B-Instruct`
+  - [ ] Xây trainer và preflight theo [kế hoạch](../notebooks/train/ke-hoach-fine-tuning.md) và [checklist](../notebooks/train/checklist.md)
+  - [ ] Đo VRAM và smoke trên cấu hình QLoRA đề xuất cho Colab L4 24 GB
+  - [ ] Chạy baseline matched tiếng Việt trên 551 tune, cùng prompt toàn bộ mô tả và backend/lượng tử hóa
+  - [ ] Huấn luyện trên 8.162 train, chọn checkpoint trên tune
+  - [ ] Báo cáo base so với SFT trên ViBIRD dev sau khi chốt cấu hình
+
+Phản hồi thực thi ở trên là thí nghiệm inference đã có. Không tạo trajectory
+sửa SQL, không sinh SQL rồi lọc bằng thực thi để train, không yêu cầu thí nghiệm
+kết hợp SFT với phản hồi trong hướng hiện tại. Các kết quả lịch sử tiếng Anh giữ
+vai trò đối chứng ngôn ngữ, không đổi nhãn thành kết quả SFT.
 
 ### Phân tích
 
-- [ ] Phân tích lỗi thủ công khoảng 100 câu sai (chia đều 2 bộ dữ liệu, 2 mô hình)
+- [ ] Phân tích lỗi thủ công khoảng 100 câu sai trên ViBIRD, chia giữa 2 mô hình
 - [ ] Bảng so sánh với các công trình đã công bố
 - [ ] Ghi thông số máy còn thiếu: CPU, RAM, driver, CUDA, PyTorch (lần mở Colab tới)
 - [ ] Hình vẽ
   - [ ] Sơ đồ luồng hệ thống
   - [ ] Sơ đồ vòng lặp phản hồi thực thi
-  - [x] Chia dữ liệu tune/fit (bản HTML: [hinh/data-split.html](hinh/data-split.html), cần xuất ảnh)
+  - [ ] Sơ đồ chia dữ liệu tune/fit cho ViBIRD
   - [ ] Biểu đồ kết quả chính, kết quả theo độ khó, khoảng cách Việt–Anh
 
 ### Kỹ thuật

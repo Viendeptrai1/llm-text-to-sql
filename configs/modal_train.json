@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profile": "huynghiem",
+  "environment": "main",
+  "app": "vits-sft-vi",
+  "gpu": "A100-80GB",
+  "timeout_s": 86400,
+  "cpu": 4,
+  "preflight_memory_mb": 8192,
+  "train_memory_mb": 32768,
+  "volumes": {
+    "data": "vits-sft-data",
+    "outputs": "vits-sft-runs",
+    "backups": "vits-sft-backups",
+    "hf_cache": "vits-sft-hf-cache"
+  }
+}

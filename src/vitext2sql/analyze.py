@@ -26,12 +26,13 @@ import math
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Literal
 
 from tqdm import tqdm
 
 from .data import Example, select_examples
 from .evaluate import read_jsonl
-from .evaluation import TIMEOUT, score
+from .evaluation import TIMEOUT, parse_timeout, score
 from .feedback import EMPTY, NULL, TRIGGERS, allows_fallback, pick_final, should_trigger
 
 
@@ -133,8 +134,18 @@ def variant_row(
     }
 
 
-def analyze(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -> dict:
+def analyze(
+    pred_path: Path, timeout: float | None | Literal["run"] = "run", workers: int = 8
+) -> dict:
+    """Score attempts with the run's SQL policy unless explicitly overridden.
+
+    timeout_rate is the fraction of scored attempts whose prediction timed out,
+    or None (not applicable) when SQL deadlines are disabled.
+    """
     run = json.loads((pred_path.parent / "run_config.json").read_text(encoding="utf-8"))
+    timeout = parse_timeout(
+        run.get("sql_timeout_s", run.get("timeout", TIMEOUT)) if timeout == "run" else timeout
+    )
     if run["method"] != "exec_feedback":
         raise SystemExit("vits-analyze needs an exec_feedback run (it reads the attempt trace)")
     examples = select_examples(run)
@@ -146,17 +157,17 @@ def analyze(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -> dict
     with ThreadPoolExecutor(workers) as pool:
         scored = list(
             tqdm(
-                pool.map(lambda j: score(by_id[j[0]], j[2], timeout)["correct"], jobs),
+                pool.map(lambda j: score(by_id[j[0]], j[2], timeout), jobs),
                 total=len(jobs),
                 desc="score attempts",
             )
         )
     correct = defaultdict(dict)
     with open(pred_path.parent / "attempts.jsonl", "w", encoding="utf-8") as f:
-        for (ex_id, k, _), ok in zip(jobs, scored, strict=True):
-            correct[ex_id][k] = ok
+        for (ex_id, k, _), result in zip(jobs, scored, strict=True):
+            correct[ex_id][k] = result["correct"]
             step = preds[ex_id]["trace"][k]
-            row = {"id": ex_id, "attempt": k, "status": step["status"], "correct": ok}
+            row = {"id": ex_id, "attempt": k, "status": step["status"], **result}
             f.write(json.dumps(row) + "\n")
 
     n = len(examples)
@@ -196,6 +207,11 @@ def analyze(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -> dict
 
     out = {
         "n": n,
+        "sql_timeout_s": timeout,
+        "timeout_rate": (
+            None if timeout is None else
+            sum(s["pred_error"] == "timeout" for s in scored) / len(scored) if scored else 0.0
+        ),
         "missing_predictions": n - len(preds),
         "run": {k: run[k] for k in ("fb_trigger", "fb_value_hints", "fb_rows", "fb_rounds")}
         | {"fb_content": content},
@@ -223,6 +239,12 @@ def analyze(pred_path: Path, timeout: float = TIMEOUT, workers: int = 8) -> dict
 
 def print_report(a: dict) -> None:
     print(f"\nn = {a['n']}  missing predictions = {a['missing_predictions']}  run = {a['run']}")
+    if "sql_timeout_s" in a:
+        policy = "none (unlimited)" if a["sql_timeout_s"] is None else f"{a['sql_timeout_s']:g}s"
+        print(f"SQL timeout: {policy}")
+    if "timeout_rate" in a:
+        rate = "N/A (disabled)" if a["timeout_rate"] is None else f"{a['timeout_rate']:.2%}"
+        print(f"SQL timeout rate (attempts): {rate}")
     print("\nAblation grid (derived from this run; last row of the last trigger = the run itself)")
     head = f"{'trigger':<8}{'rounds':>6}{'EX%':>8}{'95% CI':>16}{'fixed':>7}{'broken':>7}"
     print(head + f"{'p':>8}{'calls':>7}{'tok in':>9}{'tok out':>8}{'sec':>7}")
@@ -251,10 +273,14 @@ def print_report(a: dict) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("predictions", type=Path)
-    ap.add_argument("--timeout", type=float, default=TIMEOUT)
+    ap.add_argument(
+        "--timeout", type=parse_timeout, default=argparse.SUPPRESS, metavar="SECONDS|none",
+        help="positive seconds per SQL execution, or none; omitted: inherit run policy "
+        "(30 seconds for historical runs without metadata)",
+    )
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
-    print_report(analyze(args.predictions, args.timeout, args.workers))
+    print_report(analyze(args.predictions, getattr(args, "timeout", "run"), args.workers))
 
 
 if __name__ == "__main__":

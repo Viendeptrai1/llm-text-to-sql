@@ -3,31 +3,52 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
+from .column_descriptions import (
+    HEADING,
+    ColumnDescriptionIndex,
+    select_column_descriptions,
+    select_grounded_evidence,
+)
 from .data import Example
 from .schema import schema_text
 
 SYSTEM = (
     "You are an expert in SQLite. Given a database schema and a question, "
-    "write one SQLite query that answers the question. The question may be in Vietnamese; "
-    "table names, column names and stored values are in their original language, "
+    "write one SQLite query that answers the question. "
+    "Table names, column names and stored values are in their original language, "
     "so use them exactly as they appear in the schema. "
     "Return only the SQL query inside a ```sql code block."
 )
 
 
-def question_block(ex: Example, sample_rows: int = 0) -> str:
+def question_block(
+    ex: Example, sample_rows: int = 0, *, descriptions: ColumnDescriptionIndex | None = None
+) -> str:
+    if descriptions is not None and not ex.evidence:
+        facts = select_grounded_evidence(ex, descriptions)
+        if facts:
+            ex = replace(ex, evidence=" ".join(fact.text for fact in facts))
     parts = [f"Database schema:\n{schema_text(ex.db_path, sample_rows)}"]
-    if ex.evidence:
-        parts.append(f"External knowledge: {ex.evidence}")
+    if descriptions is not None:
+        lines = select_column_descriptions(ex, descriptions)
+        if lines:
+            parts.append("\n".join([HEADING, *lines]))
+    missing = (
+        "Không có thông tin." if ex.meta.get("evidence_source") == "missing" else "Not provided."
+    )
+    parts.append(f"External knowledge: {ex.evidence or missing}")
     parts.append(f"Question: {ex.question}")
     return "\n\n".join(parts)
 
 
-def zero_shot_messages(ex: Example, sample_rows: int = 0) -> list[dict]:
+def zero_shot_messages(
+    ex: Example, sample_rows: int = 0, *, descriptions: ColumnDescriptionIndex | None = None
+) -> list[dict]:
     return [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": question_block(ex, sample_rows)},
+        {"role": "user", "content": question_block(ex, sample_rows, descriptions=descriptions)},
     ]
 
 

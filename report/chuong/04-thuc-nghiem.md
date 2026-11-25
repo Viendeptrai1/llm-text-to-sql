@@ -2,27 +2,26 @@
 
 ## 4.1. Dữ liệu
 
-### 4.1.1. ViSpider, ViBIRD và database gốc
+### 4.1.1. ViBIRD và database gốc
 
-<!-- Nguồn: README.md "Dữ liệu". ViSpider train 8.659 / dev 1.034 / test 2.147; ViBIRD train 9.428 / dev 1.534.
+<!-- Nguồn: README.md "Dữ liệu". ViBIRD train 9.428 / dev 1.534.
 Câu hỏi tiếng Việt; schema và giá trị tiếng Anh. BIRD không công bố test nên ViBIRD dev đóng vai tập kiểm tra. -->
 
 ### 4.1.2. Chia train thành `tune` và `fit`
 
-<!-- Nguồn: splits/*.json, scripts/make_splits.py, hình hinh/data-split.html.
+<!-- Nguồn: splits/vibird_train.json, scripts/make_splits.py.
 Chia theo database (không database nào xuất hiện ở cả hai phần). Chọn seed trong 200 seed để phân bố loại SQL gần với toàn bộ train.
-ViSpider: tune 545 câu (9 database), fit 6.603, loại 1.511.
-ViBIRD: tune 551 câu (7 database), fit 8.270, loại 607. -->
+ViBIRD: tune 551 câu (7 database), fit 8.270, loại 607. Gói SFT tiếng Việt đã chuẩn bị lấy 8.162 mẫu train thuộc fit và giữ đủ 551 tune; 108 fit bị loại và 106 clean ngoài fit có danh sách provenance riêng. -->
 
 ### 4.1.3. Loại câu có SQL chuẩn lỗi
 
 <!-- Nguồn: scripts/check_gold.py, outputs/gold_check/.
 Loại khỏi train: SQL chuẩn lỗi hoặc quá thời gian; đọc bảng rỗng; lọc theo giá trị lưu ở dạng khác (hoa/thường, khoảng trắng, dấu...).
-Không lọc dev/test: báo cáo ảnh hưởng riêng ở 4.6.1. -->
+Không lọc dev; hai câu gold quá thời gian được tính vào mẫu số. -->
 
 ### 4.1.4. Kiểm tra bộ chấm bằng SQL chuẩn
 
-<!-- Chạy SQL chuẩn như một "mô hình": 100% ViSpider dev, 100% ViSpider test, 99,87% ViBIRD dev (2 câu quá 30 giây). -->
+<!-- Chạy SQL chuẩn như một "mô hình": 99,87% ViBIRD dev (2 câu quá 30 giây). -->
 
 ## 4.2. Thiết lập thực nghiệm
 
@@ -34,39 +33,40 @@ Cấu hình phản hồi: kích hoạt khi lỗi/rỗng, gợi ý giá trị + s
 ## 4.3. Chọn mô hình
 
 <!-- Nguồn: docs/chon-mo-hinh.md, outputs/model_selection/runs.jsonl.
-12 mô hình ≤10B, zero-shot trên `tune`. Ba mô hình đầu: Qwen2.5-Coder-7B (75,96 / 59,46), Gemma 4 E4B (77,80 / 54,82), Qwen3.5-9B (73,21 / 53,21).
-Chọn Qwen2.5-Coder-7B (chính), Gemma 4 E4B (thứ hai). McNemar giữa ba mô hình đầu. Tốc độ. -->
+12 mô hình ≤10B, zero-shot trên `tune`. Theo thứ tự chọn lịch sử dựa trên hai bộ, EX ViBIRD của Qwen2.5-Coder-7B là 59,46; Gemma 4 E4B 54,82; Qwen3.5-9B 53,21.
+Chọn Qwen2.5-Coder-7B (chính), Gemma 4 E4B (thứ hai). Không trình bày quyết định lịch sử như một lần chọn chỉ dựa trên ViBIRD. McNemar giữa ba mô hình đầu. Tốc độ. -->
 
 ## 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation)
 
 <!-- Nguồn: docs/phan-hoi-thuc-thi.md vòng 1, vòng 2; outputs/model_selection/feedback*.jsonl.
-Bảng ablation theo từng trục. Phiên bản 2 trên tune: Qwen +5,0 / +3,8; Gemma +2,0 / +3,8 điểm EX.
-CẦN CHẠY: đối chứng self-review trên tune. -->
+Bảng ablation theo từng trục. Phiên bản 2 trên ViBIRD tune: Qwen +3,8; Gemma +3,8 điểm EX so với lần thử đầu.
+Đối chứng self-review đã có số liệu trên tune và dev. -->
 
-## 4.5. Kết quả trên dev/test
+## 4.5. Kết quả trên ViBIRD dev
 
 ### 4.5.1. Zero-shot và phản hồi thực thi
 
 <!-- Nguồn: docs/ket-qua-dev-test.md mục 1, outputs/final/report.json.
-Bảng chính (tiếng Việt), kèm khoảng tin cậy Wilson; McNemar: cả 6 so sánh p < 0,05. -->
+Bảng chính (tiếng Việt), kèm khoảng tin cậy Wilson; McNemar cho hai mô hình trên ViBIRD dev: p < 0,001. -->
 
 ### 4.5.2. So với các phương pháp đối chứng
 
-<!-- CẦN CHẠY: self-review, few-shot, few-shot + phản hồi; (tùy) chọn SQL bằng thực thi. -->
+<!-- Self-review: docs/phan-hoi-thuc-thi.md mục đối chứng. Kết quả inference lịch sử, không phải baseline matched của SFT. -->
 
-### 4.5.3. Fine-tune và kết hợp với phản hồi thực thi
+### 4.5.3. Base và SFT trực tiếp tiếng Việt
 
-<!-- CẦN CHẠY: bảng 2×2 cho mỗi mô hình. -->
+<!-- CHƯA CHẠY. Qwen/Qwen2.5-Coder-7B-Instruct; train 8.162 mẫu, chọn checkpoint trên 551 tune. So sánh base với SFT cùng prompt toàn bộ mô tả, backend và lượng tử hóa; chốt cấu hình trước khi chạy ViBIRD dev. Không có nhánh train dữ liệu SQL tự sinh hay bảng kết hợp với phản hồi thực thi trong phạm vi hiện tại.
+Nguồn kế hoạch: notebooks/train/ke-hoach-fine-tuning.md. QLoRA trên L4 24 GB mới là cấu hình đề xuất, chưa xác nhận VRAM. -->
 
 ## 4.6. Phân tích
 
 ### 4.6.1. Sửa đúng, sửa hỏng và ảnh hưởng của SQL chuẩn lỗi
 
-<!-- Nguồn: docs/ket-qua-dev-test.md mục 3. Trên ViSpider dev, cả 13 câu "sửa hỏng" của Qwen đều do SQL chuẩn có vấn đề. -->
+<!-- Nguồn: docs/ket-qua-dev-test.md mục 3. check_gold không phát hiện câu ViBIRD dev nào lọc theo giá trị lưu ở dạng khác; hai câu gold quá thời gian vẫn trong mẫu số. -->
 
 ### 4.6.2. Theo độ khó
 
-<!-- Nguồn: docs/ket-qua-dev-test.md mục 5. ViBIRD có nhãn độ khó; ViSpider dùng độ khó xấp xỉ (ghi rõ). -->
+<!-- Nguồn: docs/ket-qua-dev-test.md mục 5. ViBIRD dev có nhãn độ khó của BIRD. -->
 
 ### 4.6.3. Loại lỗi
 
@@ -79,7 +79,7 @@ CẦN LÀM: phân tích thủ công ~100 câu sai; nhóm lỗi: chọn sai bản
 
 ### 4.6.5. Chi phí
 
-<!-- Nguồn: docs/ket-qua-dev-test.md mục 2. 1,09–1,30 lần gọi mỗi câu; token; thời gian sinh; CU. -->
+<!-- Nguồn: docs/ket-qua-dev-test.md mục 2. 1,24–1,30 lần gọi mỗi câu trên ViBIRD dev; token; thời gian sinh. -->
 
 ## 4.7. So sánh với các công trình đã công bố
 

@@ -28,7 +28,7 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
 ## [Chương 1. Tổng quan](chuong/01-tong-quan.md)
 
 - [ ] 1.1. Bài toán Text-to-SQL — cần tài liệu
-- [ ] 1.2. Các bộ dữ liệu: Spider, BIRD, ViSpider, ViBIRD — cần tài liệu
+- [ ] 1.2. Các bộ dữ liệu: BIRD, ViBIRD — cần tài liệu
 - [ ] 1.3. Mô hình ngôn ngữ lớn cho Text-to-SQL — cần tài liệu
 - [ ] 1.4. Phản hồi thực thi trong các nghiên cứu trước — cần tài liệu
 - [ ] 1.5. Text-to-SQL tiếng Việt và khoảng trống nghiên cứu — cần tài liệu
@@ -52,28 +52,26 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
   - [ ] 3.4.2. Các trục thiết kế
   - [ ] 3.4.3. Vòng lặp sửa
   - [ ] 3.4.4. Quy trình phát triển trên tập `tune`
-- [ ] 3.5. Các phương pháp đối chứng — cần chạy
-  - [ ] 3.5.1. Tự sửa không chạy SQL (self-review)
-  - [ ] 3.5.2. Few-shot
-- [ ] 3.6. Fine-tune với tín hiệu thực thi — cần chạy
-  - [ ] 3.6.1. SFT trên SQL chuẩn
-  - [ ] 3.6.2. Sinh dữ liệu và lọc bằng thực thi
-  - [ ] 3.6.3. Cấu hình huấn luyện
+- [ ] 3.5. Phương pháp đối chứng: tự sửa không chạy SQL (self-review) — có số liệu lịch sử
+- [ ] 3.6. SFT trực tiếp tiếng Việt trên gold SQL — chưa huấn luyện
+  - [ ] 3.6.1. Gói ViBIRD tiếng Việt: 8.162 train và 551 tune
+  - [ ] 3.6.2. Prompt toàn bộ mô tả và loss trên đáp án SQL
+  - [ ] 3.6.3. QLoRA Qwen2.5-Coder-7B: cấu hình đề xuất và chọn checkpoint
 
 ## [Chương 4. Thực nghiệm và đánh giá](chuong/04-thuc-nghiem.md)
 
 - [ ] 4.1. Dữ liệu — có số liệu
-  - [ ] 4.1.1. ViSpider, ViBIRD và database gốc
+  - [ ] 4.1.1. ViBIRD và database gốc
   - [ ] 4.1.2. Chia train thành `tune` và `fit`
   - [ ] 4.1.3. Loại câu có SQL chuẩn lỗi
   - [ ] 4.1.4. Kiểm tra bộ chấm bằng SQL chuẩn
 - [ ] 4.2. Thiết lập thực nghiệm — có số liệu (thiếu CPU, RAM, CUDA)
-- [ ] 4.3. Chọn mô hình — có số liệu
-- [ ] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — có số liệu; thêm đối chứng self-review: cần chạy
-- [ ] 4.5. Kết quả trên dev/test
+- [ ] 4.3. Chọn mô hình — có số liệu; lần chọn lịch sử dựa trên hai bộ
+- [ ] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — có số liệu, kể cả đối chứng self-review
+- [ ] 4.5. Kết quả trên ViBIRD dev
   - [ ] 4.5.1. Zero-shot và phản hồi thực thi — có số liệu
-  - [ ] 4.5.2. So với các phương pháp đối chứng — cần chạy
-  - [ ] 4.5.3. Fine-tune và kết hợp với phản hồi thực thi — cần chạy
+  - [ ] 4.5.2. So với self-review — có số liệu lịch sử
+  - [ ] 4.5.3. Base và SFT trực tiếp tiếng Việt — chưa chạy; cấu hình chốt trên tune trước khi dùng dev
 - [ ] 4.6. Phân tích
   - [ ] 4.6.1. Sửa đúng, sửa hỏng và ảnh hưởng của SQL chuẩn lỗi — có số liệu
   - [ ] 4.6.2. Theo độ khó — có số liệu

@@ -1,9 +1,9 @@
-"""Compile the final dev/test runs into one report (no model calls, no new SQL runs).
+"""Compile the final dev runs into one report (no model calls, no new SQL runs).
 
-    uv run python scripts/report_final.py [--models qwen2.5-coder-7b gemma-4-e4b]
+    uv run python scripts/report_final.py [--models qwen2.5-coder-7b gemma-4-e4b qwen2.5-14b-awq]
 
-Reads outputs/<set>-<lang>/<model>/<method>/ for the reporting sets (ViSpider dev
-and test, ViBIRD dev), Vietnamese and English questions, zero-shot and the
+Reads outputs/<set>-<lang>/<model>/<method>/ for ViBIRD dev,
+Vietnamese and English questions, zero-shot and the
 frozen execution-feedback configuration, plus outputs/gold_check/ and the
 analysis.json written by vits-analyze. Writes outputs/final/report.json and
 prints the tables. Everything is computed from logged files, so the report can
@@ -12,9 +12,7 @@ be rebuilt at any time.
 Sections:
   main          EX with 95% Wilson CI, executable rate, cost per example
   paired        exact McNemar: feedback vs zero-shot, model vs model, vi vs en
-  breakdowns    ViBIRD difficulty, ViSpider sql_class (dev), an approximate
-                Spider-style hardness computed from the gold SQL (all sets),
-                per database
+  breakdowns    ViBIRD difficulty, per database
   feedback      derived variants (error-only trigger, 1 round), first-attempt
                 transitions, hints used, stop reasons, oracle EX
   errors        error types of the first attempt and of the submitted query
@@ -25,9 +23,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +34,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from vitext2sql.analyze import mcnemar, wilson  # noqa: E402
 from vitext2sql.data import load_examples  # noqa: E402
 
-SETS = [("vispider", "dev"), ("vispider", "test"), ("vibird", "dev")]
+SETS = [("vibird", "dev")]
 METHODS = {"zero_shot": "zero_shot", "feedback": "exec_feedback-empty-hints-schema-rows0-r2"}
 LANGS = ("vi", "en")
 
@@ -51,7 +49,9 @@ def run_dir(ds, split, lang, model, method) -> Path:
 
 def load_run(ds, split, lang, model, method) -> dict | None:
     d = run_dir(ds, split, lang, model, method)
-    if not (d / "results.jsonl").exists():
+    if any(not (d / name).exists() for name in (
+        "results.jsonl", "predictions.jsonl", "metrics.json", "run_config.json"
+    )):
         return None
     preds = {p["id"]: p for p in read_jsonl(d / "predictions.jsonl")}
     return {
@@ -65,53 +65,6 @@ def load_run(ds, split, lang, model, method) -> dict | None:
         else None,
     }
 
-
-# ---------------------------------------------------------------- hardness
-
-
-def hardness(sql: str) -> str:
-    """Approximation of Spider's hardness rules from the SQL text (no parser).
-
-    comp1: WHERE, GROUP BY, ORDER BY, LIMIT, JOIN, OR, LIKE
-    comp2: nested SELECT, UNION / INTERSECT / EXCEPT
-    others: >1 aggregate, >1 selected column, >1 WHERE condition, >1 GROUP BY column
-    """
-    s = " " + re.sub(r"\s+", " ", sql.upper()) + " "
-    s_nostr = re.sub(r"'[^']*'|\"[^\"]*\"", "''", s)
-    comp1 = sum(
-        bool(re.search(p, s_nostr))
-        for p in (
-            r" WHERE ",
-            r" GROUP BY ",
-            r" ORDER BY ",
-            r" LIMIT ",
-            r" JOIN ",
-            r" OR ",
-            r" LIKE ",
-        )
-    )
-    comp2 = max(0, s_nostr.count("SELECT ") - 1) + len(
-        re.findall(r" (UNION|INTERSECT|EXCEPT) ", s_nostr)
-    )
-    aggs = len(re.findall(r"\b(COUNT|SUM|AVG|MIN|MAX)\s*\(", s_nostr))
-    m = re.search(r"SELECT (.*?) FROM ", s_nostr)
-    n_cols = len(m.group(1).split(",")) if m else 1
-    w = re.search(r" WHERE (.*?)( GROUP BY | ORDER BY | LIMIT |$)", s_nostr)
-    n_conds = 1 + len(re.findall(r" AND | OR ", w.group(1))) if w else 0
-    g = re.search(r" GROUP BY (.*?)( HAVING | ORDER BY | LIMIT |$)", s_nostr)
-    n_group = len(g.group(1).split(",")) if g else 0
-    others = (aggs > 1) + (n_cols > 1) + (n_conds > 1) + (n_group > 1)
-    if comp1 <= 1 and others == 0 and comp2 == 0:
-        return "easy"
-    if (others <= 2 and comp1 <= 1 and comp2 == 0) or (comp1 <= 2 and others < 2 and comp2 == 0):
-        return "medium"
-    if (
-        (others > 2 and comp1 <= 2 and comp2 == 0)
-        or (2 < comp1 <= 3 and others <= 2 and comp2 == 0)
-        or (comp1 <= 1 and others == 0 and comp2 <= 1)
-    ):
-        return "hard"
-    return "extra"
 
 
 # ---------------------------------------------------------------- helpers
@@ -178,7 +131,9 @@ def unscorable_ids(ds: str, split: str) -> set[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--models", nargs="+", default=["qwen2.5-coder-7b", "gemma-4-e4b"])
+    ap.add_argument("--models", nargs="+", default=[
+        "qwen2.5-coder-7b", "gemma-4-e4b", "qwen2.5-14b-awq"
+    ])
     args = ap.parse_args()
 
     report = {"main": [], "paired": [], "breakdowns": {}, "feedback": [], "errors": [],
@@ -186,7 +141,6 @@ def main() -> None:
     runs = {}
     for ds, split in SETS:
         examples = {e.id: e for e in load_examples(ds, split)}
-        hard = {i: hardness(e.gold_sql) for i, e in examples.items()}
         noisy = unscorable_ids(ds, split)
         for lang in LANGS:
             for model in args.models:
@@ -208,10 +162,8 @@ def main() -> None:
                     # breakdowns
                     groups = defaultdict(lambda: defaultdict(list))
                     for i, e in examples.items():
-                        for name in ("difficulty", "sql_class"):
-                            if name in e.meta:
-                                groups[name][e.meta[name]].append(i)
-                        groups["hardness_approx"][hard[i]].append(i)
+                        if "difficulty" in e.meta:
+                            groups["difficulty"][e.meta["difficulty"]].append(i)
                         groups["db"][e.db_id].append(i)
                     report["breakdowns"]["|".join(key.values())] = {
                         name: {g: ex_block(res, ids) for g, ids in sorted(gs.items())}
@@ -271,12 +223,12 @@ def main() -> None:
                     report["paired"].append({"what": "feedback vs zero_shot", "dataset": ds,
                         "split": split, "lang": lang, "model": model}
                         | paired(f["results"], z["results"]))  # fmt: skip
-            if len(args.models) == 2:
+            for model_a, model_b in combinations(args.models, 2):
                 for method in METHODS:
-                    a = runs.get((ds, split, lang, args.models[0], method))
-                    b = runs.get((ds, split, lang, args.models[1], method))
+                    a = runs.get((ds, split, lang, model_a, method))
+                    b = runs.get((ds, split, lang, model_b, method))
                     if a and b:
-                        report["paired"].append({"what": f"{args.models[0]} vs {args.models[1]}",
+                        report["paired"].append({"what": f"{model_a} vs {model_b}",
                             "dataset": ds, "split": split, "lang": lang, "method": method}
                             | paired(a["results"], b["results"]))  # fmt: skip
         for model in args.models:

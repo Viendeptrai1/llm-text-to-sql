@@ -39,7 +39,7 @@ class Database:
 
     @property
     def path(self) -> Path:
-        return db_path("vispider", "train", self.id)
+        return db_path("vibird", "train", self.id)
 
     def describe(self) -> dict:
         return {
@@ -54,22 +54,22 @@ DATABASES = {
     database.id: database
     for database in (
         Database(
-            "department_store",
-            "Cửa hàng bách hóa",
-            "Sản phẩm, khách hàng và đơn hàng.",
+            "trains",
+            "Đoàn tàu",
+            "Đoàn tàu, hướng chạy và các toa tàu.",
             (
-                "Tìm số lượng các loại sản phẩm khác nhau.",
-                "Cho tôi xem mã đơn hàng và mã khách hàng của các đơn đã hủy, theo ngày đặt.",
-                "Giá trung bình của quần áo là bao nhiêu?",
+                "Có bao nhiêu đoàn tàu?",
+                "Có bao nhiêu đoàn tàu chạy theo hướng đông?",
+                "Có bao nhiêu toa trên đoàn tàu số 1?",
             ),
         ),
         Database(
-            "store_product",
-            "Chuỗi cửa hàng",
-            "Cửa hàng, sản phẩm và khu vực hoạt động.",
+            "retail_world",
+            "Cửa hàng bán lẻ",
+            "Sản phẩm, nhà cung cấp, khách hàng và đơn hàng.",
             (
-                "Có bao nhiêu cửa hàng?",
-                "Tên của tất cả các cửa hàng nằm trong District Khanewal là gì?",
+                "Có bao nhiêu sản phẩm?",
+                "Liệt kê tên các sản phẩm có nhà cung cấp ở Nhật Bản.",
             ),
         ),
     )
@@ -177,7 +177,7 @@ def query_result(sql: str, result: ExecResult | None) -> dict:
 def run_question(database: Database, question: str, repair: bool, model: Model) -> dict:
     example = Example(
         id="demo",
-        dataset="vispider",
+        dataset="vibird",
         split="train",
         db_id=database.id,
         question=question,

@@ -39,26 +39,26 @@ Nguồn: docs/phan-hoi-thuc-thi.md "Năm trục thiết kế". Cấu hình chố
 <!-- Chỉ dùng train (`tune`), không dùng dev. Vòng 1 → phát hiện lỗi → vòng 2 thêm gợi ý schema.
 Nguồn: docs/phan-hoi-thuc-thi.md "Vòng 1", "Vòng 2". -->
 
-## 3.5. Các phương pháp đối chứng
+## 3.5. Phương pháp đối chứng: tự sửa không chạy SQL (self-review)
 
-### 3.5.1. Tự sửa không chạy SQL (self-review)
+<!-- Đã có đối chứng L1 trên tune và dev; mô hình xem lại SQL của mình, không có kết quả thực thi. L2 được suy ra từ L1, không phải lần chạy độc lập. Tối đa hai vòng. Nguồn: docs/phan-hoi-thuc-thi.md. Đây là thí nghiệm inference lịch sử riêng. -->
 
-<!-- CẦN CHẠY. Mô hình xem lại SQL của mình, không có kết quả thực thi. Cùng số vòng tối đa với phản hồi thực thi. -->
+## 3.6. SFT trực tiếp tiếng Việt trên gold SQL
 
-### 3.5.2. Few-shot
+### 3.6.1. Gói ViBIRD tiếng Việt
 
-<!-- CẦN CHẠY. Ví dụ lấy từ `fit` (không trùng database với tune/dev/test). -->
+<!-- Đã chuẩn bị: data/processed/vibird_sft_vi/train.jsonl (8.162), tune.jsonl (551), metadata.jsonl.
+Train thuộc fit chính thức; 106 clean ngoài fit và 108 fit bị loại được lưu provenance, không đưa lại vào train. Không dùng tune hoặc dev để cập nhật trọng số.
+Nguồn: README.md, notebooks/data_preparation/05_chuan_bi_sft_tieng_viet.ipynb và manifest của gói. -->
 
-## 3.6. Fine-tune với tín hiệu thực thi
+### 3.6.2. Prompt và mục tiêu huấn luyện
 
-### 3.6.1. SFT trên SQL chuẩn
+<!-- Schema toàn database và toàn bộ mô tả cột có sẵn giữ tiếng Anh; câu hỏi/evidence tiếng Việt; thiếu evidence ghi Không có thông tin.; đáp án là gold SQL.
+Prompt train/inference đồng nhất. Chỉ tính loss trên đáp án assistant; mask system, user, padding và kiểm tra EOS.
+Không tạo trajectory sửa SQL hoặc sinh SQL rồi lọc bằng thực thi. SQL qua sàng lọc không được coi là hoàn hảo về ngữ nghĩa. -->
 
-<!-- CẦN CHẠY. Dữ liệu: `fit`; prompt huấn luyện giống prompt suy luận. -->
+### 3.6.3. Cấu hình huấn luyện và chọn checkpoint
 
-### 3.6.2. Sinh dữ liệu và lọc bằng thực thi
-
-<!-- CẦN CHẠY. Sinh nhiều SQL cho mỗi câu trong `fit`, giữ câu có kết quả trùng SQL chuẩn. Báo cáo kích thước dữ liệu sau lọc. -->
-
-### 3.6.3. Cấu hình huấn luyện
-
-<!-- CẦN CHẠY. Siêu tham số LoRA cố định trước, giống nhau cho hai mô hình; chọn checkpoint trên `tune`. -->
+<!-- CHƯA HUẤN LUYỆN. Qwen/Qwen2.5-Coder-7B-Instruct, QLoRA đề xuất trên Colab L4 24 GB; chưa đo VRAM.
+Nguồn kế hoạch: notebooks/train/ke-hoach-fine-tuning.md, notebooks/train/checklist.md.
+Baseline matched và chọn checkpoint dùng 551 tune tiếng Việt với cùng prompt, backend và lượng tử hóa. Dev chỉ báo cáo sau khi chốt cấu hình. -->

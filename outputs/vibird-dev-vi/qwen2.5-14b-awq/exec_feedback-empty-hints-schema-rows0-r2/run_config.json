@@ -1,0 +1,44 @@
+{
+  "dataset": "vibird",
+  "split": "dev",
+  "subset": null,
+  "lang": "vi",
+  "method": "exec_feedback",
+  "model": "qwen2.5-14b-awq",
+  "base_url": "http://127.0.0.1:18007/v1",
+  "served_model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+  "sample_rows": 0,
+  "limit": null,
+  "shuffle": null,
+  "workers": 4,
+  "timeout": 30.0,
+  "tag": "empty-hints-schema-rows0-r2",
+  "out": "D:\\llm-text-to-sql\\outputs",
+  "fb_trigger": "empty",
+  "fb_value_hints": true,
+  "fb_schema_hints": true,
+  "fb_rows": 0,
+  "fb_rounds": 2,
+  "fb_content": "full",
+  "invocations": [
+    {
+      "started_at": "2026-11-20T02:02:36+00:00",
+      "git_commit": "8f7417d0865c21ae1367d7cb10eced3378497eae",
+      "git_dirty": true,
+      "base_url": "http://127.0.0.1:18007/v1",
+      "served_model": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "hf_id": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "revision": "main",
+      "request": {
+        "temperature": 0.0,
+        "max_tokens": 1024,
+        "extra_body": {
+          "repetition_penalty": 1.05
+        }
+      },
+      "generated": 1534,
+      "generate_seconds": 2780.3,
+      "evaluate_seconds": 91.8
+    }
+  ]
+}

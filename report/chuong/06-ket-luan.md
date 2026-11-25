@@ -7,12 +7,11 @@
 ## Hạn chế
 
 <!--
-- SQL chuẩn của dev/test có lỗi (không lọc, đã phân tích riêng).
-- EX so tập dòng; khác bộ chấm test-suite của Spider.
+- Hai SQL chuẩn của dev quá thời gian (không lọc, vẫn trong mẫu số).
+- EX so tập dòng; cần nêu khác biệt bộ chấm khi so với công trình khác.
 - vLLM không hoàn toàn tất định (lệch ≤0,3 điểm).
-- Chỉ mô hình ≤10B, 1 GPU.
-- ViBIRD không có tập test riêng; dev đóng vai tập kiểm tra.
-- Độ khó ViSpider là xấp xỉ. -->
+- Kết quả chính dùng hai mô hình ≤10B trên 1 GPU; Qwen 14B AWQ là thử bổ sung với cấu hình khác sau khi xem dev.
+- ViBIRD không có tập test riêng; dev đóng vai tập kiểm tra. -->
 
 ## Hướng phát triển
 

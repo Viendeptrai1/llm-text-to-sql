@@ -16,4 +16,4 @@ Bảng: tên, HF id, revision, ngữ cảnh, cờ vLLM riêng, lý do. -->
 
 ## D. Danh sách câu bị loại khỏi `tune` / `fit`
 
-<!-- Nguồn: splits/vispider_train.json, splits/vibird_train.json (id và lý do loại). Chỉ tóm tắt số lượng theo lý do; danh sách đầy đủ trỏ tới repo. -->
+<!-- Nguồn: splits/vibird_train.json (id và lý do loại). Chỉ tóm tắt số lượng theo lý do; danh sách đầy đủ trỏ tới repo. -->

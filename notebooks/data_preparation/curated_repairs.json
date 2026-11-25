@@ -1,0 +1,215 @@
+{
+  "source_sha256": "d9d117eeed90e4a248106093f5426676c09e601b78677cc353c43c87807c0d16",
+  "repairs": {
+    "bird-train-00024": {
+      "reason": "Câu hỏi đã nêu tên phim và điểm 4.",
+      "evidence": ""
+    },
+    "bird-train-01658": {
+      "sql_literal": {
+        "table": "products",
+        "column": "productLine",
+        "old": "motorcycles",
+        "new": "Motorcycles"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01705": {
+      "sql_literal": {
+        "table": "geographic",
+        "column": "city",
+        "old": "Davis",
+        "new": "davis"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01706": {
+      "sql_literal": {
+        "table": "location",
+        "column": "city",
+        "old": "Clayton",
+        "new": "clayton"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01707": {
+      "sql_literal": {
+        "table": "generalinfo",
+        "column": "city",
+        "old": "San Francisco",
+        "new": "san francisco"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01718": {
+      "sql_literal": {
+        "table": "location",
+        "column": "street_name",
+        "old": "E. El Camino Real",
+        "new": "e. el camino real"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01741": {
+      "sql_literal": {
+        "table": "location",
+        "column": "city",
+        "old": "San Francisco",
+        "new": "san francisco"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01742": {
+      "sql_literal": {
+        "table": "location",
+        "column": "city",
+        "old": "Danville",
+        "new": "danville"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01747": {
+      "sql_literal": {
+        "table": "location",
+        "column": "street_name",
+        "old": "Broadway",
+        "new": "broadway"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01760": {
+      "sql_literal": {
+        "table": "generalinfo",
+        "column": "label",
+        "old": "Tulocay winery",
+        "new": "tulocay winery"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-01767": {
+      "sql_literal": {
+        "table": "location",
+        "column": "street_name",
+        "old": "6th St",
+        "new": "6th st"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-02520": {
+      "reason": "Câu hỏi đã nêu điều kiện xếp hạng 5 sao.",
+      "evidence": ""
+    },
+    "bird-train-02562": {
+      "reason": "Câu hỏi đã nêu tên ứng dụng và yêu cầu lấy điểm đánh giá.",
+      "evidence": ""
+    },
+    "bird-train-02760": {
+      "reason": "Câu hỏi đã nêu đội chủ nhà, đội khách và thông tin cần lấy.",
+      "evidence": ""
+    },
+    "bird-train-03030": {
+      "sql_literal": {
+        "table": "works",
+        "column": "GenreType",
+        "old": "comedy",
+        "new": "Comedy"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-03034": {
+      "sql_literal": {
+        "table": "characters",
+        "column": "Description",
+        "old": "a senator of Venice",
+        "new": "A senator of Venice"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-05253": {
+      "reason": "Câu hỏi đã nêu tên người đánh giá và yêu cầu đếm số đánh giá.",
+      "evidence": ""
+    },
+    "bird-train-05712": {
+      "reason": "Câu hỏi đã nêu từ cần tìm và yêu cầu lấy tiêu đề.",
+      "evidence": ""
+    },
+    "bird-train-05741": {
+      "reason": "Câu hỏi đã nêu mã lần sửa và yêu cầu lấy số từ.",
+      "evidence": ""
+    },
+    "bird-train-05777": {
+      "reason": "Câu hỏi đã nêu từ cần tìm và yêu cầu lấy tần suất.",
+      "evidence": ""
+    },
+    "bird-train-06431": {
+      "sql_literal": {
+        "table": "Products",
+        "column": "ProductName",
+        "old": "tofu",
+        "new": "Tofu"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-06813": {
+      "sql_literal": {
+        "table": "region",
+        "column": "r_name",
+        "old": "Africa",
+        "new": "AFRICA"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-06957": {
+      "reason": "Câu hỏi đã nêu tên cầu thủ và yêu cầu lấy nơi sinh.",
+      "evidence": ""
+    },
+    "bird-train-06958": {
+      "reason": "Câu hỏi đã nêu tên cầu thủ và đơn vị kg; SQL dùng cột weight_in_kg.",
+      "evidence": ""
+    },
+    "bird-train-06962": {
+      "reason": "Câu hỏi đã nêu tên cầu thủ và yêu cầu lấy tên đội.",
+      "evidence": ""
+    },
+    "bird-train-06963": {
+      "reason": "Câu hỏi đã nêu tên cầu thủ và yêu cầu lấy các mùa giải.",
+      "evidence": ""
+    },
+    "bird-train-08644": {
+      "sql_literal": {
+        "table": "Community_Area",
+        "column": "side",
+        "old": "Northwest",
+        "new": "Northwest "
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-09234": {
+      "sql_literal": {
+        "table": "film",
+        "column": "title",
+        "old": "African Egg",
+        "new": "AFRICAN EGG"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-09332": {
+      "sql_literal": {
+        "table": "category",
+        "column": "name",
+        "old": "action",
+        "new": "Action"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    },
+    "bird-train-09411": {
+      "sql_literal": {
+        "table": "film",
+        "column": "title",
+        "old": "Amadeus Holy",
+        "new": "AMADEUS HOLY"
+      },
+      "reason": "Cùng giá trị sau khi bỏ khác biệt hoa thường hoặc khoảng trắng; SQLite chỉ có một cách ghi phù hợp."
+    }
+  }
+}

@@ -1,13 +1,13 @@
 """Execution Accuracy (EX).
 
 A prediction is correct when it executes and returns the same *set* of rows as
-the gold query. This is the official BIRD definition; we apply it to ViSpider
-too so that one metric is used across both benchmarks. Consequences worth
-knowing: row order and duplicate rows are ignored, column order matters.
+the gold query. This is the official BIRD definition: row order and duplicate
+rows are ignored, while column order matters.
 """
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from functools import cache
 from pathlib import Path
@@ -15,11 +15,21 @@ from pathlib import Path
 from .data import Example
 from .executor import ExecResult, execute
 
-TIMEOUT = 30.0  # seconds per query, as in the BIRD evaluator
+TIMEOUT = 30.0  # Historical default; SFT evaluation explicitly passes None.
+
+
+def parse_timeout(value: str | float | None) -> float | None:
+    """Parse an explicit unlimited SQL policy or a positive finite budget."""
+    if value is None or isinstance(value, str) and value.strip().lower() == "none":
+        return None
+    seconds = float(value)
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError("SQL timeout must be positive finite seconds or 'none'")
+    return seconds
 
 
 @cache
-def _gold(db_path: Path, sql: str, timeout: float) -> ExecResult:
+def _gold(db_path: Path, sql: str, timeout: float | None) -> ExecResult:
     return execute(db_path, sql, timeout=timeout)
 
 
@@ -27,7 +37,7 @@ def results_match(pred: ExecResult, gold: ExecResult) -> bool:
     return pred.ok and gold.ok and set(pred.rows) == set(gold.rows)
 
 
-def score(example: Example, pred_sql: str, timeout: float = TIMEOUT) -> dict:
+def score(example: Example, pred_sql: str, timeout: float | None = TIMEOUT) -> dict:
     gold = _gold(example.db_path, example.gold_sql, timeout)
     if not pred_sql.strip():
         pred = ExecResult(ok=False, error="empty prediction")
@@ -39,6 +49,8 @@ def score(example: Example, pred_sql: str, timeout: float = TIMEOUT) -> dict:
         "pred_executable": pred.ok,
         "pred_error": pred.error,
         "gold_error": gold.error,  # non-null means the item cannot be scored fairly
+        "pred_elapsed_s": pred.elapsed if pred_sql.strip() else None,
+        "gold_elapsed_s": gold.elapsed,
     }
 
 

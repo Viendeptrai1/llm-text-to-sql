@@ -26,7 +26,7 @@ Dùng thống nhất trong cả báo cáo. Lần đầu xuất hiện: viết ti
 | Repair round | vòng sửa | |
 | Self-review | tự xem lại (không chạy SQL) | phương pháp đối chứng |
 | Tune / fit subset | tập `tune` / tập `fit` | giữ nguyên tên |
-| Dev / test | tập dev / tập test | |
+| Dev | tập dev | tập báo cáo của ViBIRD trong dự án |
 | Timeout | quá thời gian | |
 | Instruct model | mô hình chỉ dẫn | |
 | Thinking mode | chế độ suy nghĩ | |

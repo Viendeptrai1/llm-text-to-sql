@@ -34,7 +34,10 @@ from ..prompts import extract_sql, zero_shot_messages
 
 def zero_shot(ex: Example, llm: LLM, cfg) -> dict:
     """Baseline: one LLM call, no examples, no execution feedback."""
-    reply = llm.complete(zero_shot_messages(ex, cfg.sample_rows))
+    messages = zero_shot_messages(
+        ex, cfg.sample_rows, descriptions=getattr(cfg, "descriptions", None)
+    )
+    reply = llm.complete(messages)
     return {"sql": extract_sql(reply.text), "llm_calls": 1, "calls": [reply.log()]}
 
 
@@ -76,7 +79,9 @@ def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
     depends on it.
     """
     fb = FeedbackConfig.from_cfg(cfg)
-    messages = zero_shot_messages(ex, cfg.sample_rows)
+    messages = zero_shot_messages(
+        ex, cfg.sample_rows, descriptions=getattr(cfg, "descriptions", None)
+    )
     prompt_sha = _prompt_sha(messages)
     reply = llm.complete(messages)
     sql = extract_sql(reply.text)

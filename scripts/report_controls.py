@@ -30,10 +30,7 @@ from vitext2sql.evaluate import read_jsonl
 
 MODELS = ("qwen2.5-coder-7b", "gemma-4-e4b")
 SETS = (  # (dataset, split, subset)
-    ("vispider", "train", "tune"),
     ("vibird", "train", "tune"),
-    ("vispider", "dev", None),
-    ("vispider", "test", None),
     ("vibird", "dev", None),
 )
 LEVELS = ("L0", "L1", "L2", "L3", "L4")

@@ -1,0 +1,18 @@
+{
+  "id": "quanghuy123/vibird-dev-sft-qwen25-7b",
+  "title": "ViBIRD Dev SFT Qwen25 7B",
+  "code_file": "kaggle_vibird_dev_benchmark.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "phanvin/vits-bird",
+    "quanghuy123/vits-dev-sft-benchmark-assets"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
