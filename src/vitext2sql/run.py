@@ -19,6 +19,7 @@ import json
 import os
 import subprocess
 import time
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
@@ -62,12 +63,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument("--limit", type=int, help="only the first N examples (smoke tests)")
     ap.add_argument(
+        "--shard",
+        type=parse_shard,
+        metavar="K/N",
+        help="run only examples whose position i satisfies i %% N == K (0-based), after "
+        "--shuffle/--limit; use a separate --out per shard and merge predictions afterwards",
+    )
+    ap.add_argument(
         "--shuffle", type=int, metavar="SEED", help="shuffle with this seed before --limit"
     )
     ap.add_argument("--workers", type=int, default=16, help="concurrent requests")
     ap.add_argument(
-        "--timeout", type=parse_timeout, default=TIMEOUT, metavar="SECONDS|none",
+        "--timeout",
+        type=parse_timeout,
+        default=TIMEOUT,
+        metavar="SECONDS|none",
         help="positive seconds per SQL execution, or none for no time limit (default: 30)",
+    )
+    ap.add_argument(
+        "--expect-adapter",
+        metavar="SHA256|none",
+        help="check the endpoint's /health before running: the served LoRA adapter must have "
+        "this SHA-256 ('none' = base model without adapter); refuses to start otherwise",
     )
     ap.add_argument("--tag", help="suffix for the output folder, to keep variants apart")
     ap.add_argument("--out", type=Path, default=ROOT / "outputs")
@@ -130,8 +147,10 @@ def _description_digest(index: ColumnDescriptionIndex) -> str:
     digest = hashlib.sha256()
     for (split, db_id), entries in sorted(index.items()):
         for entry in entries:
-            rules = [(rule.rule_id, rule.text, rule.source, rule.triggers)
-                     for rule in entry.evidence_rules]
+            rules = [
+                (rule.rule_id, rule.text, rule.source, rule.triggers)
+                for rule in entry.evidence_rules
+            ]
             record = (split, db_id, entry.table, entry.column, entry.text, rules)
             digest.update(json.dumps(record).encode("ascii") + b"\n")
     return digest.hexdigest()
@@ -170,8 +189,46 @@ def provenance(args: argparse.Namespace) -> dict:
     return info
 
 
+def parse_shard(text: str) -> tuple[int, int]:
+    try:
+        k, n = (int(part) for part in text.split("/"))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("expected K/N, e.g. 0/2") from exc
+    if not 0 <= k < n:
+        raise argparse.ArgumentTypeError("need 0 <= K < N")
+    return k, n
+
+
+def check_endpoint(base_url: str | None, expected_adapter: str) -> dict:
+    """Read the serving endpoint's /health and require the expected adapter identity.
+
+    Guards against pointing a run at the wrong model (base vs fine-tuned share one
+    served revision and differ only in the adapter)."""
+    if not base_url:
+        raise SystemExit("--expect-adapter needs --base-url or LLM_BASE_URL")
+    root = base_url.rstrip("/").removesuffix("/v1")
+    try:
+        with urllib.request.urlopen(f"{root}/health", timeout=30) as response:
+            health = json.loads(response.read().decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Cannot read {root}/health: {exc}") from exc
+    want = None if expected_adapter.lower() == "none" else expected_adapter.lower()
+    got = health.get("adapter_sha256")
+    if health.get("status") != "ready" or got != want:
+        raise SystemExit(
+            f"Endpoint {root} serves adapter {got!r} (status {health.get('status')!r}); "
+            f"expected {want!r}. Wrong port or model."
+        )
+    return health
+
+
 def main() -> None:
     args = parse_args()
+    endpoint_health = None
+    if args.expect_adapter is not None:
+        endpoint_health = check_endpoint(
+            args.base_url or os.environ.get("LLM_BASE_URL"), args.expect_adapter
+        )
     descriptions = None
     description_digest = None
     if args.column_descriptions is not None:
@@ -197,14 +254,29 @@ def main() -> None:
             )
     prompt_digest = (
         hashlib.sha256((SYSTEM + "\ncolumn-descriptions-v5").encode("utf-8")).hexdigest()
-        if args.method not in NO_LLM else None
+        if args.method not in NO_LLM
+        else None
     )
-    if ((config_path.exists() or pred_path.exists()) and prompt_digest is not None
-            and previous.get("prompt_contract_sha256") != prompt_digest):
+    if (
+        (config_path.exists() or pred_path.exists())
+        and prompt_digest is not None
+        and previous.get("prompt_contract_sha256") != prompt_digest
+    ):
         raise SystemExit(
-            f"Cannot resume {out_dir}: prompt contract is different or unrecorded. "
-            "Use a new --tag."
+            f"Cannot resume {out_dir}: prompt contract is different or unrecorded. Use a new --tag."
         )
+    if previous.get("invocations") and args.method not in NO_LLM:
+        last = previous["invocations"][-1]
+        served = args.served_model or args.model
+        if ("served_model" in last and last["served_model"] != served) or (
+            "endpoint_adapter_sha256" in last
+            and endpoint_health is not None
+            and last["endpoint_adapter_sha256"] != endpoint_health.get("adapter_sha256")
+        ):
+            raise SystemExit(
+                f"Cannot resume {out_dir}: the served model or adapter differs from the "
+                "previous run. Use a new --tag."
+            )
     previous_digest = previous.get("column_descriptions_prompt_sha256")
     if (config_path.exists() or pred_path.exists()) and previous_digest != description_digest:
         raise SystemExit(
@@ -213,6 +285,9 @@ def main() -> None:
         )
 
     examples = select_examples(vars(args))
+    if args.shard is not None:
+        k, n = args.shard
+        examples = [ex for i, ex in enumerate(examples) if i % n == k]
     out_dir.mkdir(parents=True, exist_ok=True)
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
     config["sql_timeout_s"] = config.pop("timeout")
@@ -220,7 +295,11 @@ def main() -> None:
     config["prompt_contract_sha256"] = prompt_digest
     args.descriptions = descriptions
     # One entry per invocation: a resumed run may span several commits or endpoints.
-    config["invocations"] = [*previous.get("invocations", []), provenance(args)]
+    invocation = provenance(args)
+    if endpoint_health is not None:
+        invocation["endpoint_adapter_sha256"] = endpoint_health.get("adapter_sha256")
+        invocation["endpoint_health"] = endpoint_health
+    config["invocations"] = [*previous.get("invocations", []), invocation]
     config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
 
     done = {p["id"] for p in read_jsonl(pred_path)} if pred_path.exists() else set()

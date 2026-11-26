@@ -46,6 +46,24 @@ Các cờ hay dùng:
 
   Server tự tắt sau 5 phút không có request.
 
+### L1–L4 với mô hình SFT (checkpoint 1022) trên endpoint SSH
+
+Prompt có mô tả cột và `--timeout none` để kết quả so được với L0 = 52,61 (đã kiểm tra: 1.534/1.534 prompt trùng từng byte với benchmark; chạy thử 5 câu cho câu SQL đầu tiên trùng benchmark). Mỗi phương pháp **phải có tag riêng**: `--tag` thay thế tên cấu hình phản hồi, nên dùng chung một tag sẽ ghi ba phương pháp vào cùng thư mục.
+
+```bash
+COMMON="--dataset vibird --lang vi --model qwen2.5-coder-7b --served-model qwen2.5-coder-7b-sft \
+  --base-url http://127.0.0.1:8002/v1 --expect-adapter 66ca5fea1ad470f066866558d03a64ce863e534006ff1311f6d0e8f2ae69aab4 \
+  --workers 2 --timeout none --column-descriptions data/processed/vibird_sft_vi/metadata.jsonl --method exec_feedback"
+uv run vits-run $COMMON --tag empty-hints-schema-rows0-r2-sft1022                             # L4
+uv run vits-run $COMMON --fb-content signal --tag empty-signal-r2-sft1022                     # L3
+uv run vits-run $COMMON --fb-trigger always --fb-content none --tag always-review-r2-sft1022  # L1 (L2 suy ra)
+```
+
+- `--expect-adapter` đọc `/health` và dừng nếu endpoint không phục vụ đúng adapter (ví dụ gõ nhầm cổng 8003 của base); resume cũng bị chặn nếu đổi mô hình. Base dùng `--expect-adapter none`.
+- `--workers 2`: server vẫn xử lý từng request một nên kết quả không đổi, nhưng một câu SQL chạy lâu (không giới hạn thời gian) không chặn cả lần chạy.
+- Câu lỗi request không có dự đoán và bị tính sai: chạy lại cùng lệnh cho tới khi báo 0 câu lỗi.
+- Độ dài hội thoại nhiều vòng tối đa khoảng 6k token, dưới giới hạn 16.384 − 1.024 của endpoint (server từ chối chứ không cắt nếu vượt).
+
 ## 2. Huấn luyện QLoRA
 
 Full run và benchmark dev **đã hoàn tất** ([kết quả](ket-qua.md)). Không gửi lại job GPU chỉ để kiểm tra cấu trúc dự án.
