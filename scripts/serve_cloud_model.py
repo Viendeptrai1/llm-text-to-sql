@@ -129,8 +129,22 @@ def main() -> None:
     for name in ("temperature", "top_p", "top_k"):
         setattr(model.generation_config, name, None)
     model.generation_config.do_sample = False
+    # Qwen's generation_config.json sets repetition_penalty 1.1; the dev benchmark and the
+    # tune evaluation decode with 1.0, so pin it (and the EOS list) to the evaluated setup.
+    model.generation_config.repetition_penalty = 1.0
+    eos_ids = list(model.generation_config.eos_token_id or [])
+    if isinstance(model.generation_config.eos_token_id, int):
+        eos_ids = [model.generation_config.eos_token_id]
+    if tokenizer.eos_token_id is not None and tokenizer.eos_token_id not in eos_ids:
+        eos_ids.append(tokenizer.eos_token_id)
     lock = threading.Lock()
     runtime = {
+        "generation": {
+            "do_sample": False,
+            "num_beams": 1,
+            "repetition_penalty": 1.0,
+            "eos_token_id": eos_ids,
+        },
         "profile": args.profile,
         "served_name": entry["served_name"],
         "gpu_index": entry["gpu_index"],
@@ -241,7 +255,11 @@ def main() -> None:
                         **inputs,
                         max_new_tokens=max_tokens,
                         do_sample=False,
+                        num_beams=1,
+                        repetition_penalty=1.0,
+                        eos_token_id=eos_ids,
                         pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
+                        use_cache=True,
                     )
                     generated = output[0, prompt_tokens:]
                     completion_tokens = len(generated)

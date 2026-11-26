@@ -174,6 +174,8 @@ def start_server(code: Path, serve_dir: Path, config: dict, port: int) -> subpro
         if status and status.get("status") == "ready":
             if status.get("adapter_sha256") != ADAPTER_SHA256:
                 raise RuntimeError(f"Server on port {port} serves the wrong adapter")
+            if status.get("generation", {}).get("repetition_penalty") != 1.0:
+                raise RuntimeError(f"Server on port {port} does not decode like the benchmark")
             log(f"Server ready on port {port}: {status['gpu_name']} {status['gpu_uuid']}")
             return process
         time.sleep(10)
@@ -268,7 +270,7 @@ def smoke(
     reference: dict,
     smoke_dir: Path,
     n: int,
-    min_agree: float = 0.8,
+    min_agree: float = 0.95,
 ) -> float:
     """First-call SQL should match the L0 benchmark (same prompt, adapter, greedy decoding).
 
@@ -399,7 +401,7 @@ def main(argv=None) -> None:
     ap.add_argument("--work", type=Path, default=Path("/kaggle/working"))
     ap.add_argument("--tmp", type=Path, default=Path("/tmp/vits-feedback"))
     ap.add_argument("--smoke", type=int, default=20)
-    ap.add_argument("--smoke-min-agree", type=float, default=0.8)
+    ap.add_argument("--smoke-min-agree", type=float, default=0.95)
     ap.add_argument("--deadline-hours", type=float, default=11.0)
     args = ap.parse_args(argv)
 
