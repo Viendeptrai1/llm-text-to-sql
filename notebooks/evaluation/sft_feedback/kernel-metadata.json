@@ -1,0 +1,19 @@
+{
+  "id": "quanghuy123/vibird-dev-sft-feedback-l1-l4",
+  "title": "ViBIRD Dev SFT Feedback L1-L4",
+  "code_file": "kaggle_sft_feedback_l1_l4.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "phanvin/vits-bird",
+    "quanghuy123/vits-dev-sft-benchmark-assets",
+    "quanghuy123/vits-sft-feedback-code"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
