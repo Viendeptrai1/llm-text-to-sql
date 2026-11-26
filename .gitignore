@@ -21,3 +21,6 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+/third_party/figures4papers/
+/EDA/figures/
