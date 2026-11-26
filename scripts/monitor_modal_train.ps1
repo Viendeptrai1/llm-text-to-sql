@@ -13,8 +13,9 @@ if (-not (Test-Path -LiteralPath $Python)) {
 }
 
 $env:MODAL_PROFILE = "huynghiem"
-$stepsRemotePath = "/training/vibird-vi/qwen2.5-coder-7b/$RunId/attempts/$AttemptId/steps.jsonl"
-$evalRemotePath = "/training/vibird-vi/qwen2.5-coder-7b/$RunId/attempts/$AttemptId/eval_loss.jsonl"
+$runRemotePath = "/training/vibird-vi/qwen2.5-coder-7b/$RunId"
+$stepsRemotePath = "$runRemotePath/attempts/$AttemptId/steps.jsonl"
+$evalRemotePath = "$runRemotePath/attempts/$AttemptId/eval_loss.jsonl"
 $pythonCode = @'
 import json
 import modal
@@ -32,16 +33,19 @@ def latest(path):
             pass
     return rows[-1] if rows else None
 
+
+run = json.loads(b''.join(volume.read_file(sys.argv[3] + '/run.json')))
 print(json.dumps({
     'step': latest(sys.argv[1]),
     'evaluation': latest(sys.argv[2]),
+    'total_steps': run['config']['schedule']['total_optimizer_updates'],
 }))
 '@
 
 $lastStep = -1
 $lastEvalStep = -1
 do {
-    $output = & $Python -c $pythonCode $stepsRemotePath $evalRemotePath 2>&1
+    $output = & $Python -c $pythonCode $stepsRemotePath $evalRemotePath $runRemotePath 2>&1
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
         Write-Warning (($output | Out-String).Trim())
@@ -62,7 +66,7 @@ do {
         if ($null -eq $latest) {
             Write-Host "No optimizer-step record yet."
         } elseif ($latest.global_step -ne $lastStep) {
-            "{0} | step {1}/1022 | epoch {2:N3} | train_loss {3:N5} | lr {4:E3} | grad_norm {5:N4} | tokens/s {6:N0} | step_s {7:N2}" -f `
+            "{0} | step {1}/{8} | epoch {2:N3} | train_loss {3:N5} | lr {4:E3} | grad_norm {5:N4} | tokens/s {6:N0} | step_s {7:N2}" -f `
                 (Get-Date -Format "HH:mm:ss"),
                 $latest.global_step,
                 $latest.epoch,
@@ -70,10 +74,11 @@ do {
                 $latest.learning_rate_used,
                 $latest.grad_norm_pre_clip,
                 $latest.tokens_per_s,
-                $latest.step_time_s
+                $latest.step_time_s,
+                $payload.total_steps
             $lastStep = $latest.global_step
         } else {
-            "{0} | waiting; latest step {1}/1022" -f (Get-Date -Format "HH:mm:ss"), $lastStep
+            "{0} | waiting; latest step {1}/{2}" -f (Get-Date -Format "HH:mm:ss"), $lastStep, $payload.total_steps
         }
 
         $evaluation = $payload.evaluation

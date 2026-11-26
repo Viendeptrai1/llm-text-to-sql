@@ -1,12 +1,12 @@
-# Kết quả trên ViBIRD dev (chưa fine-tune)
+# Kết quả lịch sử trên ViBIRD dev: zero-shot và phản hồi thực thi
 
-Các kết quả chính chạy ngày 19/11/2026, một lần trên tập báo cáo sau khi đã chốt mô hình ([chon-mo-hinh.md](chon-mo-hinh.md)) và thiết kế phản hồi thực thi phiên bản 2 ([phan-hoi-thuc-thi.md](phan-hoi-thuc-thi.md)). Không dùng dev để chọn mô hình hay phương pháp. Lần thử Qwen 14B bổ sung sau đó được ghi riêng ở mục 8.
+Các kết quả chính chạy ngày 19/11/2026, một lần trên tập báo cáo sau khi đã chốt mô hình ([chon-mo-hinh.md](chon-mo-hinh.md)) và thiết kế phản hồi thực thi phiên bản 2 ([phuong-phap.md](phuong-phap.md)). Không dùng dev để chọn mô hình hay phương pháp. Lần thử Qwen 14B bổ sung sau đó được ghi riêng ở mục 8.
 
-Các số dưới đây giữ nguyên là **kết quả lịch sử chưa fine-tune**. Thí nghiệm
-[SFT trực tiếp tiếng Việt](../notebooks/train/ke-hoach-fine-tuning.md) chưa chạy.
-Các bảng này, kể cả đối chứng tiếng Anh, không phải kết quả SFT hay baseline
-matched trên 551 tune với toàn bộ mô tả cột. Dev của thí nghiệm SFT chỉ chạy sau
-khi chốt checkpoint và cấu hình trên tune.
+Các số dưới đây là **kết quả lịch sử trên model chưa fine-tune**. Thí nghiệm
+[SFT trực tiếp tiếng Việt](ket-qua.md) đã hoàn tất và có báo cáo riêng.
+Các bảng này, kể cả đối chứng tiếng Anh, không phải baseline matched của SFT:
+prompt, backend/dtype và timeout khác nhau. Không thay số trong các bảng lịch
+sử bằng kết quả benchmark mới.
 
 
 - **Tập:** ViBIRD dev (1.534 câu, 11 database; BIRD không công bố test nên dev đóng vai tập kiểm tra). Không lọc câu nào.

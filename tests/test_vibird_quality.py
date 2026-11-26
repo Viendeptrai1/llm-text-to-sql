@@ -5,23 +5,31 @@ import json
 import pytest
 
 pd = pytest.importorskip("pandas")
-pytest.importorskip("matplotlib")
 
-from notebooks.data_preparation.vibird_prep import evidence_counts, evidence_status  # noqa: E402
-from notebooks.EDA.eda_utils.vibird_quality import (  # noqa: E402
+from vitext2sql.analysis.vibird import (  # noqa: E402
     description_coverage,
     gold_status,
 )
+from vitext2sql.preparation.vibird_prep import evidence_counts, evidence_status  # noqa: E402
 
 
 def _database(tmp_path, tables, *, schema_status="Đã đọc"):
     directory = tmp_path / "sample" / "database_description"
     directory.mkdir(parents=True)
-    return directory, pd.DataFrame([{
-        "split": "train", "db_id": "sample", "db_path": str(directory.parent / "sample.sqlite"),
-        "schema_status": schema_status, "table_names": list(tables),
-        "columns": {table: [(name, "TEXT") for name in names] for table, names in tables.items()},
-    }])
+    return directory, pd.DataFrame(
+        [
+            {
+                "split": "train",
+                "db_id": "sample",
+                "db_path": str(directory.parent / "sample.sqlite"),
+                "schema_status": schema_status,
+                "table_names": list(tables),
+                "columns": {
+                    table: [(name, "TEXT") for name in names] for table, names in tables.items()
+                },
+            }
+        ]
+    )
 
 
 def _csv(directory, name, rows, encoding="utf-8"):
@@ -37,10 +45,13 @@ def test_case_insensitive_and_unique_column_set_match(tmp_path):
     _csv(directory, "other.csv", [("unique", "detail")])
     tables, columns = description_coverage(db)
     assert tables.set_index("table")["status"].to_dict() == {
-        "Named": "trùng tên", "alias": "khác tên",
+        "Named": "trùng tên",
+        "alias": "khác tên",
     }
     assert columns.set_index("column")["status"].to_dict() == {
-        "ID": "mô tả rỗng", "Title": "có mô tả", "Unique": "có mô tả",
+        "ID": "mô tả rỗng",
+        "Title": "có mô tả",
+        "Unique": "có mô tả",
     }
 
 
@@ -59,8 +70,11 @@ def test_missing_unmatched_and_invalid_csv_columns_are_explicit(tmp_path):
     tables, columns = description_coverage(db)
     assert tables.set_index("table").loc["bad", "status"] == "trùng tên"
     partial = columns[columns["table"] == "partial"].set_index("column")["status"]
-    assert partial.to_dict() == {"id": "có mô tả", "missing": "không kiểm tra được",
-                                 "extra": "không kiểm tra được"}
+    assert partial.to_dict() == {
+        "id": "có mô tả",
+        "missing": "không kiểm tra được",
+        "extra": "không kiểm tra được",
+    }
     assert columns[columns["table"] == "bad"]["status"].tolist() == ["không kiểm tra được"]
 
 
@@ -105,8 +119,11 @@ def test_short_rows_and_unnamed_rows_preserve_known_column_descriptions(tmp_path
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        (None, "missing"), (" \t", "missing"), ("  (NO EVIDENCE) ", "invalid"),
-        (123, "invalid"), (" a + b ", "present"),
+        (None, "missing"),
+        (" \t", "missing"),
+        ("  (NO EVIDENCE) ", "invalid"),
+        (123, "invalid"),
+        (" a + b ", "present"),
     ],
 )
 def test_english_evidence_distinguishes_missing_values_from_placeholders(value, expected):
@@ -137,6 +154,9 @@ def test_gold_status_preserves_missing_duplicate_and_mismatched_records(tmp_path
     )
     frame = gold_status(questions, tmp_path)
     assert frame["status"].tolist() == [
-        "empty", "id trùng trong kết quả", "db_id không khớp",
-        "chưa kiểm tra", "chưa kiểm tra",
+        "empty",
+        "id trùng trong kết quả",
+        "db_id không khớp",
+        "chưa kiểm tra",
+        "chưa kiểm tra",
     ]

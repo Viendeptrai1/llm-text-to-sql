@@ -22,11 +22,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vitext2sql.column_descriptions import load_column_descriptions  # noqa: E402
 from vitext2sql.data import load_examples  # noqa: E402
-from vitext2sql.prepare_run import resolve_config  # noqa: E402
 from vitext2sql.prompts import zero_shot_messages  # noqa: E402
-from vitext2sql.run_metadata import canonical_digest  # noqa: E402
 from vitext2sql.schema import schema_text  # noqa: E402
-from vitext2sql.sft_evaluation import evaluate_sql  # noqa: E402
+from vitext2sql.training.config import resolve_config  # noqa: E402
+from vitext2sql.training.evaluation import evaluate_sql  # noqa: E402
+from vitext2sql.training.metadata import canonical_digest  # noqa: E402
 
 
 def _sha256(path: Path) -> str:

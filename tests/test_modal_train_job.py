@@ -100,8 +100,19 @@ def test_tampered_audited_run_is_rejected_before_its_json_is_used(completed_rece
 
 @pytest.mark.parametrize(
     "mutation",
-    ["v1", "absolute", "physical", "traversal", "dot", "extra", "wrong_commit",
-     "wrong_snapshot", "backslash", "malformed_id", "missing"],
+    [
+        "v1",
+        "absolute",
+        "physical",
+        "traversal",
+        "dot",
+        "extra",
+        "wrong_commit",
+        "wrong_snapshot",
+        "backslash",
+        "malformed_id",
+        "missing",
+    ],
 )
 def test_invalid_receipt_cannot_read_audit_or_allocate_gpu(
     completed_receipt, monkeypatch, mutation
@@ -132,7 +143,9 @@ def test_invalid_receipt_cannot_read_audit_or_allocate_gpu(
     reads, spawns, settings = _mock_dispatch(monkeypatch, expected, blob, receipt)
     with pytest.raises(ValueError):
         job.dispatch(
-            settings, {"commit": expected["commit"]}, "smoke",
+            settings,
+            {"commit": expected["commit"]},
+            "smoke",
             expected["dataset_manifest_sha256"],
         )
     assert reads == [
@@ -147,8 +160,7 @@ def _mock_dispatch(monkeypatch, expected, blob, receipt):
     reads = []
     spawns = []
     receipt_path = (
-        f"/modal-preflight/{expected['commit']}/"
-        f"{expected['dataset_manifest_sha256']}/receipt.json"
+        f"/modal-preflight/{expected['commit']}/{expected['dataset_manifest_sha256']}/receipt.json"
     )
 
     def read_file(path):
@@ -168,9 +180,7 @@ def _mock_dispatch(monkeypatch, expected, blob, receipt):
 
     modal = SimpleNamespace(
         Volume=SimpleNamespace(from_name=from_volume),
-        Function=SimpleNamespace(
-            from_name=lambda *args, **kwargs: SimpleNamespace(spawn=spawn)
-        ),
+        Function=SimpleNamespace(from_name=lambda *args, **kwargs: SimpleNamespace(spawn=spawn)),
     )
     monkeypatch.setattr(job, "_client", lambda settings: modal)
     monkeypatch.setattr(job, "_expected_binding", lambda payload, snapshot: expected)

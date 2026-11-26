@@ -5,7 +5,7 @@ import pytest
 pd = pytest.importorskip("pandas")
 pytest.importorskip("sqlglot")
 
-from notebooks.EDA.eda_utils.query_analysis import (  # noqa: E402
+from vitext2sql.analysis.queries import (  # noqa: E402
     COMPONENTS,
     analyze_questions,
     physical_tables,
@@ -234,13 +234,20 @@ def test_empty_input_retains_exported_schema_and_nullable_types():
 
 def test_comparison_does_not_clip_larger_second_split():
     plt = pytest.importorskip("matplotlib.pyplot")
-    from notebooks.EDA.eda_utils.query_plots import plot_table_counts
+    import sys
+    from pathlib import Path
 
-    frame = pd.DataFrame({
-        "split": ["train", "train", "dev", "dev"],
-        "parse_ok": [True, True, True, True],
-        "n_tables": [1, 2, 2, 2],
-    })
+    plots_dir = Path(__file__).resolve().parents[1] / "notebooks/EDA/01_truoc_xu_ly/plots"
+    sys.path.insert(0, str(plots_dir))
+    from raw_plots import plot_table_counts
+
+    frame = pd.DataFrame(
+        {
+            "split": ["train", "train", "dev", "dev"],
+            "parse_ok": [True, True, True, True],
+            "n_tables": [1, 2, 2, 2],
+        }
+    )
     figures = []
     plot_table_counts(
         frame,

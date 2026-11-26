@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-import vitext2sql.sft_engine as sft_engine
-import vitext2sql.sft_evaluation as sft_evaluation
-import vitext2sql.sft_train as sft_train
-import vitext2sql.training_artifacts as training_artifacts
-from vitext2sql.sft_train import select_smoke
+import vitext2sql.training.artifacts as training_artifacts
+import vitext2sql.training.cli as sft_train
+import vitext2sql.training.engine as sft_engine
+import vitext2sql.training.evaluation as sft_evaluation
+from vitext2sql.training.cli import select_smoke
 
 
 def candidates(n=200):
@@ -68,6 +68,8 @@ def test_smoke_rejects_duplicate_ids():
     rows[-1]["id"] = rows[0]["id"]
     with pytest.raises(ValueError, match="Duplicate"):
         select_smoke(rows)
+
+
 def test_full_training_starts_before_base_sql_evaluation(monkeypatch, tmp_path):
     events = []
 

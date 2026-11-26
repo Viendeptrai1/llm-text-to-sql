@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -30,6 +29,7 @@ from typing import Literal
 
 from tqdm import tqdm
 
+from . import statistics
 from .data import Example, select_examples
 from .evaluate import read_jsonl
 from .evaluation import TIMEOUT, parse_timeout, score
@@ -63,24 +63,6 @@ def derive(pred: dict, trigger: str, rounds: int, content: str = "full") -> dict
             "n_calls": i + 2,
         }
     return {"chosen": pick_final(trace[: i + 1], None, fallback), "stop": stop, "n_calls": i + 1}
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95% confidence interval of a proportion, in percent."""
-    if n == 0:
-        return 0.0, 0.0
-    p, d = k / n, 1 + z * z / n
-    mid, half = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return round(100 * (mid - half) / d, 2), round(100 * (mid + half) / d, 2)
-
-
-def mcnemar(fixed: int, broken: int) -> float:
-    """Exact two-sided McNemar p-value: could fixed vs broken be a coin flip?"""
-    n = fixed + broken
-    if n == 0:
-        return 1.0
-    tail = sum(math.comb(n, k) for k in range(min(fixed, broken) + 1)) / 2**n
-    return round(min(1.0, 2 * tail), 4)
 
 
 def _tokens(calls: list[dict]) -> tuple[int, int]:
@@ -121,11 +103,11 @@ def variant_row(
         "trigger": trigger,
         "rounds": rounds,
         "ex": round(100 * ex_final / n, 2),
-        "ex_ci95": wilson(ex_final, n),
+        "ex_ci95": statistics.wilson(ex_final, n),
         "ex_initial": round(100 * ex_initial / n, 2),
         "fixed": fixed,
         "broken": broken,
-        "p_value": mcnemar(fixed, broken),
+        "p_value": statistics.mcnemar(fixed, broken),
         "calls_per_example": round(calls / n, 3),
         "prompt_tokens_per_example": round(p_tok / n, 1),
         "completion_tokens_per_example": round(c_tok / n, 1),
@@ -209,8 +191,11 @@ def analyze(
         "n": n,
         "sql_timeout_s": timeout,
         "timeout_rate": (
-            None if timeout is None else
-            sum(s["pred_error"] == "timeout" for s in scored) / len(scored) if scored else 0.0
+            None
+            if timeout is None
+            else sum(s["pred_error"] == "timeout" for s in scored) / len(scored)
+            if scored
+            else 0.0
         ),
         "missing_predictions": n - len(preds),
         "run": {k: run[k] for k in ("fb_trigger", "fb_value_hints", "fb_rows", "fb_rounds")}
@@ -274,7 +259,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("predictions", type=Path)
     ap.add_argument(
-        "--timeout", type=parse_timeout, default=argparse.SUPPRESS, metavar="SECONDS|none",
+        "--timeout",
+        type=parse_timeout,
+        default=argparse.SUPPRESS,
+        metavar="SECONDS|none",
         help="positive seconds per SQL execution, or none; omitted: inherit run policy "
         "(30 seconds for historical runs without metadata)",
     )

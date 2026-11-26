@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from vitext2sql.data import Example
-from vitext2sql.sft_evaluation import _counts, _summarize, evaluate_sql
+from vitext2sql.training.evaluation import _counts, _summarize, evaluate_sql
 
 
 @pytest.fixture

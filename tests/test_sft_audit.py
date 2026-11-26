@@ -3,11 +3,47 @@
 import hashlib
 import json
 import math
+import sys
+from types import SimpleNamespace
 
 import pytest
 
-from notebooks.data_preparation import vietnamese_sft as producer
-from vitext2sql.sft_audit import audit_dataset, encode_messages, pad_batch
+from vitext2sql.preparation import vietnamese_sft as producer
+from vitext2sql.training import audit
+from vitext2sql.training.audit import audit_dataset, encode_messages, pad_batch
+
+
+def test_producer_uses_canonical_package_and_manifest_labels():
+    assert audit._producer_module() is producer
+    assert set(producer._code_hashes()) == {
+        "vietnamese_sft.py",
+        "vitext2sql/data.py",
+        "vitext2sql/prompts.py",
+        "vitext2sql/column_descriptions.py",
+        "vitext2sql/schema.py",
+        "vitext2sql/executor.py",
+    }
+
+
+def test_producer_rejects_cached_foreign_checkout(monkeypatch, tmp_path):
+    monkeypatch.setitem(
+        sys.modules,
+        "vitext2sql.preparation.vietnamese_sft",
+        SimpleNamespace(__file__=str(tmp_path / "vietnamese_sft.py")),
+    )
+    with pytest.raises(ValueError, match="another checkout"):
+        audit._producer_module()
+
+
+def test_producer_rejects_imported_foreign_checkout(monkeypatch, tmp_path):
+    monkeypatch.delitem(sys.modules, "vitext2sql.preparation.vietnamese_sft")
+    monkeypatch.setattr(
+        audit.importlib,
+        "import_module",
+        lambda name: SimpleNamespace(__file__=str(tmp_path / "vietnamese_sft.py")),
+    )
+    with pytest.raises(ValueError, match="another checkout"):
+        audit._producer_module()
 
 
 class ToyTokenizer:

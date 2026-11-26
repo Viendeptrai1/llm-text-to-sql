@@ -2,12 +2,14 @@
 
 import pytest
 
-from notebooks.data_preparation.vietnamese_exclusions import _fit_omissions
+from vitext2sql.preparation.vietnamese_exclusions import _fit_omissions
 
 
 def test_fit_omissions_preserves_stage_reason_and_refuses_unexplained_drop():
-    raw = {name: {"id": name, "db_id": "school", "question_vi": f"Câu {name}"}
-           for name in ("a", "b", "c", "d")}
+    raw = {
+        name: {"id": name, "db_id": "school", "question_vi": f"Câu {name}"}
+        for name in ("a", "b", "c", "d")
+    }
     train = {"a": {"id": "a"}}
     vi_reviews = {"b": {"reason": "old_literal_in_input_evidence"}}
     english = {"c": {"status": "rejected", "reason": "SQL thiếu bảng/cột"}}

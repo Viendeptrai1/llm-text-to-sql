@@ -7,22 +7,27 @@ pytest.importorskip("sqlglot")
 
 from sqlglot.errors import SqlglotError  # noqa: E402
 
-from notebooks.data_preparation.column_review import physical_columns  # noqa: E402
+from vitext2sql.preparation.column_review import physical_columns  # noqa: E402
 
 
 def test_physical_columns_resolve_aliases_ctes_joins_and_wildcards():
-    schema = {"customers": {"id": "TEXT", "name": "TEXT"},
-              "orders": {"id": "TEXT", "customer_id": "TEXT"}}
+    schema = {
+        "customers": {"id": "TEXT", "name": "TEXT"},
+        "orders": {"id": "TEXT", "customer_id": "TEXT"},
+    }
     query = (
         "WITH recent AS (SELECT customer_id FROM orders WHERE id > 10) "
         "SELECT customers.name FROM customers JOIN recent ON customers.id = recent.customer_id"
     )
     assert physical_columns(query, schema) == {
-        ("orders", "customer_id"), ("orders", "id"),
-        ("customers", "id"), ("customers", "name"),
+        ("orders", "customer_id"),
+        ("orders", "id"),
+        ("customers", "id"),
+        ("customers", "name"),
     }
     assert physical_columns("SELECT customers.* FROM customers", schema) == {
-        ("customers", "id"), ("customers", "name")
+        ("customers", "id"),
+        ("customers", "name"),
     }
     assert physical_columns("SELECT COUNT(*) FROM customers", schema) == set()
 

@@ -15,8 +15,8 @@ dependencies = [
 vits-run = "vitext2sql.run:main"
 vits-eval = "vitext2sql.evaluate:main"
 vits-analyze = "vitext2sql.analyze:main"
-vits-prepare-run = "vitext2sql.prepare_run:main"
-vits-train = "vitext2sql.sft_train:main"
+vits-prepare-run = "vitext2sql.training.config:main"
+vits-train = "vitext2sql.training.cli:main"
 
 [dependency-groups]
 dev = [
@@ -80,6 +80,17 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+# These exact source bytes are bound by the active Vietnamese data manifest.
+exclude = [
+    "src/vitext2sql/data.py",
+    "src/vitext2sql/prompts.py",
+    "src/vitext2sql/column_descriptions.py",
+    "src/vitext2sql/schema.py",
+    "src/vitext2sql/executor.py",
+    "src/vitext2sql/preparation/vietnamese_sft.py",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -5,7 +5,7 @@ import copy
 import pytest
 import yaml
 
-from vitext2sql.prepare_run import CONFIG_PATH, MODEL_ID, resolve_config, resolve_schedule
+from vitext2sql.training.config import CONFIG_PATH, MODEL_ID, resolve_config, resolve_schedule
 
 
 @pytest.fixture

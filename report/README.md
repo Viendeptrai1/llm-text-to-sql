@@ -34,12 +34,12 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 - [x] ViBIRD dev cho 4 cấu hình (2 mô hình × zero-shot / phản hồi), câu hỏi tiếng Việt và tiếng Anh
 - [x] Đối chứng self-review trên `tune` và ViBIRD dev; L2 suy ra từ L1, không phải lần chạy độc lập
 - [x] Gói SFT tiếng Việt: 8.162 train thuộc `fit`, 551 tune, toàn bộ mô tả cột có sẵn
-- [ ] SFT trực tiếp câu hỏi/evidence tiếng Việt → gold SQL với `Qwen/Qwen2.5-Coder-7B-Instruct`
-  - [ ] Xây trainer và preflight theo [kế hoạch](../notebooks/train/ke-hoach-fine-tuning.md) và [checklist](../notebooks/train/checklist.md)
-  - [ ] Đo VRAM và smoke trên cấu hình QLoRA đề xuất cho Colab L4 24 GB
-  - [ ] Chạy baseline matched tiếng Việt trên 551 tune, cùng prompt toàn bộ mô tả và backend/lượng tử hóa
-  - [ ] Huấn luyện trên 8.162 train, chọn checkpoint trên tune
-  - [ ] Báo cáo base so với SFT trên ViBIRD dev sau khi chốt cấu hình
+- [x] SFT trực tiếp câu hỏi/evidence tiếng Việt → gold SQL với `Qwen/Qwen2.5-Coder-7B-Instruct`
+  - [x] Trainer/preflight; nhật ký trong [kế hoạch](../notebooks/training/ke-hoach-fine-tuning.md) và [checklist](../notebooks/training/checklist.md)
+  - [x] Smoke/recovery và full run thực tế trên Modal A100 80 GB, không phải L4 đề xuất ban đầu
+  - [x] Base matched và checkpoint 511/1022 trên 551 tune
+  - [x] Huấn luyện trên 8.162 train, chọn checkpoint 1022 trên tune
+  - [x] Benchmark base/SFT trên 1.534 ViBIRD dev; [số liệu và nguồn](../docs/ket-qua.md)
 
 Phản hồi thực thi ở trên là thí nghiệm inference đã có. Không tạo trajectory
 sửa SQL, không sinh SQL rồi lọc bằng thực thi để train, không yêu cầu thí nghiệm

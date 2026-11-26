@@ -38,7 +38,7 @@ Chọn Qwen2.5-Coder-7B (chính), Gemma 4 E4B (thứ hai). Không trình bày qu
 
 ## 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation)
 
-<!-- Nguồn: docs/phan-hoi-thuc-thi.md vòng 1, vòng 2; outputs/model_selection/feedback*.jsonl.
+<!-- Nguồn: docs/phuong-phap.md vòng 1, vòng 2; outputs/model_selection/feedback*.jsonl.
 Bảng ablation theo từng trục. Phiên bản 2 trên ViBIRD tune: Qwen +3,8; Gemma +3,8 điểm EX so với lần thử đầu.
 Đối chứng self-review đã có số liệu trên tune và dev. -->
 
@@ -51,12 +51,17 @@ Bảng chính (tiếng Việt), kèm khoảng tin cậy Wilson; McNemar cho hai 
 
 ### 4.5.2. So với các phương pháp đối chứng
 
-<!-- Self-review: docs/phan-hoi-thuc-thi.md mục đối chứng. Kết quả inference lịch sử, không phải baseline matched của SFT. -->
+<!-- Self-review: docs/phuong-phap.md mục đối chứng. Kết quả inference lịch sử, không phải baseline matched của SFT. -->
 
 ### 4.5.3. Base và SFT trực tiếp tiếng Việt
 
-<!-- CHƯA CHẠY. Qwen/Qwen2.5-Coder-7B-Instruct; train 8.162 mẫu, chọn checkpoint trên 551 tune. So sánh base với SFT cùng prompt toàn bộ mô tả, backend và lượng tử hóa; chốt cấu hình trước khi chạy ViBIRD dev. Không có nhánh train dữ liệu SQL tự sinh hay bảng kết hợp với phản hồi thực thi trong phạm vi hiện tại.
-Nguồn kế hoạch: notebooks/train/ke-hoach-fine-tuning.md. QLoRA trên L4 24 GB mới là cấu hình đề xuất, chưa xác nhận VRAM. -->
+Benchmark matched trên 1.534 câu ViBIRD dev hoàn tất: base 47,13% EX,
+SFT checkpoint 1022 đạt 52,61%, tăng 5,48 điểm phần trăm. Cả hai dùng cùng
+prompt, backend NF4/fp16 và không timeout SQL; checkpoint đã chốt trên tune.
+Kết quả tăng ở simple/moderate nhưng giảm ở challenging, không được kết luận
+cải thiện trên mọi nhóm. Nguồn bảng, thời gian và kết quả từng câu ở
+[báo cáo SFT](../../docs/ket-qua.md). Đây không phải baseline vLLM/bf16
+trong mục lịch sử 4.5.1.
 
 ## 4.6. Phân tích
 

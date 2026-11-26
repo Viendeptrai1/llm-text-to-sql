@@ -14,7 +14,7 @@ import pytest
 import test_sft_audit as audit_fixtures
 
 from vitext2sql import modal_training as runtime
-from vitext2sql import run_metadata as metadata
+from vitext2sql.training import metadata as metadata
 
 audited_package = audit_fixtures.package
 
@@ -315,7 +315,7 @@ def bound_receipt(shared, source, snapshot, request):
         sha((ROOT / "pyproject.toml").read_bytes()),
     )
     path = runtime._receipt_path(mounts["outputs"], COMMIT, snapshot_id)
-    from vitext2sql.prepare_run import resolve_config, resolve_schedule
+    from vitext2sql.training.config import resolve_config, resolve_schedule
 
     config = resolve_config(release / runtime.RECIPE, root=release)
     config["schedule"] = resolve_schedule(config, 2)
@@ -599,7 +599,7 @@ def audited_source_snapshot(shared, source, audited_package):
     package_root, data, package, tokenizer, _ = audited_package
     audit_path = package / "token_audit_qwen.json"
     audit = json.loads(audit_path.read_bytes())
-    from vitext2sql.prepare_run import resolve_config
+    from vitext2sql.training.config import resolve_config
 
     config = resolve_config(ROOT / runtime.RECIPE)
     audit.update(model=config["model"]["hf_id"], revision=config["model"]["revision"])
@@ -612,10 +612,6 @@ def audited_source_snapshot(shared, source, audited_package):
         with tarfile.open(fileobj=stream, mode="w") as archive:
             for member in original:
                 archive.addfile(member, original.extractfile(member))
-            archive.add(
-                ROOT / "notebooks/data_preparation/vietnamese_sft.py",
-                arcname="notebooks/data_preparation/vietnamese_sft.py",
-            )
             for path in sorted(package_root.rglob("*")):
                 if path.is_file():
                     archive.add(path, arcname=path.relative_to(package_root).as_posix())
@@ -667,9 +663,7 @@ def test_real_cpu_audit_publishes_receipt_only_after_provider_commit(
 ):
     payload, digest, snapshot_id, tokenizer = audited_source_snapshot
     mounts = (
-        alias_shared_mounts(shared)
-        if provider_aliases
-        else runtime._shared_directories(shared)
+        alias_shared_mounts(shared) if provider_aliases else runtime._shared_directories(shared)
     )
     actual_imports = runtime._release_imports
     observed = []
@@ -677,7 +671,7 @@ def test_real_cpu_audit_publishes_receipt_only_after_provider_commit(
     @contextlib.contextmanager
     def tokenizer_fixture(release):
         with actual_imports(release):
-            prepare = importlib.import_module("vitext2sql.prepare_run")
+            prepare = importlib.import_module("vitext2sql.training.config")
 
             def local_tokenizer(config, data_dir, local_files_only):
                 audit = json.loads(

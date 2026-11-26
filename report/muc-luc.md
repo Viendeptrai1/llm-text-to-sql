@@ -53,10 +53,10 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
   - [ ] 3.4.3. Vòng lặp sửa
   - [ ] 3.4.4. Quy trình phát triển trên tập `tune`
 - [ ] 3.5. Phương pháp đối chứng: tự sửa không chạy SQL (self-review) — có số liệu lịch sử
-- [ ] 3.6. SFT trực tiếp tiếng Việt trên gold SQL — chưa huấn luyện
+- [ ] 3.6. SFT trực tiếp tiếng Việt trên gold SQL — đã có full run và số liệu; cần viết
   - [ ] 3.6.1. Gói ViBIRD tiếng Việt: 8.162 train và 551 tune
   - [ ] 3.6.2. Prompt toàn bộ mô tả và loss trên đáp án SQL
-  - [ ] 3.6.3. QLoRA Qwen2.5-Coder-7B: cấu hình đề xuất và chọn checkpoint
+  - [ ] 3.6.3. QLoRA Qwen2.5-Coder-7B: cấu hình A100 thực tế và chọn checkpoint
 
 ## [Chương 4. Thực nghiệm và đánh giá](chuong/04-thuc-nghiem.md)
 
@@ -71,7 +71,7 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
 - [ ] 4.5. Kết quả trên ViBIRD dev
   - [ ] 4.5.1. Zero-shot và phản hồi thực thi — có số liệu
   - [ ] 4.5.2. So với self-review — có số liệu lịch sử
-  - [ ] 4.5.3. Base và SFT trực tiếp tiếng Việt — chưa chạy; cấu hình chốt trên tune trước khi dùng dev
+  - [ ] 4.5.3. Base và SFT trực tiếp tiếng Việt — có số liệu dev, cần viết; xem docs/ket-qua.md
 - [ ] 4.6. Phân tích
   - [ ] 4.6.1. Sửa đúng, sửa hỏng và ảnh hưởng của SQL chuẩn lỗi — có số liệu
   - [ ] 4.6.2. Theo độ khó — có số liệu

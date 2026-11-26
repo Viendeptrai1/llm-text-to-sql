@@ -28,6 +28,4 @@ build/
 .vscode/
 
 /third_party/figures4papers/
-/notebooks/EDA/figures/
-/notebooks/data_preparation/figures/
-/notebooks/train/figures/
+/notebooks/**/figures/

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from vitext2sql.analyze import derive, mcnemar, wilson
+from vitext2sql.analyze import derive
 from vitext2sql.data import Example
 from vitext2sql.executor import execute, result_hash
 from vitext2sql.feedback import (
@@ -18,6 +18,7 @@ from vitext2sql.feedback import (
 )
 from vitext2sql.llm import Reply
 from vitext2sql.methods import exec_feedback
+from vitext2sql.statistics import mcnemar, wilson
 
 
 @pytest.fixture

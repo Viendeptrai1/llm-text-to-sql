@@ -53,7 +53,7 @@ DATA_SOURCES = (
 # This is the producer's _code_hashes inventory, rooted in the explicitly selected
 # checkout rather than imports from whichever vitext2sql happens to be installed.
 CODE_SOURCES = {
-    "vietnamese_sft.py": "notebooks/data_preparation/vietnamese_sft.py",
+    "vietnamese_sft.py": "src/vitext2sql/preparation/vietnamese_sft.py",
     **{
         f"vitext2sql/{name}.py": f"src/vitext2sql/{name}.py"
         for name in ("data", "prompts", "column_descriptions", "schema", "executor")

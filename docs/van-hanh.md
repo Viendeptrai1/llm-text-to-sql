@@ -1,0 +1,144 @@
+# Vận hành
+
+Mọi lệnh chạy từ gốc repository, trừ khi ghi rõ là chạy trên máy SSH. Dependency được tách theo nhóm (`eda`, `preflight`, `train`, `modal`, `sync`, `serve`). Không cài thêm hay nâng cấp gì trong môi trường GPU đang chạy chỉ để đọc báo cáo.
+
+> Lệnh deploy hoặc run trên Modal, và job trên Colab/Kaggle, đều thuê GPU và **tốn tiền**. Chỉ chạy khi thật sự cần, không dùng như một bước kiểm tra.
+
+## 1. Suy luận và chấm điểm
+
+```bash
+# Kiểm tra pipeline, không cần mô hình: dev phải đạt ~99,87% (2 câu gold chạy quá 30 giây)
+uv run vits-run --dataset vibird --method gold
+
+# Phát triển trên tune
+uv run vits-run --dataset vibird --split train --subset tune --lang vi \
+  --model qwen2.5-coder-7b --method zero_shot \
+  --column-descriptions data/processed/vibird_sft_vi/metadata.jsonl --tag vi-full-descriptions
+
+# Phản hồi thực thi, cấu hình chính (mặc định: empty, gợi ý giá trị + schema, 2 vòng)
+uv run vits-run --dataset vibird --model qwen2.5-coder-7b --method exec_feedback ...
+
+uv run vits-eval outputs/<...>/predictions.jsonl      # chấm lại
+uv run vits-analyze outputs/<...>/predictions.jsonl   # phân tích từng lần thử của exec_feedback
+```
+
+Kết quả được ghi vào `outputs/<dataset>-<split>-<lang>/<model>/<method>[-<tag>]/`, gồm `predictions.jsonl`, `results.jsonl`, `metrics.json` và `run_config.json`. Chạy lại cùng lệnh sẽ tiếp tục từ chỗ đang dở. Khi đổi prompt hoặc giới hạn thời gian SQL thì phải đặt tag mới.
+
+Các cờ hay dùng:
+
+- `--timeout none`: không giới hạn thời gian chạy SQL, là policy của các lượt SFT.
+- `--lang en`: chạy đối chứng bằng câu hỏi tiếng Anh.
+- `--sample-rows N`: thêm N dòng dữ liệu mẫu vào prompt.
+- `--shuffle SEED --limit N`: chạy thử trên mẫu nhỏ.
+- `--base-url` / `--served-model`: trỏ tới endpoint khác. Ollama mặc định chỉ có context 4.096 token và cắt prompt dài mà không báo, nên chỉ dùng để thử nhanh.
+
+**Phục vụ mô hình gốc bằng vLLM.** `configs/models.yaml` khai báo 12 mô hình ứng viên và Qwen2.5-14B AWQ. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
+
+- **Colab L4 (cách đang dùng):**
+  1. Tạo phiên: `colab new -s vits --gpu L4`.
+  2. Cài môi trường: `bash scripts/colab_setup.sh`.
+  3. Lấy lệnh khởi động server: `scripts/vllm_cmd.py`.
+  4. Khi xong việc: `colab stop -s vits`.
+- **Modal:**
+  1. Tạo secret: `modal secret create vits-vllm VLLM_API_KEY=...`.
+  2. Deploy: `MODEL=qwen2.5-coder-7b uv run --group serve modal deploy modal_apps/serve_vllm.py`.
+  3. Điền `LLM_BASE_URL` và `LLM_API_KEY` vào `.env`.
+
+  Server tự tắt sau 5 phút không có request.
+
+## 2. Huấn luyện QLoRA
+
+Full run và benchmark dev **đã hoàn tất** ([kết quả](ket-qua.md)). Không gửi lại job GPU chỉ để kiểm tra cấu trúc dự án.
+
+**Chuẩn bị (CPU, không tải trọng số):** `vits-prepare-run` kiểm tra hash của nguồn, gói dữ liệu và split, rồi duyệt toàn bộ mẫu để kiểm tra template, prefix mask, EOS và padding.
+
+```bash
+uv run --group preflight vits-prepare-run --inspect            # khi còn thay đổi chưa commit
+uv run --group preflight vits-prepare-run --inspect --verify-sqlite
+```
+
+Mỗi run nằm trong `outputs/training/vibird-vi/qwen2.5-coder-7b/<run_id>/`, gồm:
+
+- `run.json`: config, code, dữ liệu và digest của mô hình; nội dung cố định sau khi tạo.
+- `mask_examples.json`: các mẫu mask để xem tay.
+- `attempts/<id>/`: môi trường, log từng step, TensorBoard, checkpoint.
+
+**Train trên Linux có GPU:**
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/vits-train"
+uv sync --frozen --group train
+uv run --frozen --group train vits-train train --smoke --data-dir "$VITS_DATA_DIR" --backup-dir "$VITS_BACKUP_DIR"
+uv run --frozen --group train vits-train train         --data-dir "$VITS_DATA_DIR" --backup-dir "$VITS_BACKUP_DIR"
+# resume / đánh giá: thêm --run-dir RUN --resume-from CHECKPOINT (giữ --smoke nếu là run smoke)
+uv run --frozen --group train vits-train evaluate --run-dir "$RUN" --resume-from "$CKPT" ...
+```
+
+Checkpoint lưu adapter, optimizer, scheduler, RNG và con trỏ dữ liệu. Hệ thống giữ hai checkpoint gần nhất cộng checkpoint cuối mỗi epoch, và chỉ dọn checkpoint cũ sau khi đã backup và đối chiếu hash. Khi mất runtime, khôi phục **cả thư mục run** rồi resume từ checkpoint mới nhất. Chương trình từ chối chạy nếu code, dữ liệu hoặc config không khớp với run.
+
+**Trên Modal (cách đã dùng cho full run):**
+
+- **App:** [`modal_apps/train_qlora.py`](../modal_apps/train_qlora.py), cấu hình trong [`configs/modal_train.json`](../configs/modal_train.json).
+- **GPU:** `A100-80GB`, không dùng A100 40 GB và không tự chuyển sang L4.
+- **Bốn Volume:** `vits-sft-data` (chỉ đọc), `vits-sft-runs`, `vits-sft-backups`, `vits-sft-hf-cache`.
+
+Volume **vẫn tính phí lưu trữ** sau khi job kết thúc. Mỗi function call chạy tối đa 24 giờ.
+
+```bash
+uv run --frozen --group train --group modal python scripts/modal_train_job.py status|plan
+uv run --frozen --group modal python scripts/modal_train_data.py --plan|--upload --data-dir "$VITS_DATA_DIR"
+uv run --frozen --group modal python scripts/modal_train_job.py deploy
+uv run --frozen --group modal python scripts/modal_train_job.py preflight --snapshot "$SNAPSHOT" --wait
+uv run --frozen --group modal python scripts/modal_train_job.py smoke|full|evaluate --snapshot "$SNAPSHOT" [--run-id ... --checkpoint-step ...]
+uv run --frozen --group modal python scripts/modal_train_job.py result --call-id ID
+```
+
+Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release sạch** (không deploy từ checkout còn thay đổi chưa commit) → CPU preflight → smoke GPU → full. Job GPU sẽ bị chặn nếu thiếu biên nhận preflight. Biên nhận triển khai và từng bước kiểm tra đã qua được ghi trong [checklist](../notebooks/training/checklist.md).
+
+## 3. Phục vụ base và SFT trên máy SSH
+
+Máy SSH phục vụ hai endpoint độc lập (cấu hình [`configs/cloud_models.json`](../configs/cloud_models.json), server [`scripts/serve_cloud_model.py`](../scripts/serve_cloud_model.py)):
+
+| Mô hình | GPU | API (localhost của máy SSH) | `--served-model` | Service |
+|---|---|---|---|---|
+| SFT checkpoint 1022 | 2 | `127.0.0.1:8002/v1` | `qwen2.5-coder-7b-sft` | `vits-model@sft` |
+| Base, cùng revision | 3 | `127.0.0.1:8003/v1` | `qwen2.5-coder-7b` | `vits-model@base` |
+
+Cả hai endpoint dùng NF4/fp16 với context 16.384 token, chỉ hỗ trợ chat văn bản và giải mã greedy, xử lý tuần tự từng request. Vì vậy khi gọi bằng `vits-run` phải đặt `--workers 1`. Prompt dài vượt context sẽ bị từ chối chứ không bị cắt. Gọi từ PC qua tunnel:
+
+```bash
+ssh -N -p <port> -L 8002:127.0.0.1:8002 -L 8003:127.0.0.1:8003 <user>@<host>
+```
+
+Hai worker `vits-call@sft` và `vits-call@base` ([`scripts/call_cloud_model.py`](../scripts/call_cloud_model.py)) cứ 10 giây gửi một request sinh SQL thật tới mỗi mô hình. Cả hai đặt `Restart=always` và chỉ dừng khi người dùng yêu cầu. Sửa hay refactor repository không tự deploy, restart hoặc tắt chúng.
+
+```bash
+systemctl --user status vits-model@sft vits-model@base vits-call@sft vits-call@base
+systemctl --user stop vits-call@sft vits-call@base     # chỉ dừng gọi định kỳ, mô hình vẫn nằm trong VRAM
+systemctl --user stop vits-model@sft vits-model@base   # giải phóng GPU 2/3
+systemctl --user start vits-model@sft vits-model@base vits-call@sft vits-call@base
+```
+
+Thư mục triển khai là `/data/huynq/data/vits-serving/`. Muốn đổi checkpoint thì cập nhật đường dẫn và SHA-256 của adapter trong config rồi restart service SFT.
+
+## 4. Đồng bộ code lên SSH
+
+Code chỉ được sửa ở local. Máy SSH chỉ nhận **bản đã commit**, xuất ra từ git; `data/`, `outputs/` và secret không bao giờ được gửi lên. Thông tin truy cập nằm trong `.env` (`ACCOUNT_CLOUD`, `PASS`); fingerprint của máy chủ nằm trong `configs/sync.json`.
+
+```bash
+uv run --group sync python scripts/sync_code.py check   # chỉ đọc: so commit local với commit trên SSH
+uv run --group sync python scripts/sync_code.py push    # từ chối nếu working tree chưa sạch
+# trên SSH:
+. /data/huynq/data/vibird-prep.TW5eQvNT/.code-sync/env.sh
+```
+
+Mỗi release nằm trong `.code-sync/releases/<commit>/` và có manifest hash. Symlink `current` được chuyển sang release mới trong một thao tác nguyên tử. Không sửa code trực tiếp trên SSH.
+
+## 5. Kiểm tra code
+
+```bash
+uv run pytest
+uv run ruff check .
+```
+
+Không chạy formatter cho toàn repository: các file đã được manifest dữ liệu ghi lại phải giữ nguyên nội dung, kể cả format. Chỉ format những file vừa sửa.

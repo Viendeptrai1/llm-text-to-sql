@@ -10,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from vitext2sql.sft_audit import pad_batch
+from vitext2sql.training.audit import pad_batch
 
 np = pytest.importorskip("numpy")
 torch = pytest.importorskip("torch")
 transformers = pytest.importorskip("transformers")
 peft = pytest.importorskip("peft")
 
-engine = importlib.import_module("vitext2sql.sft_engine")
+engine = importlib.import_module("vitext2sql.training.engine")
 
 
 TOKENIZER = SimpleNamespace(pad_token_id=0)

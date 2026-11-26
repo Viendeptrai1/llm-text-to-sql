@@ -24,9 +24,10 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from vitext2sql.analyze import derive, mcnemar, wilson
+from vitext2sql.analyze import derive
 from vitext2sql.data import ROOT, select_examples
 from vitext2sql.evaluate import read_jsonl
+from vitext2sql.statistics import mcnemar, wilson
 
 MODELS = ("qwen2.5-coder-7b", "gemma-4-e4b")
 SETS = (  # (dataset, split, subset)

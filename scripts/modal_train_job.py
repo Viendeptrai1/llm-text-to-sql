@@ -203,10 +203,7 @@ def _audited_run_path(receipt, expected):
         raise ValueError("A completed CPU preflight receipt is required")
     if any(receipt.get("binding", {}).get(key) != value for key, value in expected.items()):
         raise ValueError("CPU preflight belongs to different source/data/image inputs")
-    prefix = (
-        f"modal-preflight/{expected['commit']}/"
-        f"{expected['dataset_manifest_sha256']}/audits/"
-    )
+    prefix = f"modal-preflight/{expected['commit']}/{expected['dataset_manifest_sha256']}/audits/"
     audited = receipt.get("audited_run")
     if (
         not isinstance(audited, str)

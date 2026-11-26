@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from vitext2sql import run_metadata as metadata
+from vitext2sql.training import metadata as metadata
 
 torch = pytest.importorskip("torch")
 np = pytest.importorskip("numpy")
@@ -24,7 +24,7 @@ WordLevel = tokenizers.models.WordLevel
 PreTrainedTokenizerFast = transformers.PreTrainedTokenizerFast
 Qwen2Config = transformers.Qwen2Config
 Qwen2ForCausalLM = transformers.Qwen2ForCausalLM
-TrainingArtifacts = importlib.import_module("vitext2sql.training_artifacts").TrainingArtifacts
+TrainingArtifacts = importlib.import_module("vitext2sql.training.artifacts").TrainingArtifacts
 
 
 TEMPLATE = "{% for message in messages %}{{ message['content'] }}{% endfor %}"
@@ -299,7 +299,7 @@ def test_corrupt_backup_blocks_success_and_retention(stack):
 
 def test_failed_external_backup_leaves_complete_local_checkpoint_for_safe_retry(stack, monkeypatch):
     artifacts, model, optimizer, scheduler = stack
-    import vitext2sql.training_artifacts as module
+    import vitext2sql.training.artifacts as module
 
     copytree = module.shutil.copytree
 

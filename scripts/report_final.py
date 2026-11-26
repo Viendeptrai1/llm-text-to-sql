@@ -31,8 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vitext2sql.analyze import mcnemar, wilson  # noqa: E402
 from vitext2sql.data import load_examples  # noqa: E402
+from vitext2sql.statistics import mcnemar, wilson  # noqa: E402
 
 SETS = [("vibird", "dev")]
 METHODS = {"zero_shot": "zero_shot", "feedback": "exec_feedback-empty-hints-schema-rows0-r2"}
@@ -49,9 +49,10 @@ def run_dir(ds, split, lang, model, method) -> Path:
 
 def load_run(ds, split, lang, model, method) -> dict | None:
     d = run_dir(ds, split, lang, model, method)
-    if any(not (d / name).exists() for name in (
-        "results.jsonl", "predictions.jsonl", "metrics.json", "run_config.json"
-    )):
+    if any(
+        not (d / name).exists()
+        for name in ("results.jsonl", "predictions.jsonl", "metrics.json", "run_config.json")
+    ):
         return None
     preds = {p["id"]: p for p in read_jsonl(d / "predictions.jsonl")}
     return {
@@ -64,7 +65,6 @@ def load_run(ds, split, lang, model, method) -> dict | None:
         if (d / "analysis.json").exists()
         else None,
     }
-
 
 
 # ---------------------------------------------------------------- helpers
@@ -131,9 +131,9 @@ def unscorable_ids(ds: str, split: str) -> set[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--models", nargs="+", default=[
-        "qwen2.5-coder-7b", "gemma-4-e4b", "qwen2.5-14b-awq"
-    ])
+    ap.add_argument(
+        "--models", nargs="+", default=["qwen2.5-coder-7b", "gemma-4-e4b", "qwen2.5-14b-awq"]
+    )
     args = ap.parse_args()
 
     report = {"main": [], "paired": [], "breakdowns": {}, "feedback": [], "errors": [],

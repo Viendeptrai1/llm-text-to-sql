@@ -19,29 +19,29 @@ Prompt system + user (schema CREATE TABLE, evidence, câu hỏi). Trích SQL: kh
 
 ## 3.4. Phản hồi thực thi lúc suy luận
 
-<!-- Nguồn chính: docs/phan-hoi-thuc-thi.md (đã viết theo dàn ý chương này). -->
+<!-- Nguồn chính: docs/phuong-phap.md (đã viết theo dàn ý chương này). -->
 
 ### 3.4.1. Phân loại kết quả thực thi
 
-<!-- error / timeout / empty / null / ok. Nguồn: docs/phan-hoi-thuc-thi.md "Phân loại kết quả thực thi", src/vitext2sql/feedback.py. -->
+<!-- error / timeout / empty / null / ok. Nguồn: docs/phuong-phap.md "Phân loại kết quả thực thi", src/vitext2sql/feedback.py. -->
 
 ### 3.4.2. Các trục thiết kế
 
 <!-- Điều kiện kích hoạt, gợi ý giá trị, gợi ý schema, số dòng kết quả, số vòng.
-Nguồn: docs/phan-hoi-thuc-thi.md "Năm trục thiết kế". Cấu hình chốt: empty-hints-schema-rows0-r2. -->
+Nguồn: docs/phuong-phap.md "Năm trục thiết kế". Cấu hình chốt: empty-hints-schema-rows0-r2. -->
 
 ### 3.4.3. Vòng lặp sửa
 
-<!-- Hình vòng lặp. Nguồn: docs/phan-hoi-thuc-thi.md "Vòng lặp", src/vitext2sql/methods/__init__.py. -->
+<!-- Hình vòng lặp. Nguồn: docs/phuong-phap.md "Vòng lặp", src/vitext2sql/methods/__init__.py. -->
 
 ### 3.4.4. Quy trình phát triển trên tập `tune`
 
 <!-- Chỉ dùng train (`tune`), không dùng dev. Vòng 1 → phát hiện lỗi → vòng 2 thêm gợi ý schema.
-Nguồn: docs/phan-hoi-thuc-thi.md "Vòng 1", "Vòng 2". -->
+Nguồn: docs/phuong-phap.md "Vòng 1", "Vòng 2". -->
 
 ## 3.5. Phương pháp đối chứng: tự sửa không chạy SQL (self-review)
 
-<!-- Đã có đối chứng L1 trên tune và dev; mô hình xem lại SQL của mình, không có kết quả thực thi. L2 được suy ra từ L1, không phải lần chạy độc lập. Tối đa hai vòng. Nguồn: docs/phan-hoi-thuc-thi.md. Đây là thí nghiệm inference lịch sử riêng. -->
+<!-- Đã có đối chứng L1 trên tune và dev; mô hình xem lại SQL của mình, không có kết quả thực thi. L2 được suy ra từ L1, không phải lần chạy độc lập. Tối đa hai vòng. Nguồn: docs/phuong-phap.md. Đây là thí nghiệm inference lịch sử riêng. -->
 
 ## 3.6. SFT trực tiếp tiếng Việt trên gold SQL
 
@@ -49,7 +49,7 @@ Nguồn: docs/phan-hoi-thuc-thi.md "Vòng 1", "Vòng 2". -->
 
 <!-- Đã chuẩn bị: data/processed/vibird_sft_vi/train.jsonl (8.162), tune.jsonl (551), metadata.jsonl.
 Train thuộc fit chính thức; 106 clean ngoài fit và 108 fit bị loại được lưu provenance, không đưa lại vào train. Không dùng tune hoặc dev để cập nhật trọng số.
-Nguồn: README.md, notebooks/data_preparation/05_chuan_bi_sft_tieng_viet.ipynb và manifest của gói. -->
+Nguồn: README.md, notebooks/EDA/02_xu_ly/05_chuan_bi_sft_tieng_viet.ipynb và manifest của gói. -->
 
 ### 3.6.2. Prompt và mục tiêu huấn luyện
 
@@ -59,6 +59,9 @@ Không tạo trajectory sửa SQL hoặc sinh SQL rồi lọc bằng thực thi.
 
 ### 3.6.3. Cấu hình huấn luyện và chọn checkpoint
 
-<!-- CHƯA HUẤN LUYỆN. Qwen/Qwen2.5-Coder-7B-Instruct, QLoRA đề xuất trên Colab L4 24 GB; chưa đo VRAM.
-Nguồn kế hoạch: notebooks/train/ke-hoach-fine-tuning.md, notebooks/train/checklist.md.
-Baseline matched và chọn checkpoint dùng 551 tune tiếng Việt với cùng prompt, backend và lượng tử hóa. Dev chỉ báo cáo sau khi chốt cấu hình. -->
+Đã huấn luyện `Qwen/Qwen2.5-Coder-7B-Instruct` bằng QLoRA trên Modal A100 80 GB:
+8.162 mẫu, hai epoch, 1.022 optimizer update. Chọn checkpoint 1022 theo EX trên
+551 tune, không dùng dev. Train dùng NF4/bf16; benchmark matched base/SFT trên
+T4 dùng NF4/fp16. Cấu hình, nguồn artifact và giới hạn ở
+[kết quả SFT](../../docs/ket-qua.md), nhật ký triển khai ở
+[checklist](../../notebooks/training/checklist.md).

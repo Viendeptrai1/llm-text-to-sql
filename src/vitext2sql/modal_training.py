@@ -294,7 +294,7 @@ def validate_snapshot(data_mount: Path, snapshot_id: str) -> Path:
 @contextlib.contextmanager
 def _release_imports(release: Path):
     """Never reuse modules whose ROOT belongs to the editable image checkout."""
-    prefixes = ("vitext2sql", "notebooks.data_preparation")
+    prefixes = ("vitext2sql",)
 
     def managed(name):
         return any(name == prefix or name.startswith(prefix + ".") for prefix in prefixes)
@@ -366,9 +366,7 @@ def _verify_receipt(path, binding, metadata, output_mount):
     ):
         raise ModalTrainingError("A matching successful CPU preflight receipt is required")
     output_mount = _real_path(output_mount, directory=True)
-    if path != _receipt_path(
-        output_mount, binding["commit"], binding["dataset_manifest_sha256"]
-    ):
+    if path != _receipt_path(output_mount, binding["commit"], binding["dataset_manifest_sha256"]):
         raise ModalTrainingError("Preflight receipt is outside the canonical output mount")
     relative = receipt["audited_run"]
     parts = relative.split("/") if isinstance(relative, str) else []
@@ -408,7 +406,7 @@ def _verify_receipt(path, binding, metadata, output_mount):
         )
     ):
         raise ModalTrainingError("CPU preflight resolved recipe does not match its receipt")
-    prepare = importlib.import_module("vitext2sql.prepare_run")
+    prepare = importlib.import_module("vitext2sql.training.config")
     expected_config = prepare.resolve_config(
         Path(binding["source_root"]) / RECIPE, root=Path(binding["source_root"])
     )
@@ -486,8 +484,8 @@ def run_preflight(
         )
         receipt_path = _receipt_path(output_mount, commit, snapshot_id)
         with _release_imports(release):
-            metadata = importlib.import_module("vitext2sql.run_metadata")
-            prepare = importlib.import_module("vitext2sql.prepare_run")
+            metadata = importlib.import_module("vitext2sql.training.metadata")
+            prepare = importlib.import_module("vitext2sql.training.config")
             if receipt_path.exists() or receipt_path.is_symlink():
                 return _verify_receipt(receipt_path, binding, metadata, output_mount)
             _receipt_directory(output_mount, commit, snapshot_id)
@@ -576,7 +574,7 @@ def run_training(
             expected_pyproject_sha256,
         )
         with _release_imports(release):
-            metadata = importlib.import_module("vitext2sql.run_metadata")
+            metadata = importlib.import_module("vitext2sql.training.metadata")
             _verify_receipt(
                 _receipt_path(output_mount, commit, snapshot_id), binding, metadata, output_mount
             )
@@ -609,7 +607,7 @@ def run_training(
                 resume_from=checkpoint,
                 local_files_only=False,
             )
-            trainer = importlib.import_module("vitext2sql.sft_train")
+            trainer = importlib.import_module("vitext2sql.training.cli")
 
             def sync_callback():
                 backup_commit()

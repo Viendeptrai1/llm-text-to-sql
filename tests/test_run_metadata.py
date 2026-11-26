@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from vitext2sql import run_metadata as metadata
+from vitext2sql.training import metadata as metadata
 
 
 def read_json(path):

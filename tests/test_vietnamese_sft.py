@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from notebooks.data_preparation import vietnamese_sft as vi
 from vitext2sql.column_descriptions import load_column_descriptions, select_grounded_evidence
 from vitext2sql.data import load_examples
+from vitext2sql.preparation import vietnamese_sft as vi
 from vitext2sql.prompts import zero_shot_messages
 
 
@@ -25,8 +25,9 @@ def _json(path, value):
 
 def _jsonl(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
-                    encoding="utf-8")
+    path.write_text(
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8"
+    )
 
 
 def _rows(path):
@@ -39,8 +40,10 @@ def _refresh_report(root, data_dir):
         "source_sha256": _hash(data_dir / vi.DATA_SOURCES["train"]),
         "dev_sha256": _hash(data_dir / vi.DATA_SOURCES["dev"]),
         "split_sha256": _hash(root / vi.ROOT_SOURCES["split"]),
-        **{f"{name}_sha256": _hash(root / vi.ROOT_SOURCES[name])
-           for name in ("repairs", "semantic_reviews", "evidence_rules", "column_notes")},
+        **{
+            f"{name}_sha256": _hash(root / vi.ROOT_SOURCES[name])
+            for name in ("repairs", "semantic_reviews", "evidence_rules", "column_notes")
+        },
         "output_sha256": {
             "clean.jsonl": _hash(data_dir / vi.DATA_SOURCES["english_clean"]),
             "column_descriptions.jsonl": _hash(data_dir / vi.DATA_SOURCES["english_metadata"]),
@@ -55,9 +58,14 @@ def corpus(tmp_path):
 
     def row(qid, db, question, sql, vi_evidence="", en_evidence=""):
         return {
-            "id": qid, "db_id": db, "question": "English question " + qid,
-            "question_vi": question, "SQL": sql, "evidence": en_evidence,
-            "evidence_vi": vi_evidence, "translation_method": "fixture",
+            "id": qid,
+            "db_id": db,
+            "question": "English question " + qid,
+            "question_vi": question,
+            "SQL": sql,
+            "evidence": en_evidence,
+            "evidence_vi": vi_evidence,
+            "translation_method": "fixture",
         }
 
     raw = [
@@ -65,12 +73,28 @@ def corpus(tmp_path):
         row("b", "fitdb", "Hãy hiển thị grade", "SELECT grade FROM item"),
         row("c", "fitdb", "Có bao nhiêu?", "SELECT 1", "Dùng số lượng."),
         row("d", "fitdb", "Có bao nhiêu?", "SELECT 2", "Dùng số lượng."),
-        row("e", "fitdb", "Loại trà nào?", "SELECT kind FROM item WHERE kind = 'tea'",
-            "Loại 'tea' là trà."),
-        row("f", "fitdb", "Loại táo nào?", "SELECT kind FROM item WHERE kind = 'apple'",
-            "Trả về loại táo."),
-        row("g", "fitdb", "Loại cà phê nào?", "SELECT kind FROM item WHERE kind = 'coffee'",
-            "", "The stored value is 'coffee'."),
+        row(
+            "e",
+            "fitdb",
+            "Loại trà nào?",
+            "SELECT kind FROM item WHERE kind = 'tea'",
+            "Loại 'tea' là trà.",
+        ),
+        row(
+            "f",
+            "fitdb",
+            "Loại táo nào?",
+            "SELECT kind FROM item WHERE kind = 'apple'",
+            "Trả về loại táo.",
+        ),
+        row(
+            "g",
+            "fitdb",
+            "Loại cà phê nào?",
+            "SELECT kind FROM item WHERE kind = 'coffee'",
+            "",
+            "The stored value is 'coffee'.",
+        ),
         row("h", "fitdb", "Tìm grade phù hợp", "SELECT kind FROM item WHERE kind = 'good'"),
         row("x", "fitdb", "Không thuộc fit", "SELECT 7"),
         row("t1", "tunedb", "Đếm grade", "SELECT 1"),
@@ -78,27 +102,43 @@ def corpus(tmp_path):
         row("t3", "tunedb", "Giá trị nào?", "SELECT 3", "Không", "Use English evidence."),
     ]
     _json(data_dir / vi.DATA_SOURCES["train"], raw)
-    _json(data_dir / vi.DATA_SOURCES["dev"], [
-        {"id": "dev1", "db_id": "devdb", "question_vi": "",
-         "SQL": "DEV_SQL_SENTINEL", "evidence_vi": "DEV_EVIDENCE_SENTINEL"},
-        {"id": "dev2", "db_id": "devdb", "question_vi": None, "SQL": None},
-    ])
-    _json(root / vi.ROOT_SOURCES["split"], {
-        "subsets": {
-            "fit": ["a", "b", "c", "d", "e", "f", "g", "h"],
-            "tune": ["t1", "t2", "t3"],
+    _json(
+        data_dir / vi.DATA_SOURCES["dev"],
+        [
+            {
+                "id": "dev1",
+                "db_id": "devdb",
+                "question_vi": "",
+                "SQL": "DEV_SQL_SENTINEL",
+                "evidence_vi": "DEV_EVIDENCE_SENTINEL",
+            },
+            {"id": "dev2", "db_id": "devdb", "question_vi": None, "SQL": None},
+        ],
+    )
+    _json(
+        root / vi.ROOT_SOURCES["split"],
+        {
+            "subsets": {
+                "fit": ["a", "b", "c", "d", "e", "f", "g", "h"],
+                "tune": ["t1", "t2", "t3"],
+            },
+            "excluded": {"x": "not fit"},
+            "counts": {"fit": 8, "tune": 3, "excluded": 1},
         },
-        "excluded": {"x": "not fit"}, "counts": {"fit": 8, "tune": 3, "excluded": 1},
-    })
+    )
     repairs = {
         "e": {"sql_literal": {"table": "item", "column": "kind", "old": "tea", "new": "TEA"}},
         "f": {"sql_literal": {"table": "item", "column": "kind", "old": "apple", "new": "APPLE"}},
         "g": {"sql_literal": {"table": "item", "column": "kind", "old": "coffee", "new": "COFFEE"}},
         "h": {"sql_literal": {"table": "item", "column": "kind", "old": "good", "new": "GOOD"}},
     }
-    _json(root / vi.ROOT_SOURCES["repairs"], {
-        "source_sha256": _hash(data_dir / vi.DATA_SOURCES["train"]), "repairs": repairs,
-    })
+    _json(
+        root / vi.ROOT_SOURCES["repairs"],
+        {
+            "source_sha256": _hash(data_dir / vi.DATA_SOURCES["train"]),
+            "repairs": repairs,
+        },
+    )
     for name in ("semantic_reviews", "evidence_rules", "column_notes"):
         _json(root / vi.ROOT_SOURCES[name], {})
     clean = []
@@ -118,21 +158,45 @@ def corpus(tmp_path):
         clean.append(item)
     _jsonl(data_dir / vi.DATA_SOURCES["english_clean"], clean)
     metadata = [
-        {"split": "train", "db_id": db, "table": "item", "column": "grade",
-         "column_description": "The student grade.", "csv": f"{db}/item.csv",
-         "evidence_rules": [{"id": f"{db}-grade", "text": "B means good.",
-                             "source": f"{db}/item.csv", "triggers": ["grade"]}]}
+        {
+            "split": "train",
+            "db_id": db,
+            "table": "item",
+            "column": "grade",
+            "column_description": "The student grade.",
+            "csv": f"{db}/item.csv",
+            "evidence_rules": [
+                {
+                    "id": f"{db}-grade",
+                    "text": "B means good.",
+                    "source": f"{db}/item.csv",
+                    "triggers": ["grade"],
+                }
+            ],
+        }
         for db in ("fitdb", "tunedb")
     ]
-    metadata.append({
-        "split": "train", "db_id": "fitdb", "table": "item", "column": "kind",
-        "column_description": "", "source_note": "Kinds come from the source CSV.",
-        "csv": "fitdb/item.csv",
-    })
-    metadata.append({
-        "split": "dev", "db_id": "devdb", "table": "item", "column": "grade",
-        "column_description": "DEV_DESCRIPTION_SENTINEL", "csv": "devdb/item.csv",
-    })
+    metadata.append(
+        {
+            "split": "train",
+            "db_id": "fitdb",
+            "table": "item",
+            "column": "kind",
+            "column_description": "",
+            "source_note": "Kinds come from the source CSV.",
+            "csv": "fitdb/item.csv",
+        }
+    )
+    metadata.append(
+        {
+            "split": "dev",
+            "db_id": "devdb",
+            "table": "item",
+            "column": "grade",
+            "column_description": "DEV_DESCRIPTION_SENTINEL",
+            "csv": "devdb/item.csv",
+        }
+    )
     _jsonl(data_dir / vi.DATA_SOURCES["english_metadata"], metadata)
     for db in ("fitdb", "tunedb"):
         path = data_dir / "bird" / "train_databases" / db / f"{db}.sqlite"
@@ -246,8 +310,12 @@ def test_overlapping_databases_are_rejected_even_outside_clean(corpus):
 
 @pytest.mark.parametrize(
     ("field", "value", "message"),
-    [("id", "a", "IDs overlap"), ("id", "t1", "IDs overlap"),
-     ("db_id", "fitdb", "databases overlap"), ("db_id", "tunedb", "databases overlap")],
+    [
+        ("id", "a", "IDs overlap"),
+        ("id", "t1", "IDs overlap"),
+        ("db_id", "fitdb", "databases overlap"),
+        ("db_id", "tunedb", "databases overlap"),
+    ],
 )
 def test_dev_id_and_database_overlap_are_rejected(corpus, field, value, message):
     root, data_dir = corpus
@@ -277,10 +345,12 @@ def test_dev_content_is_not_used_or_filtered(corpus):
     first = vi.build_vietnamese_sft(root, data_dir)
     out = data_dir / vi.OUTPUT_DIR
     outputs = {name: (out / name).read_bytes() for name in vi.OUTPUT_FILES}
-    assert all(b"DEV_SQL_SENTINEL" not in outputs[name]
-               and b"DEV_EVIDENCE_SENTINEL" not in outputs[name]
-               and b"DEV_DESCRIPTION_SENTINEL" not in outputs[name]
-               for name in ("train.jsonl", "tune.jsonl"))
+    assert all(
+        b"DEV_SQL_SENTINEL" not in outputs[name]
+        and b"DEV_EVIDENCE_SENTINEL" not in outputs[name]
+        and b"DEV_DESCRIPTION_SENTINEL" not in outputs[name]
+        for name in ("train.jsonl", "tune.jsonl")
+    )
     path = data_dir / vi.DATA_SOURCES["dev"]
     rows = json.loads(path.read_text(encoding="utf-8"))
     rows[0].update(question_vi="Khác hoàn toàn", SQL="SELECT 'changed'", evidence_vi="khác")
@@ -289,8 +359,9 @@ def test_dev_content_is_not_used_or_filtered(corpus):
     second = vi.build_vietnamese_sft(root, data_dir)
     assert all((out / name).read_bytes() == data for name, data in outputs.items())
     assert second["counts"]["dev"] == first["counts"]["dev"] == 2
-    assert second["source_sha256"][f"data/{vi.DATA_SOURCES['dev']}"] != (
-        first["source_sha256"][f"data/{vi.DATA_SOURCES['dev']}"]
+    assert (
+        second["source_sha256"][f"data/{vi.DATA_SOURCES['dev']}"]
+        != (first["source_sha256"][f"data/{vi.DATA_SOURCES['dev']}"])
     )
 
 
@@ -343,8 +414,20 @@ def test_manifest_peek_rejects_edited_manifest(corpus):
         vi.peek_vietnamese_sft_manifest(data_dir)
 
 
-@pytest.mark.parametrize("change", ["source", "dev", "split", "english_metadata", "database",
-                                    "output", "prompt_code", "manifest", "index"])
+@pytest.mark.parametrize(
+    "change",
+    [
+        "source",
+        "dev",
+        "split",
+        "english_metadata",
+        "database",
+        "output",
+        "prompt_code",
+        "manifest",
+        "index",
+    ],
+)
 def test_read_rejects_any_stale_input_or_output(corpus, monkeypatch, change):
     root, data_dir = corpus
     vi.build_vietnamese_sft(root, data_dir)
