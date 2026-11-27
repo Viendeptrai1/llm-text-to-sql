@@ -475,3 +475,248 @@ def plot_language_gap(table, *, figure_dir):
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", fontsize=11)
     finalize_figure(fig, "language_gap", figure_dir=figure_dir)
+
+
+# --- paper-style figures (figures4papers figure_RNAGenScape) -------------------------------
+
+# Headline configurations: soft colours for the comparisons, dark blue for the proposed one.
+HEADLINE = [
+    ("Qwen2.5-Coder-7B", "L0", "Qwen2.5-Coder-7B · zero-shot", "#c6d6ec"),
+    ("Qwen2.5-Coder-7B", "L4", "Qwen2.5-Coder-7B + phản hồi", "#8ab4e8"),
+    ("Gemma 4 E4B", "L0", "Gemma 4 E4B · zero-shot", "#d4ecd4"),
+    ("Gemma 4 E4B", "L4", "Gemma 4 E4B + phản hồi", "#8bcf8b"),
+    ("Qwen2.5-Coder-7B SFT", "L0", "Qwen2.5-Coder-7B SFT · zero-shot", "#babbc6"),
+    ("Qwen2.5-Coder-7B SFT", "L4", "Qwen2.5-Coder-7B SFT + phản hồi (đề xuất)", "#0f4d92"),
+]
+
+
+def plot_headline(
+    table, metric, ylabel, filename, *, figure_dir, value_format="{:.2f}", ci=False, ylim=None
+):
+    """One bar per headline configuration, no axis ticks, legend names the bars."""
+    by = table.set_index(["Mô hình", "Mức"])
+    rows = [
+        (label, color, by.loc[(model, level)])
+        for model, level, label, color in HEADLINE
+        if (model, level) in by.index
+    ]
+    values = np.array([row[metric] for _, _, row in rows], dtype=float)
+    error = None
+    if ci:
+        error = [
+            values - np.array([r["CI thấp"] for _, _, r in rows]),
+            np.array([r["CI cao"] for _, _, r in rows]) - values,
+        ]
+    fig, ax = plt.subplots(figsize=(10, 5.5))
+    x = np.arange(len(rows))
+    for i, (label, color, _) in enumerate(rows):
+        ax.bar(
+            x[i],
+            values[i],
+            color=color,
+            label=label,
+            width=0.8,
+            yerr=None if error is None else [[error[0][i]], [error[1][i]]],
+            capsize=10,
+            error_kw={"elinewidth": 1.5, "capthick": 1.5, "ecolor": "black"},
+        )
+        top = values[i] + (0 if error is None else error[1][i])
+        ax.text(
+            x[i],
+            top + (ylim[1] if ylim else values.max()) * 0.015,
+            value_format.format(values[i]),
+            ha="center",
+            va="bottom",
+            fontsize=14,
+        )
+    ax.set_xlim(-1, len(rows))
+    ax.set_xticks([])
+    ax.set_ylabel(ylabel, fontsize=16)
+    ax.set_ylim(*(ylim or (0, values.max() * 1.9)))
+    legend = ax.legend(loc="upper left", frameon=False, fontsize=11.5, ncol=2)
+    legend.get_texts()[-1].set_fontweight("bold")
+    finalize_figure(fig, filename, figure_dir=figure_dir)
+
+
+def plot_heatmap_tables(table, *, figure_dir):
+    """Two heatmap tables (EX and tokens per question): rows are feedback levels, columns
+    are models, darker means larger; the last row is the L4 − L0 change."""
+    panels = [
+        ("EX (%) ↑", ex_pivot(table), "Reds", "{:.2f}", True),
+        ("Token / câu ↓", metric_pivot(table, "Token / câu"), "Blues", "{:,.0f}", False),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(17, 6.6))
+    for ax, (title, pivot, cmap, fmt, higher_better) in zip(axes, panels, strict=True):
+        data = pivot.T  # rows = levels, columns = models
+        values = data.to_numpy(dtype=float)
+        ax.imshow(
+            values,
+            cmap=cmap,
+            aspect="auto",
+            vmin=np.nanmin(values) - 0.15 * np.ptp(values[~np.isnan(values)]),
+            vmax=np.nanmax(values),
+        )
+        norm = (values - np.nanmin(values)) / np.ptp(values[~np.isnan(values)])
+        for r in range(values.shape[0]):
+            for c in range(values.shape[1]):
+                if np.isnan(values[r, c]):
+                    continue
+                ax.text(
+                    c,
+                    r,
+                    fmt.format(values[r, c]).replace(",", "."),
+                    ha="center",
+                    va="center",
+                    fontsize=13,
+                    color="white" if norm[r, c] > 0.6 else "black",
+                )
+        change = data.loc["L4"] - data.loc["L0"]
+        for c, delta in enumerate(change):
+            good = delta > 0 if higher_better else delta < 0
+            text = f"{delta:+.2f}" if higher_better else f"{delta:+,.0f}".replace(",", ".")
+            ax.text(
+                c,
+                len(data) - 0.5 + 0.45,
+                text,
+                ha="center",
+                va="center",
+                fontsize=13,
+                color="#1a7f1a" if good else PALETTE["red"],
+            )
+        ax.set_xticks(range(len(data.columns)), data.columns, fontsize=13)
+        ax.set_yticks(
+            range(len(data.index))
+            if ax is axes[1]
+            else list(range(len(data.index))) + [len(data) - 0.05],
+            [] if ax is axes[1] else [LEVEL_NAMES[lv] for lv in data.index] + ["L4 − L0"],
+            fontsize=13,
+        )
+        if ax is axes[0]:
+            labels = ax.get_yticklabels()
+            labels[-2].set_fontweight("bold")
+            labels[-1].set_fontstyle("italic")
+        ax.set_ylim(len(data) - 0.5 + 0.9, -0.5)
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.set_title(title, fontsize=20, pad=14)
+    finalize_figure(fig, "heatmap_ex_tokens", figure_dir=figure_dir)
+
+
+# --- radar chart (figures4papers figure_VIGIL/plot_comparison_radar.py) ---------------------
+
+RADAR_LEVELS = [  # (level, label, colour); the last one is the proposed configuration
+    ("L0", "L0 · zero-shot", "#CFCECE"),
+    ("L1", "L1 · tự xem lại mọi câu", "#D88F8A"),
+    ("L3", "L3 · chỉ báo tín hiệu", "#8BCF8B"),
+    ("L4", "L4 · phản hồi đầy đủ (đề xuất)", "#0F4D92"),
+]
+RADAR_GROUPS = ["Tổng", "simple", "moderate", "challenging"]
+
+
+def radar_table(outputs_dir):
+    """EX per (model, difficulty group) for L0, L1, L3, L4, from each run's analysis.
+
+    L0 is the first attempt of the L4 run, so every curve shares one zero-shot pass."""
+    lang_dir = Path(outputs_dir) / "vibird-dev-vi"
+    rows = []
+    for model in MODELS:
+        runs = {}
+        for level in ("L1", "L3", "L4"):
+            path = _run_dir(lang_dir, model, level) / "analysis.json"
+            if path.is_file():
+                runs[level] = read_json(path)["by_metadata"]["difficulty"]
+        if "L4" not in runs:
+            continue
+        sources = {"L0": (runs["L4"], "initial"), **{lv: (runs[lv], "final") for lv in runs}}
+        for level, (groups, key) in sources.items():
+            total_n = sum(g["n"] for g in groups.values())
+            values = {"Tổng": 100 * sum(g[key] for g in groups.values()) / total_n}
+            values |= {name: 100 * g[key] / g["n"] for name, g in groups.items()}
+            for group, ex in values.items():
+                rows.append({"Mô hình": model, "Nhóm": group, "Mức": level, "EX (%)": ex})
+    return pd.DataFrame(rows)
+
+
+def plot_radar(radar, *, figure_dir, radii=None):
+    """One spoke per (model, difficulty group), one closed curve per feedback level.
+
+    Each difficulty group has its own scale (radii list); values map to display 45-90."""
+    radii = radii or {
+        "Tổng": [40, 45, 50, 58],
+        "simple": [45, 50, 55, 64],
+        "moderate": [30, 37, 44, 53],
+        "challenging": [20, 28, 36, 46],
+    }
+    spokes = [
+        (m, g)
+        for m in MODELS
+        for g in RADAR_GROUPS
+        if ((radar["Mô hình"] == m) & (radar["Nhóm"] == g)).any()
+    ]
+    n = len(spokes)
+    angles = np.linspace(2 * np.pi, 0, n, endpoint=False)
+    closed = np.append(angles, angles[0])
+
+    def display(value, group):
+        lo, hi = min(radii[group]), max(radii[group])
+        return 45 + 45 * np.clip((value - lo) / (hi - lo), 0, 1)
+
+    fig = plt.figure(figsize=(12, 10.5))
+    ax = fig.add_subplot(111, projection="polar")
+    pivot = radar.set_index(["Mô hình", "Nhóm", "Mức"])["EX (%)"]
+    for level, label, color in RADAR_LEVELS:
+        vals = np.array([display(pivot.get((m, g, level), np.nan), g) for m, g in spokes])
+        if np.isnan(vals).all():
+            continue
+        loop = np.append(vals, vals[0])
+        ax.plot(closed, loop, color=color, linewidth=2.6 if level == "L4" else 2, label=label)
+        ax.fill(closed, loop, color=color, alpha=0.05)
+        ax.scatter(angles, vals, color=color, s=18, zorder=5, edgecolors="none")
+    ax.set_ylim(45, 90)
+    ax.set_theta_zero_location("N")
+    ax.grid(False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.plot(closed, np.full_like(closed, 90), color="k", linewidth=0.8, zorder=4)
+    for a in angles:
+        ax.plot([a, a], [45, 90], color="gray", linewidth=0.5, zorder=4)
+    for k in range(4):  # contour k joins the k-th tick of every spoke's own scale
+        ring = np.array([display(radii[g][k], g) for _, g in spokes])
+        ax.plot(closed, np.append(ring, ring[0]), color="k", linewidth=0.6, zorder=4)
+    ax.set_yticks([90])
+    ax.set_yticklabels([])
+    ax.set_xticks(angles)
+    ax.set_xticklabels([])
+    for angle, (_, group) in zip(angles, spokes, strict=True):
+        for tick in radii[group][1:]:
+            ax.text(
+                angle,
+                display(tick, group) + 1,
+                f"{tick}",
+                fontsize=10,
+                ha="center",
+                va="center",
+                rotation=np.degrees(angle),
+                rotation_mode="anchor",
+            )
+    short = {
+        "Qwen2.5-Coder-7B": "Qwen2.5-Coder-7B",
+        "Gemma 4 E4B": "Gemma 4 E4B",
+        "Qwen2.5-Coder-7B SFT": "Qwen2.5-Coder-7B SFT",
+    }
+    for angle, (model, group) in zip(angles, spokes, strict=True):
+        ax.text(
+            angle,
+            90 + 8 + 9 * abs(np.sin(angle)),
+            f"{short[model]}\n{group}",
+            fontsize=11.5,
+            ha="center",
+            va="center",
+            clip_on=False,
+        )
+    legend = ax.legend(
+        loc="upper center", bbox_to_anchor=(0.5, -0.1), fontsize=13, frameon=False, ncol=2
+    )
+    legend.get_texts()[-1].set_fontweight("bold")
+    finalize_figure(fig, "radar_difficulty", figure_dir=figure_dir)
