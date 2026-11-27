@@ -9,7 +9,8 @@ Thư mục này chứa bộ báo cáo hoàn chỉnh trên bộ dữ liệu **ViB
 | Tệp / Thư mục | Nội dung |
 |---|---|
 | [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md) | Bản báo cáo tổng hợp hoàn chỉnh (từ Mở đầu đến hết Phụ lục D) |
-| [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx) | Bản xuất Word hoàn chỉnh kèm mục lục tự động, bảng định dạng và 10 hình vẽ |
+| [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx) | Bản xuất Word hoàn chỉnh chuẩn Mẫu 5 Khoa CNTT HCMUTE (bìa chính/phụ kèm logo, phiếu nhận xét GVHD/GVPB, Lời cảm ơn, Tóm tắt, mục lục tự động, Times New Roman 13 pt giãn dòng 1,5, lề 2–2–3–2 cm, 44 bảng và 10 hình vẽ) |
+| [chuong/00a-phan-dau.md](chuong/00a-phan-dau.md) | Lời cảm ơn, Tóm tắt và Danh mục ký hiệu – chữ viết tắt (A–Z) |
 | [muc-luc.md](muc-luc.md) | Mục lục chi tiết toàn bộ báo cáo |
 | [thuat-ngu.md](thuat-ngu.md) | Bảng thuật ngữ và từ viết tắt thống nhất |
 | [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Danh mục 22 tài liệu tham khảo đã đối chiếu |

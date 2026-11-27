@@ -1,6 +1,13 @@
 # Mục lục báo cáo
 
-Báo cáo hoàn chỉnh cho đề tài **"Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi"** tập trung trên bộ dữ liệu **ViBIRD** (`hoadm/vibird`), gồm bản chia từng chương trong `chuong/`, bản ghép đầy đủ [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md), và bản xuất Word [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx).
+Báo cáo hoàn chỉnh cho đề tài **"Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi"** theo quy chuẩn trình bày **Mẫu 5 — Khoa Công nghệ Thông tin, Trường Đại học Sư phạm Kỹ thuật TP.HCM**, tập trung trên bộ dữ liệu **ViBIRD** (`hoadm/vibird`), gồm bản chia từng chương trong `chuong/`, bản ghép đầy đủ [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md), và cuốn báo cáo xuất Word hoàn chỉnh [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx).
+
+## [Phần đầu sách (theo Mẫu 5 Khoa CNTT — HCMUTE)](chuong/00a-phan-dau.md)
+- [x] Bìa chính và Bìa phụ (khung viền chuẩn + logo HCMUTE, Bộ môn Trí tuệ Nhân tạo, SV Phan Quốc Viễn – 23110362 & Nghiêm Quang Huy – 23110222, GVHD TS. Phan Thị Huyền Trang, Khóa 2023–2027)
+- [x] Phiếu nhận xét của Giáo viên hướng dẫn và Giáo viên phản biện
+- [x] Lời cảm ơn
+- [x] Tóm tắt
+- [x] Mục lục, Danh mục hình vẽ (10 hình), Danh mục bảng biểu (44 bảng), Danh mục ký hiệu và chữ viết tắt (A–Z)
 
 ## [Mở đầu](chuong/00-mo-dau.md)
 - [x] 1. Lý do chọn đề tài
