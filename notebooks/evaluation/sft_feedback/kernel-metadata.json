@@ -1,7 +1,7 @@
 {
   "id": "quanghuy123/vibird-dev-sft-feedback-l1-l4",
   "title": "ViBIRD Dev SFT Feedback L1-L4",
-  "code_file": "kaggle_sft_feedback_l1_l4.ipynb",
+  "code_file": "10_kaggle_sft_feedback.ipynb",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": "true",

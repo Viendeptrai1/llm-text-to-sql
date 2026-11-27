@@ -32,7 +32,7 @@ Các cờ hay dùng:
 - `--shuffle SEED --limit N`: chạy thử trên mẫu nhỏ.
 - `--base-url` / `--served-model`: trỏ tới endpoint khác. Ollama mặc định chỉ có context 4.096 token và cắt prompt dài mà không báo, nên chỉ dùng để thử nhanh.
 
-**Phục vụ mô hình gốc bằng vLLM.** `configs/models.yaml` khai báo 12 mô hình ứng viên và Qwen2.5-14B AWQ. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
+**Phục vụ mô hình gốc bằng vLLM.** `configs/models.yaml` khai báo 12 mô hình ứng viên. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
 
 - **Colab L4 (cách đang dùng):**
   1. Tạo phiên: `colab new -s vits --gpu L4`.
@@ -120,7 +120,7 @@ Máy SSH phục vụ hai endpoint độc lập (cấu hình [`configs/cloud_mode
 | Mô hình | GPU | API (localhost của máy SSH) | `--served-model` | Service |
 |---|---|---|---|---|
 | SFT checkpoint 1022 | 2 | `127.0.0.1:8002/v1` | `qwen2.5-coder-7b-sft` | `vits-model@sft` |
-| Base, cùng revision | 3 | `127.0.0.1:8003/v1` | `qwen2.5-coder-7b` | `vits-model@base` |
+| Qwen2.5-Coder-7B (không adapter) | 3 | `127.0.0.1:8003/v1` | `qwen2.5-coder-7b` | `vits-model@base` |
 
 Cả hai endpoint dùng NF4/fp16 với context 16.384 token, chỉ hỗ trợ chat văn bản và giải mã greedy, xử lý tuần tự từng request. Vì vậy khi gọi bằng `vits-run` phải đặt `--workers 1`. Prompt dài vượt context sẽ bị từ chối chứ không bị cắt. Gọi từ PC qua tunnel:
 

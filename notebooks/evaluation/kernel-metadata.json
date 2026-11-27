@@ -1,7 +1,7 @@
 {
   "id": "quanghuy123/vibird-dev-sft-qwen25-7b",
   "title": "ViBIRD Dev SFT Qwen25 7B",
-  "code_file": "kaggle_vibird_dev_benchmark.ipynb",
+  "code_file": "09_kaggle_benchmark_dev.ipynb",
   "language": "python",
   "kernel_type": "notebook",
   "is_private": "true",

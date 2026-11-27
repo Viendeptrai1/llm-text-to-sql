@@ -11,7 +11,7 @@ from matplotlib.ticker import MaxNLocator
 from notebooks.common.figure_style import PALETTE, apply_figure_style, finalize_figure  # noqa: F401
 from notebooks.common.shared_plots import plot_audit, plot_difficulty, plot_evidence_counts  # noqa: F401
 from vitext2sql.analysis.queries import COMPONENTS
-from vitext2sql.analysis.vibird import _GOLD_STATUSES, _SPLITS, _UNKNOWN
+from vitext2sql.analysis.vibird import _SPLITS, _UNKNOWN
 
 
 def _split_colors(palette):
@@ -23,9 +23,7 @@ def plot_schema_comparison(db_stats, *, dataset, palette, finalize):
     colors = _split_colors(palette)
     splits = ("train", "dev")
     fig, axes = plt.subplots(2, 2, figsize=(16, 11), sharex="row", sharey=True)
-    for row, (metric, description) in enumerate(
-        (("n_tables", "Số bảng/database"), ("n_columns", "Số cột/database"))
-    ):
+    for row, (metric, description) in enumerate((("n_tables", "Số bảng"), ("n_columns", "Số cột"))):
         groups = {split: db_stats.loc[db_stats["split"] == split] for split in splits}
         values = {
             split: group.loc[group["schema_status"] == "Đã đọc", metric].dropna().tolist()
@@ -37,11 +35,7 @@ def plot_schema_comparison(db_stats, *, dataset, palette, finalize):
         for col, split in enumerate(splits):
             ax = axes[row, col]
             items = values[split]
-            total = len(groups[split])
-            ax.set_title(
-                f"{split.title()} — {description}\n"
-                f"Có {len(items)}/{total}; thiếu {total - len(items)}"
-            )
+            ax.set_title(split.title())
             if items:
                 ax.hist(
                     items,
@@ -60,11 +54,10 @@ def plot_schema_comparison(db_stats, *, dataset, palette, finalize):
                     ha="center",
                     va="center",
                 )
-            ax.set(xlabel=description, xlim=(0, bins[-1]), ylim=(0, 105))
+            ax.set(xlabel=description, xlim=(0, bins[-1]))
             ax.xaxis.set_major_locator(MaxNLocator(integer=True))
             if col == 0:
-                ax.set_ylabel("Tỷ lệ database có dữ liệu (%)")
-    fig.suptitle(f"{dataset}: phân bố số bảng và số cột theo tập", fontsize=16)
+                ax.set_ylabel("Database (%)")
     finalize(fig, "comparison/schema_comparison")
 
 
@@ -74,24 +67,16 @@ def plot_file_sizes(db_stats, *, dataset, palette, finalize):
     splits = ("train", "dev")
     groups = {split: db_stats.loc[db_stats["split"] == split] for split in splits}
     sizes_by_split = {}
-    unavailable = {}
     for split, group in groups.items():
         sizes = []
-        missing = 0
-        empty = 0
         for path in group["db_path"]:
             try:
                 info = Path(path).stat()
-                if not stat.S_ISREG(info.st_mode):
-                    missing += 1
-                elif info.st_size == 0:
-                    empty += 1
-                else:
+                if stat.S_ISREG(info.st_mode) and info.st_size > 0:
                     sizes.append(info.st_size / 1_000_000)
             except (OSError, TypeError, ValueError):
-                missing += 1
+                pass
         sizes_by_split[split] = sizes
-        unavailable[split] = (missing, empty)
 
     all_sizes = [size for sizes in sizes_by_split.values() for size in sizes]
     if all_sizes:
@@ -105,11 +90,7 @@ def plot_file_sizes(db_stats, *, dataset, palette, finalize):
     fig, axes = plt.subplots(1, 2, figsize=(16, 6), sharex=True, sharey=True)
     for ax, split in zip(axes, splits, strict=True):
         sizes = sizes_by_split[split]
-        missing, empty = unavailable[split]
-        ax.set_title(
-            f"{split.title()} — vẽ {len(sizes)}/{len(groups[split])}\n"
-            f"Không đọc được {missing}; 0 byte {empty}"
-        )
+        ax.set_title(split.title())
         if sizes:
             ax.hist(
                 sizes,
@@ -123,16 +104,14 @@ def plot_file_sizes(db_stats, *, dataset, palette, finalize):
             ax.text(
                 0.5,
                 0.5,
-                "Không có file SQLite > 0 byte",
+                "Không có dữ liệu",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
             )
         ax.set_xscale("log")
-        ax.set(xlabel="Dung lượng file SQLite (MB, thang log)", xlim=(bins[0], bins[-1]))
-        ax.set_ylim(0, 105)
-    axes[0].set_ylabel("Tỷ lệ database có file > 0 byte (%)")
-    fig.suptitle(f"{dataset}: phân bố dung lượng file SQLite", fontsize=16)
+        ax.set(xlabel="Dung lượng (MB, log)", xlim=(bins[0], bins[-1]))
+    axes[0].set_ylabel("Database (%)")
     finalize(fig, "comparison/file_sizes")
 
 
@@ -141,13 +120,11 @@ def plot_question_ranking_comparison(db_stats, *, dataset, palette, finalize):
     colors = _split_colors(palette)
     fig, axes = plt.subplots(1, 2, figsize=(22, 11), sharex=True)
     ranked_groups = {}
-    totals = {}
     for split in ("train", "dev"):
         group = db_stats.loc[db_stats["split"] == split]
         ranked = group.dropna(subset=["n_questions"]).sort_values(
             ["n_questions", "db_id"], ascending=[False, True]
         )
-        totals[split] = (len(group), len(group) - len(ranked))
         ranked_groups[split] = ranked.head(20) if split == "train" else ranked
 
     maximum = max(
@@ -160,16 +137,13 @@ def plot_question_ranking_comparison(db_stats, *, dataset, palette, finalize):
     )
     for ax, split in zip(axes, ("train", "dev"), strict=True):
         ranked = ranked_groups[split]
-        total, missing = totals[split]
         scope = "top 20" if split == "train" else "tất cả"
-        ax.set_title(
-            f"{split.title()} — {scope}\nHiển thị {len(ranked)}/{total}; thiếu số câu: {missing}"
-        )
+        ax.set_title(f"{split.title()} · {scope}")
         if ranked.empty:
             ax.text(
                 0.5,
                 0.5,
-                "Chưa có số câu hỏi",
+                "Không có dữ liệu",
                 transform=ax.transAxes,
                 ha="center",
                 va="center",
@@ -188,7 +162,6 @@ def plot_question_ranking_comparison(db_stats, *, dataset, palette, finalize):
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.tick_params(axis="y", labelsize=11)
     axes[0].set_ylabel("Database")
-    fig.suptitle(f"{dataset}: số câu hỏi theo database", fontsize=16)
     finalize(fig, "comparison/question_ranking_comparison")
 
 
@@ -202,13 +175,11 @@ def _color(palette, split):
 
 
 def _finish(fig, metric, split, dataset, finalize):
-    scope = "So sánh các tập" if split is None else split.title()
-    fig.suptitle(f"{dataset} — {scope}: {metric.partition(':')[2].strip()}", fontsize=16)
     finalize(fig, f"{split or 'comparison'}/query_{metric.split(':')[0]}")
 
 
 def _empty(ax):
-    ax.text(0.5, 0.5, "Không có mẫu hợp lệ", ha="center", va="center", transform=ax.transAxes)
+    ax.text(0.5, 0.5, "Không có dữ liệu", ha="center", va="center", transform=ax.transAxes)
 
 
 def _discrete(ax, values, categories, color, percent):
@@ -235,7 +206,7 @@ def plot_components(frame, split=None, *, dataset, palette, finalize):
         for name, group in groups:
             parsed = group.loc[group["parse_ok"]]
             percentages.append(parsed[list(COMPONENTS)].astype(float).mean().to_numpy() * 100)
-            labels.append(f"{name.title()}\n{len(parsed):,}/{len(group):,}")
+            labels.append(name.title())
         matrix = np.column_stack(percentages)
         cmap = LinearSegmentedColormap.from_list(
             "component_prevalence", ["white", palette["blue_main"]]
@@ -257,8 +228,8 @@ def plot_components(frame, split=None, *, dataset, palette, finalize):
                 fontsize=12,
                 color="white" if np.isfinite(value) and value >= 55 else "black",
             )
-        ax.set(xlabel="Tập dữ liệu và số SQL phân tích được/tổng số", ylabel="Thành phần SQL")
-        fig.colorbar(image, ax=ax, label="Tỷ lệ SQL phân tích được (%)", ticks=[0, 25, 50, 75, 100])
+        ax.set(ylabel="Thành phần SQL")
+        fig.colorbar(image, ax=ax, label="SQL (%)", ticks=[0, 25, 50, 75, 100])
         _finish(fig, "02_components: thành phần SQL", split, dataset, finalize)
         return
     fig, axes = plt.subplots(
@@ -280,8 +251,8 @@ def plot_components(frame, split=None, *, dataset, palette, finalize):
             ax.set_yticks(range(len(COMPONENTS)), COMPONENTS)
             _empty(ax)
         ax.set(
-            title=f"{name.title()} — phân tích {len(parsed):,}/{len(group):,}",
-            xlabel="Tỷ lệ SQL phân tích được (%)",
+            title=name.title(),
+            xlabel="SQL (%)",
             xlim=(0, 115),
         )
     axes[0, 0].invert_yaxis()
@@ -301,12 +272,12 @@ def plot_table_counts(frame, split=None, *, dataset, palette, finalize):
         parsed = group.loc[group["parse_ok"], "n_tables"]
         _discrete(ax, parsed, categories, _color(palette, name), True)
         ax.set(
-            title=f"{name.title()} — phân tích {len(parsed):,}/{len(group):,}",
-            xlabel="Số bảng vật lý khác nhau trong SQL",
+            title=name.title(),
+            xlabel="Số bảng trong SQL",
         )
     tallest = max((bar.get_height() for ax in axes.flat for bar in ax.patches), default=0)
     axes[0, 0].set_ylim(0, max(1, tallest * 1.1))
-    axes[0, 0].set_ylabel("Tỷ lệ SQL phân tích được (%)")
+    axes[0, 0].set_ylabel("SQL (%)")
     _finish(fig, "03_tables: số bảng thực sự được truy vấn", split, dataset, finalize)
 
 
@@ -329,12 +300,12 @@ def plot_question_lengths(frame, split=None, *, dataset, palette, finalize):
             linewidth=0.7,
         )
         ax.set(
-            title=f"{name.title()} — {len(values):,} câu hỏi",
-            xlabel="Độ dài câu hỏi (ký tự)",
+            title=name.title(),
+            xlabel="Độ dài (ký tự)",
             xlim=(0, maximum),
             ylim=(0, None),
         )
-    axes[0, 0].set_ylabel("Tỷ lệ câu hỏi trong tập (%)")
+    axes[0, 0].set_ylabel("Câu hỏi (%)")
     _finish(fig, "05_question_length_en: độ dài câu hỏi tiếng Anh", split, dataset, finalize)
 
 
@@ -342,6 +313,8 @@ def _grouped_horizontal(ax, frame, statuses, palette, *, percentage=False):
     """Draw split counts or within-split percentages, labeling every nonzero bar."""
     colors = {"train": palette["blue_secondary"], "dev": palette["green"]}
     totals = {split: int(frame["split"].eq(split).sum()) for split in _SPLITS}
+    present = set(frame["status"].dropna())
+    statuses = [status for status in statuses if status in present]
     max_value = 0.0
     for offset, split in zip((-0.19, 0.19), _SPLITS, strict=True):
         group = frame.loc[frame["split"].eq(split)]
@@ -353,11 +326,7 @@ def _grouped_horizontal(ax, frame, statuses, palette, *, percentage=False):
             else values
         )
         positions = [index + offset for index in range(len(statuses))]
-        label = (
-            f"{split.title()} (n={totals[split]:,})"
-            if totals[split]
-            else f"{split.title()} (không có dữ liệu)"
-        )
+        label = split.title()
         bars = ax.barh(
             positions,
             heights,
@@ -383,8 +352,8 @@ def _grouped_horizontal(ax, frame, statuses, palette, *, percentage=False):
     ax.invert_yaxis()
     ax.set_xlim(0, max(1, max_value * (1.45 if percentage else 1.22)))
     ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=not percentage))
-    ax.set_xlabel("Tỷ lệ câu hỏi trong tập (%)" if percentage else "Số mục")
-    ax.legend(fontsize=10, loc="upper left", bbox_to_anchor=(0, -0.22), ncol=2)
+    ax.set_xlabel("Câu hỏi (%)" if percentage else "Số lượng")
+    ax.legend(fontsize=11, loc="lower right", frameon=False)
 
 
 def plot_description_coverage(data, *, dataset, palette, finalize):
@@ -396,29 +365,8 @@ def plot_description_coverage(data, *, dataset, palette, finalize):
         axes[0], known_tables, ("trùng tên", "khác tên", "không có CSV", _UNKNOWN), palette
     )
     _grouped_horizontal(axes[1], known_columns, ("có mô tả", "mô tả rỗng", _UNKNOWN), palette)
-    axes[0].set_title("Tên CSV theo bảng SQLite")
+    axes[0].set_title("Bảng")
     axes[0].set_xlabel("Số bảng")
-    axes[1].set_title("Nội dung column_description")
-    axes[1].set_xlabel("Số cột SQLite")
-    missing = tables.loc[tables["table"].isna()].groupby("split").size()
-    unmatched = columns.loc[columns["origin"].eq("CSV không khớp")].groupby("split").size()
-    notice = ", ".join(f"{split.title()}: {int(missing.get(split, 0))}" for split in _SPLITS)
-    extra = ", ".join(f"{split.title()}: {int(unmatched.get(split, 0))}" for split in _SPLITS)
-    fig.suptitle(
-        f"{dataset}: mô tả bảng và cột trong CSV\n"
-        f"Database thiếu schema: {notice}; dòng CSV không khớp: {extra}",
-        fontsize=15,
-    )
+    axes[1].set_title("Cột")
+    axes[1].set_xlabel("Số cột")
     finalize(fig, "comparison/description_coverage")
-
-
-def plot_gold_status(frame, *, dataset, palette, finalize):
-    extra = sorted(set(frame["status"].dropna()) - set(_GOLD_STATUSES))
-    statuses = (*_GOLD_STATUSES, *extra)
-    fig, ax = plt.subplots(figsize=(12, max(7, len(statuses) * 0.8 + 2)))
-    _grouped_horizontal(ax, frame, statuses, palette, percentage=True)
-    ax.set_title(
-        f"{dataset}: trạng thái gold từ kết quả đã lưu\nKết quả không ghi nguồn gốc lần chạy",
-        fontsize=15,
-    )
-    finalize(fig, "comparison/gold_status")

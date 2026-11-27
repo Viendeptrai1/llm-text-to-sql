@@ -53,15 +53,15 @@ Bảng chính (tiếng Việt), kèm khoảng tin cậy Wilson; McNemar cho hai 
 
 <!-- Self-review: docs/phuong-phap.md mục đối chứng. Kết quả inference lịch sử, không phải baseline matched của SFT. -->
 
-### 4.5.3. Base và SFT trực tiếp tiếng Việt
+### 4.5.3. SFT trực tiếp tiếng Việt
 
-Benchmark matched trên 1.534 câu ViBIRD dev hoàn tất: base 47,13% EX,
-SFT checkpoint 1022 đạt 52,61%, tăng 5,48 điểm phần trăm. Cả hai dùng cùng
-prompt, backend NF4/fp16 và không timeout SQL; checkpoint đã chốt trên tune.
-Kết quả tăng ở simple/moderate nhưng giảm ở challenging, không được kết luận
-cải thiện trên mọi nhóm. Nguồn bảng, thời gian và kết quả từng câu ở
-[báo cáo SFT](../../docs/ket-qua.md). Đây không phải baseline vLLM/bf16
-trong mục lịch sử 4.5.1.
+Qwen2.5-Coder-7B SFT (checkpoint 1022, chốt trên tune) được đánh giá trên đủ
+1.534 câu ViBIRD dev với cả năm mức L0–L4: 52,61 / 51,76 / 52,80 / 52,80 /
+56,13% EX. Hàng này dùng prompt có toàn bộ mô tả cột, backend NF4/fp16 trên
+T4 và không giới hạn thời gian SQL, khác điều kiện của mục 4.5.1, nên chỉ so
+sánh trong cùng hàng. Phản hồi đầy đủ (L4) tăng 3,52 điểm so với L0, sửa đúng
+54 câu và không làm hỏng câu nào; tự xem lại mọi câu (L1) làm giảm điểm. Nguồn
+bảng và kết quả từng câu ở [báo cáo kết quả](../../docs/ket-qua.md).
 
 ## 4.6. Phân tích
 

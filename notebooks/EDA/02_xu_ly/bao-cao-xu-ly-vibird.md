@@ -107,9 +107,9 @@ ra context hoặc VRAM huấn luyện tiếng Việt từ số đo nguồn tiế
 
 ## 5. Nguồn kiểm tra và những gì chưa được chứng nhận
 
-Các notebook [01](../01_truoc_xu_ly/01_audit_vibird.ipynb), [02](02_prepare_vibird.ipynb),
-[03](../03_sau_xu_ly/03_evaluate_vibird.ipynb), [04](../03_sau_xu_ly/04_thong_ke_record_sft.ipynb) và
-[EDA cuối](../03_sau_xu_ly/vibird_eda_final.ipynb) ghi lại QA snapshot nguồn.
+Các notebook [01](../01_truoc_xu_ly/02_danh_gia_ban_dau.ipynb), [02](04_sang_loc_vibird.ipynb),
+[03](../03_sau_xu_ly/06_danh_gia_sau_xu_ly.ipynb), [04](../03_sau_xu_ly/07_thong_ke_record_sft.ipynb) và
+[EDA cuối](../03_sau_xu_ly/08_eda_sau_xu_ly.ipynb) ghi lại QA snapshot nguồn.
 [Notebook 05](05_chuan_bi_sft_tieng_viet.ipynb) trình bày gói train/tune tiếng Việt.
 
 Snapshot nguồn được tạo trên cloud bằng CPU. CSV được đối chiếu SHA-256 đầy đủ

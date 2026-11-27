@@ -1,6 +1,6 @@
 # Kết quả lịch sử trên ViBIRD dev: zero-shot và phản hồi thực thi
 
-Các kết quả chính chạy ngày 19/11/2026, một lần trên tập báo cáo sau khi đã chốt mô hình ([chon-mo-hinh.md](chon-mo-hinh.md)) và thiết kế phản hồi thực thi phiên bản 2 ([phuong-phap.md](phuong-phap.md)). Không dùng dev để chọn mô hình hay phương pháp. Lần thử Qwen 14B bổ sung sau đó được ghi riêng ở mục 8.
+Các kết quả chính chạy ngày 19/11/2026, một lần trên tập báo cáo sau khi đã chốt mô hình ([chon-mo-hinh.md](chon-mo-hinh.md)) và thiết kế phản hồi thực thi phiên bản 2 ([phuong-phap.md](phuong-phap.md)). Không dùng dev để chọn mô hình hay phương pháp.
 
 Các số dưới đây là **kết quả lịch sử trên model chưa fine-tune**. Thí nghiệm
 [SFT trực tiếp tiếng Việt](ket-qua.md) đã hoàn tất và có báo cáo riêng.
@@ -34,11 +34,6 @@ Số liệu gốc: `outputs/vibird-dev-{vi,en}/<mô hình>/<phương pháp>/`; t
 | | L2 · Tự xem lại có chọn lọc* | 53,26 |
 | | L3 · Chỉ báo tín hiệu | 54,63 |
 | | L4 · Phản hồi thực thi đầy đủ | **56,58** |
-| **Qwen2.5-14B AWQ** | L0 · Zero-shot | 45,76 |
-| | L1 · Tự xem lại mọi câu | — |
-| | L2 · Tự xem lại có chọn lọc* | — |
-| | L3 · Chỉ báo tín hiệu | — |
-| | L4 · Phản hồi thực thi đầy đủ | 52,93 |
 
 **Cách hiểu các phương pháp:**
 
@@ -51,9 +46,7 @@ Số liệu gốc: `outputs/vibird-dev-{vi,en}/<mô hình>/<phương pháp>/`; t
 - **L4:** khi SQL lỗi hoặc trả về rỗng/NULL, cung cấp phản hồi chi tiết và gợi ý
   giá trị/schema nếu có; tối đa hai vòng sửa.
 
-Dấu **—** nghĩa là chưa chạy, không phải điểm 0. In đậm điểm cao nhất trong những cấu hình đã có. Hai mô hình đầu dùng L4 trong bảng chính ở mục 1; các đối chứng L1–L3 có ở [`outputs/controls/report.json`](../outputs/controls/report.json).
-Qwen 14B là lần thử bổ sung sau khi đã xem dev, dùng T4, AWQ và context 4.096,
-khác thiết lập L4/bf16 của hai mô hình trước; xem giới hạn ở mục 8.
+In đậm điểm cao nhất trong những cấu hình đã có. Hai mô hình dùng L4 trong bảng chính ở mục 1; các đối chứng L1–L3 có ở [`outputs/controls/report.json`](../outputs/controls/report.json).
 Hai câu gold ViBIRD dev quá thời gian vẫn nằm trong mẫu số.
 
 ## 1. Kết quả chính (câu hỏi tiếng Việt)
@@ -144,31 +137,3 @@ Phản hồi đưa tỉ lệ câu chạy được lên khoảng 98,6–99,2%. C�
 - EX ở đây so tập dòng kết quả theo định nghĩa của BIRD; khi so với bài báo khác, ghi rõ bộ chấm và tập dữ liệu.
 - Bảng chính dùng toàn bộ câu, không loại câu gold có vấn đề.
 - Gemma 4 có 2 câu trả lời bị cắt ở giới hạn 1.024 token trên ViBIRD dev (mỗi phương pháp); các lần chạy khác không có.
-
-## 8. Thử bổ sung Qwen2.5-14B-Instruct-AWQ
-
-Đây là lần thử bổ sung sau các kết quả trên, không thuộc thí nghiệm chọn 12 mô hình
-trên `tune` hay bảng kết quả chính ở mục 1. Chỉ chạy câu hỏi tiếng Việt, không fine-tune, với
-zero-shot và phản hồi thực thi v2 trên toàn bộ ViBIRD dev:
-
-| Tập | Số câu | Zero-shot: đúng / tổng | EX | Phản hồi: đúng / tổng | EX |
-|---|---:|---:|---:|---:|---:|
-| ViBIRD dev | 1.534 | 702 / 1.534 | 45,76% | 812 / 1.534 | 52,93% |
-
-Mỗi cấu hình có đủ prediction, không trùng ID hay thiếu câu. Hai câu gold ViBIRD
-dev quá 30 giây vẫn nằm trong mẫu số. Có một câu trả lời bị cắt ở giới hạn 1.024
-token trong mỗi cấu hình của ViBIRD dev.
-
-Server có sẵn dùng một Tesla T4, vLLM 0.31.0, AWQ, float16, context 4.096 token
-và `revision=main`; cache `main` lúc kiểm tra là `539535859b135b0244c91f3e59816150c8056698`,
-nhưng server không báo hash cố định đã nạp. Giải mã dùng temperature 0, tối đa
-1.024 token và repetition penalty 1,05. Trong các lượt lịch sử đã chạy, prompt dài nhất
-là 2.849 token, vừa context cùng giới hạn đầu ra. Preflight riêng ViBIRD dev đo
-prompt zero-shot ban đầu dài nhất 2.240 token, không có prompt ban đầu nào vượt
-context khi cộng 1.024 token đầu ra; preflight không kiểm tra các vòng sửa.
-
-So với bảng chính, mô hình lớn hơn, dùng AWQ, GPU và phiên bản vLLM khác, context
-nhỏ hơn và có thể có tham số sinh mặc định khác. Vì đây là lần thử sau khi đã
-xem dev, không dùng các số này để chọn mô hình hay điều chỉnh phương pháp.
-Dữ liệu gốc nằm trong `outputs/vibird-dev-vi/qwen2.5-14b-awq/`;
-thông tin kiểm tra context ở `outputs/model_selection/qwen2.5-14b-awq-preflight.json`.

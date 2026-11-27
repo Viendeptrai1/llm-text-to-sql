@@ -71,7 +71,7 @@ Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
 - [ ] 4.5. Kết quả trên ViBIRD dev
   - [ ] 4.5.1. Zero-shot và phản hồi thực thi — có số liệu
   - [ ] 4.5.2. So với self-review — có số liệu lịch sử
-  - [ ] 4.5.3. Base và SFT trực tiếp tiếng Việt — có số liệu dev, cần viết; xem docs/ket-qua.md
+  - [ ] 4.5.3. SFT trực tiếp tiếng Việt — có số liệu dev L0–L4; xem docs/ket-qua.md
 - [ ] 4.6. Phân tích
   - [ ] 4.6.1. Sửa đúng, sửa hỏng và ảnh hưởng của SQL chuẩn lỗi — có số liệu
   - [ ] 4.6.2. Theo độ khó — có số liệu

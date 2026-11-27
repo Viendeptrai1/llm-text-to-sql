@@ -7,12 +7,12 @@ tiếp; không tạo trajectory phản hồi thực thi. Xem [kế hoạch](ke-h
 ## Trạng thái đã xác minh
 
 - [x] Full QLoRA SFT tiếng Việt hoàn tất trên Modal `A100-SXM4-80GB`: 2 epoch, 1.022/1.022 optimizer step; run `20261124T080437815915Z-e465ccb5726243e3bbbea63fc0bf7d5f`, call `fc-01M8694WNYTPHW6S9VA6GYX7VZ`, source commit `ea560a2dc24d99a296cc36d0bb2c17e86266ba03`.
-- [x] Base matched và checkpoint 511, 1022 đã sinh SQL/chấm đủ 551 mẫu tune; không dùng dev. EX lần lượt: base **315/551 (57,17%)**, step 511 **353/551 (64,07%)**, step 1022 **356/551 (64,61%)**. Step 1022 là checkpoint có EX tune cao nhất trong các checkpoint đã chấm.
+- [x] Qwen2.5-Coder-7B và checkpoint 511, 1022 đã sinh SQL/chấm đủ 551 mẫu tune; không dùng dev. EX lần lượt: base **315/551 (57,17%)**, step 511 **353/551 (64,07%)**, step 1022 **356/551 (64,61%)**. Step 1022 là checkpoint có EX tune cao nhất trong các checkpoint đã chấm.
 - [x] Eval loss trên tune: **0,188135** trước train → **0,118156** tại step 511 → **0,128711** tại step 1022. Loss cuối cao hơn step 511, nhưng EX step 1022 cao hơn 3 mẫu; chọn checkpoint theo EX, không theo loss riêng.
 - [x] Checkpoint, logs, metadata, predictions/results/metrics đã tải về `D:/vits-training-archive/20261124T080437815915Z-e465ccb5726243e3bbbea63fc0bf7d5f/`; gồm các checkpoint train và đánh giá base/511/1022.
 - [x] Đã lưu `selection.json`, chọn checkpoint 1022 theo EX tune; không dùng dev để chọn.
 - [x] Benchmark Kaggle dev hoàn tất ngày 25/11/2026: base 723/1.534, SFT 807/1.534; không thiếu dự đoán. Xem [kết quả SFT](../../docs/ket-qua.md).
-- [x] Notebook [kết quả và logs](../../notebooks/results/ket_qua_fine_tuning.ipynb) đọc artifact đã tải, không gọi model hay chạy lại SQL.
+- [x] Notebook [kết quả và logs](../../notebooks/results/11_ket_qua_fine_tuning.ipynb) đọc artifact đã tải, không gọi model hay chạy lại SQL.
 - Các đoạn checklist phía dưới giữ lịch sử triển khai/thiết kế tại thời điểm ghi. Ô chưa đánh dấu trong lịch sử không phủ định trạng thái đã xác minh ở đầu trang.
 
 SQL timeout được tắt (`sql_timeout_s: null`); `timeout_rate: null` là không áp dụng, không phải 0%. Adapter LoRA đã lưu; chưa merge thành model đầy đủ. Merge là tùy chọn, không phải điều kiện để đánh giá adapter.
@@ -165,7 +165,7 @@ ngắt phải resume checkpoint hoàn chỉnh, không auto retry tính phí.
 **Trạng thái hiện tại:** full run `fc-01M8694WNYTPHW6S9VA6GYX7VZ` đã
 `completed`; run `20261124T080437815915Z-e465ccb5726243e3bbbea63fc0bf7d5f`,
 attempt `20261124T080437815859Z-f24b9db247e74705b63946e9e25a44ad`.
-Đã hoàn thành 1.022/1.022 optimizer step (2 epoch), base matched và đánh giá
+Đã hoàn thành 1.022/1.022 optimizer step (2 epoch), Qwen2.5-Coder-7B và đánh giá
 checkpoint 511/1022 đủ 551 tune; logs, metrics, predictions/results và checkpoint
 đã tải về thư mục archive ghi ở đầu checklist. Không gửi lại lệnh `full`.
 
@@ -194,7 +194,7 @@ publisher hiện có; không train từ legacy root hoặc editable source cũ.
 - [x] Chốt code/config trên release riêng sạch và nhánh `sft-modal-a100-runtime-v2`; không stage/commit thay đổi ở project chính hoặc dataset/checkpoint/secret.
 - [x] Source archive đúng commit đã backup vào `vits-sft-backups/source-releases/d49e0c9093a2bc5a5ed1560945b6af2d143bb09c/` cùng manifest; readback SHA-256 khớp CPU receipt. Nhánh release nằm chung Git database với project chính. Chưa push Git remote; không tự publish thay đổi ngoài phạm vi.
 - [x] Deploy app từ commit sạch `d49e0c9093a2bc5a5ed1560945b6af2d143bb09c`, dependencies frozen; source/image binding đã qua CPU receipt thật, không dùng server `serve_vllm.py`.
-- [x] Source train-first commit `ea560a2dc24d99a296cc36d0bb2c17e86266ba03` đã deploy; CPU preflight `fc-01M868WY4NGJH142B3D6Y9EWJ9` completed. Full call `fc-01M8694WNYTPHW6S9VA6GYX7VZ` completed trên A100; 1.022 step/2 epoch, base matched và SFT checkpoint 511/1022 đã chấm đủ tune.
+- [x] Source train-first commit `ea560a2dc24d99a296cc36d0bb2c17e86266ba03` đã deploy; CPU preflight `fc-01M868WY4NGJH142B3D6Y9EWJ9` completed. Full call `fc-01M8694WNYTPHW6S9VA6GYX7VZ` completed trên A100; 1.022 step/2 epoch, Qwen2.5-Coder-7B và SFT checkpoint 511/1022 đã chấm đủ tune.
 - [x] Data root chính đã đủ nguồn QA đúng SHA-256 của gói Việt; lưu nguyên QA cũ ở archive, đồng bộ toàn bộ QA v4 thay vì trộn ba file vào QA v3. Không đổi hash hoặc dataset để vượt guard.
 - [x] GPU thật A100-SXM4-80GB, driver 620.70.06, CUDA 12.8, bf16 supported sau load; đã forward/backward mẫu dài nhất và resume thật. Không lấy RTX 4060 local làm bằng chứng.
 - [x] Image train riêng với stack frozen đã build, qua CPU preflight và GPU NF4/bf16 smoke/recovery; outputs/cache/backup trên Volume riêng, credentials không đưa vào code/image.
@@ -221,7 +221,7 @@ nghiệm thu pipeline/VRAM, **không chứng minh EX toàn tune/dev tăng**.
 - [x] QLoRA 4-bit NF4, double quantization, bf16; LoRA r=16, alpha=32, dropout=0,05; LR `1e-4`, batch 1 × accumulation 16, context 16.384, gradient checkpointing, packing tắt.
 - [x] SQL timeout không giới hạn (`sql_timeout_s: null`); không dùng dev trong train/chọn checkpoint.
 
-### Bước 6 — Base matched và chấm checkpoint trên tune
+### Bước 6 — Qwen2.5-Coder-7B và chấm checkpoint trên tune
 
 - [x] Base model cùng prompt/config và các checkpoint SFT 511/1022 đã sinh SQL, chạy SQLite và lưu đủ **551/551 expected IDs**; missing = 0. Predictions/results/metrics ở archive local ghi đầu checklist.
 - [x] EX: base **315/551 (57,17%)**; step 511 **353/551 (64,07%)**; step 1022 **356/551 (64,61%)**. Checkpoint 1022 hiện cao nhất trong các checkpoint được chấm; executable lần lượt 511/551, 531/551, 535/551. SQL errors: 40, 20, 16; timeout N/A/null.
@@ -250,14 +250,14 @@ Call/run IDs ở đầu checklist; source release của run là commit
 
 - [x] Đã lưu quyết định trong `selection.json` ở archive run: chọn checkpoint 1022 theo EX tune cao nhất (356/551), không dùng dev.
 - [ ] Chỉ khi có bằng chứng cần chỉnh: tối đa một vòng với một biến chính, run ID/adapter mới từ cùng base; so paired results trên tune, không dùng dev.
-- [ ] Freeze checkpoint/config/data/prompt/generation; xác minh reload từ bản backup. Sau đó bổ sung pipeline hỗ trợ dev và snapshot đủ dev databases; base matched và SFT đã chọn chạy dev Việt đúng một lần mỗi cấu hình, không chỉnh ngược sau khi xem dev.
+- [ ] Freeze checkpoint/config/data/prompt/generation; xác minh reload từ bản backup. Sau đó bổ sung pipeline hỗ trợ dev và snapshot đủ dev databases; Qwen2.5-Coder-7B và SFT đã chọn chạy dev Việt đúng một lần mỗi cấu hình, không chỉnh ngược sau khi xem dev.
 - [ ] Tổng hợp chất lượng, chi phí/tài nguyên thực đo và hạn chế; tạo chart từ raw logs/results theo figures4papers. Nếu SFT không cải thiện thì báo kết quả thật, không đổi ngôn ngữ hoặc mẫu số để tìm điểm đẹp.
 
 **Kết nối Kaggle và khả năng chạy dev:**
 - [x] Đã đăng ký server Kaggle vào cấu hình Codex global bằng endpoint chính thức; Kaggle CLI cũng xác thực được và đọc được danh sách file của `phanvin/vits-bird`. Không chép token vào file cấu hình.
 - [x] OAuth Codex bị Kaggle từ chối với HTTP 400 `ClientId too small: codex`. Đã đổi cấu hình global sang bearer-token env var `KAGGLE_MCP_TOKEN`; không lưu token trong TOML.
 - [x] Đã tạo Kaggle API token riêng cho MCP, lưu vào biến môi trường người dùng Windows `KAGGLE_MCP_TOKEN` (không ghi token vào chat/TOML). Codex global config đã bật bearer-token; kiểm tra MCP `initialize` và `tools/list` đều HTTP 200, nhận 76 tools.
-- [ ] Chuẩn bị luồng đánh giá adapter trên dev: checkpoint đã chọn và archive local có sẵn, nhưng cần đường đánh giá riêng dùng checkpoint đã freeze, prompt/schema descriptions giống tune, base matched, toàn bộ ID dev và SQL không timeout. `vits-run --split dev` hiện chỉ chạy qua model endpoint; chưa xác minh endpoint nạp adapter SFT.
+- [ ] Chuẩn bị luồng đánh giá adapter trên dev: checkpoint đã chọn và archive local có sẵn, nhưng cần đường đánh giá riêng dùng checkpoint đã freeze, prompt/schema descriptions giống tune, Qwen2.5-Coder-7B, toàn bộ ID dev và SQL không timeout. `vits-run --split dev` hiện chỉ chạy qua model endpoint; chưa xác minh endpoint nạp adapter SFT.
 - [ ] Chưa tạo Kaggle GPU session hoặc chạy benchmark dev. Kaggle quota API báo 108.000 giây GPU tổng, 0 giây đã dùng/đặt trước, refresh 2026-11-28; quota không xác nhận số T4 chạy đồng thời. Chỉ gửi job sau khi luồng adapter và lưu artifact bền vững đã được xác minh.
 
 
@@ -311,7 +311,7 @@ ghi số mẫu thật. Giữ log raw để phân tích, không chỉ ảnh dashb
 ### 3. Đánh giá: loss và SQL trả lời hai câu hỏi khác nhau
 
 - [x] **Tune loss:** trước train, mỗi 100 update và cuối epoch; đủ 551 tune, cùng mask; lưu NLL/count/loss/step/checkpoint/thời gian.
-- [x] **Sinh SQL/chấm SQLite:** base matched sau full training và checkpoint SFT 511/1022; cả ba đủ 551 IDs, SQL timeout null; per-ID predictions/results/metrics đã lưu.
+- [x] **Sinh SQL/chấm SQLite:** Qwen2.5-Coder-7B sau full training và checkpoint SFT 511/1022; cả ba đủ 551 IDs, SQL timeout null; per-ID predictions/results/metrics đã lưu.
 - [x] Generation/scoring dùng `sql_timeout_s: null`; không giới hạn thời gian truy vấn SQL. `timeout_rate: null` là N/A, không phải 0%.
 - [x] Per-ID `predictions.jsonl` lưu `id`, `db_id`, SQL/text sinh ra, finish reason, truncation, input/output tokens và generation latency; `results.jsonl` lưu correct/executable, lỗi và thời gian chạy SQLite. Breakdown DB/SQL class/prompt length có trong metrics.
 - [x] Tổng hợp EX, executable, SQL error, missing/empty, truncation với numerator/denominator; breakdown theo database/SQL class/prompt length. Tune difficulty là N/A.

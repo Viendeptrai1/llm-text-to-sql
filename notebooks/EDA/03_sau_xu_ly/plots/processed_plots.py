@@ -14,7 +14,7 @@ from notebooks.common.shared_plots import (  # noqa: F401
 
 def plot_sft_selection(counts, *, palette, finalize):
     """Show the three decisions for the same training pool."""
-    labels = ["Dùng để huấn luyện", "Cần xem lại", "Loại khỏi tập huấn luyện"]
+    labels = ["Giữ", "Xem lại", "Loại"]
     values = [counts[group] for group in ("clean", "review", "rejected")]
     total = sum(values)
     fig, ax = plt.subplots(figsize=(10, 4.1))
@@ -28,7 +28,7 @@ def plot_sft_selection(counts, *, palette, finalize):
     annotations = [f"{_count_text(n)} ({n / total:.1%})" for n in values]
     ax.bar_label(bars, labels=annotations, padding=6, fontsize=12)
     ax.set(
-        title=f"Kết quả sàng lọc {_count_text(total)} câu ngoài tune",
+        title="Sàng lọc dữ liệu",
         xlabel="Số câu",
         xlim=(0, max(values) * 1.28),
     )
@@ -57,11 +57,11 @@ def plot_database_retention(databases, *, palette, finalize):
         color="#4D4D4D",
         linestyle="--",
         linewidth=1.4,
-        label=f"Tỷ lệ chung: {overall:.1f}% số câu",
+        label=f"Trung bình ({overall:.1f}%)",
     )
     ax.scatter(worst["total"], worst["kept_pct"], color=palette["red"], s=55, zorder=3)
     ax.annotate(
-        f"{worst['db_id']}: {worst['clean']}/{worst['total']} câu",
+        worst["db_id"],
         (worst["total"], worst["kept_pct"]),
         textcoords="offset points",
         xytext=(-8, 8),
@@ -71,15 +71,15 @@ def plot_database_retention(databases, *, palette, finalize):
         color=palette["red"],
     )
     ax.set(
-        title=f"Tỷ lệ giữ lại theo cơ sở dữ liệu (n = {len(databases)})",
-        xlabel="Số câu gốc của từng cơ sở dữ liệu",
-        ylabel="Tỷ lệ câu được giữ",
+        title="Tỷ lệ giữ theo database",
+        xlabel="Số câu gốc",
+        ylabel="Câu được giữ (%)",
         xlim=(0, databases["total"].max() * 1.05),
         ylim=(0, 100),
     )
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax.yaxis.set_major_formatter(PercentFormatter())
-    ax.legend(loc="lower left", fontsize=11)
+    ax.legend(loc="lower left", fontsize=11, frameon=False)
     finalize(fig, "database_retention")
 
 
@@ -103,12 +103,12 @@ def plot_sql_class_shift(shares, *, palette, finalize):
     ax.set_yticks(list(positions), shares.index)
     ax.invert_yaxis()
     ax.set(
-        title="Phân bố nhóm câu lệnh SQL trước và sau sàng lọc",
-        xlabel="Tỷ lệ số câu trong từng tập",
+        title="Loại SQL",
+        xlabel="Câu (%)",
         xlim=(0, min(100, shares.max().max() + 12)),
     )
     ax.xaxis.set_major_formatter(PercentFormatter())
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower right", frameon=False)
     finalize(fig, "sql_class_shift")
 
 
@@ -124,36 +124,9 @@ def plot_column_coverage(coverage, *, palette, finalize):
     }
     _plot_coverage(
         counts,
-        title="Độ phủ mô tả tiếng Anh của các cột SQLite đã biết",
-        xlabel="Tỷ lệ cột SQLite đã biết trong từng tập",
+        title="Mô tả cột",
+        xlabel="Cột (%)",
         filename="english_column_coverage",
         palette=palette,
         finalize=finalize,
     )
-
-
-def plot_record_missing(counts, total, *, palette, finalize):
-    """Show the share of SFT records without each prompt or answer component."""
-    percentages = [100 * count / total if total else 0 for count in counts.values()]
-    fig, ax = plt.subplots(figsize=(10, 5))
-    bars = ax.barh(
-        list(counts), percentages, color=palette["blue_main"], edgecolor="black", linewidth=0.7
-    )
-    ax.bar_label(
-        bars,
-        labels=[
-            f"{_count_text(count)} ({percent:.1f}%)"
-            for count, percent in zip(counts.values(), percentages, strict=True)
-        ],
-        padding=5,
-        fontsize=11,
-    )
-    ax.set(
-        title=f"Thành phần không có trong {_count_text(total)} record SFT",
-        xlabel="Tỷ lệ record (%)",
-        xlim=(0, max(10, max(percentages, default=0) * 1.35)),
-    )
-    ax.invert_yaxis()
-    ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
-    ax.xaxis.set_major_formatter(PercentFormatter())
-    finalize(fig, "record_missing_components")

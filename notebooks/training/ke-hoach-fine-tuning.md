@@ -46,7 +46,7 @@ Smoke A100 hoàn tất 160 mẫu/20 update, 0 OOM/NaN/skip; đã kiểm tra fres
 resume và SQL reload. Chưa chạy full. Không sửa train/tune hoặc manifest.
 
 Thứ tự: source/data đúng → deploy commit sạch → CPU preflight/receipt → smoke
-A100 160 mẫu + recovery → full/base matched/tune. Receipt sai bị chặn trước spawn
+A100 160 mẫu + recovery → full/Qwen2.5-Coder-7B/tune. Receipt sai bị chặn trước spawn
 GPU, runtime vẫn kiểm lại bytes. Chi tiết lệnh và các gate ở
 [README](../../README.md) và [checklist](checklist.md).
 
@@ -283,7 +283,7 @@ batch cuối và flush gradient dư cuối mỗi epoch:
 - Mỗi epoch: 510 update đủ 16 mẫu và một update cuối **2 mẫu**, không phải 6.
 - Tối đa hai epoch: **1.022 optimizer update**.
 - Warmup: `ceil(0,03 × 1.022) = 31 update`.
-- SQL EX checkpoints chính: SFT ở cuối step **511** và **1.022**; base matched chạy sau khi toàn bộ full training hoàn tất.
+- SQL EX checkpoints chính: SFT ở cuối step **511** và **1.022**; Qwen2.5-Coder-7B chạy sau khi toàn bộ full training hoàn tất.
 
 Đây là lịch dự kiến, không phải log full training đã chạy. Engine tính số
 microbatch/update từ N, batch và accumulation; flush remainder từng epoch.
@@ -716,7 +716,7 @@ bền vững được, đóng băng dữ liệu/prompt/generation trước dev.
 
 ### Giai đoạn 7 — Dev tiếng Việt đúng một lần để báo cáo
 
-Chỉ sau khi chốt và được phép: base matched và SFT được chọn, mỗi cấu hình một
+Chỉ sau khi chốt và được phép: Qwen2.5-Coder-7B và SFT được chọn, mỗi cấu hình một
 lần trên đủ 1.534 dev Việt, không lọc. Kiểm tra context hợp lệ trước nhưng không
 xem EX để chỉnh cấu hình. Không lấy kết quả dev cũ khác prompt làm đối chứng.
 
@@ -751,7 +751,7 @@ không quay lại chọn hyperparameter sau khi xem dev. exec_feedback về sau 
 2. **Stack GPU:** NF4/bf16, adapter update và checkpoint đã smoke thật; recovery
    backup từ step 10 → 20 giữ LR/data cursor, 392 tensor LoRA thay đổi.
    Không khẳng định bit-identical trên mọi CUDA kernel.
-3. **Chất lượng SFT:** chưa có EX base/SFT full trên đủ 551 tune, chưa có
+3. **Chất lượng SFT:** chưa có EX Qwen2.5-Coder-7B/SFT full trên đủ 551 tune, chưa có
    adapter full hoặc kết quả dev. Tune loss smoke giảm và một SQL reload đúng
    không chứng minh EX toàn bộ tăng; không dùng kết quả lịch sử để thay thế.
 4. **Chất lượng ngữ nghĩa:** thiếu 220 mô tả gốc, một số câu không có evidence;

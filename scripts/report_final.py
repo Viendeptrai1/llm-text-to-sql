@@ -1,6 +1,6 @@
 """Compile the final dev runs into one report (no model calls, no new SQL runs).
 
-    uv run python scripts/report_final.py [--models qwen2.5-coder-7b gemma-4-e4b qwen2.5-14b-awq]
+    uv run python scripts/report_final.py [--models qwen2.5-coder-7b gemma-4-e4b]
 
 Reads outputs/<set>-<lang>/<model>/<method>/ for ViBIRD dev,
 Vietnamese and English questions, zero-shot and the
@@ -132,7 +132,7 @@ def unscorable_ids(ds: str, split: str) -> set[str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument(
-        "--models", nargs="+", default=["qwen2.5-coder-7b", "gemma-4-e4b", "qwen2.5-14b-awq"]
+        "--models", nargs="+", default=["qwen2.5-coder-7b", "gemma-4-e4b"]
     )
     args = ap.parse_args()
 

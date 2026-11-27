@@ -371,18 +371,20 @@ def read_after_report(root, data_dir):
         return None
     report = json.loads(path.read_bytes())
     if report.get("policy") != POLICY:
-        raise ValueError("Đầu ra dùng quy tắc lọc cũ; chạy lại 02_prepare_vibird.ipynb.")
+        raise ValueError("Đầu ra dùng quy tắc lọc cũ; chạy lại 04_sang_loc_vibird.ipynb.")
     _, _, hashes = _read_inputs(root, data_dir)
     if any(report.get(field) != value for field, value in hashes.items()):
         raise ValueError("Kết quả xử lý không cùng Train/split hiện tại; chạy lại notebook B.")
     if report.get("repairs_sha256") != _sha256(root / REPAIRS_FILE):
-        raise ValueError("Danh sách sửa mẫu đã thay đổi; chạy lại 02_prepare_vibird.ipynb.")
+        raise ValueError("Danh sách sửa mẫu đã thay đổi; chạy lại 04_sang_loc_vibird.ipynb.")
     if report.get("semantic_reviews_sha256") != _sha256(root / REVIEWS_FILE):
-        raise ValueError("Danh sách câu cần rà soát đã thay đổi; chạy lại 02_prepare_vibird.ipynb.")
+        raise ValueError(
+            "Danh sách câu cần rà soát đã thay đổi; chạy lại 04_sang_loc_vibird.ipynb."
+        )
     if report.get("evidence_rules_sha256") != _sha256(root / EVIDENCE_RULES_FILE):
-        raise ValueError("Nguồn evidence đã thay đổi; chạy lại 02_prepare_vibird.ipynb.")
+        raise ValueError("Nguồn evidence đã thay đổi; chạy lại 04_sang_loc_vibird.ipynb.")
     if report.get("column_notes_sha256") != _sha256(root / COLUMN_NOTES_FILE):
-        raise ValueError("Ghi chú cột đã thay đổi; chạy lại 02_prepare_vibird.ipynb.")
+        raise ValueError("Ghi chú cột đã thay đổi; chạy lại 04_sang_loc_vibird.ipynb.")
     for name in FILES:
         path = out / name
         if not path.is_file() or _sha256(path) != report.get("output_sha256", {}).get(name):

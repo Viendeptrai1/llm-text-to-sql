@@ -1,7 +1,11 @@
 """Charts for the processing notebooks."""
 
 from notebooks.common.figure_style import PALETTE, apply_figure_style, finalize_figure  # noqa: F401
-from notebooks.common.shared_plots import _plot_coverage, plot_audit  # noqa: F401
+from notebooks.common.shared_plots import (  # noqa: F401
+    _plot_coverage,
+    plot_audit,
+    plot_audit_compare,
+)
 
 
 def plot_vietnamese_evidence_sources(counts, *, palette, finalize):
@@ -19,8 +23,8 @@ def plot_vietnamese_evidence_sources(counts, *, palette, finalize):
     }
     _plot_coverage(
         labeled,
-        title="Nguồn evidence trong tập tiếng Việt",
-        xlabel="Tỷ lệ record trong từng tập",
+        title="Nguồn evidence",
+        xlabel="Record (%)",
         filename="vietnamese_evidence_sources",
         palette=palette,
         finalize=finalize,

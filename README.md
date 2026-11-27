@@ -7,12 +7,13 @@ Mã nguồn tiểu luận **"Cải thiện khả năng suy luận của LLM tron
 
 ## Kết quả chính (ViBIRD dev, 1.534 câu, EX %)
 
-| Mô hình | Zero-shot | + Phản hồi thực thi | SFT |
-|---|---:|---:|---:|
-| Qwen2.5-Coder-7B | 47,59 / 47,13† | 51,56 | 52,61† |
-| Gemma 4 E4B | 51,37 | **56,58** | — |
+| Mô hình | Zero-shot (L0) | + Phản hồi thực thi (L4) |
+|---|---:|---:|
+| Qwen2.5-Coder-7B | 47,59 | 51,56 |
+| Gemma 4 E4B | 51,37 | **56,58** |
+| Qwen2.5-Coder-7B SFT (ckpt 1022)† | 52,61 | **56,13** |
 
-† Đo trong môi trường của thí nghiệm SFT: Transformers NF4 trên T4, không giới hạn thời gian SQL. Các số còn lại đo bằng vLLM bf16 trên L4, giới hạn SQL 30 giây. Không so trực tiếp số giữa hai môi trường. Điều kiện đo và các đối chứng có trong [docs/ket-qua.md](docs/ket-qua.md).
+† Đo trong môi trường của thí nghiệm SFT: prompt có toàn bộ mô tả cột, Transformers NF4 trên T4, không giới hạn thời gian SQL. Hai hàng trên đo bằng vLLM bf16 trên L4, prompt không có mô tả cột, giới hạn SQL 30 giây. Không so trực tiếp số giữa hai môi trường. Điều kiện đo và các đối chứng có trong [docs/ket-qua.md](docs/ket-qua.md).
 
 ## Bắt đầu
 

@@ -37,7 +37,7 @@ Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây l
 - [x] SFT trực tiếp câu hỏi/evidence tiếng Việt → gold SQL với `Qwen/Qwen2.5-Coder-7B-Instruct`
   - [x] Trainer/preflight; nhật ký trong [kế hoạch](../notebooks/training/ke-hoach-fine-tuning.md) và [checklist](../notebooks/training/checklist.md)
   - [x] Smoke/recovery và full run thực tế trên Modal A100 80 GB, không phải L4 đề xuất ban đầu
-  - [x] Base matched và checkpoint 511/1022 trên 551 tune
+  - [x] Qwen2.5-Coder-7B và checkpoint 511/1022 trên 551 tune
   - [x] Huấn luyện trên 8.162 train, chọn checkpoint 1022 trên tune
   - [x] Benchmark base/SFT trên 1.534 ViBIRD dev; [số liệu và nguồn](../docs/ket-qua.md)
 

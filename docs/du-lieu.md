@@ -61,6 +61,6 @@ uv run --group eda python -c "from pathlib import Path; from vitext2sql.data imp
 
 ## Khám phá dữ liệu
 
-Thứ tự đọc: [tải dữ liệu](../notebooks/EDA/01_truoc_xu_ly/download_vibird.ipynb) → [EDA ViBIRD](../notebooks/EDA/01_truoc_xu_ly/vibird_eda.ipynb) → [EDA sau xử lý](../notebooks/EDA/03_sau_xu_ly/vibird_eda_final.ipynb). Cài môi trường bằng `uv sync --group eda`. Phân tích nằm ở `vitext2sql.analysis`, hàm vẽ nằm trong thư mục `plots/` của từng bước (ví dụ `01_truoc_xu_ly/plots/raw_plots.py`); style và biểu đồ dùng chung ở `notebooks/common/`. Hình xuất PNG 300 DPI và PDF vào `notebooks/EDA/figures/` (không đưa vào git), theo quy tắc của [figures4papers](https://github.com/ChenLiu-1996/figures4papers) (bản tham khảo đặt tại `third_party/figures4papers/`).
+Thứ tự đọc: [tải dữ liệu](../notebooks/EDA/01_truoc_xu_ly/01_tai_du_lieu.ipynb) → [EDA ViBIRD](../notebooks/EDA/01_truoc_xu_ly/03_eda_du_lieu_goc.ipynb) → [EDA sau xử lý](../notebooks/EDA/03_sau_xu_ly/08_eda_sau_xu_ly.ipynb). Cài môi trường bằng `uv sync --group eda`. Phân tích nằm ở `vitext2sql.analysis`, hàm vẽ nằm trong thư mục `plots/` của từng bước (ví dụ `01_truoc_xu_ly/plots/raw_plots.py`); style và biểu đồ dùng chung ở `notebooks/common/`. Hình xuất PNG 300 DPI và PDF vào `notebooks/EDA/figures/` (không đưa vào git), theo quy tắc của [figures4papers](https://github.com/ChenLiu-1996/figures4papers) (bản tham khảo đặt tại `third_party/figures4papers/`).
 
 Giấy phép: ViBIRD CC BY-SA 4.0; BIRD theo giấy phép của bản phát hành gốc.
