@@ -182,6 +182,73 @@ def plot_ex_by_database(base_rows, sft_rows, sft_label, *, figure_dir):
     finalize_figure(fig, "tune_ex_by_database", figure_dir=figure_dir)
 
 
+def _spread_labels(values, min_gap):
+    """Nudge label positions apart so text at the end of the lines does not overlap."""
+    order = np.argsort(values)
+    placed = np.array(values, dtype=float)
+    for k in range(1, len(order)):
+        prev, cur = order[k - 1], order[k]
+        placed[cur] = max(placed[cur], placed[prev] + min_gap)
+    return placed
+
+
+def plot_database_traces(evaluations, *, figure_dir):
+    """figures4papers figure_MACL overview style: one thin line per tune database, bold line
+    for the whole tune subset; left panel is EX, right panel is the change from the model
+    before training."""
+    labels = list(evaluations)
+    base = evaluations[labels[0]]["rows"]
+    sizes = base.groupby("db_id").size().sort_index()
+    ex = pd.DataFrame(
+        {
+            label: 100 * evaluation["rows"].groupby("db_id")["correct"].mean()
+            for label, evaluation in evaluations.items()
+        }
+    ).reindex(sizes.index)
+    overall = pd.Series(
+        {label: 100 * ev["rows"]["correct"].mean() for label, ev in evaluations.items()}
+    )
+    x = np.arange(len(labels))
+    shades = plt.get_cmap("Blues")(np.linspace(0.35, 0.75, len(sizes)))
+    fig, axes = plt.subplots(1, 2, figsize=(16, 6.2))
+    for ax, delta in zip(axes, (False, True), strict=True):
+        data = ex.sub(ex[labels[0]], axis=0) if delta else ex
+        total = overall - overall.iloc[0] if delta else overall
+        for color, (_, row) in zip(shades, data.iterrows(), strict=True):
+            ax.plot(x, row.to_numpy(), color=color, alpha=0.75, linewidth=1.6)
+            ax.scatter(x, row.to_numpy(), color=color, s=22, zorder=3)
+        ax.plot(
+            x,
+            total.to_numpy(),
+            color=PALETTE["blue_main"],
+            linewidth=4,
+            marker="o",
+            markersize=9,
+            label="Toàn bộ tune",
+            zorder=4,
+        )
+        span = np.ptp(data.to_numpy())
+        ends = _spread_labels(data[labels[-1]].to_numpy(), 0.055 * span)
+        for color, db_id, y_end in zip(shades, data.index, ends, strict=True):
+            ax.text(
+                x[-1] + 0.08,
+                y_end,
+                f"{db_id} (n={sizes[db_id]})",
+                va="center",
+                fontsize=10.5,
+                color=color * np.array([0.8, 0.8, 0.8, 1]),
+            )
+        if delta:
+            ax.axhline(0, color="#767676", linewidth=1, linestyle="--")
+            ax.set_ylabel("EX thay đổi so với trước train (điểm %) ↑")
+        else:
+            ax.set_ylabel("EX trên tune (%) ↑")
+            ax.legend(loc="upper left", fontsize=12)
+        ax.set_xticks(x, labels, fontsize=12)
+        ax.set_xlim(-0.2, len(labels) - 1 + 1.05)
+    finalize_figure(fig, "tune_database_traces", figure_dir=figure_dir)
+
+
 def plot_training_loss(steps, tune_loss, *, epoch_steps, total_updates, figure_dir):
     window = SMOOTH_WINDOW
     weighted_loss = (

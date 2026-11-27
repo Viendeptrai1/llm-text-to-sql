@@ -720,3 +720,362 @@ def plot_radar(radar, *, figure_dir, radii=None):
     )
     legend.get_texts()[-1].set_fontweight("bold")
     finalize_figure(fig, "radar_difficulty", figure_dir=figure_dir)
+
+
+# --- how questions move between attempts (alluvial / Sankey) --------------------------------
+
+FLOW_STATES = {  # state of one attempt -> colour; a right answer counts as right whatever its rows
+    "Đúng": "#8BCF8B",
+    "Sai · có dữ liệu": "#CFCECE",
+    "Rỗng / NULL": "#E9A6A1",
+    "Lỗi / quá giờ": "#B64342",
+}
+FLOW_COLUMNS = ["Lần đầu", "Sau lượt sửa 1", "Nộp"]
+
+
+def _flow_state(attempt):
+    if attempt["correct"]:
+        return "Đúng"
+    if attempt["status"] in ("empty", "null"):
+        return "Rỗng / NULL"
+    if attempt["status"] in ("error", "timeout"):
+        return "Lỗi / quá giờ"
+    return "Sai · có dữ liệu"
+
+
+def load_attempt_flows(outputs_dir, level="L4"):
+    """State of every question at the first attempt, after repair round 1 and as submitted.
+
+    A question that was not repaired keeps its state; the submitted state is the attempt the
+    method chose (it can be an earlier one when a repair repeated itself)."""
+    lang_dir = Path(outputs_dir) / "vibird-dev-vi"
+    flows = {}
+    for model in MODELS:
+        directory = _run_dir(lang_dir, model, level)
+        if not (directory / "attempts.jsonl").is_file():
+            continue
+        attempts = {}
+        for attempt in read_jsonl(directory / "attempts.jsonl"):
+            attempts.setdefault(attempt["id"], {})[attempt["attempt"]] = attempt
+        rows = []
+        for pred in read_jsonl(directory / "predictions.jsonl"):
+            tries = attempts[pred["id"]]
+            first = _flow_state(tries[0])
+            rows.append(
+                {
+                    "id": pred["id"],
+                    FLOW_COLUMNS[0]: first,
+                    FLOW_COLUMNS[1]: _flow_state(tries[1]) if 1 in tries else first,
+                    FLOW_COLUMNS[2]: _flow_state(tries[pred["chosen_attempt"]]),
+                }
+            )
+        flows[model] = pd.DataFrame(rows).set_index("id")
+    return flows
+
+
+def _band(ax, x0, x1, top0, bottom0, top1, bottom1, color, alpha):
+    """Smooth band from a slice of one column to a slice of the next."""
+    t = np.linspace(0, 1, 60)
+    s = 3 * t**2 - 2 * t**3
+    xs = x0 + (x1 - x0) * t
+    ax.fill_between(
+        xs,
+        top0 + (top1 - top0) * s,
+        bottom0 + (bottom1 - bottom0) * s,
+        color=color,
+        alpha=alpha,
+        linewidth=0,
+    )
+
+
+def plot_attempt_flow(flows, *, figure_dir, filename="attempt_flow_l4"):
+    """Alluvial chart: one panel per model, columns are attempts, bands are questions."""
+    states = list(FLOW_STATES)
+    width, gap_share = 0.07, 0.025
+    fig, axes = plt.subplots(1, len(flows), figsize=(6.4 * len(flows), 7.4))
+    for ax, (model, frame) in zip(np.atleast_1d(axes), flows.items(), strict=True):
+        total = len(frame)
+        gap = gap_share * total
+        # vertical slot of every node: states stacked top to bottom with a gap between them
+        nodes = []
+        for column in FLOW_COLUMNS:
+            counts = frame[column].value_counts().reindex(states, fill_value=0)
+            top, slots = 0.0, {}
+            for state in states:
+                slots[state] = (top, top + counts[state])
+                top += counts[state] + gap
+            nodes.append(slots)
+        for k in range(len(FLOW_COLUMNS) - 1):
+            moves = frame.groupby([FLOW_COLUMNS[k], FLOW_COLUMNS[k + 1]]).size()
+            out_used = {s: nodes[k][s][0] for s in states}
+            in_used = {s: nodes[k + 1][s][0] for s in states}
+            for src in states:
+                for dst in states:
+                    n = moves.get((src, dst), 0)
+                    if n == 0:
+                        continue
+                    _band(
+                        ax,
+                        k + width / 2,
+                        k + 1 - width / 2,
+                        out_used[src],
+                        out_used[src] + n,
+                        in_used[dst],
+                        in_used[dst] + n,
+                        FLOW_STATES[src],
+                        0.28 if src == dst else 0.75,
+                    )
+                    out_used[src] += n
+                    in_used[dst] += n
+        for k, slots in enumerate(nodes):
+            for state, (top, bottom) in slots.items():
+                if bottom <= top:
+                    continue
+                ax.add_patch(
+                    plt.Rectangle(
+                        (k - width / 2, top),
+                        width,
+                        bottom - top,
+                        facecolor=FLOW_STATES[state],
+                        edgecolor="#4D4D4D",
+                        linewidth=1,
+                        zorder=3,
+                    )
+                )
+                if k != 1:
+                    ax.text(
+                        k + (-1 if k == 0 else 1) * (width / 2 + 0.04),
+                        (top + bottom) / 2,
+                        f"{round(bottom - top)}",
+                        ha="right" if k == 0 else "left",
+                        va="center",
+                        fontsize=12,
+                    )
+        ex0 = 100 * frame[FLOW_COLUMNS[0]].eq("Đúng").mean()
+        ex1 = 100 * frame[FLOW_COLUMNS[-1]].eq("Đúng").mean()
+        ax.set_title(f"{model}\nEX {ex0:.2f} → {ex1:.2f}", fontsize=15, pad=12)
+        ax.set_xlim(-0.45, len(FLOW_COLUMNS) - 0.55)
+        ax.set_ylim(total + 4 * gap, -0.5 * gap)
+        ax.set_xticks(range(len(FLOW_COLUMNS)), FLOW_COLUMNS, fontsize=13)
+        ax.set_yticks([])
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor="#4D4D4D") for c in FLOW_STATES.values()
+    ]
+    fig.legend(
+        handles,
+        list(FLOW_STATES),
+        loc="lower center",
+        ncol=len(FLOW_STATES),
+        fontsize=13,
+        frameon=False,
+        bbox_to_anchor=(0.5, -0.02),
+    )
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    finalize_figure(fig, filename, figure_dir=figure_dir)
+
+
+# --- change in result (figures4papers figure_Brainteaser/plot_rewriting.py) ------------------
+
+CHANGE_HATCHES = {"Sửa đúng": "//", "Làm sai": "\\\\"}
+
+
+def plot_change_in_result(table, *, figure_dir):
+    """Questions turned right and turned wrong at each level, colour = model, hatch = direction.
+
+    Counts are against the first attempt of the same run, so every level starts from one
+    zero-shot pass; the questions whose result did not change are left out."""
+    levels = [lv for lv in LEVELS if lv != "L0"]
+    models = [m for m in MODELS if (table["Mô hình"] == m).any()]
+    by = table.set_index(["Mô hình", "Mức"])
+    peak = table.loc[table["Mức"].ne("L0"), ["Sửa đúng", "Làm sai"]].to_numpy().max()
+    fig, axes = plt.subplots(1, len(levels), figsize=(5.2 * len(levels), 5.6), sharey=True)
+    width = 0.38
+    for ax, level in zip(axes, levels, strict=True):
+        for i, model in enumerate(models):
+            if (model, level) not in by.index:
+                continue
+            row = by.loc[(model, level)]
+            for j, (kind, hatch) in enumerate(CHANGE_HATCHES.items()):
+                value = row[kind]
+                bar = ax.bar(
+                    i + (j - 0.5) * width * 1.08,
+                    value,
+                    width=width,
+                    color=MODEL_COLORS[model],
+                    edgecolor="black",
+                    linewidth=1.5,
+                    hatch=hatch,
+                )
+                ax.bar_label(bar, labels=[f"{int(value)}"], padding=3, fontsize=11)
+            net = int(row["Sửa đúng"] - row["Làm sai"])
+            ax.text(
+                i,
+                -0.04 * peak,
+                f"{net:+d}",
+                ha="center",
+                va="top",
+                fontsize=13,
+                fontweight="bold",
+                color="#1a7f1a" if net > 0 else PALETTE["red"] if net < 0 else "#4D4D4D",
+            )
+        ax.set_title(LEVEL_NAMES[level], fontsize=15, pad=10)
+        ax.set_xticks([])
+        ax.set_ylim(0, peak * 1.15)
+    axes[0].set_ylabel("Số câu thay đổi kết quả")
+    model_handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor=MODEL_COLORS[m], edgecolor="black") for m in models
+    ]
+    hatch_handles = [
+        plt.Rectangle((0, 0), 1, 1, facecolor="white", edgecolor="black", hatch=h)
+        for h in CHANGE_HATCHES.values()
+    ]
+    fig.legend(
+        model_handles + hatch_handles,
+        models + ["Sai → đúng (sửa đúng)", "Đúng → sai (làm sai)"],
+        loc="lower center",
+        ncol=5,
+        fontsize=12,
+        frameon=False,
+        bbox_to_anchor=(0.5, -0.03),
+    )
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    finalize_figure(fig, "change_in_result", figure_dir=figure_dir)
+
+
+# --- ablation bars (figures4papers figure_ImmunoStruct/plot_bars.py) --------------------------
+
+ABLATION_METRICS = [  # (column, axis label, value format)
+    ("EX (%)", "EX (%) ↑", "{:.2f}"),
+    ("Token / câu", "Token / câu ↓", "{:,.0f}"),
+    ("Giây mô hình / câu", "Giây mô hình / câu ↓", "{:.1f}"),
+]
+
+
+def plot_ablation_bars(table, model="Qwen2.5-Coder-7B SFT", *, figure_dir):
+    """Horizontal bars for one model: rows are feedback levels, the fullest one on top and
+    darkest; panels are EX (with 95% interval), tokens and model seconds per question."""
+    rows = table[table["Mô hình"].eq(model)].set_index("Mức").reindex(LEVELS).dropna(how="all")
+    rows = rows.iloc[::-1]  # L4 on top
+    shades = plt.get_cmap("Blues")(np.linspace(0.85, 0.3, len(rows)))
+    y = np.arange(len(rows))[::-1]
+    fig, axes = plt.subplots(1, len(ABLATION_METRICS), figsize=(18, 0.9 * len(rows) + 2.2))
+    for ax, (column, label, fmt) in zip(axes, ABLATION_METRICS, strict=True):
+        values = rows[column].to_numpy(dtype=float)
+        error = None
+        if column == "EX (%)":
+            error = [values - rows["CI thấp"].to_numpy(), rows["CI cao"].to_numpy() - values]
+            low = 5 * math.floor((rows["CI thấp"].min() - 2) / 5)
+            ax.set_xlim(low, 5 * math.ceil((rows["CI cao"].max() + 3) / 5))
+        else:
+            ax.set_xlim(0, values.max() * 1.28)
+        ax.barh(
+            y,
+            values,
+            color=shades,
+            height=0.75,
+            xerr=error,
+            capsize=5,
+            error_kw={"elinewidth": 1.2, "capthick": 1.2, "ecolor": "black"},
+        )
+        ends = values if error is None else values + error[1]
+        span = np.diff(ax.get_xlim())[0]
+        for yy, end, value in zip(y, ends, values, strict=True):
+            text = fmt.format(value).replace(",", ".")
+            ax.text(end + 0.012 * span, yy, text, va="center", fontsize=12)
+        ax.set_xlabel(label, fontsize=17)
+        names = [LEVEL_NAMES[lv] for lv in rows.index]
+        ax.set_yticks(y, names if ax is axes[0] else [])
+        ax.tick_params(axis="y", length=0)
+    axes[0].get_yticklabels()[0].set_fontweight("bold")
+    axes[1].set_title(model, fontsize=16, pad=12)
+    finalize_figure(fig, "ablation_bars_sft", figure_dir=figure_dir)
+
+
+# --- which configurations solve which questions (UpSet plot) -------------------------------
+
+
+def load_correct_sets(outputs_dir, level="L4"):
+    """True/False per (question, model) for the submitted SQL at one feedback level."""
+    lang_dir = Path(outputs_dir) / "vibird-dev-vi"
+    columns = {}
+    for model in MODELS:
+        path = _run_dir(lang_dir, model, level) / "results.jsonl"
+        if path.is_file():
+            columns[model] = pd.DataFrame(read_jsonl(path)).set_index("id")["correct"]
+    return pd.DataFrame(columns).fillna(False).astype(bool)
+
+
+def upset_table(sets):
+    """Size of every exact combination of models that answer a question right."""
+    combos = sets.apply(lambda row: tuple(row.to_numpy()), axis=1).value_counts()
+    rows = [
+        {**dict(zip(sets.columns, key, strict=True)), "Số câu": int(n)} for key, n in combos.items()
+    ]
+    table = pd.DataFrame(rows).sort_values("Số câu", ascending=False).reset_index(drop=True)
+    table["Số mô hình đúng"] = table[list(sets.columns)].sum(axis=1)
+    return table
+
+
+def plot_upset(sets, *, figure_dir, level="L4"):
+    """UpSet plot: bars are exact combinations of models that solve a question, the dot
+    matrix below says which models are in the combination, side bars are each model's total."""
+    table = upset_table(sets)
+    models = list(sets.columns)
+    fig = plt.figure(figsize=(15, 7.6))
+    grid = fig.add_gridspec(
+        2, 2, width_ratios=[1, 3.2], height_ratios=[3, 1.25], hspace=0.05, wspace=0.62
+    )
+    ax_bars = fig.add_subplot(grid[0, 1])
+    ax_dots = fig.add_subplot(grid[1, 1], sharex=ax_bars)
+    ax_size = fig.add_subplot(grid[1, 0], sharey=ax_dots)
+    x = np.arange(len(table))
+    colors = []
+    for _, row in table.iterrows():
+        members = [m for m in models if row[m]]
+        if not members:
+            colors.append(PALETTE["neutral"])
+        elif len(members) == 1:
+            colors.append(MODEL_COLORS[members[0]])
+        else:
+            colors.append("#4D4D4D")
+    bars = ax_bars.bar(x, table["Số câu"], color=colors, width=0.65)
+    ax_bars.bar_label(bars, padding=3, fontsize=12)
+    ax_bars.set_ylabel("Số câu hỏi")
+    ax_bars.set_ylim(0, table["Số câu"].max() * 1.15)
+    ax_bars.tick_params(axis="x", bottom=False, labelbottom=False)
+    union = sets.any(axis=1)
+    ax_bars.text(
+        0.98,
+        0.95,
+        f"Ít nhất một mô hình đúng: {union.sum()} câu ({100 * union.mean():.2f}%)\n"
+        f"Không mô hình nào đúng: {(~union).sum()} câu",
+        transform=ax_bars.transAxes,
+        ha="right",
+        va="top",
+        fontsize=13,
+    )
+    y = np.arange(len(models))[::-1]
+    for xi, (_, row) in zip(x, table.iterrows(), strict=True):
+        member = np.array([row[m] for m in models])
+        ax_dots.scatter(np.full(len(models), xi), y, s=130, color="#E6E6E6", zorder=2)
+        ax_dots.scatter(np.full(member.sum(), xi), y[member], s=130, color="#1A1A1A", zorder=3)
+        if member.sum() > 1:
+            ax_dots.plot([xi, xi], [y[member].min(), y[member].max()], color="#1A1A1A", lw=2.5)
+    ax_dots.set_ylim(-0.6, len(models) - 0.4)
+    ax_dots.set_yticks(y, models, fontsize=13)
+    ax_dots.tick_params(length=0, labelbottom=False, labelleft=True)
+    for spine in ax_dots.spines.values():
+        spine.set_visible(False)
+    totals = sets.sum()
+    ax_size.barh(y, totals[models], color=[MODEL_COLORS[m] for m in models], height=0.6)
+    for yy, m in zip(y, models, strict=True):
+        ax_size.text(totals[m], yy, f"{totals[m]} ", ha="right", va="center", fontsize=12)
+    ax_size.set_xlim(totals.max() * 1.4, 0)
+    ax_size.set_xlabel(f"Câu đúng ở {level}")
+    ax_size.spines["left"].set_visible(False)
+    ax_size.spines["right"].set_visible(True)
+    ax_size.tick_params(axis="y", length=0, labelleft=False, labelright=False)
+    finalize_figure(fig, f"upset_{level.lower()}", figure_dir=figure_dir)
