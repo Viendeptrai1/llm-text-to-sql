@@ -1,8 +1,9 @@
-<title>Bản đồ chia dữ liệu ViText2SQL</title>
+<meta charset="utf-8">
+<title>Bản đồ chia dữ liệu ViBIRD</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one reading column; a to-scale strip per benchmark, then the detail that explains it. */
+/* Layout: one reading column; a to-scale strip and the detail that explains it. */
 :root {
   --bg: #f3f5f7;
   --surface: #fcfcfb;
@@ -10,27 +11,27 @@
   --ink-2: #4a5058;
   --muted: #767c84;
   --line: #e1e4e8;
-  --tune: #2a78d6;
-  --fit: #1baf7a;
-  --dev: #eb6834;
-  --test: #6250d6;
-  --excl: #a3a8ae;
+  --tune: #0f4d92;
+  --fit: #8bcf8b;
+  --dev: #b64342;
+  --excl: #cfcece;
   --excl-ink: #6f757c;
   --on-fill: #ffffff;
+  --on-light-fill: #111418;
   --font-text: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111315; --surface: #1a1c1e; --ink: #eef0f2; --ink-2: #bfc4ca; --muted: #8b9097;
-    --line: #2c2f33; --tune: #3987e5; --fit: #199e70; --dev: #d95926; --test: #9085e9;
-    --excl: #5c6167; --excl-ink: #a3a8ae; --on-fill: #ffffff; color-scheme: dark;
+    --line: #2c2f33; --tune: #3775ba; --fit: #8bcf8b; --dev: #b64342;
+    --excl: #cfcece; --excl-ink: #a3a8ae; --on-fill: #ffffff; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #111315; --surface: #1a1c1e; --ink: #eef0f2; --ink-2: #bfc4ca; --muted: #8b9097;
-  --line: #2c2f33; --tune: #3987e5; --fit: #199e70; --dev: #d95926; --test: #9085e9;
-  --excl: #5c6167; --excl-ink: #a3a8ae; --on-fill: #ffffff; color-scheme: dark;
+  --line: #2c2f33; --tune: #3775ba; --fit: #8bcf8b; --dev: #b64342;
+  --excl: #cfcece; --excl-ink: #a3a8ae; --on-fill: #ffffff; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
@@ -65,7 +66,7 @@ section { display: grid; gap: 16px; min-width: 0; }
 .key { display: inline-flex; align-items: center; gap: 7px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .sw.tune { background: var(--tune); } .sw.fit { background: var(--fit); }
-.sw.dev { background: var(--dev); } .sw.test { background: var(--test); }
+.sw.dev { background: var(--dev); }
 .sw.excl, .seg.excl, .rbar.excl { background: repeating-linear-gradient(135deg, var(--excl) 0 4px, color-mix(in srgb, var(--excl) 55%, var(--surface)) 4px 7px); }
 
 /* strip */
@@ -82,8 +83,8 @@ section { display: grid; gap: 16px; min-width: 0; }
 .seg:last-child { border-radius: 0 4px 4px 0; }
 .seg:hover, .seg:focus-visible { filter: brightness(1.12); outline: none; }
 .seg.tune { background: var(--tune); } .seg.fit { background: var(--fit); }
-.seg.dev { background: var(--dev); } .seg.test { background: var(--test); }
-.seg.excl { color: var(--ink); }
+.seg.dev { background: var(--dev); }
+.seg.fit, .seg.excl { color: var(--on-light-fill); }
 .seg .lbl { pointer-events: none; }
 .scale-note { font-size: 12.5px; color: var(--muted); }
 .bracket { display: flex; gap: 2px; font-size: 12px; color: var(--muted); }
@@ -153,13 +154,13 @@ ol.rules b { color: var(--ink); font-weight: 600; }
 <main class="page">
   <header class="head">
     <div class="eyebrow">Text-to-SQL tiếng Việt · dữ liệu</div>
-    <h1>Bản đồ chia dữ liệu</h1>
-    <p>Mỗi câu hỏi trong ViSpider và ViBIRD thuộc đúng một nhóm. <b>tune</b> để chọn mô hình và chỉnh phương pháp, <b>fit</b> để fine-tune, <b>dev/test</b> chỉ để báo cáo kết quả cuối. Các câu không chấm được bằng thực thi bị loại khỏi train, kèm lý do.</p>
+    <h1>Bản đồ chia dữ liệu ViBIRD</h1>
+    <p>Mỗi câu hỏi trong ViBIRD thuộc đúng một nhóm. <b>tune</b> để chọn mô hình và chỉnh phương pháp, <b>fit</b> để fine-tune, <b>dev</b> chỉ để báo cáo kết quả cuối. Các câu không chấm được bằng thực thi bị loại khỏi train, kèm lý do.</p>
     <div class="facts">
-      <div class="fact"><b>22.802</b><span>câu hỏi tất cả</span></div>
-      <div class="fact"><b>1.096</b><span>câu tune (16 database)</span></div>
-      <div class="fact"><b>14.873</b><span>câu fit</span></div>
-      <div class="fact"><b>0</b><span>câu dev/test bị lọc</span></div>
+      <div class="fact"><b>10.962</b><span>câu hỏi tất cả</span></div>
+      <div class="fact"><b>551</b><span>câu tune (7 database)</span></div>
+      <div class="fact"><b>8.270</b><span>câu fit</span></div>
+      <div class="fact"><b>0</b><span>câu dev bị lọc</span></div>
     </div>
   </header>
 
@@ -171,10 +172,9 @@ ol.rules b { color: var(--ink); font-weight: 600; }
         <span class="key"><span class="sw fit"></span>fit</span>
         <span class="key"><span class="sw excl"></span>bị loại</span>
         <span class="key"><span class="sw dev"></span>dev</span>
-        <span class="key"><span class="sw test"></span>test</span>
       </div>
       <div id="strips" style="display:grid;gap:26px"></div>
-      <div class="scale-note">Hai thanh dùng chung một thang (ViSpider dài hơn vì có thêm tập test). Rê chuột lên từng đoạn để xem chi tiết.</div>
+      <div class="scale-note">Mỗi đoạn có độ dài tỉ lệ với số câu. Rê chuột hoặc chọn từng đoạn bằng bàn phím để xem chi tiết.</div>
     </div>
   </section>
 
@@ -202,13 +202,13 @@ ol.rules b { color: var(--ink); font-weight: 600; }
 
   <section>
     <h2>Database trong tune</h2>
-    <p>Trọn database, nên với mô hình đây là schema chưa từng thấy, giống dev và test. Không database nào ở tune xuất hiện trong fit.</p>
+    <p>Trọn database, nên với mô hình đây là schema chưa từng thấy, giống dev. Không database nào ở tune xuất hiện trong fit.</p>
     <div class="two" id="tunedbs"></div>
   </section>
 
   <section>
     <h2>Cách dịch câu hỏi</h2>
-    <p>Câu hỏi tiếng Việt đến từ ba nguồn dịch. Dev và test dịch toàn bộ bằng mô hình mã nguồn mở, còn train trộn cả ba. Khi phân tích trên tune có thể tách riêng nhóm “mô hình mã nguồn mở” để sát điều kiện dev/test.</p>
+    <p>Câu hỏi tiếng Việt đến từ ba nguồn dịch. Dev dịch toàn bộ bằng mô hình mã nguồn mở, còn train trộn cả ba. Khi phân tích trên tune có thể tách riêng nhóm “mô hình mã nguồn mở” để sát điều kiện dev.</p>
     <div class="panel tablewrap">
       <table>
         <thead><tr><th>Tập</th><th class="num">Người dịch</th><th class="num">GPT</th><th class="num">Mô hình mã nguồn mở</th></tr></thead>
@@ -220,41 +220,18 @@ ol.rules b { color: var(--ink); font-weight: 600; }
   <section>
     <h2>Quy tắc</h2>
     <ol class="rules">
-      <li><b>Dev và test chỉ để báo cáo.</b> Mỗi cấu hình cuối chạy trên đó đúng một lần. Mọi việc chọn mô hình, thiết kế bộ phản hồi, viết prompt đều làm trên tune.</li>
-      <li><b>Chia theo database, không theo câu.</b> Một database nằm trọn trong tune hoặc trọn trong fit. Database của dev/test vốn đã khác train (theo thiết kế của Spider và BIRD).</li>
+      <li><b>Dev chỉ để báo cáo.</b> Mỗi cấu hình cuối chạy trên đó đúng một lần. Mọi việc chọn mô hình, thiết kế bộ phản hồi, viết prompt đều làm trên tune.</li>
+      <li><b>Chia theo database, không theo câu.</b> Một database nằm trọn trong tune hoặc trọn trong fit. Database của dev vốn đã khác train theo thiết kế của BIRD.</li>
       <li><b>Fine-tune và ví dụ few-shot chỉ lấy từ fit.</b> Nhờ vậy mô hình đã fine-tune vẫn đo được công bằng trên tune.</li>
-      <li><b>Chỉ lọc train.</b> Câu gold lỗi, chạy quá 30 giây, đọc bảng rỗng, hoặc lọc theo giá trị mà database lưu ở dạng khác bị loại khỏi tune/fit. Dev/test giữ nguyên; khi báo cáo thì tách riêng nhóm câu gold có vấn đề để giải thích.</li>
+      <li><b>Chỉ lọc train.</b> Câu gold lỗi, chạy quá 30 giây, đọc bảng rỗng, hoặc lọc theo giá trị mà database lưu ở dạng khác bị loại khỏi tune/fit. Dev giữ nguyên; khi báo cáo thì tách riêng nhóm câu gold có vấn đề để giải thích.</li>
     </ol>
-    <div class="files">Danh sách id và lý do loại từng câu: <code>splits/vispider_train.json</code>, <code>splits/vibird_train.json</code> (tạo bởi <code>scripts/make_splits.py</code> và <code>scripts/check_gold.py</code>). Chạy trên một tập con: <code>vits-run --split train --subset tune</code>.</div>
+    <div class="files">Danh sách id và lý do loại từng câu: <code>splits/vibird_train.json</code> (tạo bởi <code>scripts/make_splits.py</code> và <code>scripts/check_gold.py</code>). Chạy trên một tập con: <code>vits-run --dataset vibird --split train --subset tune</code>.</div>
   </section>
 </main>
 <div id="tip" hidden></div>
 
 <script>
 const D = {
-  vispider: {
-    name: "ViSpider", trainDbs: 146,
-    parts: [
-      { k: "tune", n: 545, dbs: 9 },
-      { k: "fit", n: 6603, dbs: 137 },
-      { k: "excl", n: 1511 },
-      { k: "dev", n: 1034, dbs: 20 },
-      { k: "test", n: 2147, dbs: 40 },
-    ],
-    excluded: [
-      { r: "Đọc bảng không có dòng nào", n: 1495, note: "Gần hết thuộc các database train_others (geo, scholar, academic, restaurants, imdb, yelp) mà bản Spider gốc phát hành gần như trống." },
-      { r: "Giá trị lưu ở dạng khác", n: 13, note: "'C Programming' trong khi database lưu 'C  Programming'; 'OTHA' so với ' OTHA'; 'Matter of Time' so với 'A Matter of Time'." },
-      { r: "SQL gold lỗi hoặc quá 30 giây", n: 3, note: "Ví dụ bảng Ref_Company_Types không tồn tại; ORDER BY đặt trước INTERSECT." },
-    ],
-    comp: {
-      cats: ["JOIN","GROUP_BY","AGG_ONLY","SELECT_WHERE","ORDER_LIMIT","NESTED","SET_OP","GROUP_HAVING","SIMPLE","JOIN_ORDER"],
-      tune: {GROUP_BY:16.9,JOIN:24.8,NESTED:7.3,SIMPLE:5.1,JOIN_ORDER:3.3,ORDER_LIMIT:8.4,SELECT_WHERE:11.7,SET_OP:9.2,AGG_ONLY:8.4,GROUP_HAVING:4.8},
-      fit: {AGG_ONLY:13.8,ORDER_LIMIT:9.3,SIMPLE:4.4,SELECT_WHERE:11.6,JOIN:20.6,GROUP_HAVING:5.4,GROUP_BY:18.2,NESTED:7.0,SET_OP:7.0,JOIN_ORDER:2.8},
-      dev: {AGG_ONLY:17.0,ORDER_LIMIT:9.2,SELECT_WHERE:11.6,GROUP_BY:18.8,NESTED:7.6,SET_OP:7.7,JOIN:14.6,GROUP_HAVING:6.9,JOIN_ORDER:3.0,SIMPLE:3.6},
-    },
-    tuneDbs: {department_store:88,customers_and_addresses:88,chinook_1:84,cre_Drama_Workshop_Groups:82,student_assessment:53,tracking_software_problems:48,party_people:44,store_product:44,soccer_1:14},
-    trans: { tune: [14.9, 29.5, 55.6], fit: [17.8, 28.1, 54.1], dev: [0, 0, 100], test: [0, 0, 100] },
-  },
   vibird: {
     name: "ViBIRD", trainDbs: 69,
     parts: [
@@ -278,28 +255,24 @@ const D = {
     trans: { tune: [23.2, 39.2, 37.6], fit: [14.6, 25.0, 60.4], dev: [0, 0, 100] },
   },
 };
-const NAME = { tune: "tune", fit: "fit", excl: "bị loại", dev: "dev", test: "test" };
+const NAME = { tune: "tune", fit: "fit", excl: "bị loại", dev: "dev" };
 const USE = {
   tune: "Chọn mô hình, thiết kế và chỉnh bộ phản hồi thực thi, viết prompt",
   fit: "Dữ liệu fine-tune, nguồn ví dụ few-shot",
   excl: "Không dùng: phép chấm bằng thực thi không đáng tin",
   dev: "Báo cáo kết quả cuối",
-  test: "Báo cáo kết quả cuối",
 };
-const FROM = { tune: "train", fit: "train", excl: "train", dev: "dev gốc", test: "test gốc" };
+const FROM = { tune: "train", fit: "train", excl: "train", dev: "dev gốc" };
 const STATE = {
-  tune: ["used", "Đã dùng: chọn 12 mô hình, bộ phản hồi vòng 1–2"],
+  tune: ["used", "Đã dùng: chọn mô hình lịch sử trên hai bộ, bộ phản hồi vòng 1–2"],
   fit: ["", "Chưa dùng, dành cho fine-tune"],
   excl: ["", "Liệt kê kèm lý do trong splits/"],
-  dev: ["locked", "Chưa chạy mô hình, chỉ kiểm tra bộ chấm bằng gold"],
-  test: ["locked", "Chưa chạy mô hình, chỉ kiểm tra bộ chấm bằng gold"],
+  dev: ["locked", "Đã chạy kết quả báo cáo, không dùng chọn mô hình"],
 };
 const fmt = (n) => n.toLocaleString("vi-VN");
 const pct = (x) => x.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%";
 const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
 
-const totals = Object.values(D).map((d) => d.parts.reduce((s, p) => s + p.n, 0));
-const maxTotal = Math.max(...totals);
 
 // strips
 const strips = document.getElementById("strips");
@@ -307,7 +280,7 @@ for (const d of Object.values(D)) {
   const total = d.parts.reduce((s, p) => s + p.n, 0);
   const wrap = el("div", { class: "strip" });
   const top = el("div", { class: "strip-top" }, `<h3>${d.name}</h3><span class="total">${fmt(total)} câu</span>`);
-  const bar = el("div", { class: "bar", style: `width:${(100 * total / maxTotal).toFixed(2)}%` });
+  const bar = el("div", { class: "bar" });
   for (const p of d.parts) {
     const share = p.n / total;
     const seg = el("div", { class: `seg ${p.k}`, tabindex: "0", style: `flex:${p.n} 1 0` });
@@ -316,9 +289,9 @@ for (const d of Object.values(D)) {
     bar.append(seg);
   }
   const trainN = d.parts.filter((p) => ["tune", "fit", "excl"].includes(p.k)).reduce((s, p) => s + p.n, 0);
-  const bracket = el("div", { class: "bracket", style: `width:${(100 * total / maxTotal).toFixed(2)}%` });
+  const bracket = el("div", { class: "bracket" });
   bracket.append(el("div", { style: `flex:${trainN} 1 0` }, `train gốc · ${fmt(trainN)} câu · ${d.trainDbs} database`));
-  for (const p of d.parts.filter((p) => ["dev", "test"].includes(p.k))) bracket.append(el("div", { style: `flex:${p.n} 1 0` }, p.k));
+  for (const p of d.parts.filter((p) => p.k === "dev")) bracket.append(el("div", { style: `flex:${p.n} 1 0` }, p.k));
   const chips = el("div", { class: "chips" }, d.parts.map((p) => `<span class="key"><span class="sw ${p.k}"></span>${NAME[p.k]} <b>${fmt(p.n)}</b></span>`).join(""));
   wrap.append(top, bar, bracket, chips);
   strips.append(wrap);

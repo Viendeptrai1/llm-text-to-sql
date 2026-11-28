@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# Assemble the data directory on a Kaggle host from the two private datasets
+# Assemble ViBIRD data on a Kaggle host from the private dataset:
 #
-#   phanvin/vits-spider   ViSpider questions + Spider databases
 #   phanvin/vits-bird     ViBIRD questions + BIRD dev/train databases
 #
-# Start the session with both mounted:
-#   kgpu up --dataset phanvin/vits-spider --dataset phanvin/vits-bird
-# then on the host:
-#   source scripts/kaggle_data.sh                     # Spider + BIRD dev
-#   WITH_BIRD_TRAIN=1 source scripts/kaggle_data.sh   # also BIRD train (32 GB, ~4 min)
+# Mount phanvin/vits-bird, then on the host:
+#   source scripts/kaggle_data.sh                     # BIRD dev
+#   WITH_BIRD_TRAIN=1 source scripts/kaggle_data.sh   # also BIRD train
 #
 # Databases are COPIED to local disk: queries read straight from /kaggle/input
 # are so slow that 300 of 1534 ViBIRD dev gold queries hit the 30 s timeout
-# (EX 80.4% instead of 99.9%). Measured copy times: Spider ~40 s, BIRD dev ~1 s, BIRD train ~250 s. Question
-# files are small and only linked.
+# (EX 80.4% instead of 99.9%). Question files are small and only linked.
 #
 # Each piece is found by a marker inside it rather than by a fixed path, since
 # Kaggle's mount layout has changed over time.
@@ -50,11 +46,8 @@ copy() {  # copy() <name> <marker> <subfolder>...
   done
 }
 
-[ -L "$DATA_DIR/spider" ] && rm "$DATA_DIR/spider"  # links left by an older version
 [ -L "$DATA_DIR/bird" ] && rm "$DATA_DIR/bird"
-link vispider vispider_dev.json
 link vibird vibird_dev.json
-copy spider test_database database test_database
 if [ "${WITH_BIRD_TRAIN:-0}" = 1 ]; then
   copy bird dev_databases dev_databases train_databases
 else

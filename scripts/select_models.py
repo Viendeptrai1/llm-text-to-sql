@@ -4,15 +4,17 @@
 
     # final runs on the reporting sets, several methods per served model:
     uv run python scripts/select_models.py --models qwen2.5-coder-7b \
-        --sets vispider:dev vispider:test vibird:dev --runs final.jsonl \
-        --variant "" "--method zero_shot" --variant "" "--method zero_shot --lang en"
+        --sets vibird:dev --runs final.jsonl \
+        --variant "" "--method zero_shot --lang vi" --variant "" "--method zero_shot --lang en"
 
     # execution feedback, one or more variants per model (TAG and vits-run flags):
     uv run python scripts/select_models.py --models qwen2.5-coder-7b --method exec_feedback \
         --variant always-hints-rows5-r4 "--fb-trigger always --fb-rows 5 --fb-rounds 4" \
         --runs feedback.jsonl
 
-Default (model selection): zero-shot, results in outputs/model_selection/runs.jsonl.
+Default (model selection): Vietnamese zero-shot, results in outputs/model_selection/runs-vi.jsonl.
+This is separate from the historical runs.jsonl and English runs-en.jsonl.
+Pass --lang en for an explicit English comparison.
 
 For each model (default: every model in configs/models.yaml, in file order):
 
@@ -20,11 +22,11 @@ For each model (default: every model in configs/models.yaml, in file order):
     2. run `vits-run --method zero_shot --split train --subset tune` on each dataset
     3. stop the server and delete the downloaded weights (disk)
 
-One line per (model, dataset) goes to outputs/model_selection/runs.jsonl with the
+One line per (model, dataset) goes to the selection results file with the
 EX numbers, token counts, latencies and wall-clock times; a model that fails to
 start gets a line with its error. Models already listed there are skipped, so
 the script can be re-run after an interruption. Server logs are kept in
-outputs/model_selection/logs/.
+outputs/model_selection/logs-<lang>/.
 
 Only train data is used (the tune subsets); dev and test stay untouched.
 """
@@ -54,9 +56,11 @@ import yaml  # noqa: E402
 from vllm_cmd import PORT, command  # noqa: E402
 
 from vitext2sql.llm import load_model_config  # noqa: E402
+from vitext2sql.run import output_dir  # noqa: E402
+from vitext2sql.run import parse_args as parse_run_args  # noqa: E402
 
 OUT = ROOT / "outputs" / "model_selection"
-DEFAULT_SETS = ("vispider:train:tune", "vibird:train:tune")  # dataset:split[:subset]
+DEFAULT_SETS = ("vibird:train:tune",)  # dataset:split[:subset]
 STARTUP_TIMEOUT = 45 * 60
 LOG_PATTERNS = re.compile(
     r"(downloading weights|Loading weights took|Model loading took|KV cache|"
@@ -142,15 +146,6 @@ def log_facts(log_path: Path) -> list[str]:
     return [ln[-300:] for ln in lines if LOG_PATTERNS.search(ln)][-25:]
 
 
-def variant_args(extra: list[str], default_method: str) -> tuple[str, str]:
-    """(method, lang) a variant's extra vits-run flags select."""
-    ap = argparse.ArgumentParser(add_help=False)
-    ap.add_argument("--method", default=default_method)
-    ap.add_argument("--lang", default="vi")
-    known, _ = ap.parse_known_args(extra)
-    return known.method, known.lang
-
-
 def run_dataset(
     model: str,
     target: str,
@@ -158,26 +153,27 @@ def run_dataset(
     method: str = "zero_shot",
     tag: str = "",
     extra=(),
+    *,
+    lang: str = "vi",
 ) -> dict:
     dataset, split, *rest = target.split(":")
     subset = rest[0] if rest else None
-    method, lang = variant_args(list(extra), method)
     cmd = [
         "vits-run", "--dataset", dataset, "--split", split,
         *(["--subset", subset] if subset else []),
-        "--model", model, "--method", method,
+        "--model", model, "--method", method, "--lang", lang,
         "--base-url", f"http://127.0.0.1:{PORT}/v1", "--workers", str(workers),
         *(["--tag", tag] if tag else []), *extra,
     ]  # fmt: skip
+    cfg = parse_run_args(cmd[1:])
     t0 = time.monotonic()
     proc = subprocess.run(cmd, capture_output=True, text=True)
     wall = round(time.monotonic() - t0, 1)
-    method_dir = method + (f"-{tag}" if tag else "")
-    split_dir = split + (f".{subset}" if subset else "")
-    out_dir = ROOT / "outputs" / f"{dataset}-{split_dir}-{lang}" / model / method_dir
-    row = {"dataset": dataset, "split": split, "subset": subset, "lang": lang, "method": method,
-           "tag": tag, "out_dir": str(out_dir.relative_to(ROOT)), "wall_seconds": wall,
-           "returncode": proc.returncode}  # fmt: skip
+    out_dir = output_dir(cfg).resolve()
+    logged_path = out_dir.relative_to(ROOT) if out_dir.is_relative_to(ROOT) else out_dir
+    row = {"dataset": cfg.dataset, "split": cfg.split, "subset": cfg.subset, "lang": cfg.lang,
+           "method": cfg.method, "tag": cfg.tag or "", "out_dir": str(logged_path),
+           "wall_seconds": wall, "returncode": proc.returncode}  # fmt: skip
     if proc.returncode != 0 or not (out_dir / "metrics.json").exists():
         row["error"] = (proc.stdout + proc.stderr)[-2000:]
         return row
@@ -224,22 +220,26 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=64)
     ap.add_argument("--keep-weights", action="store_true")
     ap.add_argument("--method", default="zero_shot")
+    ap.add_argument("--lang", default="vi", choices=("vi", "en"), help="question language (vi)")
     ap.add_argument(
         "--variant", nargs=2, action="append", metavar=("TAG", "ARGS"),
         help="output tag and extra vits-run flags (repeatable); default: one untagged run",
     )  # fmt: skip
-    ap.add_argument("--runs", default="runs.jsonl", help="results file in outputs/model_selection")
+    ap.add_argument(
+        "--runs", help="results file in outputs/model_selection (default: runs-<lang>.jsonl)"
+    )
     ap.add_argument(
         "--sets", nargs="+", default=list(DEFAULT_SETS),
-        help="dataset:split[:subset] to run, e.g. vispider:dev vispider:test vibird:dev",
+        help="dataset:split[:subset] to run, e.g. vibird:dev",
     )  # fmt: skip
     args = ap.parse_args()
     variants = [(tag, shlex.split(extra)) for tag, extra in args.variant or [("", "")]]
 
     registry = yaml.safe_load((ROOT / "configs" / "models.yaml").read_text())["models"]
     models = args.models or list(registry)
-    (OUT / "logs").mkdir(parents=True, exist_ok=True)
-    runs_path = OUT / args.runs
+    logs_dir = OUT / f"logs-{args.lang}"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    runs_path = OUT / (args.runs or f"runs-{args.lang}.jsonl")
     done = set()
     if runs_path.exists():
         done = {json.loads(x)["model"] for x in runs_path.read_text().splitlines() if x}
@@ -249,7 +249,7 @@ def main() -> None:
             print(f"[{now()}] {model}: already done, skipping", flush=True)
             continue
         entry = load_model_config(model)
-        log_path = OUT / "logs" / f"{model}.log"
+        log_path = logs_dir / f"{model}.log"
         print(f"[{now()}] {model}: starting vLLM", flush=True)
         proc, log, startup, error = start_server(model, args.gpu, args.vllm, log_path)
         base = {"model": model, "hf_id": entry["hf_id"], "revision": entry.get("revision"),
@@ -263,7 +263,9 @@ def main() -> None:
             print(f"[{now()}] {model}: ready after {startup} s", flush=True)
             for tag, extra in variants:
                 for target in args.sets:
-                    row = run_dataset(model, target, args.workers, args.method, tag, extra)
+                    row = run_dataset(
+                        model, target, args.workers, args.method, tag, extra, lang=args.lang
+                    )
                     rows.append(base | row)
                     print(
                         f"[{now()}] {model} {row['method']}{'-' + tag if tag else ''} "

@@ -1,0 +1,20 @@
+{
+  "notes": [
+    {
+      "db_id": "regional_sales",
+      "table": "Sales Orders",
+      "column": "Unit Cost",
+      "csv": "bird/train_databases/regional_sales/database_description/Sales Orders.csv",
+      "csv_sha256": "8cefd71e87dc3682d6498876d68062f29364f3a44c12a34bafdd4f2698b97858",
+      "source_fragment": "net profit = Unit Price - Unit Cost"
+    },
+    {
+      "db_id": "sales_in_weather",
+      "table": "weather",
+      "column": "dewpoint",
+      "csv": "bird/train_databases/sales_in_weather/database_description/weather.csv",
+      "csv_sha256": "cfc2a46e5c4d95635ab3ac092c5c36e399f220d2a54f21df85a197c6690c3bd6",
+      "source_fragment": "The dew point is the temperature to which air must be cooled to become saturated with water vapor"
+    }
+  ]
+}
