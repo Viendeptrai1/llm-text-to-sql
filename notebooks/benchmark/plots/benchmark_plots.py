@@ -278,10 +278,10 @@ def _grouped_bars(ax, pivot, value_format="{:.1f}", inside=False):
     ax.set_xticks(x, [LEVEL_NAMES[level].replace(" · ", "\n") for level in pivot.columns])
 
 
-def plot_ex_levels(table, *, figure_dir):
+def plot_ex_levels(table, *, figure_dir, figsize=(14, 6.2), name="ex_all_levels"):
     """EX of every model at every feedback level, with 95% intervals."""
     pivot = ex_pivot(table)
-    fig, ax = plt.subplots(figsize=(14, 6.2))
+    fig, ax = plt.subplots(figsize=figsize)
     _grouped_bars(ax, pivot, inside=True)
     models = [m for m in pivot.index if pivot.loc[m].notna().any()]
     width = 0.8 / len(models)
@@ -304,7 +304,7 @@ def plot_ex_levels(table, *, figure_dir):
     ax.set_ylabel("EX trên ViBIRD dev (%)")
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", ncol=3, fontsize=11)
-    finalize_figure(fig, "ex_all_levels", figure_dir=figure_dir)
+    finalize_figure(fig, name, figure_dir=figure_dir)
 
 
 def plot_metric_levels(table, metric, ylabel, filename, *, figure_dir, value_format="{:.0f}"):
@@ -388,10 +388,11 @@ def plot_oracle(table, *, figure_dir):
     finalize_figure(fig, "oracle_l1_l4", figure_dir=figure_dir)
 
 
-def plot_difficulty(table, *, figure_dir):
+def plot_difficulty(table, *, figure_dir, figsize=None, name="difficulty_l0_l4"):
     """EX at L0 and L4 per difficulty group, one panel per model."""
     models = list(dict.fromkeys(table["Mô hình"]))
-    fig, axes = plt.subplots(1, len(models), figsize=(5.6 * len(models), 5.4), sharey=True)
+    figsize = figsize or (5.6 * len(models), 5.4)
+    fig, axes = plt.subplots(1, len(models), figsize=figsize, sharey=True)
     for ax, model in zip(np.atleast_1d(axes), models, strict=True):
         rows = table[table["Mô hình"].eq(model)]
         x = np.arange(len(rows))
@@ -416,17 +417,17 @@ def plot_difficulty(table, *, figure_dir):
         ax.set_ylim(0, 80)
         ax.legend(loc="upper right", fontsize=10)
     np.atleast_1d(axes)[0].set_ylabel("EX (%)")
-    finalize_figure(fig, "difficulty_l0_l4", figure_dir=figure_dir)
+    finalize_figure(fig, name, figure_dir=figure_dir)
 
 
-def plot_repairs(table, *, figure_dir):
+def plot_repairs(table, *, figure_dir, figsize=(13, 5.6), name="repairs_by_status"):
     """Share of initially wrong questions fixed by L4, by status of the first SQL."""
     reacted = {STATUS_NAMES[s] for s in ("error", "empty", "null")}  # what L4 reacts to
     order = [s for s in STATUS_NAMES.values() if s in reacted]
     table = table[table["Trạng thái lần đầu"].isin(reacted)]
     pivot = table.pivot(index="Mô hình", columns="Trạng thái lần đầu", values="Tỷ lệ sửa được (%)")
     pivot = pivot.reindex(index=[m for m in MODELS if m in pivot.index], columns=order)
-    fig, ax = plt.subplots(figsize=(13, 5.6))
+    fig, ax = plt.subplots(figsize=figsize)
     width = 0.8 / len(pivot.index)
     x = np.arange(len(order))
     for i, model in enumerate(pivot.index):
@@ -448,14 +449,14 @@ def plot_repairs(table, *, figure_dir):
     ax.set_ylabel("Câu sai được sửa đúng (%)")
     ax.set_ylim(0, 100)
     ax.legend(loc="upper right", fontsize=11)
-    finalize_figure(fig, "repairs_by_status", figure_dir=figure_dir)
+    finalize_figure(fig, name, figure_dir=figure_dir)
 
 
-def plot_language_gap(table, *, figure_dir):
+def plot_language_gap(table, *, figure_dir, figsize=(12, 5.6), name="language_gap"):
     """EX on Vietnamese and English questions (same databases and gold SQL)."""
     labels = [f"{m}\n{level}" for m, level in zip(table["Mô hình"], table["Mức"], strict=True)]
     x = np.arange(len(table))
-    fig, ax = plt.subplots(figsize=(12, 5.6))
+    fig, ax = plt.subplots(figsize=figsize)
     for offset, column, color in [
         (-0.2, "Tiếng Việt", PALETTE["blue_main"]),
         (0.2, "Tiếng Anh", PALETTE["neutral"]),
@@ -474,7 +475,7 @@ def plot_language_gap(table, *, figure_dir):
     ax.set_ylabel("EX trên ViBIRD dev (%)")
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", fontsize=11)
-    finalize_figure(fig, "language_gap", figure_dir=figure_dir)
+    finalize_figure(fig, name, figure_dir=figure_dir)
 
 
 # --- paper-style figures (figures4papers figure_RNAGenScape) -------------------------------
@@ -720,3 +721,213 @@ def plot_radar(radar, *, figure_dir, radii=None):
     )
     legend.get_texts()[-1].set_fontweight("bold")
     finalize_figure(fig, "radar_difficulty", figure_dir=figure_dir)
+
+
+# --- report figures: model selection, feedback design, dev ablations ----------------------
+
+# Zero-shot candidates on the tune subset: display name -> output folder.
+CANDIDATES = {
+    "Qwen2.5-Coder-7B": "qwen2.5-coder-7b",
+    "Gemma 4 E4B": "gemma-4-e4b",
+    "Qwen3.5-9B": "qwen3.5-9b",
+    "Qwen3-8B": "qwen3-8b",
+    "Seed-Coder-8B": "seed-coder-8b",
+    "Gemma 2 9B": "gemma-2-9b",
+    "Ministral 3 8B": "ministral-3-8b",
+    "Granite 4.2 8B": "granite-4.2-8b",
+    "Nemotron Nano 9B v2": "nemotron-nano-9b-v2",
+    "EXAONE 3.5 7.8B": "exaone-3.5-7.8b",
+    "Olmo 3 7B": "olmo-3-7b",
+    "Phi-4-mini": "phi-4-mini",
+}
+CHOSEN_COLORS = {"Qwen2.5-Coder-7B": PALETTE["blue_main"], "Gemma 4 E4B": PALETTE["green"]}
+
+
+def load_model_selection(outputs_dir):
+    """Zero-shot EX and executable rate of every candidate on the final tune subset (551)."""
+    from vitext2sql.data import subset_ids
+
+    tune = subset_ids("vibird", "train", "tune")
+    rows = []
+    for name, folder in CANDIDATES.items():
+        results = [
+            r
+            for r in read_jsonl(
+                Path(outputs_dir) / "vibird-train.tune-vi" / folder / "zero_shot" / "results.jsonl"
+            )
+            if r["id"] in tune
+        ]
+        assert len(results) == len(tune), (name, len(results))
+        rows.append(
+            {
+                "Mô hình": name,
+                "EX (%)": round(100 * sum(r["correct"] for r in results) / len(tune), 2),
+                "Chạy được (%)": round(
+                    100 * sum(r["pred_executable"] for r in results) / len(tune), 1
+                ),
+            }
+        )
+    return pd.DataFrame(rows).sort_values("EX (%)", ascending=False, ignore_index=True)
+
+
+def plot_model_selection(table, *, figure_dir, figsize=(9, 5.6), name="model_selection_tune"):
+    """Horizontal EX bars; the two chosen models in colour, the rest neutral."""
+    table = table.iloc[::-1]
+    fig, ax = plt.subplots(figsize=figsize)
+    colors = [CHOSEN_COLORS.get(m, PALETTE["neutral"]) for m in table["Mô hình"]]
+    bars = ax.barh(
+        table["Mô hình"], table["EX (%)"], color=colors, edgecolor="#4D4D4D", linewidth=1
+    )
+    ax.bar_label(bars, labels=[f"{v:.2f}" for v in table["EX (%)"]], padding=4, fontsize=12)
+    ax.set_xlabel("EX trên tune (%)")
+    ax.set_xlim(0, 70)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+def load_feedback_design(outputs_dir):
+    """Tune EX of each trigger / value-hint setting (2 rounds) and EX by round, on 551 questions.
+
+    Weaker settings are derived from the widest runs (always, 5 rows, 4 rounds) with
+    vitext2sql.analyze.variant_row, the same derivation vits-analyze uses; the schema-hint
+    row (L4) is its own run.
+    """
+    from collections import defaultdict
+
+    from vitext2sql.analyze import variant_row
+    from vitext2sql.data import select_examples
+
+    base = Path(outputs_dir) / "vibird-train.tune-vi"
+    settings, rounds = [], []
+    for model, folder in [("Qwen2.5-Coder-7B", "qwen2.5-coder-7b"), ("Gemma 4 E4B", "gemma-4-e4b")]:
+        grids = {}
+        for hints in ("hints", "nohints"):
+            run_dir = base / folder / f"exec_feedback-always-{hints}-rows5-r4"
+            run = read_json(run_dir / "run_config.json")
+            examples = select_examples(run)
+            ids = {ex.id for ex in examples}
+            preds = {
+                p["id"]: p for p in read_jsonl(run_dir / "predictions.jsonl") if p["id"] in ids
+            }
+            correct = defaultdict(dict)
+            for attempt in read_jsonl(run_dir / "attempts.jsonl"):
+                correct[attempt["id"]][attempt["attempt"]] = attempt["correct"]
+            grids[hints] = {
+                (t, r): variant_row(examples, preds, correct, t, r, run.get("fb_content", "full"))
+                for t in ("error", "empty", "always")
+                for r in range(run["fb_rounds"] + 1)
+            }
+        l4 = read_json(base / folder / "exec_feedback-empty-hints-schema-rows0-r2" / "metrics.json")
+        hinted = grids["hints"]
+        for label, ex in [
+            ("Lần thử\nđầu", hinted[("error", 0)]["ex"]),
+            ("Khi lỗi", hinted[("error", 2)]["ex"]),
+            ("Rỗng/\nNULL", grids["nohints"][("empty", 2)]["ex"]),
+            ("Rỗng/NULL\n+ giá trị", hinted[("empty", 2)]["ex"]),
+            ("Mọi câu\n+ giá trị", hinted[("always", 2)]["ex"]),
+            ("L4\n(+ schema)", l4["ex"]),
+        ]:
+            settings.append({"Mô hình": model, "Cấu hình": label, "EX (%)": ex})
+        for r in range(5):
+            rounds.append({"Mô hình": model, "Số vòng": r, "EX (%)": hinted[("empty", r)]["ex"]})
+    return pd.DataFrame(settings), pd.DataFrame(rounds)
+
+
+def _model_bars(ax, pivot, colors, value_format="{:.1f}", fontsize=10):
+    width = 0.8 / len(pivot.index)
+    x = np.arange(len(pivot.columns))
+    for i, model in enumerate(pivot.index):
+        values = pivot.loc[model].to_numpy(dtype=float)
+        bars = ax.bar(
+            x - 0.4 + width * (i + 0.5),
+            values,
+            width=width,
+            color=colors[model],
+            edgecolor="#4D4D4D",
+            linewidth=1,
+            label=model,
+        )
+        ax.bar_label(
+            bars, labels=[value_format.format(v) for v in values], padding=3, fontsize=fontsize
+        )
+    ax.set_xticks(x, pivot.columns)
+
+
+def plot_feedback_design(
+    settings, rounds, *, figure_dir, figsize=(10.5, 4.6), name="feedback_design_tune"
+):
+    """(a) EX by trigger and hints at 2 rounds; (b) EX by maximum number of rounds."""
+    fig, axes = plt.subplots(1, 2, figsize=figsize, gridspec_kw={"width_ratios": [2.2, 1]})
+    order = list(dict.fromkeys(settings["Cấu hình"]))
+    pivot = settings.pivot(index="Mô hình", columns="Cấu hình", values="EX (%)").reindex(
+        index=["Qwen2.5-Coder-7B", "Gemma 4 E4B"], columns=order
+    )
+    colors = {"Qwen2.5-Coder-7B": PALETTE["blue_main"], "Gemma 4 E4B": PALETTE["green"]}
+    _model_bars(axes[0], pivot, colors, fontsize=10)
+    axes[0].set_ylabel("EX trên tune (%)")
+    axes[0].set_ylim(0, 75)
+    axes[0].legend(loc="upper left", ncol=2, fontsize=11)
+    axes[0].tick_params(axis="x", labelsize=11)
+    for model, color in colors.items():
+        rows = rounds[rounds["Mô hình"].eq(model)]
+        axes[1].plot(
+            rows["Số vòng"], rows["EX (%)"], marker="o", color=color, linewidth=2.5, label=model
+        )
+    axes[1].set_xlabel("Số vòng sửa tối đa")
+    axes[1].set_ylabel("EX trên tune (%)")
+    axes[1].set_xticks(range(5))
+    axes[1].set_ylim(0, 75)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+def load_dev_ablations(outputs_dir):
+    """Few-shot comparison and feedback-message ablation on ViBIRD dev (Điều kiện A)."""
+    names = {"qwen2.5-coder-7b": "Qwen2.5-Coder-7B", "gemma-4-e4b": "Gemma 4 E4B"}
+
+    def on_dev(rows):
+        return [r for r in rows if r["dataset"] == "vibird" and r["split"] == "dev"]
+
+    fewshot = pd.DataFrame(
+        [
+            {"Mô hình": names[r["model"]], "Cấu hình": label, "EX (%)": r[key]["ex"]}
+            for r in on_dev(read_json(Path(outputs_dir) / "fewshot" / "report.json")["final"])
+            for key, label in [
+                ("ZS", "Zero-shot"),
+                ("FS", "Few-shot"),
+                ("FB", "L4"),
+                ("FS+FB", "Few-shot + L4"),
+            ]
+        ]
+    )
+    hints = pd.DataFrame(
+        [
+            {"Mô hình": names[r["model"]], "Cấu hình": label, "EX (%)": r[key]["ex"]}
+            for r in on_dev(read_json(Path(outputs_dir) / "hint_ablation" / "report.json"))
+            for key, label in [
+                ("ZS", "Zero-shot"),
+                ("none", "Chỉ báo\nlỗi/rỗng"),
+                ("schema", "+ schema"),
+                ("value", "+ giá trị"),
+                ("both", "Cả hai\ngợi ý"),
+            ]
+        ]
+    )
+    return fewshot, hints
+
+
+def plot_dev_ablation(table, *, figure_dir, name, figsize=(9, 4.6)):
+    """Grouped EX bars for the two base models over the configurations in `table`."""
+    order = list(dict.fromkeys(table["Cấu hình"]))
+    pivot = table.pivot(index="Mô hình", columns="Cấu hình", values="EX (%)").reindex(
+        index=["Qwen2.5-Coder-7B", "Gemma 4 E4B"], columns=order
+    )
+    fig, ax = plt.subplots(figsize=figsize)
+    _model_bars(
+        ax,
+        pivot,
+        {"Qwen2.5-Coder-7B": PALETTE["blue_main"], "Gemma 4 E4B": PALETTE["green"]},
+        "{:.2f}",
+    )
+    ax.set_ylabel("EX trên ViBIRD dev (%)")
+    ax.set_ylim(0, 75)
+    ax.legend(loc="upper left", ncol=2, fontsize=11)
+    finalize_figure(fig, name, figure_dir=figure_dir)
