@@ -90,6 +90,16 @@ def build(media):
       "đúng cơ sở dữ liệu của từng câu hỏi, nên EX của đề tài tương thích với cách chấm của BIRD.")
     P("Ngoài EX, báo cáo dùng thêm tỷ lệ SQL chạy được (không lỗi, dù đúng hay sai) và tỷ lệ SQL lỗi, để tách lỗi "
       "kỹ thuật (sai cú pháp, sai tên) khỏi lỗi ngữ nghĩa (chạy ra dữ liệu nhưng sai đáp án).")
+    P("EX chấm theo kiểu đúng hoặc sai, nên một câu chỉ thừa một cột cũng bị tính sai như một câu sai hoàn toàn. "
+      "Để thấy câu sai cách đáp án bao xa, báo cáo dùng thêm **Soft F1** của bộ BIRD Mini-Dev, cài lại đúng theo mã "
+      "chấm chính thức. Sau khi bỏ dòng trùng, dòng thứ i của kết quả dự đoán được so với dòng thứ i của kết quả "
+      "chuẩn theo thứ tự SQLite trả về. Trong mỗi cặp dòng, số giá trị của dòng dự đoán có mặt trong dòng chuẩn "
+      "(không xét thứ tự cột), chia cho số cột của dòng chuẩn, được cộng vào tp; phần giá trị chỉ có ở dòng dự "
+      "đoán cộng vào fp, phần chỉ có ở dòng chuẩn cộng vào fn; mỗi dòng thừa ở một bên cộng 1 vào fp hoặc fn. Khi "
+      "đó P = tp/(tp + fp), R = tp/(tp + fn) và:", keep_next=True)
+    EQ(t("Soft F1") + mr("=") + mfrac(mr("2PR"), mr("P+R")))
+    P("Soft F1 bằng 1 khi cả hai kết quả đều rỗng và bằng 0 khi câu dự đoán lỗi hoặc quá thời gian. Báo cáo lấy "
+      "trung bình trên toàn tập đánh giá. Đây là độ đo phụ; mọi kết luận vẫn dựa trên EX.")
 
     H(2, "2.6. KIỂM ĐỊNH THỐNG KÊ")
     P("Vì tập đánh giá hữu hạn (551 câu của tập kiểm định, 1.534 câu của tập kiểm tra), báo cáo dùng hai công cụ thống kê. Với một tỷ lệ "

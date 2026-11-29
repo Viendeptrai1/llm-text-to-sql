@@ -40,37 +40,40 @@ Vòng phản hồi chỉ được kích hoạt khi câu SQL lỗi, quá hạn, t
 
 ## Kết quả chính
 
-Độ chính xác thực thi (EX, %) trên toàn bộ 1.534 câu của tập kiểm tra (tập dev của ViBIRD), câu hỏi tiếng Việt:
+Độ chính xác thực thi (EX, %) và Soft F1 trên toàn bộ 1.534 câu của tập kiểm tra (tập dev của ViBIRD), câu hỏi tiếng Việt, prompt có toàn bộ mô tả cột (**đầu vào D**), vLLM bf16, giới hạn SQL 30 giây. Mỗi dòng cộng thêm một thành phần của phản hồi thực thi; **PHTT** là cấu hình cuối cùng.
 
-| Mô hình | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại có chọn lọc | L3 chỉ báo tín hiệu | L4 phản hồi đầy đủ |
+| Cấu hình | Qwen2.5-Coder-7B: EX | Soft F1 | Gemma 4 E4B: EX | Soft F1 | Lần gọi / câu |
 |---|---:|---:|---:|---:|---:|
-| Qwen2.5-Coder-7B | 47,59 | 46,61 | 48,50 | 49,15 | 51,56 |
-| Gemma 4 E4B | 51,37 | 53,46 | 53,26 | 54,63 | **56,58** |
-| Qwen2.5-Coder-7B SFT (checkpoint 1022) † | 52,61 | 51,76 | 52,80 | 52,80 | **56,13** |
+| Zero-shot | 46,22 | 49,32 | 54,17 | 56,80 | 1,00 |
+| + Báo lỗi/rỗng | 48,63 | 52,17 | 57,82 | 60,94 | 1,23–1,29 |
+| + Gợi ý giá trị | 49,80 | 53,66 | 59,26 | 62,60 | 1,21–1,30 |
+| + Gợi ý lược đồ | 50,52 | 54,51 | 58,87 | 62,25 | 1,21–1,30 |
+| + Kết quả đáng ngờ | 52,09 | 56,02 | 61,28 | 64,75 | 1,26–1,36 |
+| **PHTT** (+ Chẩn đoán nguyên nhân) | **52,22** | **56,13** | **61,47** | **65,01** | 1,27–1,36 |
+| Tự xem lại (đối chứng) | 45,31 | 48,34 | 55,74 | 58,29 | 2,22–2,25 |
 
-† Hàng này đo ở điều kiện khác hai hàng trên (xem [Cách đánh giá](#cách-đánh-giá)). Trong cùng điều kiện với hàng †, Qwen2.5-Coder-7B gốc đạt 47,13%. Mọi so sánh chỉ hợp lệ trong cùng một điều kiện đo.
-
-Năm mức L0–L4 là một thang đối chứng trên cùng vòng lặp, khác nhau ở lượng thông tin thực thi mô hình nhận được. L0 sinh SQL một lần. L1 bảo mô hình tự xem lại mọi câu mà không chạy SQL. L2 chỉ cho xem lại những câu lỗi hoặc rỗng. L3 báo thêm rằng kết quả có dấu hiệu sai. L4 gửi đầy đủ thông báo lỗi, gợi ý giá trị và gợi ý lược đồ. Thanh sai số là khoảng tin cậy Wilson 95%.
-
-![EX trên tập kiểm tra theo thang thông tin L0–L4](report/hinh/hinh-4-3-thang-thong-tin-dev.png)
+![EX trên tập kiểm tra theo thang cấu hình](report/hinh/hinh-4-3-bang-cuoi-dev.png)
 
 Các phát hiện chính:
 
-- L4 tăng EX ở cả ba mô hình (+3,97, +5,21 và +3,52 điểm; McNemar chính xác, p < 0,001), chỉ tốn thêm 0,2–0,3 lần gọi mô hình mỗi câu. Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% trong cùng điều kiện đo; thêm L4 đưa kết quả lên 56,13%.
-- Phần quyết định là **nội dung** phản hồi (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ), không phải việc gọi mô hình thêm một lượt. Few-shot với ví dụ từ cơ sở dữ liệu khác làm giảm EX khoảng 2,8 điểm.
-- Phản hồi thực thi và tinh chỉnh cùng sửa một loại lỗi: sai tên cột và sai dạng giá trị. Khoảng 30% câu của tập kiểm tra có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
-- Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, phần lớn do thêm câu SQL lỗi và câu trả về rỗng.
+- PHTT tăng EX +6,00 điểm ở Qwen và +7,30 điểm ở Gemma so với zero-shot (McNemar chính xác, p < 10⁻²⁷), sửa đúng 92 và 112 câu mà không làm sai câu nào, với khoảng 1,3 lần gọi mô hình mỗi câu.
+- Báo lỗi/rỗng và kiểm tra **kết quả đáng ngờ** (kết quả chỉ là một số 0, lọc theo chuỗi tiếng Việt không có trong cột) đóng góp nhiều nhất. Chẩn đoán nguyên nhân gần như không đổi EX. Tự xem lại không có thông tin thực thi tốn gấp đôi lượt gọi mà không giúp: phần quyết định là **nội dung** phản hồi.
+- Khoảng 26% câu chạy ra dữ liệu nhưng sai mà không có dấu hiệu nào, đặt trần khoảng 73–74% cho mọi phương pháp kích hoạt theo tín hiệu thực thi. Gần một nửa số câu còn sai trả về đúng kích thước nhưng sai giá trị, tức lỗi hiểu câu hỏi.
+- Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% (56,13% khi kèm phản hồi), đo ở điều kiện riêng: Transformers NF4 trên T4, không giới hạn thời gian. Adapter học trên trọng số NF4 không chạy được nguyên vẹn trên vLLM bf16, nên đang được huấn luyện lại bằng LoRA bf16 (nhánh `sft-lora-bf16`).
+- Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 2–7 điểm; phản hồi không thu hẹp khoảng cách này.
 
 <details>
-<summary><strong>EX và token theo mọi mức, EX theo mô hình và độ khó</strong></summary>
+<summary><strong>Kết quả cũ ở Điều kiện A (không có mô tả cột, thang L0–L4)</strong></summary>
+
+| Mô hình | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại có chọn lọc | L3 chỉ báo tín hiệu | L4 phản hồi cơ bản |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-Coder-7B | 47,59 | 46,61 | 48,50 | 49,15 | 51,56 |
+| Gemma 4 E4B | 51,37 | 53,46 | 53,26 | 54,63 | 56,58 |
+| Qwen2.5-Coder-7B SFT (checkpoint 1022, Điều kiện B) | 52,61 | 51,76 | 52,80 | 52,80 | 56,13 |
 
 <img src="assets/readme/heatmap_ex_tokens.png" width="800">
 
-Dòng cuối mỗi bảng là mức thay đổi từ L0 lên L4: EX tăng +3,97 / +5,21 / +3,52 điểm, đổi lại mỗi câu tốn thêm khoảng 350–465 token.
-
 <img src="assets/readme/radar_difficulty.png" width="650">
-
-Mỗi trục là một mô hình kết hợp với một nhóm câu (tổng, simple, moderate, challenging); mỗi trục có thang riêng. Đường L4 nằm ngoài cùng ở cả 12 trục.
 
 </details>
 

@@ -4,7 +4,7 @@
 
 Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/](scripts/) nên chữ và số liệu khớp nhau:
 
-- **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản chính, theo Mẫu 5 Khoa CNTT HCMUTE (khoảng 22.000 từ, 69 trang, 25 bảng, 14 hình, 24 tài liệu tham khảo). Khi mở bằng Word, chọn **Yes** để cập nhật mục lục và số trang.
+- **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản chính, theo Mẫu 5 Khoa CNTT HCMUTE (khoảng 25.000 từ, 31 bảng, 15 hình, 24 tài liệu tham khảo). Khi mở bằng Word, chọn **Yes** để cập nhật mục lục và số trang.
 - **Các tệp Markdown** trong thư mục này: bản đọc nhanh của cùng nội dung.
 
 Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.000 xuống khoảng 19.500 từ; ngày 29/11/2026 thêm mục 4.6 Thảo luận và sửa câu hỏi nghiên cứu, Tóm tắt, Mở đầu, Kết luận, phần tổng quan và tài liệu tham khảo theo góp ý phản biện.

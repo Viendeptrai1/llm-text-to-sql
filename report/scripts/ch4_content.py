@@ -10,7 +10,7 @@ FIG = REPO / "notebooks" / "benchmark" / "figures" / "report"
 
 
 def build(media):
-    c = Chapter(4, [f"_Toc{i}" for i in range(37, 58)], media)
+    c = Chapter(4, [f"_Toc{i}" for i in range(37, 63)], media)
     H, P, B, T, F = c.H, c.P, c.B, c.T, c.F
 
     H(1, "CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ")
@@ -61,23 +61,27 @@ def build(media):
     P("Để kiểm tra đường ống chấm, nhóm nộp chính SQL chuẩn làm dự đoán. Kết quả đạt 99,87% trên tập kiểm tra với giới "
       "hạn 30 giây (2 câu SQL chuẩn chạy quá hạn, vẫn giữ trong mẫu số) và 100% khi không giới hạn thời gian.")
 
-    H(3, "4.1.2. Hai điều kiện đo và cấu hình sinh")
-    P("Thí nghiệm trên mô hình gốc và thí nghiệm SFT được chạy trên hai hạ tầng khác nhau. Báo cáo gọi chúng là "
-      "Điều kiện A và Điều kiện B (Bảng {T:conditions}) và chỉ so sánh trong cùng một điều kiện, vì hai điều kiện "
-      "khác nhau đồng thời ở mô tả cột, độ chính xác số và giới hạn thời gian.")
-    T("conditions", "Hai điều kiện đo",
-      ["Thành phần", "Điều kiện A (mô hình gốc)", "Điều kiện B (SFT và mốc so sánh)"],
-      [["Dùng cho", "Chọn mô hình, thiết kế phản hồi, few-shot, L0–L4 trên hai mô hình gốc, so sánh Việt–Anh",
-        "Chọn checkpoint, so sánh trước/sau SFT, L0–L4 trên Qwen-SFT"],
-       ["Phục vụ mô hình", "vLLM 0.34.0, bf16, 1 × NVIDIA L4 24 GB", "Transformers 4.57.6 + PEFT 0.17.1, NF4/fp16, NVIDIA T4"],
-       ["Mô tả cột trong prompt", "Không", "Có, toàn bộ mô tả cột có sẵn"],
-       ["Giới hạn chạy SQL", "30 giây", "Không giới hạn"]],
-      [1900, 3600, 3571], "lll")
+    H(3, "4.1.2. Thiết lập đo")
+    P("Thực nghiệm đi qua ba giai đoạn trên hai hạ tầng phục vụ mô hình (Bảng {T:conditions}). Giai đoạn sàng lọc "
+      "chọn mô hình và thiết kế phản hồi ban đầu trên tập kiểm định, khi prompt chưa có mô tả cột (Điều kiện A). "
+      "Mọi kết quả chính trên tập kiểm tra, cùng việc chọn hai thành phần cuối của PHTT, dùng đầu vào D (mục 3.3) "
+      "trên cùng hạ tầng vLLM. Qwen-SFT được đánh giá ở Điều kiện B (mục 3.6.3). Báo cáo chỉ so sánh trong cùng "
+      "một thiết lập.")
+    T("conditions", "Các thiết lập đo",
+      ["Thành phần", "Điều kiện A (sàng lọc)", "Đầu vào D (kết quả chính)", "Điều kiện B (Qwen-SFT)"],
+      [["Dùng cho", "Chọn mô hình, thiết kế phản hồi ban đầu, few-shot trên tập kiểm định",
+        "Chọn thành phần cuối của PHTT trên tập kiểm định; mọi kết quả của hai mô hình gốc trên tập kiểm tra",
+        "Chọn checkpoint; so sánh trước/sau SFT"],
+       ["Phục vụ mô hình", "vLLM 0.34.0, bf16, NVIDIA L4", "vLLM 0.34.0, bf16, NVIDIA L40S",
+        "Transformers + PEFT, NF4, NVIDIA T4"],
+       ["Mô tả cột trong prompt", "Không", "Có, toàn bộ", "Có, toàn bộ"],
+       ["Giới hạn chạy SQL", "30 giây", "30 giây", "Không giới hạn"]],
+      [1700, 2300, 2900, 2171], "llll")
     P("Mọi thí nghiệm dùng giải mã tham lam (temperature = 0), tối đa 1.024 token sinh, tắt chế độ suy nghĩ "
-      "ở mọi mô hình và ghim phiên bản trọng số. Chỉ 2 câu của Gemma trên tập kiểm tra chạm giới hạn token; không prompt "
-      "nào bị cắt. Do vLLM gom batch động, hai lần chạy độc lập ở Điều kiện A có thể lệch tới 0,3–0,4 điểm EX, "
-      "nên các so sánh nhỏ (gợi ý lược đồ, ablation nội dung thông điệp) được chạy trong cùng một phiên máy. "
-      "Ở Điều kiện B, suy luận tuần tự nên lần thử đầu của các mức L1–L4 trùng hoàn toàn với L0.")
+      "ở mọi mô hình và ghim phiên bản trọng số. Không prompt nào bị cắt. Do vLLM gom batch động, hai lần chạy "
+      "độc lập có thể lệch tới 0,3–0,4 điểm EX, nên lần thử đầu của các cấu hình trong cùng bảng có thể lệch nhau "
+      "vài câu; vì vậy số câu sửa đúng và làm sai luôn được tính so với lần thử đầu của chính lượt chạy đó. Kết "
+      "quả thang L0–L4 ở Điều kiện A trên tập kiểm tra, đo trước khi có đầu vào D, được giữ ở Phụ lục C.")
 
     # 4.2 --------------------------------------------------------------
     H(2, "4.2. CHỌN MÔ HÌNH TRÊN TẬP KIỂM ĐỊNH")
@@ -111,6 +115,7 @@ def build(media):
 
     # 4.3 --------------------------------------------------------------
     H(2, "4.3. THIẾT KẾ PHẢN HỒI THỰC THI TRÊN TẬP KIỂM ĐỊNH")
+    H(3, "4.3.1. Điều kiện kích hoạt, gợi ý và số vòng (Điều kiện A)")
     P("Nhờ tính chất suy ra cấu hình con (mục 3.4.4), chỉ cần một lần chạy ở cấu hình rộng nhất để có kết quả "
       "của mọi mức kích hoạt và số vòng nhỏ hơn. Bảng {T:design} và Hình {F:design} so sánh các mức kích hoạt, "
       "tác dụng của gợi ý giá trị và số vòng sửa.")
@@ -138,62 +143,100 @@ def build(media):
       "song hai phiên bản trong cùng một phiên máy: trên Qwen, gợi ý lược đồ nâng EX từ 60,80% lên 62,43% (9 câu "
       "sửa thêm, không câu nào bị làm sai, p = 0,004); trên Gemma, vốn ít viết sai tên cột, kết quả gần như "
       "không đổi (57,89% và 57,71%, p = 1,00). Mốc 60,80% của Qwen thấp hơn 60,98% ở Bảng {T:design} vì đây là "
-      "lượt chạy lại trong phiên mới (mục 4.1.2). Cấu hình cuối cùng, gọi là L4, gồm kích hoạt empty, gợi ý giá trị, "
-      "gợi ý lược đồ và tối đa 2 vòng (cột cuối của Hình {F:design}).")
+      "lượt chạy lại trong phiên mới (mục 4.1.2). Cấu hình chốt ở giai đoạn này, gọi là **PHTT cơ bản**, gồm kích "
+      "hoạt empty, gợi ý giá trị, gợi ý lược đồ và tối đa 2 vòng (cột cuối của Hình {F:design}).")
     P("Bước này cũng làm lộ ra lỗi trong dữ liệu. Ở phiên bản tập kiểm định cũ (560 câu), gợi ý giá trị bị ghi nhận 9 "
       "câu “làm sai” ở mỗi mô hình; khi xem lại, 17/18 trường hợp rơi vào 9 câu có SQL chuẩn lọc sai dạng giá "
       "trị (chẳng hạn 'Little Mermaid' thay vì 'The Little Mermaid'). Mô hình đã truy vấn đúng dữ liệu thật, "
       "nhưng EX lại thưởng cho kết quả rỗng của SQL chuẩn. Phát hiện này dẫn tới bước kiểm tra SQL chuẩn tự "
       "động ở mục 4.1.1.")
-    P("Cũng trên tập kiểm định, nhóm thử thang L0–L4 và ba cấu hình few-shot. L4 cho EX cao nhất ở cả hai mô hình. Không "
-      "cấu hình few-shot nào vượt zero-shot; chọn ví dụ gần nhất theo TF-IDF còn làm Qwen giảm 4,35–4,72 điểm "
-      "(p < 0,05). Cấu hình ba ví dụ ngẫu nhiên (random-k3) được giữ làm đại diện few-shot khi chạy trên tập kiểm tra.")
+    P("Cũng trên tập kiểm định, nhóm thử ba cấu hình few-shot. Không cấu hình nào vượt zero-shot; chọn ví dụ gần "
+      "nhất theo TF-IDF còn làm Qwen giảm 4,35–4,72 điểm (p < 0,05). Cấu hình ba ví dụ ngẫu nhiên (random-k3) được "
+      "giữ làm đại diện few-shot khi chạy trên tập kiểm tra.")
+
+    H(3, "4.3.2. Kết quả đáng ngờ và chẩn đoán nguyên nhân (đầu vào D)")
+    P("PHTT cơ bản không động tới câu chạy ra dữ liệu, mà đây là nhóm sai lớn nhất. Trước khi gọi mô hình, nhóm đo "
+      "trên các lần thử đầu đã có của tập kiểm định xem mỗi dấu hiệu đáng ngờ gắn cờ bao nhiêu câu sai và bao nhiêu "
+      "câu đúng (Bảng {T:suspect}). Phép đo này chỉ chạy lại SQL trên cơ sở dữ liệu, không cần mô hình.")
+    T("suspect", "Số câu bị gắn cờ theo từng dấu hiệu đáng ngờ trên tập kiểm định (lần thử đầu, Điều kiện A)",
+      ["Dấu hiệu", "Qwen: câu sai / câu đúng", "Gemma: câu sai / câu đúng"],
+      [["Kết quả chỉ là một số 0", "22 / 3", "34 / 2"],
+       ["Lọc theo hằng chuỗi tiếng Việt không có trong cột", "1 / 0", "3 / 0"],
+       ["Phép chia số nguyên làm tròn kết quả", "0 / 0", "0 / 0"]],
+      [4300, 2400, 2371], "lcc",
+      notes="Tính trên 469 (Qwen) và 475 (Gemma) lần thử đầu có trạng thái ok.")
+    P("Hai dấu hiệu đầu gắn cờ câu sai nhiều gấp 7–17 lần câu đúng nên được giữ; dấu hiệu thứ ba không gắn cờ câu "
+      "nào nên bị bỏ. Sau đó nhóm chạy bốn cấu hình trên tập kiểm định với đầu vào D, trên cùng hạ tầng sẽ dùng cho "
+      "tập kiểm tra (Bảng {T:final_tune}).")
+    T("final_tune", "Hai thành phần cuối của PHTT trên tập kiểm định (đầu vào D)",
+      ["Cấu hình", "Qwen: EX (%)", "Gemma: EX (%)", "Lần gọi / câu"],
+      [["PHTT cơ bản", "61,89", "57,53", "1,19–1,20"],
+       ["+ Chẩn đoán", "61,71 (+2/−3)", "57,35 (+2/−3)", "1,19"],
+       ["+ Kết quả đáng ngờ", "63,52 (+11/−2)", "60,25 (+18/−3)", "1,24–1,28"],
+       ["+ Kết quả đáng ngờ + Chẩn đoán (PHTT)", "64,07 (+12/−0)", "60,07 (+19/−5)", "1,25–1,29"]],
+      [3800, 1800, 1800, 1671], "lccc",
+      notes="Trong ngoặc: số câu đúng thêm / sai thêm so với PHTT cơ bản. Lần thử đầu của các lượt: 57,53–58,26% "
+            "(Qwen), 52,99–53,36% (Gemma).", bold_rows=(3,))
+    P("Kiểm tra kết quả đáng ngờ mang lại toàn bộ mức tăng: +1,63 điểm ở Qwen (p = 0,022) và +2,72 điểm ở Gemma "
+      "(p = 0,001). Chẩn đoán nguyên nhân không làm EX thay đổi có ý nghĩa, dù đứng riêng hay thêm vào sau kiểm "
+      "tra đáng ngờ (+4/−1, p = 0,38 ở Qwen; +5/−6, p = 1,00 ở Gemma). Chẩn đoán vẫn được giữ trong cấu hình cuối "
+      "vì hai lý do: chi phí không đáng kể (thông điệp dài thêm khoảng 55–65 ký tự, tức khoảng 15 token, tổng token "
+      "mỗi câu tăng dưới 1%), và mã nguyên nhân ghi trong nhật ký là căn cứ cho phân tích lỗi ở mục 4.6.1. Cấu hình "
+      "cuối này được gọi là **PHTT**. Bảng kết quả trên tập kiểm tra vẫn tách riêng đóng góp của từng thành phần.")
 
     # 4.4 --------------------------------------------------------------
     H(2, "4.4. KẾT QUẢ TRÊN TẬP KIỂM TRA")
-    P("Mọi kết quả trong mục này được đo trên đủ 1.534 câu của tập kiểm tra, không thiếu dự đoán nào.")
-    H(3, "4.4.1. Phản hồi thực thi và thang thông tin L0–L4")
-    P("Bảng {T:ladder} và Hình {F:ladder} trình bày thang thông tin trên ba mô hình: hai mô hình gốc ở Điều kiện A "
-      "và Qwen2.5-Coder-7B sau SFT ở Điều kiện B.")
-    T("ladder", "EX (%) trên tập kiểm tra theo thang thông tin L0–L4",
-      ["Mô hình (điều kiện)", "L0", "L1", "L2", "L3", "L4", "L4 − L0", "Gọi/câu (L4)"],
-      [["Qwen2.5-Coder-7B (A)", "47,59", "46,61\n(18/34)", "48,50\n(13/0)", "49,15\n(23/0)", "51,56\n(59/0)", "+3,97", "1,30"],
-       ["Gemma 4 E4B (A)", "51,37", "53,46\n(58/24)", "53,26\n(31/0)", "54,63\n(50/0)", "56,58\n(84/0)", "+5,21", "1,24"],
-       ["Qwen2.5-Coder-7B SFT (B)", "52,61", "51,76\n(8/21)", "52,80\n(3/0)", "52,80\n(3/0)", "56,13\n(54/0)", "+3,52", "1,21"]],
-      [2450, 850, 950, 950, 950, 950, 950, 1021], "lcccccrc",
-      notes="Trong ngoặc: số câu sửa đúng / số câu làm sai so với lần thử đầu trong cùng lượt chạy. Ở Điều kiện A, "
-            "L0 là một lượt chạy zero-shot riêng nên lần thử đầu của L1–L4 có thể lệch nhẹ so với L0. L1 tốn "
-            "2,10–2,28 lần gọi mỗi câu; L2–L4 tốn 1,19–1,30.")
-    F("ladder", FIG / "ex_all_levels.png", "EX trên tập kiểm tra theo thang thông tin L0–L4")
-    P("So với zero-shot, L4 tăng EX 3,97 điểm ở Qwen2.5-Coder-7B (47,59% → 51,56%), 5,21 điểm ở Gemma 4 E4B "
-      "(51,37% → 56,58%) và 3,52 điểm ở Qwen-SFT (52,61% → 56,13%), cả ba đều có p < 0,001 theo McNemar. Tỷ "
-      "lệ SQL chạy được tăng lên 98,6–99,2%. Mức tăng trên tập kiểm tra tương đương mức +3,8 đến +4,0 điểm đã thấy trên "
-      "tập kiểm định.")
-    P("Thang thông tin cho biết mức tăng này đến từ đâu:")
-    B("**L1** (gọi lại mọi câu, không có thông tin thực thi) tốn hơn gấp đôi lượt gọi. Trên Qwen gốc và Qwen-SFT, L1 làm sai nhiều câu hơn số câu sửa được (34 so với 18 và 21 so với 8), phù hợp với nhận định của "
-      "Huang et al. (2024) rằng mô hình khó tự sửa khi không có tín hiệu bên ngoài. Gemma thì ngược lại: L1 "
-      "sửa đúng 58 câu và làm sai 24 câu. Mục 4.6.1 cho thấy đây là khác biệt về khả năng tự sửa giữa hai mô hình.",
-      "**L2 và L3** chỉ gọi lại những câu lỗi, rỗng hoặc toàn NULL, nên mức tăng còn nhỏ, đặc biệt trên Qwen-SFT (3 câu). Các mức này không làm sai câu nào vì gần như mọi câu được gọi lại đều đã sai từ đầu; đây là "
-      "hệ quả của cách chọn câu cần sửa (mục 4.6.1).",
-      "**L3 → L4** là bước đóng góp nhiều nhất: +2,41 điểm ở Qwen, +1,95 điểm ở Gemma và +3,33 điểm ở Qwen-SFT. Trên cả hai mô hình gốc, L4 vượt từng mức L1, L2, L3 với p < 0,001. Nói cách khác, phần quyết định là "
-      "nội dung thông điệp (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ), không phải việc được gọi thêm một lượt.")
-    P("Khoảng tin cậy Wilson 95% của L4 là [49,06; 54,06] ở Qwen, [54,09; 59,04] ở Gemma và [53,63; 58,59] ở "
-      "Qwen-SFT. Trên tập kiểm tra, Gemma vượt Qwen ở cả L0 (p = 0,003) và L4 (p < 0,001), ngược với thứ hạng trên "
-      "tập kiểm định; mục 4.6.4 phân tích sự đảo chiều này.")
+    P("Mọi kết quả trong mục này được đo trên đủ 1.534 câu của tập kiểm tra, không thiếu dự đoán nào. Trừ mục "
+      "4.4.3, mọi cấu hình dùng đầu vào D.")
+    H(3, "4.4.1. Bảng kết quả cuối")
+    P("Bảng {T:final} và Hình {F:final} trình bày thang cấu hình của mục 3.5.1 trên hai mô hình gốc. Mỗi cột cộng "
+      "thêm một thành phần của phản hồi; cột PHTT là cấu hình cuối; cột tự xem lại là đối chứng.")
+    T("final", "EX và Soft F1 (%) trên tập kiểm tra (đầu vào D)",
+      ["Cấu hình", "Qwen: EX", "Qwen: Soft F1", "Gemma: EX", "Gemma: Soft F1", "Lần gọi / câu"],
+      [["Zero-shot", "46,22", "49,32", "54,17", "56,80", "1,00"],
+       ["+ Báo lỗi/rỗng", "48,63 (34/0)", "52,17", "57,82 (56/0)", "60,94", "1,23–1,29"],
+       ["+ Gợi ý giá trị", "49,80 (57/0)", "53,66", "59,26 (79/0)", "62,60", "1,21–1,30"],
+       ["+ Gợi ý lược đồ", "50,52 (71/0)", "54,51", "58,87 (73/0)", "62,25", "1,21–1,30"],
+       ["+ Kết quả đáng ngờ", "52,09 (89/0)", "56,02", "61,28 (104/0)", "64,75", "1,26–1,36"],
+       ["PHTT (+ Chẩn đoán)", "52,22 (92/0)", "56,13", "61,47 (112/0)", "65,01", "1,27–1,36"],
+       ["Tự xem lại", "45,31 (16/29)", "48,34", "55,74 (45/21)", "58,29", "2,22–2,25"]],
+      [2700, 1450, 1250, 1450, 1250, 1171], "lccccc",
+      notes="Trong ngoặc: số câu sửa đúng / làm sai so với lần thử đầu của chính lượt chạy. Zero-shot là lần thử "
+            "đầu của lượt PHTT. Khoảng tin cậy Wilson 95% của PHTT: [49,71; 54,71] ở Qwen và [59,01; 63,88] ở Gemma.",
+      bold_rows=(5,))
+    F("final", FIG / "final_table_d_h.png", "EX trên tập kiểm tra theo thang cấu hình (đầu vào D)")
+    P("So với zero-shot, PHTT tăng EX 6,00 điểm ở Qwen2.5-Coder-7B (46,22% → 52,22%) và 7,30 điểm ở Gemma 4 E4B "
+      "(54,17% → 61,47%), với khoảng 1,3 lần gọi mỗi câu. Trong cùng lượt chạy, PHTT sửa đúng 92 câu ở Qwen và 112 "
+      "câu ở Gemma mà không làm sai câu nào (p < 10^{−27}). Tỷ lệ SQL chạy được tăng từ 88,20% lên 98,24% ở Qwen "
+      "và từ 94,26% lên 99,35% ở Gemma. Soft F1 đi cùng chiều với EX ở mọi cột và luôn cao hơn EX khoảng 3–4 "
+      "điểm, nghĩa là phần lớn câu sai không gần đúng mà sai hẳn (mục 4.6.1).")
+    P("Đọc theo từng bậc của thang:")
+    B("**Báo lỗi/rỗng** mang lại mức tăng lớn nhất: +2,41 điểm ở Qwen và +3,65 điểm ở Gemma.",
+      "**Gợi ý giá trị** thêm 1,17 và 1,44 điểm.",
+      "**Gợi ý lược đồ** thêm 0,72 điểm ở Qwen nhưng bớt 0,39 điểm ở Gemma; cả hai đều không có ý nghĩa thống kê "
+      "(p = 0,06 và 0,11). Gemma ít khi viết sai tên cột nên ít được kích hoạt hơn.",
+      "**Kết quả đáng ngờ** thêm 1,57 điểm ở Qwen và 2,41 điểm ở Gemma, mức tăng lớn thứ hai của thang, trên nhóm "
+      "câu chạy ra dữ liệu mà các bậc trước không chạm tới.",
+      "**Chẩn đoán nguyên nhân** thêm 0,13 và 0,19 điểm, không có ý nghĩa thống kê, khớp với kết quả trên tập kiểm "
+      "định (mục 4.3.2).",
+      "**Tự xem lại** tốn gần gấp đôi lượt gọi nhưng làm Qwen giảm 0,91 điểm và chỉ giúp Gemma 1,57 điểm, kém xa "
+      "mọi cấu hình có thông tin thực thi. Phần quyết định là nội dung phản hồi, không phải việc được gọi thêm một "
+      "lượt.")
+    P("Mức tăng trên tập kiểm tra tương đương mức đã thấy trên tập kiểm định (+5,63 điểm ở Qwen và +6,71 điểm ở "
+      "Gemma). Gemma vượt Qwen ở cả zero-shot và PHTT (p < 10^{−10}), ngược với thứ hạng trên tập kiểm định; mục "
+      "4.6.4 phân tích sự đảo chiều này.")
 
     H(3, "4.4.2. So sánh với few-shot")
-    F("fewshot", FIG / "fewshot_dev.png", "EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và L4 (Điều kiện A)",
+    F("fewshot", FIG / "fewshot_d.png", "EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản (đầu vào D)",
       width_cm=13.5)
-    P("Few-shot làm giảm EX 2,80 điểm ở cả hai mô hình (p = 0,005 và 0,004; Hình {F:fewshot}). Số câu SQL báo lỗi "
-      "tăng từ 172 lên 246 ở Qwen và từ 100 lên 129 ở Gemma, chủ yếu do sai tên cột. Mô hình hiếm khi chép tên "
-      "cột từ ví dụ (12/119 câu lỗi mới ở Qwen, 1/57 ở Gemma); phần lớn là tự đặt tên cột không có trong lược "
-      "đồ. Như vậy, ví dụ thuộc cơ sở dữ liệu khác không truyền tên cột sai sang câu trả lời, mà làm mô hình bám "
-      "lược đồ mục tiêu kém đi; cơ chế cụ thể chưa được kiểm chứng. L4 cao hơn "
-      "few-shot 6,78 và 8,01 điểm (p < 0,001). Ghép few-shot với L4 không tốt hơn L4 đơn lẻ (50,72% và 55,80%; "
-      "p = 0,39 và 0,43).")
+    P("Với đầu vào D, few-shot không giúp Qwen (46,61% so với 46,22% của zero-shot, p = 0,73) và làm Gemma giảm 2,87 "
+      "điểm (51,30% so với 54,17%, p = 0,001; Hình {F:fewshot}), trong khi tốn thêm 360–380 token mỗi câu. Kết "
+      "quả này lặp lại kết luận ở Điều kiện A (Phụ lục C): ví dụ thuộc cơ sở dữ liệu khác không giúp mô hình bám "
+      "lược đồ mục tiêu. Ghép few-shot với PHTT cơ bản cho Qwen 52,28%, cao hơn PHTT cơ bản 1,76 điểm nhưng chưa "
+      "có ý nghĩa thống kê (p = 0,065) và ngang PHTT (52,22%). Cấu hình ghép này chưa được chạy cho Gemma.")
 
-    H(3, "4.4.3. Tinh chỉnh QLoRA và kết hợp với phản hồi thực thi")
-    P("Phiên huấn luyện chính thức chạy đủ 2 epoch (1.022 bước cập nhật) trên 8.162 mẫu, mất 5,81 giờ trên một "
+    H(3, "4.4.3. Tinh chỉnh QLoRA và kết hợp với phản hồi thực thi (Điều kiện B)")
+    P("Mục này đo ở Điều kiện B, nên không so trực tiếp với Bảng {T:final} (mục 3.6.3). Phiên huấn luyện chính thức chạy đủ 2 epoch (1.022 bước cập nhật) trên 8.162 mẫu, mất 5,81 giờ trên một "
       "GPU A100 80 GB, bộ nhớ cấp phát đỉnh 20,8 GiB; cấu hình chi tiết ở mục 3.6.2. Hai checkpoint cuối epoch được "
       "chấm EX trên tập kiểm định ở Điều kiện B (Bảng {T:ckpt}).")
     T("ckpt", "Chọn checkpoint trên tập kiểm định (Điều kiện B)",
@@ -206,7 +249,7 @@ def build(media):
     P("Loss trên tập kiểm định chạm đáy rất sớm (0,115 ở bước 100) rồi tăng nhẹ, trong khi EX trên tập kiểm định vẫn tăng tới cuối "
       "epoch 2 (Hình {F:loss}, Bảng {T:ckpt}). Vì loss và EX đi ngược nhau, nhóm chọn checkpoint theo EX và cố định "
       "checkpoint 1022 trước khi chạy trên tập kiểm tra.")
-    T("sft", "Qwen gốc và Qwen-SFT trên tập kiểm tra (Điều kiện B, L0)",
+    T("sft", "Qwen gốc và Qwen-SFT trên tập kiểm tra (Điều kiện B, zero-shot)",
       ["Chỉ số", "Qwen2.5-Coder-7B gốc", "Sau SFT (checkpoint 1022)", "Chênh lệch"],
       [["Số câu đúng / 1.534", "723", "807", "+84"],
        ["EX (%)", "47,13", "52,61", "+5,48"],
@@ -224,147 +267,154 @@ def build(media):
       "8,97 điểm ở 145 câu khó (37,93% → 28,97%). Theo cơ sở dữ liệu, thrombosis_prediction và "
       "debit_card_specializing tăng khoảng 20 điểm, còn formula_1, toxicology và european_football_2 giảm 3–4 "
       "điểm. Ngoài ra, adapter chưa gộp vào trọng số gốc làm thời gian sinh tăng khoảng 2,3 giây mỗi câu trên T4.")
-    P("Áp dụng L4 lên Qwen-SFT tăng thêm 3,52 điểm, đạt 56,13%, tức cao hơn mô hình gốc cùng Điều kiện B "
-      "9,00 điểm. Trong cùng lượt chạy, L4 sửa đúng 54 câu và không làm sai câu nào (p = 1,1 × 10^{−16}); 51 câu "
-      "được sửa ngay ở vòng thứ nhất. Hai hướng nhắm cùng một loại lỗi nhưng ở hai thời điểm khác nhau: SFT giảm "
-      "lỗi tên cột ngay ở lần thử đầu, còn L4 sửa phần lỗi và lệch giá trị còn lại khi có tín hiệu thực thi "
-      "(mục 4.6.1).")
+    P("Áp dụng PHTT cơ bản (cấu hình L4 trong Phụ lục C) lên Qwen-SFT tăng thêm 3,52 điểm, đạt 56,13%, tức cao "
+      "hơn mô hình gốc cùng Điều kiện B 9,00 điểm. Trong cùng lượt chạy, PHTT cơ bản sửa đúng 54 câu và không làm "
+      "sai câu nào (p = 1,1 × 10^{−16}); 51 câu được sửa ngay ở vòng thứ nhất. Hai hướng nhắm cùng một loại lỗi "
+      "nhưng ở hai thời điểm khác nhau: SFT giảm lỗi tên cột ngay ở lần thử đầu, còn phản hồi thực thi sửa phần "
+      "lỗi và lệch giá trị còn lại khi có tín hiệu thực thi (mục 4.6.1). PHTT (có kiểm tra đáng ngờ và chẩn đoán) "
+      "chưa được chạy trên Qwen-SFT.")
 
     # 4.5 --------------------------------------------------------------
     H(2, "4.5. PHÂN TÍCH")
     H(3, "4.5.1. Phản hồi thực thi sửa được những lỗi nào")
-    F("repair", FIG / "repairs_by_status.png", "Tỷ lệ câu sai được L4 sửa đúng theo trạng thái lần thử đầu",
+    F("repair", FIG / "repairs_by_status_d.png", "Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu",
       width_cm=13.5)
-    P("Hình {F:repair} cho thấy tỷ lệ câu sai được sửa đúng theo trạng thái của lần thử đầu. Với câu báo lỗi, L4 "
-      "sửa được 21% ở Qwen, 34% ở Gemma và 25% ở Qwen-SFT; với câu trả về 0 dòng, tỷ lệ tương ứng là 14%, "
-      "31% và 22%; với câu trả về toàn NULL là 9%, 22% và 11%. Ở cả ba mô hình, L4 không làm sai câu nào và EX nộp cuối bằng đúng tỷ lệ câu có ít nhất một lần "
-      "thử đúng, tức quy tắc chọn câu nộp không bỏ lỡ lần sửa đúng nào. Số câu SQL nộp cuối còn lỗi giảm từ 172 "
-      "xuống 22 (Qwen), từ 100 xuống 13 (Gemma) và từ 77 xuống 16 (SFT); lỗi sai tên cột, vốn chiếm 78–85% lỗi "
-      "ở zero-shot, giảm từ 146 xuống 18 ở Qwen và từ 78 xuống 9 ở Gemma.")
-    P("Để tách đóng góp của từng thành phần thông điệp, nhóm chạy lại bốn biến thể của L4 trong cùng một phiên "
-      "máy (Hình {F:hints}).")
-    F("hints", FIG / "hint_ablation_dev.png",
-      "EX trên tập kiểm tra khi bỏ từng thành phần của thông điệp phản hồi (Điều kiện A, cùng phiên máy)")
-    B("Chỉ riêng việc báo lỗi SQLite hoặc báo kết quả rỗng đã mang lại phần lớn mức tăng: +2,74 điểm ở Qwen và "
-      "+3,85 điểm ở Gemma (p < 0,001).",
-      "Gợi ý giá trị cộng thêm 1,04 và 1,17 điểm (p = 0,002 và 0,003). Với các câu trả về rỗng hoặc toàn NULL, "
-      "tỷ lệ sửa đúng khi thông điệp có gợi ý giá trị là 18,8% (Qwen), 36,7% (Gemma) và 28,6% (SFT), so với "
-      "5,3%, 17,5% và 3,1% khi không có gợi ý.",
-      "Gợi ý schema cộng thêm khoảng 0,5 điểm trên nền đã có gợi ý giá trị (p = 0,077 và 0,057). Mức này chưa "
-      "đạt ngưỡng 0,05 trên tập kiểm tra, dù trên tập kiểm định gợi ý lược đồ có ý nghĩa thống kê ở Qwen (p = 0,004, mục 4.3).")
-    P("Bản đủ hai gợi ý trong phiên này cao hơn lượt chạy chính khoảng 0,33 điểm (51,89% và 56,91%) do vLLM không "
-      "hoàn toàn tất định giữa các phiên; mọi so sánh ở trên là trong cùng phiên. Giới hạn của phương pháp nằm ở "
-      "chỗ phần lớn câu còn sai sau L4 có lần thử đầu chạy ra dữ liệu nên không kích hoạt vòng sửa: 450/743 câu "
-      "ở Qwen (60,6%), 479/666 câu ở Gemma (71,9%) và 468/673 câu ở Qwen-SFT (69,5%). Đây là lỗi ngữ nghĩa "
-      "(chọn sai cột có thật, hiểu sai điều kiện lọc hoặc cách gộp nhóm), mà nếu không có đáp án thì chỉ dựa "
-      "vào kết quả thực thi không phát hiện được. Mục 4.6.1 bàn về giới hạn này.")
+    P("Hình {F:repair} cho thấy tỷ lệ câu sai được PHTT sửa đúng theo trạng thái của lần thử đầu. Với câu báo lỗi, "
+      "PHTT sửa được 23,9% ở Qwen và 35,4% ở Gemma; với câu trả về 0 dòng, 18,8% và 33,3%; với câu trả về toàn "
+      "NULL, 25,7% và 51,7%; với câu chạy ra dữ liệu nhưng bị gắn cờ đáng ngờ, 21,6% (16/74 câu) và 41,3% (26/63 "
+      "câu). Không câu quá hạn nào được sửa (1 câu ở Qwen, 7 câu ở Gemma). Số câu SQL nộp cuối còn lỗi hoặc quá hạn "
+      "giảm từ 181 xuống 27 ở Qwen và từ 89 xuống 11 ở Gemma.")
+    P("Ở cả hai mô hình, PHTT không làm sai câu nào. Điều này không có nghĩa mô hình luôn sửa đúng: gần như mọi câu "
+      "được kích hoạt đều đã sai từ đầu (418/419 câu ở Qwen, 307/309 câu ở Gemma), và quy tắc chọn câu nộp còn lùi "
+      "về lần chạy được gần nhất. Con số 0 cho thấy cách chọn câu cần sửa là an toàn; mô hình sửa giỏi đến đâu thì "
+      "đo bằng tỷ lệ sửa đúng ở trên. Phần còn lại của giới hạn, các câu chạy ra dữ liệu nhưng sai mà không có dấu "
+      "hiệu nào, được bàn ở mục 4.6.1.")
 
     H(3, "4.5.2. Theo độ khó")
-    F("difficulty", FIG / "difficulty_l0_l4.png", "EX trước và sau L4 theo độ khó trên tập kiểm tra")
-    P("Ở cả ba mô hình, L4 tăng nhiều nhất ở nhóm câu khó: +6,21 điểm ở Qwen, +8,28 điểm ở Gemma và +5,52 "
-      "điểm ở Qwen-SFT, so với +2,70 đến +4,76 điểm ở nhóm dễ (Hình {F:difficulty}; L0 ở đây là lần thử đầu "
-      "trong chính lượt chạy L4). Câu khó thường dài, nhiều phép nối và nhiều điều kiện lọc chuỗi, nên dễ sai tên "
-      "cột hoặc sai dạng giá trị, đúng loại lỗi mà hai gợi ý nhắm tới. Tuy vậy, trên Qwen-SFT, nhóm câu khó sau "
-      "L4 (34,48%) vẫn thấp hơn mô hình gốc ở L0 (37,93%), nên mức giảm do SFT ở nhóm này chưa được bù hết. Kết quả "
-      "theo loại câu SQL và theo cơ sở dữ liệu ở Phụ lục C.")
+    F("difficulty", FIG / "difficulty_d_h.png", "EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)")
+    P("PHTT tăng EX ở cả ba nhóm độ khó (Hình {F:difficulty}). Ở Qwen, mức tăng là +5,73 điểm ở nhóm dễ, +5,82 "
+      "điểm ở nhóm trung bình và +8,28 điểm ở 145 câu khó; ở Gemma là +6,59, +8,62 và +7,59 điểm. Câu trung bình "
+      "và khó thường dài, nhiều phép nối và nhiều điều kiện lọc chuỗi, nên dễ sai tên cột hoặc sai dạng giá trị, "
+      "đúng loại lỗi mà các gợi ý nhắm tới. Kết quả theo loại câu SQL ở mục 4.6.1 và Phụ lục C.")
 
     H(3, "4.5.3. Khoảng cách tiếng Việt – tiếng Anh")
-    F("language", FIG / "language_gap.png",
-      "EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (Điều kiện A)", width_cm=13.5)
-    P("Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu cho "
-      "thấy câu hỏi tiếng Việt thấp hơn 5,21 điểm (L0) và 5,74 điểm (L4) ở Qwen, 3,19 và 2,94 điểm ở Gemma "
-      "(Hình {F:language}); cả bốn khác biệt đều có ý nghĩa thống kê (p ≤ 0,003). L4 tăng EX gần như nhau ở hai "
-      "ngôn ngữ (tiếng Anh: +4,50 và +4,96 điểm), nên không thu hẹp khoảng cách. Dù vậy, Gemma với câu hỏi "
-      "tiếng Việt và L4 (56,58%) đã vượt chính nó ở zero-shot tiếng Anh (54,56%), còn Qwen tiếng Việt với L4 "
-      "(51,56%) tiến gần mức zero-shot tiếng Anh (52,80%). Mục 4.6.3 phân tích phần chênh lệch này theo loại lỗi.")
+    F("language", FIG / "language_gap_d.png",
+      "EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)", width_cm=13.5)
+    P("Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu, với PHTT "
+      "cơ bản (cấu hình duy nhất đã chạy bằng tiếng Anh), cho thấy câu hỏi tiếng Việt thấp hơn 6,52 điểm ở "
+      "zero-shot và 7,17 điểm sau PHTT cơ bản ở Qwen, 2,61 và 2,28 điểm ở Gemma (Hình {F:language}; p ≤ 0,013). "
+      "Phản hồi tăng EX gần như nhau ở hai ngôn ngữ (tiếng Anh: +5,28 điểm ở Qwen, +4,44 điểm ở Gemma), nên không "
+      "thu hẹp khoảng cách. So với Điều kiện A (5,21 và 3,19 điểm ở zero-shot, Phụ lục C), mô tả cột nới khoảng "
+      "cách của Qwen và thu hẹp khoảng cách của Gemma. Gemma tiếng Việt sau PHTT (61,47%) đã vượt chính nó ở "
+      "zero-shot tiếng Anh (56,71%). Mục 4.6.3 phân tích phần chênh lệch này theo loại lỗi.")
 
     H(3, "4.5.4. Chi phí suy luận")
-    T("cost", "Chi phí suy luận trung bình mỗi câu trên tập kiểm tra",
-      ["Mô hình (điều kiện)", "Cấu hình", "EX (%)", "Lần gọi / câu", "Token / câu (vào + ra)"],
-      [["Qwen2.5-Coder-7B (A)", "L0", "47,59", "1,00", "1.018"],
-       ["", "Few-shot", "44,78", "1,00", "1.380"],
-       ["", "L1", "46,61", "2,25", "2.624"],
-       ["", "L4", "51,56", "1,30", "1.398"],
-       ["Gemma 4 E4B (A)", "L0", "51,37", "1,00", "1.171"],
-       ["", "Few-shot", "48,57", "1,00", "1.550"],
-       ["", "L1", "53,46", "2,28", "2.934"],
-       ["", "L4", "56,58", "1,24", "1.522"],
-       ["Qwen2.5-Coder-7B SFT (B)", "L0", "52,61", "1,00", "1.972"],
-       ["", "L1", "51,76", "2,10", "4.330"],
-       ["", "L4", "56,13", "1,21", "2.437"]],
-      [2900, 1300, 1300, 1600, 1971], "llccc",
-      notes="Token đếm theo tokenizer của từng mô hình. Prompt ở Điều kiện B dài hơn vì có mô tả cột.")
-    P("So với L0, L4 tăng tổng token 37% ở Qwen, 30% ở Gemma và 24% ở Qwen-SFT (Bảng {T:cost}), vì trung "
-      "bình mỗi câu chỉ cần thêm 0,21–0,30 lượt gọi. Few-shot thêm token vào mọi câu nên tốn gần bằng L4 nhưng lại "
-      "làm giảm EX. L1 tốn 2,2–2,6 lần token và làm giảm EX ở hai trong ba mô hình. Chi phí huấn luyện SFT là một "
-      "lần: 5,81 giờ huấn luyện, 8,67 giờ cho cả phiên tính cả chấm EX trên tập kiểm định và sao lưu.")
+    T("cost", "Chi phí suy luận trung bình mỗi câu trên tập kiểm tra (đầu vào D)",
+      ["Mô hình", "Cấu hình", "EX (%)", "Lần gọi / câu", "Token / câu (vào + ra)"],
+      [["Qwen2.5-Coder-7B", "Zero-shot", "46,22", "1,00", "1.975"],
+       ["", "Few-shot", "46,61", "1,00", "2.336"],
+       ["", "PHTT", "52,22", "1,36", "2.756"],
+       ["", "Tự xem lại", "45,31", "2,22", "4.669"],
+       ["Gemma 4 E4B", "Zero-shot", "54,17", "1,00", "2.137"],
+       ["", "Few-shot", "51,30", "1,00", "2.516"],
+       ["", "PHTT", "61,47", "1,27", "2.807"],
+       ["", "Tự xem lại", "55,74", "2,25", "5.049"]],
+      [2900, 1600, 1300, 1600, 1671], "llccc",
+      notes="Token đếm theo tokenizer của từng mô hình, cộng mọi lần gọi.")
+    F("cost", FIG / "cost_d.png", "EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (đầu vào D)",
+      width_cm=13.5)
+    P("So với zero-shot, PHTT tăng tổng token 40% ở Qwen và 31% ở Gemma (Bảng {T:cost}, Hình {F:cost}), vì trung "
+      "bình mỗi câu chỉ cần thêm 0,27–0,36 lượt gọi. Few-shot thêm token vào mọi câu (18%) mà không tăng EX. Tự xem "
+      "lại tốn 2,4 lần token mà chỉ đổi EX −0,91 và +1,57 điểm. Chi phí huấn luyện SFT là một lần: 5,81 giờ huấn "
+      "luyện, 8,67 giờ cho cả phiên tính cả chấm EX trên tập kiểm định và sao lưu.")
 
     # 4.6 --------------------------------------------------------------
     H(2, "4.6. THẢO LUẬN")
     P("Các mục trên cho biết mỗi phương pháp tăng bao nhiêu điểm. Mục này đặt các kết quả cạnh nhau để trả lời "
-      "bốn câu hỏi: hai hướng cải thiện sửa loại lỗi nào, tinh chỉnh thay đổi hành vi mô hình ra sao, phần chênh "
-      "lệch Việt–Anh nằm ở đâu, và các quyết định đưa ra trên tập kiểm định đáng tin đến mức nào. Trừ khi ghi khác, “lần "
-      "thử đầu” là câu SQL đầu tiên trong chính lượt chạy L4, nên có thể lệch 1–2 câu so với lượt zero-shot riêng "
-      "ở Bảng {T:ladder}.")
+      "bốn câu hỏi: phản hồi thực thi còn sai ở đâu và vì sao, tinh chỉnh thay đổi hành vi mô hình ra sao, phần "
+      "chênh lệch Việt–Anh nằm ở đâu, và các quyết định đưa ra trên tập kiểm định đáng tin đến mức nào. Trừ khi ghi "
+      "khác, “lần thử đầu” là câu SQL đầu tiên trong chính lượt chạy PHTT.")
 
-    H(3, "4.6.1. Hai hướng cải thiện sửa cùng một loại lỗi")
+    H(3, "4.6.1. Phản hồi thực thi còn sai ở đâu")
     P("Bảng {T:status} chia 1.534 câu của tập kiểm tra theo trạng thái lần thử đầu.")
-    T("status", "Trạng thái lần thử đầu và số câu L4 sửa đúng trên tập kiểm tra",
-      ["Mô hình (điều kiện)", "Đúng ngay", "Lỗi hoặc quá hạn", "Rỗng hoặc toàn NULL", "Chạy ra dữ liệu nhưng sai",
-       "L4 sửa đúng", "EX sau L4 (%)", "Trần (%)"],
-      [["Qwen2.5-Coder-7B (A)", "732", "172", "180", "450", "59 (16,8%)", "51,56", "70,66"],
-       ["Gemma 4 E4B (A)", "784", "98", "173", "479", "84 (31,0%)", "56,58", "68,77"],
-       ["Qwen2.5-Coder-7B SFT (B)", "807", "77", "182", "468", "54 (20,8%)", "56,13", "69,49"]],
-      [2271, 900, 1000, 1000, 1200, 1100, 800, 800], "lccccccc",
-      notes="Trong ngoặc: tỷ lệ sửa đúng trong nhóm được kích hoạt (lỗi, quá hạn, rỗng hoặc toàn NULL). Trần: EX "
-            "đạt được nếu mọi câu trong nhóm được kích hoạt đều được sửa đúng, tức giới hạn trên của mọi phương "
-            "pháp chỉ kích hoạt theo trạng thái thực thi.")
+    T("status", "Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (đầu vào D)",
+      ["Mô hình", "Đúng ngay", "Lỗi hoặc quá hạn", "Rỗng hoặc toàn NULL", "Đáng ngờ", "Chạy ra dữ liệu, không dấu hiệu",
+       "PHTT sửa đúng", "EX sau PHTT (%)", "Trần (%)"],
+      [["Qwen2.5-Coder-7B", "709", "181", "163", "74", "407", "92 (22,0%)", "52,22", "73,47"],
+       ["Gemma 4 E4B", "831", "89", "155", "63", "396", "112 (36,5%)", "61,47", "74,19"]],
+      [1800, 800, 900, 1000, 800, 1300, 1100, 900, 800], "lcccccccc",
+      notes="Các nhóm sau cột “Đúng ngay” chỉ gồm câu sai ở lần thử đầu. Trong ngoặc: tỷ lệ sửa đúng trong nhóm "
+            "được kích hoạt (lỗi, quá hạn, rỗng, toàn NULL, đáng ngờ). Trần: EX đạt được nếu mọi câu được kích hoạt "
+            "đều được sửa đúng, tức giới hạn trên của mọi phương pháp chỉ kích hoạt theo tín hiệu thực thi.")
     P("Bảng này cho ba nhận xét.")
-    P("**Thứ nhất, phương pháp chỉ kích hoạt theo trạng thái thực thi có trần khoảng 69–71%.** Khoảng 30% câu của tập kiểm tra "
-      "(450–479 câu) có lần thử đầu chạy ra dữ liệu nhưng sai. Với những câu này, cơ sở dữ liệu không phát ra tín "
-      "hiệu nào để vòng sửa bám vào. SFT cũng không làm nhóm này nhỏ đi: tỷ lệ chạy được nhưng sai là 42,24% "
-      "trước và 42,37% sau SFT (Bảng {T:sft}), và Qwen-SFT vẫn có 468 câu thuộc nhóm này. SFT chuyển câu lỗi "
-      "thành câu đúng; L4 chuyển câu lỗi hoặc rỗng thành câu đúng. Cả hai cùng tác động lên những câu sai vì neo "
-      "vào cơ sở dữ liệu chưa đúng (sai tên cột, sai dạng giá trị), còn nhóm câu hiểu sai ý câu hỏi thì chưa hướng "
-      "nào chạm tới. Kết hợp hai hướng vẫn có lợi vì SFT giảm số câu lỗi từ 163 xuống 77 trước khi L4 bắt đầu, và "
-      "L4 sửa tiếp phần còn lại.")
-    P("**Thứ hai, L4 còn cách xa trần của chính nó.** L4 chỉ sửa đúng 16,8% số câu được kích hoạt ở Qwen, 31,0% ở "
-      "Gemma và 20,8% ở Qwen-SFT, nên còn cách trần 19,1, 12,2 và 13,4 điểm. Thêm vòng sửa không thu hẹp "
-      "khoảng này: trên tập kiểm định, vòng thứ ba và thứ tư chỉ thêm tối đa 0,18 điểm (mục 4.3). Nút thắt vì vậy nằm ở khả "
-      "năng của mô hình trong việc dùng thông tin phản hồi, không nằm ở khâu phát hiện câu sai.")
-    P("**Thứ ba, khả năng dùng phản hồi khác nhau giữa các mô hình.** Gemma sửa được 31,0% số câu được kích hoạt, "
-      "gần gấp đôi Qwen. Khác biệt này cũng xuất hiện ở L1, mức tự xem lại không có thông tin thực thi. Qwen đổi "
-      "SQL ở 18,1% số câu (277 câu); trong 74 câu đúng bị đổi, 34 câu thành sai, và chỉ 7 câu thuộc nhóm chạy ra "
-      "dữ liệu nhưng sai được sửa đúng. Gemma đổi SQL ở 23,3% số câu (357 câu); trong 98 câu đúng bị đổi, chỉ 24 "
-      "câu thành sai, và có tới 32 câu thuộc nhóm chạy ra dữ liệu nhưng sai được sửa đúng, đúng nhóm mà L4 không "
-      "chạm tới. Như vậy nhận định của Huang et al. (2024) đúng với Qwen2.5-Coder-7B nhưng không hoàn toàn đúng với "
-      "Gemma: khả năng tự sửa là thuộc tính của từng mô hình, không phải giới hạn chung của LLM cỡ nhỏ.")
-    P("Kết quả “L4 không làm sai câu nào” cũng cần đọc đúng nghĩa. Ở cả ba mô hình, chỉ có 1 câu vừa đúng ngay ở lần "
-      "thử đầu vừa bị kích hoạt (đáp án chuẩn của câu đó là rỗng), và câu này vẫn được giữ đúng. Mọi câu khác mà L4 "
-      "động tới đều đã sai từ đầu, và quy tắc chọn câu nộp còn lùi về lần chạy được gần nhất. Con số 0 vì vậy cho "
-      "thấy cách chọn câu cần sửa là an toàn; còn mô hình sửa giỏi đến đâu thì đo bằng tỷ lệ 16,8–31,0% ở trên.")
+    P("**Thứ nhất, phương pháp kích hoạt theo tín hiệu thực thi có trần khoảng 73–74%.** Kiểm tra kết quả đáng ngờ "
+      "nâng trần này thêm khoảng 4–5 điểm so với chỉ kích hoạt khi lỗi hoặc rỗng, nhưng vẫn còn 407 câu ở Qwen và "
+      "396 câu ở Gemma (26–27% tập kiểm tra) chạy ra dữ liệu mà không có dấu hiệu nào để vòng sửa bám vào.")
+    P("**Thứ hai, PHTT còn cách xa trần của chính nó.** PHTT sửa đúng 22,0% số câu được kích hoạt ở Qwen và 36,5% ở "
+      "Gemma, nên còn cách trần 21,3 và 12,7 điểm. Thêm vòng sửa không thu hẹp khoảng này: ở giai đoạn thiết kế, "
+      "vòng thứ ba và thứ tư chỉ thêm tối đa 0,18 điểm (mục 4.3.1). Trên tập kiểm định, khoảng hai phần ba số câu "
+      "sửa trượt kết thúc bằng một câu chạy ra dữ liệu nhưng vẫn sai, tức mô hình đã sửa hết lỗi mà thông điệp chỉ "
+      "ra nhưng chọn sai ý; chỉ khoảng một phần ba còn lỗi hoặc rỗng. Nút thắt vì vậy nằm ở khả năng của mô hình, "
+      "không nằm ở khâu phát hiện câu sai hay ở lượng thông tin trong thông điệp, điều cũng khớp với việc thêm "
+      "chẩn đoán nguyên nhân gần như không đổi EX.")
+    P("**Thứ ba, khả năng dùng phản hồi khác nhau giữa các mô hình.** Gemma sửa được 36,5% số câu được kích hoạt, "
+      "gần 1,7 lần Qwen. Khác biệt này cũng xuất hiện ở cấu hình tự xem lại, không có thông tin thực thi. Qwen đổi SQL "
+      "ở 18,8% số câu (289 câu); trong 79 câu đúng bị đổi, 29 câu thành sai, và chỉ 8 câu thuộc nhóm chạy ra dữ liệu "
+      "nhưng sai được sửa đúng. Gemma đổi SQL ở 21,3% số câu (326 câu); trong 100 câu đúng bị đổi, chỉ 21 câu thành "
+      "sai, và có 23 câu thuộc nhóm chạy ra dữ liệu nhưng sai được sửa đúng. Như vậy nhận định của Huang et al. "
+      "(2024) rằng mô hình khó tự sửa khi không có tín hiệu bên ngoài đúng với Qwen2.5-Coder-7B nhưng không hoàn toàn "
+      "đúng với Gemma: khả năng tự sửa là thuộc tính của từng mô hình, không phải giới hạn chung của LLM cỡ nhỏ.")
+    P("Bảng {T:wrong} phân rã các câu còn sai sau PHTT theo hình dạng kết quả so với đáp án chuẩn.")
+    T("wrong", "Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, đầu vào D)",
+      ["Kết quả so với đáp án", "Qwen: không kích hoạt", "Qwen: kích hoạt, sửa trượt",
+       "Gemma: không kích hoạt", "Gemma: kích hoạt, sửa trượt"],
+      [["Không chạy được", "0", "27", "1", "12"],
+       ["Rỗng", "0", "74", "0", "39"],
+       ["Sai số cột", "86", "26", "73", "21"],
+       ["Đúng số cột, sai số dòng", "122", "47", "127", "38"],
+       ["Cùng kích thước, sai giá trị", "199", "152", "195", "85"],
+       ["Tổng", "407", "326", "396", "195"]],
+      [2900, 1550, 1550, 1550, 1521], "lcccc", bold_rows=(5,))
+    P("Phân rã này cho thấy bốn điều.")
+    B("**Loại sai nhiều nhất là cùng kích thước nhưng sai giá trị** (48% số câu sai ở cả hai mô hình): câu trả lời "
+      "đúng cấu trúc nhưng chọn nhầm thực thể, nhầm cột hoặc nhầm điều kiện. Đây là lỗi về nghĩa thuần túy.",
+      "**Câu sai thường sai hẳn chứ không gần đúng.** Soft F1 trung bình của các câu sai chỉ là 8,6 ở Qwen và 10,2 "
+      "ở Gemma; 75% câu sai của Qwen có Soft F1 bằng 0, chỉ khoảng 10% có Soft F1 từ 0,5 trở lên.",
+      "**Sai số cột (15–16% số câu sai) một phần là sai hình thức**: mô hình trả thừa hoặc thiếu cột so với câu "
+      "hỏi, mà EX của BIRD chấm chặt số và thứ tự cột.",
+      "**Trong nhóm đã kích hoạt mà sửa trượt**, ba mã chẩn đoán chiếm phần lớn: sai tên cột (122 câu ở Qwen, 41 ở "
+      "Gemma), điều kiện lọc không khớp (94 và 74) và kết quả là một số 0 (57 và 37). Qwen yếu rõ ở khâu ghép tên cột "
+      "với lược đồ.")
+    P("Theo loại câu SQL chuẩn, tỷ lệ sai cao nhất ở câu có truy vấn con lồng nhau (64,2% ở Qwen, 56,1% ở Gemma), "
+      "câu GROUP BY (61,8% và 44,7%) và câu nối bảng có sắp xếp (60,0% và 45,0%), thấp nhất ở câu chỉ gộp (31,3% và "
+      "32,7%) và câu chỉ lọc (39,5% và 27,7%). Tóm lại, phản hồi thực thi đã xử lý phần lớn lỗi mà thực thi phát hiện "
+      "được; phần còn lại là lỗi hiểu câu hỏi, không để lại dấu vết trong cơ sở dữ liệu. Đây là lý do cần hướng thay "
+      "đổi chính mô hình (mục 4.6.2).")
 
     H(3, "4.6.2. Tinh chỉnh thay đổi hành vi mô hình như thế nào")
-    P("Ngoài việc giảm lỗi tên cột (mục 4.4.3), SFT để lại ba dấu vết trong nhật ký.")
+    P("Mục này dùng kết quả Điều kiện B (mục 4.4.3). Ngoài việc giảm lỗi tên cột, SFT để lại ba dấu vết trong nhật ký.")
     B("**Không còn viết chuỗi tiếng Việt vào câu SQL.** Qwen2.5-Coder-7B gốc ở Điều kiện A viết chuỗi tiếng Việt "
       "vào SQL ở 29 câu của tập kiểm tra (mục 4.6.3); Qwen-SFT không còn câu nào. Vì Điều kiện B còn thêm mô tả cột vào "
       "prompt, phần này chưa tách được tác dụng riêng của SFT.",
-      "**Ít đổi câu trả lời khi được yêu cầu xem lại.** Ở L1, Qwen-SFT chỉ đổi SQL ở 9,0% số câu (138 câu), so "
-      "với 18,1% của Qwen gốc. Lời nhắc chung chung ở L2 và L3 chỉ làm Qwen-SFT sửa được 3 câu, còn thông điệp "
-      "cụ thể của L4 sửa được 54 câu.",
+      "**Ít đổi câu trả lời khi được yêu cầu xem lại.** Ở cấu hình tự xem lại (L1, Phụ lục C), Qwen-SFT chỉ đổi SQL "
+      "ở 9,0% số câu (138 câu), so với 18,1% của Qwen gốc ở Điều kiện A. Lời nhắc chung chung ở L2 và L3 chỉ làm "
+      "Qwen-SFT sửa được 3 câu, còn thông điệp cụ thể của PHTT cơ bản sửa được 54 câu.",
       "**Đổi đúng và đổi sai cùng lúc.** So với mô hình gốc trong cùng Điều kiện B, SFT sửa đúng 193 câu nhưng làm "
       "sai 109 câu vốn đúng, và nhóm 145 câu khó giảm từ 37,93% xuống 28,97%. Báo cáo chưa phân tích từng câu trong "
       "109 câu bị làm sai, nên chưa xác định được nguyên nhân.")
-    P("Về mặt thực tế, Qwen SFT kèm L4 đạt 56,13% ở Điều kiện B, còn Gemma gốc kèm L4 đạt 56,58% ở Điều kiện A mà "
-      "không cần huấn luyện. Hai con số này không so trực tiếp được vì khác điều kiện đo. Muốn biết SFT có xứng với "
-      "8,67 giờ A100 hay không, cần đo hai mô hình trên cùng một điều kiện.")
+    P("Về mặt thực tế, Qwen-SFT kèm PHTT cơ bản đạt 56,13% ở Điều kiện B, còn Gemma gốc kèm PHTT đạt 61,47% với "
+      "đầu vào D mà không cần huấn luyện. Hai con số này không so trực tiếp được vì khác điều kiện đo (mục 3.6.3). "
+      "Muốn biết SFT có xứng với 8,67 giờ A100 hay không, cần huấn luyện lại adapter trên mô hình gốc bf16 rồi đo "
+      "cùng thiết lập với hai mô hình gốc. Phân tích ở mục 4.6.1 cho thấy đây là hướng đáng làm: phần lớn câu còn "
+      "sai là lỗi hiểu câu hỏi mà phản hồi thực thi không chạm tới, còn SFT tác động trực tiếp lên cách mô hình đọc "
+      "câu hỏi và lược đồ.")
 
     H(3, "4.6.3. Phần chênh lệch tiếng Việt – tiếng Anh nằm ở đâu")
-    P("Bảng {T:langstatus} so lần thử đầu của cùng mô hình khi câu hỏi bằng tiếng Việt và khi câu hỏi bằng tiếng "
-      "Anh gốc.")
+    P("Phân tích theo loại lỗi dưới đây được làm ở Điều kiện A, trước khi có đầu vào D, với PHTT cơ bản (L4). Bảng "
+      "{T:langstatus} so lần thử đầu của cùng mô hình khi câu hỏi bằng tiếng Việt và khi câu hỏi bằng tiếng Anh gốc.")
     T("langstatus", "Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)",
       ["Mô hình", "Ngôn ngữ", "Đúng", "Lỗi hoặc quá hạn", "Rỗng hoặc toàn NULL", "Chạy ra dữ liệu nhưng sai",
-       "L4 sửa đúng / được kích hoạt"],
+       "PHTT cơ bản sửa đúng / được kích hoạt"],
       [["Qwen2.5-Coder-7B", "Việt", "732", "172", "180", "450", "59 / 352 (16,8%)"],
        ["", "Anh", "810", "144", "142", "438", "69 / 286 (24,1%)"],
        ["", "Chênh lệch", "−78", "+28", "+38", "+12", ""],
@@ -375,9 +425,9 @@ def build(media):
     P("Phần lớn số câu đúng bị mất khi chuyển sang tiếng Việt rơi vào nhóm lỗi hoặc rỗng: 66/78 câu (85%) ở Qwen "
       "và 34/50 câu (68%) ở Gemma. Nhóm chạy ra dữ liệu nhưng sai chỉ tăng 12–16 câu. Câu hỏi tiếng Việt vì vậy "
       "chủ yếu làm mô hình nối sai sang tên cột hoặc giá trị tiếng Anh, còn mức hiểu ý câu hỏi gần như ngang bản "
-      "tiếng Anh. Dù đây đúng là loại lỗi L4 nhắm tới, khoảng cách vẫn không thu hẹp vì hai lý do: bản tiếng Anh "
-      "cũng được L4 sửa với tỷ lệ tương đương, và với Qwen, L4 kém hiệu quả hơn khi câu hỏi bằng tiếng Việt (16,8% "
-      "so với 24,1%). Vì thế khoảng cách của Qwen nới từ 5,21 lên 5,74 điểm, còn ở Gemma, nơi hai tỷ lệ gần nhau, "
+      "tiếng Anh. Dù đây đúng là loại lỗi phản hồi nhắm tới, khoảng cách vẫn không thu hẹp vì hai lý do: bản tiếng "
+      "Anh cũng được sửa với tỷ lệ tương đương, và với Qwen, phản hồi kém hiệu quả hơn khi câu hỏi bằng tiếng Việt "
+      "(16,8% so với 24,1%). Vì thế khoảng cách của Qwen nới từ 5,21 lên 5,74 điểm, còn ở Gemma, nơi hai tỷ lệ gần nhau, "
       "khoảng cách hẹp lại chút ít (3,19 xuống 2,94 điểm).")
     P("Một nguyên nhân dễ thấy nhưng chiếm phần nhỏ là chuỗi tiếng Việt lọt vào câu SQL, gặp ở 29 câu với Qwen "
       "(1,9%) và 26 câu với Gemma (1,7%). Có hai dạng:")
@@ -389,21 +439,27 @@ def build(media):
     P("Trong 26/29 và 23/26 trường hợp, chuỗi tiếng Việt được chép từ câu hỏi hoặc kiến thức ngoài đã dịch. Có chỗ "
       "chính bản dịch đã đổi nghĩa: câu bird-dev-00090 dịch “east Bohemia” thành “Đông Bắc Bohemia”. Phản hồi thực "
       "thi gần như không cứu được nhóm này: chỉ 8/29 và 10/26 câu được kích hoạt, vì truy vấn đếm trả về 0 hoặc nhãn "
-      "CASE vẫn được xem là có dữ liệu; sau L4 vẫn còn 26 và 17 câu chứa chuỗi tiếng Việt. Cùng các câu đó, bản "
-      "tiếng Anh sau L4 đúng 10 câu ở mỗi mô hình, bản tiếng Việt chỉ đúng 3 câu (Qwen) và 6 câu (Gemma). Phần "
-      "chênh này tương đương 0,3–0,5 điểm, chưa tới một phần mười khoảng cách Việt–Anh.")
+      "CASE vẫn được xem là có dữ liệu; sau phản hồi vẫn còn 26 và 17 câu chứa chuỗi tiếng Việt. Cùng các câu đó, "
+      "bản tiếng Anh sau phản hồi đúng 10 câu ở mỗi mô hình, bản tiếng Việt chỉ đúng 3 câu (Qwen) và 6 câu (Gemma). "
+      "Phần chênh này tương đương 0,3–0,5 điểm, chưa tới một phần mười khoảng cách Việt–Anh. Phát hiện này dẫn tới "
+      "hai dấu hiệu đáng ngờ của PHTT (kết quả là một số 0, chuỗi tiếng Việt không có trong cột). Với đầu vào D, "
+      "dấu hiệu chuỗi tiếng Việt chỉ còn kích hoạt 1 câu ở mỗi mô hình, vì mô tả cột giúp mô hình dùng đúng giá "
+      "trị được lưu.")
 
     H(3, "4.6.4. Các quyết định trên tập kiểm định đáng tin đến mức nào")
     P("Tập kiểm định được dùng cho hai loại quyết định, và hai loại này chuyển sang tập kiểm tra với mức độ khác nhau. Các quyết định "
-      "về phương pháp, so trên cùng một mô hình, chuyển sang tập kiểm tra tốt: mức tăng của L4 là +3,99 và +3,81 điểm trên "
-      "tập kiểm định so với +3,97 và +5,21 điểm trên tập kiểm tra; few-shot không vượt zero-shot trên tập kiểm định và làm giảm 2,80 điểm trên "
-      "tập kiểm tra; SFT tăng 7,44 điểm trên tập kiểm định và 5,48 điểm trên tập kiểm tra. Đây là so sánh cặp (cùng mô hình, cùng câu hỏi, chỉ "
+      "về phương pháp, so trên cùng một mô hình, chuyển sang tập kiểm tra tốt: mức tăng của PHTT so với lần thử đầu là "
+      "+5,63 và +6,71 điểm trên tập kiểm định so với +6,00 và +7,30 điểm trên tập kiểm tra; kiểm tra kết quả đáng ngờ "
+      "tăng EX ở cả hai tập còn chẩn đoán nguyên nhân không đổi EX ở cả hai tập; few-shot không vượt zero-shot trên "
+      "tập kiểm định và không giúp hoặc làm giảm EX trên tập kiểm tra; SFT tăng 7,44 điểm trên tập kiểm định và 5,48 "
+      "điểm trên tập kiểm tra. Đây là so sánh cặp (cùng mô hình, cùng câu hỏi, chỉ "
       "khác phương pháp), nên ít phụ thuộc vào việc tập kiểm định có những cơ sở dữ liệu nào.")
     P("Xếp hạng giữa hai mô hình thì không chuyển sang tập kiểm tra. Trên tập kiểm định, Qwen2.5-Coder-7B hơn Gemma 4 E4B 4,72 điểm, "
       "và khi lấy mẫu lại có hoàn lại theo cơ sở dữ liệu (10.000 lần), Qwen thắng trong 99,6% số lần, nên thứ hạng "
-      "trên tập kiểm định không phải do nhiễu. Trên tập kiểm tra, Gemma thắng ở 8/11 cơ sở dữ liệu, cách xa nhất ở "
-      "debit_card_specializing (57,8% so với 34,4%) và thrombosis_prediction (47,9% so với 34,4%); Gemma cũng "
-      "thắng với câu hỏi tiếng Anh (54,56% so với 52,80%), nên sự đảo chiều không do ngôn ngữ. Độ phức tạp SQL "
+      "trên tập kiểm định không phải do nhiễu (Điều kiện A). Trên tập kiểm tra với đầu vào D, Gemma thắng ở 9/11 cơ sở dữ "
+      "liệu ở zero-shot và ở cả 11/11 sau PHTT, cách xa nhất ở debit_card_specializing (56,2% so với 32,8% ở "
+      "zero-shot) và thrombosis_prediction (50,9% so với 31,3%); Gemma cũng thắng với câu hỏi tiếng Anh (56,71% so "
+      "với 52,41%), nên sự đảo chiều không do ngôn ngữ. Độ phức tạp SQL "
       "không giải thích được sự đảo chiều (SQL chuẩn của tập kiểm định trung bình 176 ký tự so với 161 ký tự ở tập kiểm tra, cùng "
       "khoảng 0,9 phép JOIN mỗi câu), nguồn dịch cũng vậy (trên tập kiểm định, Qwen dẫn ở cả ba nhóm dịch bởi người, GPT và "
       "mô hình mở). Cách giải thích còn lại là mỗi mô hình mạnh yếu khác nhau theo từng cơ sở dữ liệu, trong khi tập kiểm định "
@@ -426,15 +482,15 @@ def build(media):
        ["CodeS-7B (Li et al., 2024)", "Anh", "CodeS-7B", "Tiền huấn luyện SQL + SFT", "57,00"],
        ["SQL-R1 (Ma et al., 2025)", "Anh", "Qwen2.5-Coder-7B", "Học tăng cường, suy luận dài", "67,10"],
        ["Arctic-Text2SQL-R1 (Yao et al., 2025)", "Anh", "Mô hình mở 32B", "Học tăng cường, suy luận dài", "70,47"],
-       ["Đề tài (A)", "Anh", "Qwen2.5-Coder-7B", "Zero-shot + L4", "57,30"],
-       ["Đề tài (A)", "Anh", "Gemma 4 E4B", "Zero-shot + L4", "59,52"],
-       ["Đề tài (A)", "Việt", "Qwen2.5-Coder-7B", "Zero-shot + L4", "51,56"],
-       ["Đề tài (A)", "Việt", "Gemma 4 E4B", "Zero-shot + L4", "56,58"],
-       ["Đề tài (B)", "Việt", "Qwen2.5-Coder-7B", "QLoRA SFT + L4", "56,13"]],
+       ["Đề tài (đầu vào D)", "Anh", "Qwen2.5-Coder-7B", "Zero-shot + PHTT cơ bản", "57,69"],
+       ["Đề tài (đầu vào D)", "Anh", "Gemma 4 E4B", "Zero-shot + PHTT cơ bản", "61,15"],
+       ["Đề tài (đầu vào D)", "Việt", "Qwen2.5-Coder-7B", "Zero-shot + PHTT", "52,22"],
+       ["Đề tài (đầu vào D)", "Việt", "Gemma 4 E4B", "Zero-shot + PHTT", "61,47"],
+       ["Đề tài (B)", "Việt", "Qwen2.5-Coder-7B", "QLoRA SFT + PHTT cơ bản", "56,13"]],
       [2900, 800, 1900, 2500, 971], "llllc")
     P("Các con số trong bảng không so sánh trực tiếp được, vì khác nhau về ngôn ngữ câu hỏi, cỡ mô hình, chế độ "
       "suy luận và cách lọc lược đồ. Bảng chỉ cho thấy vị trí tương đối. Với câu hỏi tiếng Anh, mô hình mở 4,5–7,6B "
-      "tắt chế độ suy nghĩ cùng vòng phản hồi khoảng 1,2–1,3 lần gọi mỗi câu đạt 57,30–59,52%, cùng khoảng với "
-      "các hệ thống dùng GPT-4 năm 2023 và với CodeS-7B. Các hệ thống học tăng cường có suy luận dài vẫn cao hơn "
-      "khoảng 10 điểm. Đây là hướng mở rộng được bàn ở phần Kết luận.")
+      "tắt chế độ suy nghĩ cùng vòng phản hồi khoảng 1,2–1,3 lần gọi mỗi câu đạt 57,69–61,15%, cùng khoảng với "
+      "các hệ thống dùng GPT-4 năm 2023 và với CodeS-7B. Với câu hỏi tiếng Việt, Gemma 4 E4B kèm PHTT đạt 61,47%. "
+      "Các hệ thống học tăng cường có suy luận dài vẫn cao hơn khoảng 6–9 điểm. Đây là hướng mở rộng được bàn ở phần Kết luận.")
     return c

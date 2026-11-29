@@ -11,22 +11,24 @@ def build_abstract():
         "nội bộ, gặp hai khó khăn: câu hỏi tiếng Việt phải được nối với tên bảng, tên cột và giá trị tiếng Anh, và "
         "mô hình thường viết sai tên cột hoặc sai dạng giá trị được lưu.",
         "Đề tài đánh giá hai hướng cải thiện độc lập trên bộ dữ liệu ViBIRD. Hướng thứ nhất là phản hồi thực thi "
-        "lúc suy luận: câu SQL được chạy thử ở chế độ chỉ đọc, và khi gặp lỗi hoặc kết quả rỗng, mô hình nhận lại "
-        "thông báo lỗi kèm gợi ý giá trị và gợi ý lược đồ lấy từ chính cơ sở dữ liệu, không dùng SQL chuẩn. Hướng "
+        "lúc suy luận (PHTT): câu SQL được chạy thử ở chế độ chỉ đọc, và khi gặp lỗi, kết quả rỗng hoặc kết quả "
+        "đáng ngờ, mô hình nhận lại thông báo lỗi kèm gợi ý giá trị, gợi ý lược đồ và chẩn đoán nguyên nhân lấy từ "
+        "chính cơ sở dữ liệu, không dùng SQL chuẩn. Hướng "
         "thứ hai là tinh chỉnh có giám sát bằng QLoRA trên 8.162 mẫu tiếng Việt đã sàng lọc. Mọi lựa chọn thiết kế "
         "được đưa ra trên tập kiểm định (551 câu) tách từ tập nguồn ViBIRD-train; 1.534 câu của tập kiểm tra chỉ dùng để báo cáo, kèm khoảng tin "
         "cậy Wilson và kiểm định McNemar.",
-        "Trên tập kiểm tra, phản hồi thực thi tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 47,59% lên "
-        "51,56% và của Gemma 4 E4B từ 51,37% lên 56,58% (p < 0,001), với khoảng 1,2–1,3 lần gọi mô hình mỗi câu. "
-        "Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% so với chính mô hình gốc trong cùng "
-        "điều kiện đo; thêm phản hồi thực thi đưa kết quả lên 56,13%. Thang đối chứng L0–L4 cho thấy phần quyết "
-        "định là nội dung phản hồi: few-shot làm giảm EX, còn tự xem lại khi không có thông tin thực thi giúp Gemma "
-        "4 nhưng làm giảm EX của Qwen.",
-        "Phân tích theo trạng thái của lần thử đầu cho thấy hai hướng chủ yếu sửa cùng một loại lỗi: sai tên cột và "
-        "sai dạng giá trị. Khoảng 30% câu của tập kiểm tra có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng "
-        "70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi, và tinh chỉnh cũng không làm nhóm này nhỏ đi. "
-        "Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, phần lớn do thêm câu lỗi và câu rỗng. Đề tài "
-        "cũng xây dựng ứng dụng minh họa ViSQL dùng lại toàn bộ vòng lặp phản hồi.",
+        "Trên tập kiểm tra, với prompt có toàn bộ mô tả cột, PHTT tăng độ chính xác thực thi (EX) của "
+        "Qwen2.5-Coder-7B từ 46,22% lên 52,22% và của Gemma 4 E4B từ 54,17% lên 61,47% (p < 10^{−27}), không làm "
+        "sai câu nào, với khoảng 1,3 lần gọi mô hình mỗi câu. Thang ablation cho thấy phần quyết định là nội dung "
+        "phản hồi: báo lỗi hoặc rỗng và kiểm tra kết quả đáng ngờ đóng góp nhiều nhất, chẩn đoán nguyên nhân gần như "
+        "không đổi EX, còn tự xem lại khi không có thông tin thực thi và few-shot không giúp. Tinh chỉnh QLoRA tăng EX "
+        "của Qwen2.5-Coder-7B từ 47,13% lên 52,61% so với chính mô hình gốc trong cùng điều kiện đo; thêm phản hồi "
+        "thực thi đưa kết quả lên 56,13%.",
+        "Phân tích theo trạng thái của lần thử đầu cho thấy khoảng 26% câu của tập kiểm tra chạy ra dữ liệu nhưng sai "
+        "mà không có dấu hiệu nào, đặt trần khoảng 73–74% cho mọi phương pháp kích hoạt theo tín hiệu thực thi; gần "
+        "một nửa số câu còn sai trả về đúng kích thước nhưng sai giá trị, tức lỗi hiểu câu hỏi. Câu hỏi tiếng Việt "
+        "thấp hơn câu hỏi tiếng Anh gốc 2–7 điểm. Đề tài cũng xây dựng ứng dụng minh họa ViSQL dùng lại toàn bộ vòng "
+        "lặp phản hồi.",
     ])
 
 
@@ -73,7 +75,7 @@ def build(media):
       "gọi là tập nguồn ViBIRD-train, được tách theo cơ sở dữ liệu thành **tập kiểm định** (551 câu) để phát triển "
       "phương pháp và **tập huấn luyện** (8.270 câu) để huấn luyện; tập dev được dùng làm **tập kiểm tra**, giữ "
       "nguyên và chỉ dùng để báo cáo.",
-      "**Phần cứng:** suy luận trên một GPU NVIDIA L4 hoặc T4, huấn luyện trên một GPU NVIDIA A100.",
+      "**Phần cứng:** suy luận trên một GPU NVIDIA L4, L40S hoặc T4, huấn luyện trên một GPU NVIDIA A100.",
       "**Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội "
       "thoại nhiều lượt.")
 
@@ -82,24 +84,24 @@ def build(media):
       "đều làm trên tập kiểm định. Tập kiểm tra chỉ chạy sau khi đã chốt cấu hình.",
       "**Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập; mỗi tỷ lệ kèm "
       "khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác.",
-      "**Tách nguyên nhân bằng đối chứng.** Thang thông tin L0–L4 tách tác dụng của việc gọi thêm một lượt, của "
-      "việc chọn đúng câu cần sửa, của một tín hiệu báo sai và của nội dung phản hồi; thí nghiệm bỏ từng thành "
-      "phần đo riêng gợi ý giá trị và gợi ý lược đồ.",
+      "**Tách nguyên nhân bằng đối chứng.** Thang ablation cộng dần từng thành phần của phản hồi (báo lỗi/rỗng, gợi "
+      "ý giá trị, gợi ý lược đồ, kết quả đáng ngờ, chẩn đoán nguyên nhân), kèm đối chứng tự xem lại không có thông "
+      "tin thực thi, để đo riêng đóng góp của từng thành phần và của việc gọi thêm một lượt.",
       "**Phân tích theo loại lỗi.** Mỗi câu được xếp theo trạng thái của lần thử đầu (lỗi, rỗng, chạy ra dữ liệu "
       "nhưng sai), để biết mỗi hướng cải thiện tác động lên nhóm câu nào.",
       "**Kiểm tra dữ liệu.** SQL chuẩn được chạy lại tự động để loại các câu không chấm được, và bản dịch được kiểm "
       "tra hình thức tự động trước khi diễn giải kết quả.")
 
     H(2, "5. CÁC ĐÓNG GÓP CHÍNH")
-    B("Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi "
+    B("Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, gồm gợi ý giá trị, gợi ý lược đồ, "
+      "kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc "
+      "(+6,00 và +7,30 điểm) mà không làm sai câu nào, và trên mô hình đã tinh chỉnh (56,13% khi kết hợp với QLoRA).",
+      "Thang ablation và đối chứng tự xem lại, few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi "
       "chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các "
       "mô hình.",
-      "Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu "
-      "(sai tên cột, sai dạng giá trị); khoảng 30% câu của tập kiểm tra chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả "
-      "hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.",
-      "Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược "
-      "đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh (56,13% khi kết hợp "
-      "với QLoRA).",
+      "Phân tích câu sai theo trạng thái thực thi và hình dạng kết quả (kèm Soft F1): khoảng 26% câu của tập kiểm "
+      "tra chạy ra dữ liệu nhưng sai mà không có dấu hiệu nào, đặt trần khoảng 73–74% cho mọi phương pháp kích hoạt "
+      "theo tín hiệu thực thi.",
       "Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng "
       "minh họa ViSQL chạy cục bộ.")
 

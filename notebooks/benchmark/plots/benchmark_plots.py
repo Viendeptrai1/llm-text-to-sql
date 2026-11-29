@@ -427,9 +427,14 @@ def plot_difficulty(
 def plot_repairs(
     table, *, figure_dir, figsize=(13, 5.6), name="repairs_by_status", show_counts=True
 ):
-    """Share of initially wrong questions fixed by L4, by status of the first SQL."""
-    reacted = {STATUS_NAMES[s] for s in ("error", "empty", "null")}  # what L4 reacts to
-    order = [s for s in STATUS_NAMES.values() if s in reacted]
+    """Share of initially wrong questions fixed by feedback, by status of the first SQL.
+
+    Bars are drawn for the statuses that trigger feedback; a table from repair_table_d also
+    has the suspect results (ok status flagged by a suspect check).
+    """
+    reacted = {STATUS_NAMES[s] for s in ("error", "empty", "null")} | {SUSPECT_NAME}
+    order = [s for s in [*STATUS_NAMES.values(), SUSPECT_NAME] if s in reacted]
+    order = [s for s in order if s in set(table["Trạng thái lần đầu"])]
     table = table[table["Trạng thái lần đầu"].isin(reacted)]
     pivot = table.pivot(index="Mô hình", columns="Trạng thái lần đầu", values="Tỷ lệ sửa được (%)")
     pivot = pivot.reindex(index=[m for m in MODELS if m in pivot.index], columns=order)
@@ -1305,11 +1310,13 @@ def plot_upset(sets, *, figure_dir, level="L4"):
 
 # --- Input D (every column description in the prompt): the report's final table ----------------
 
-D_CONFIGS = [  # (column of the final table, folder tag; None = first attempt of the full run)
+D_CONFIGS = [  # (column of the final table, folder tag; None = first attempt of the PHTT run)
     ("Zero-shot", None),
     ("+ Báo lỗi/rỗng", "empty-nohints-rows0-r2"),
     ("+ Gợi ý giá trị", "empty-hints-rows0-r2"),
-    ("PHTT đầy đủ", "empty-hints-schema-rows0-r2"),
+    ("+ Gợi ý lược đồ", "empty-hints-schema-rows0-r2"),
+    ("+ Kết quả đáng ngờ", "empty-hints-schema-sus-zero+vi-rows0-r2"),
+    ("PHTT", "empty-hints-schema-diag-sus-zero+vi-rows0-r2"),
     ("Tự xem lại", "always-review-r2"),
 ]
 D_MODELS = {  # display name: (output folder, tag suffix); all served by vLLM on Modal
@@ -1318,7 +1325,10 @@ D_MODELS = {  # display name: (output folder, tag suffix); all served by vLLM on
     # Qwen-SFT is left out: its QLoRA adapter was trained on an NF4 base, and served on the bf16
     # base it scores well below its NF4 evaluation, so it is reported separately.
 }
-D_FULL = "empty-hints-schema-rows0-r2"
+D_FULL = "empty-hints-schema-diag-sus-zero+vi-rows0-r2"  # PHTT, the final configuration
+# PHTT without suspect checks and diagnosis ("+ Gợi ý lược đồ"): the only feedback configuration
+# also run with English questions and with few-shot prompts.
+D_BASE = "empty-hints-schema-rows0-r2"
 
 
 def d_run_dir(outputs_dir, model, tag, lang="vi", method="exec_feedback"):
@@ -1420,6 +1430,45 @@ def plot_final_table(table, *, figure_dir, figsize=(13, 5.2), name="final_table_
     finalize_figure(fig, name, figure_dir=figure_dir)
 
 
+SUSPECT_NAME = "Kết quả đáng ngờ"
+
+
+def repair_table_d(outputs_dir):
+    """Like repair_table, for the PHTT run of each model, with suspect results as their own group.
+
+    Read from the per-question logs: analysis.json groups first attempts by execution status
+    only, and a suspect result has status ok.
+    """
+    rows = []
+    for model in D_MODELS:
+        run = d_run_dir(outputs_dir, model, D_FULL)
+        if not (run / "attempts.jsonl").is_file():
+            continue
+        first = {}
+        for line in (run / "attempts.jsonl").read_text(encoding="utf-8").splitlines():
+            attempt = json.loads(line)
+            if attempt["attempt"] == 0:
+                first[attempt["id"]] = attempt["correct"]
+        results = (run / "results.jsonl").read_text(encoding="utf-8").splitlines()
+        final = {r["id"]: r["correct"] for r in map(json.loads, results)}
+        groups = {}
+        for line in (run / "predictions.jsonl").read_text(encoding="utf-8").splitlines():
+            pred = json.loads(line)
+            step = pred["trace"][0]
+            name = SUSPECT_NAME if step.get("suspect") else STATUS_NAMES[step["status"]]
+            g = groups.setdefault(name, {"Sai lúc đầu": 0, "Sửa đúng": 0, "Đúng → sai": 0})
+            before, after = first[pred["id"]], final[pred["id"]]
+            g["Sai lúc đầu"] += not before
+            g["Sửa đúng"] += after and not before
+            g["Đúng → sai"] += before and not after
+        rows += [{"Mô hình": model, "Trạng thái lần đầu": k, **v} for k, v in groups.items()]
+    table = pd.DataFrame(rows)
+    table["Tỷ lệ sửa được (%)"] = (
+        100 * table["Sửa đúng"] / table["Sai lúc đầu"].where(table["Sai lúc đầu"] > 0)
+    )
+    return table
+
+
 def load_d_details(outputs_dir):
     """Analysis of the full-feedback run of each model, for the difficulty and repair charts."""
     details = {}
@@ -1431,17 +1480,17 @@ def load_d_details(outputs_dir):
 
 
 def load_language_gap_d(outputs_dir):
-    """Zero-shot and full feedback with Vietnamese and original English questions (input D)."""
+    """Zero-shot and basic PHTT with Vietnamese and original English questions (input D)."""
     rows = []
     for model in ("Qwen2.5-Coder-7B", "Gemma 4 E4B"):
         grids = {}
         for lang in ("vi", "en"):
-            path = d_run_dir(outputs_dir, model, D_FULL, lang=lang) / "analysis.json"
+            path = d_run_dir(outputs_dir, model, D_BASE, lang=lang) / "analysis.json"
             if path.is_file():
                 grids[lang] = read_json(path)["grid"]
         if len(grids) < 2:
             continue
-        for level, index in (("Zero-shot", 0), ("PHTT đầy đủ", -1)):
+        for level, index in (("Zero-shot", 0), ("PHTT cơ bản", -1)):
             rows.append(
                 {
                     "Mô hình": model,
@@ -1457,33 +1506,37 @@ def load_language_gap_d(outputs_dir):
 
 
 def load_fewshot_d(outputs_dir):
-    """Few-shot (3 random examples) against zero-shot and full feedback, input D."""
+    """Few-shot (3 random examples) against zero-shot and basic PHTT, input D."""
     rows = []
     for model in ("Qwen2.5-Coder-7B", "Gemma 4 E4B"):
-        full = d_run_dir(outputs_dir, model, D_FULL) / "analysis.json"
+        full = d_run_dir(outputs_dir, model, D_BASE) / "analysis.json"
         few = d_run_dir(outputs_dir, model, "random-k3", method="few_shot") / "metrics.json"
-        both = d_run_dir(outputs_dir, model, f"{D_FULL}-fs-random-k3") / "metrics.json"
-        if not (full.is_file() and few.is_file() and both.is_file()):
+        both = d_run_dir(outputs_dir, model, f"{D_BASE}-fs-random-k3") / "metrics.json"
+        if not (full.is_file() and few.is_file()):
             continue
         grid = read_json(full)["grid"]
-        for config, ex in (
-            ("Zero-shot", grid[0]["ex"]),
+        # Zero-shot = first attempt of the PHTT run, as in the final table.
+        zero = read_json(d_run_dir(outputs_dir, model, D_FULL) / "analysis.json")["grid"][0]
+        configs = [
+            ("Zero-shot", zero["ex"]),
             ("Few-shot", read_json(few)["ex"]),
-            ("PHTT đầy đủ", grid[-1]["ex"]),
-            ("Few-shot + PHTT", read_json(both)["ex"]),
-        ):
+            ("PHTT\ncơ bản", grid[-1]["ex"]),
+        ]
+        if both.is_file():  # few-shot + PHTT was run for Qwen only
+            configs.append(("Few-shot +\nPHTT cơ bản", read_json(both)["ex"]))
+        for config, ex in configs:
             rows.append({"Mô hình": model, "Cấu hình": config, "EX (%)": ex})
     return pd.DataFrame(rows)
 
 
 def plot_cost_d(table, *, figure_dir, figsize=(10, 5.2), name="cost_d"):
     """EX against tokens per question: zero-shot, full feedback and the self-review control."""
-    shown = {"Zero-shot": ("o", 110), "PHTT đầy đủ": ("*", 320), "Tự xem lại": ("X", 130)}
+    shown = {"Zero-shot": ("o", 110), "PHTT": ("*", 320), "Tự xem lại": ("X", 130)}
     fig, ax = plt.subplots(figsize=figsize)
     for model in [m for m in D_MODELS if m in set(table["Mô hình"])]:
         rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình")
         start = rows.loc["Zero-shot"]
-        for target in ("PHTT đầy đủ", "Tự xem lại"):
+        for target in ("PHTT", "Tự xem lại"):
             end = rows.loc[target]
             ax.annotate(
                 "",
@@ -1541,7 +1594,7 @@ def plot_cost_d(table, *, figure_dir, figsize=(10, 5.2), name="cost_d"):
             linestyle="",
             color="#BDBDBD",
             markeredgecolor="#333333",
-            markersize=13 if config == "PHTT đầy đủ" else 9,
+            markersize=13 if config == "PHTT" else 9,
             label=config,
         )
         for config, (marker, _) in shown.items()
@@ -1577,7 +1630,7 @@ def plot_final_table_h(table, *, figure_dir, figsize=(14, 4.8), name="final_tabl
         values = rows["EX (%)"].to_numpy(dtype=float)
         errors = np.vstack([values - rows["CI thấp"], rows["CI cao"] - values])
         colors = [
-            PALETTE["blue_main"] if c == "PHTT đầy đủ" else PALETTE["neutral"] for c in configs
+            PALETTE["blue_main"] if c == "PHTT" else PALETTE["neutral"] for c in configs
         ]
         texts = [
             f"{v:.2f}" if c == "Zero-shot" else f"{v:.2f}  (+{int(f)}/−{int(b)})"
@@ -1598,7 +1651,7 @@ def plot_difficulty_h(table, *, figure_dir, figsize=(14, 4.2), name="difficulty_
         y = np.arange(len(rows))[::-1]
         for offset, column, color, label in [
             (0.19, "EX L0 (%)", PALETTE["neutral"], "Zero-shot"),
-            (-0.19, "EX L4 (%)", PALETTE["blue_main"], "PHTT đầy đủ"),
+            (-0.19, "EX L4 (%)", PALETTE["blue_main"], "PHTT"),
         ]:
             values = rows[column].to_numpy(dtype=float)
             ax.barh(

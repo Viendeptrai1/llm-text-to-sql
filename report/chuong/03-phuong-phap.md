@@ -32,7 +32,7 @@ Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo q
 
 ## 3.4. PHẢN HỒI THỰC THI LÚC SUY LUẬN
 
-Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với hai điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD: vòng sửa được kích hoạt không chỉ khi SQLite báo lỗi mà cả khi truy vấn chạy được nhưng trả về 0 dòng hoặc toàn NULL; và thông điệp phản hồi kèm gợi ý giá trị và gợi ý lược đồ lấy trực tiếp từ cơ sở dữ liệu. Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn.
+Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với ba điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD. Thứ nhất, vòng sửa được kích hoạt không chỉ khi SQLite báo lỗi mà cả khi truy vấn chạy được nhưng trả về 0 dòng, toàn NULL, hoặc trả về kết quả đáng ngờ. Thứ hai, thông điệp phản hồi kèm gợi ý giá trị và gợi ý lược đồ lấy trực tiếp từ cơ sở dữ liệu. Thứ ba, hệ thống chẩn đoán nguyên nhân thất bại bằng các truy vấn thăm dò, chẳng hạn điều kiện lọc hay phép nối nào làm mất hết dòng. Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn. Báo cáo gọi cấu hình cuối cùng, gồm đủ các thành phần trên, là **PHTT**.
 
 Cả hai thành phần đều có tiền lệ: tác tử Refiner của MAC-SQL (Wang et al., 2025) chạy thử SQL và sửa khi gặp lỗi, còn CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu để đưa vào prompt trước khi sinh SQL. Khác biệt của đề tài là chỉ tra giá trị khi kết quả rỗng hoặc toàn NULL và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở những câu cần sửa.
 
@@ -52,9 +52,11 @@ Mỗi lần chạy SQL được xếp vào một trong năm trạng thái (Bản
 
 Trạng thái ok không bảo đảm câu SQL đúng nghĩa, và empty cũng không chắc là sai vì một số câu hỏi có đáp án rỗng thật. Vì vậy thông điệp cho empty và null luôn cho phép mô hình giữ nguyên câu cũ nếu chắc chắn kết quả rỗng là đúng.
 
+**Kiểm tra kết quả đáng ngờ.** Với trạng thái ok, hệ thống còn kiểm tra hai dấu hiệu cho thấy kết quả nhiều khả năng sai dù chạy ra dữ liệu: kết quả chỉ là một số 0 (thường do đếm hoặc cộng trên một điều kiện lọc không khớp dữ liệu), và câu SQL lọc theo một hằng chuỗi tiếng Việt mà cột không lưu. Nếu có, câu được xử lý như trạng thái thất bại: mô hình nhận thông điệp nêu dấu hiệu, kèm gợi ý giá trị và điều kiện gây ra kết quả 0, và vẫn được phép giữ câu cũ nếu chắc chắn. Hai dấu hiệu này được chọn trên tập kiểm định vì hiếm khi gắn cờ nhầm câu đúng (mục 4.3.2); dấu hiệu thứ ba đã cài là phép chia số nguyên làm tròn kết quả, nhưng không gắn cờ câu nào trên tập kiểm định nên không được dùng.
+
 ### 3.4.2. Thông điệp phản hồi và các gợi ý
 
-Phản hồi được tham số hóa theo năm trục, mỗi trục ứng với một chiều thí nghiệm trên tập kiểm định ở mục 4.3 (Bảng 3.2).
+Phản hồi được tham số hóa theo bảy trục, mỗi trục ứng với một chiều thí nghiệm trên tập kiểm định ở mục 4.3 (Bảng 3.2).
 
 **Bảng 3.2.** Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
 
@@ -62,7 +64,9 @@ Phản hồi được tham số hóa theo năm trục, mỗi trục ứng với 
 |:---|:---|:---|
 | Điều kiện kích hoạt | error ⊂ empty ⊂ always | empty (lỗi, quá hạn, rỗng, toàn NULL) |
 | Gợi ý giá trị | bật / tắt | bật |
-| Gợi ý schema | bật / tắt | bật |
+| Gợi ý lược đồ | bật / tắt | bật |
+| Kết quả đáng ngờ | tắt / một số 0 / chuỗi tiếng Việt / chia số nguyên | một số 0 và chuỗi tiếng Việt |
+| Chẩn đoán nguyên nhân | bật / tắt | bật |
 | Số dòng kết quả gửi kèm | 0–5 | 0 |
 | Số vòng sửa tối đa | 0–4 | 2 |
 
@@ -86,63 +90,91 @@ Mức error chỉ sửa khi lỗi hoặc quá hạn; mức empty thêm hai trạ
 | no such table: t | Các tên bảng gần giống nhất |
 | ambiguous column name: x | Các bảng trong truy vấn cùng có x, nhắc ghi rõ tiền tố |
 
-Thông điệp phản hồi ghép theo thứ tự: mô tả kết quả vừa chạy (lỗi SQLite nguyên văn, quá hạn, 0 dòng hoặc toàn NULL), khối gợi ý lược đồ nếu có, khối gợi ý giá trị nếu có, và yêu cầu sửa câu SQL. Phụ lục A.4 trình bày hai vết sửa đầy đủ trên tập kiểm tra, một cho mỗi loại gợi ý.
+**Chẩn đoán nguyên nhân.** Thông báo của SQLite và câu “trả về 0 dòng” cho biết điều gì đã xảy ra nhưng không cho biết vì sao. Mô-đun chẩn đoán dựa vào cây cú pháp của câu SQL (thư viện sqlglot) và các truy vấn thăm dò chỉ đọc, mỗi truy vấn tối đa 5 giây, để chỉ ra nguyên nhân cụ thể. Mỗi nguyên nhân có một mã, ghi vào nhật ký của từng lần thử (Bảng 3.4). Mô-đun chỉ đưa bằng chứng, không viết sẵn câu SQL đúng.
+
+**Bảng 3.4.** Các nguyên nhân được chẩn đoán theo trạng thái
+
+| Trạng thái | Mã | Bằng chứng gửi cho mô hình |
+|:---|:---|:---|
+| error | unknown_function | Hàm không có trong SQLite (YEAR, CONCAT, DATEDIFF, ...) và dạng tương đương |
+|  | unquoted_name | Tên cột có khoảng trắng hoặc ký hiệu chưa đặt trong dấu ` |
+|  | dialect_syntax | Cú pháp của hệ quản trị khác (TOP, ILIKE, ::, INTERVAL, EXTRACT) |
+|  | aggregate_misuse | Hàm gộp đặt trong WHERE; gợi ý HAVING hoặc truy vấn con |
+| timeout | cross_join | Bảng được nối mà không có điều kiện nối |
+|  | correlated_subquery | Truy vấn con chạy lại cho từng dòng (đọc từ EXPLAIN QUERY PLAN) |
+| empty | filter_empty | Điều kiện lọc tự nó không khớp dòng nào, kèm khoảng giá trị hoặc định dạng của cột |
+|  | filters_conflict | Từng điều kiện đều khớp, nhưng không dòng nào thỏa tất cả |
+|  | join_empty | Phép nối làm mất hết dòng, kèm khóa ngoại đúng giữa hai bảng |
+|  | having_empty, empty_table | HAVING loại hết nhóm; bảng không có dữ liệu |
+| null | aggregate_empty | Hàm gộp chạy trên 0 dòng, kèm điều kiện gây rỗng |
+|  | divide_by_zero | Mẫu số bằng 0 (SQLite trả NULL thay vì báo lỗi) |
+|  | null_column | Cột được chọn để trống ở các dòng khớp |
+
+Lỗi sai tên bảng hoặc cột đã có gợi ý lược đồ nên chỉ được gán mã, không thêm bằng chứng. Thông điệp phản hồi ghép theo thứ tự: mô tả kết quả vừa chạy (lỗi SQLite nguyên văn, quá hạn, 0 dòng, toàn NULL hoặc dấu hiệu đáng ngờ), khối gợi ý lược đồ nếu có, khối bằng chứng chẩn đoán nếu có, khối gợi ý giá trị nếu có, và yêu cầu sửa câu SQL. Phụ lục A.4 trình bày hai vết sửa đầy đủ trên tập kiểm tra.
 
 ### 3.4.3. Vòng lặp sửa và quy tắc chọn câu nộp
 
-Thuật toán 3.1 và Hình 3.2 mô tả vòng lặp cho một câu hỏi.
+Thuật toán 3.1 mô tả vòng lặp cho một câu hỏi. Hình 3.2 vẽ vòng lặp cơ bản, chỉ kích hoạt theo trạng thái thực thi; Hình 3.3 vẽ PHTT với kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (dòng 4 và dòng 7 của thuật toán).
 
 **Thuật toán 3.1. Vòng lặp phản hồi thực thi cho một câu hỏi**
 
-Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, R vòng)
+Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, kiểm tra đáng ngờ, chẩn đoán, R vòng)
 
 ```text
  1  H ← prompt ban đầu của q;  s ← tách SQL từ M(H);  T ← []
  2  for r = 0, 1, …, R:
  3      kq ← chạy(D, s);  tt ← phân loại(kq);  thêm (s, tt) vào T
- 4      if tt không kích hoạt:  dừng (accepted)
- 5      if r = R:  dừng (max_rounds)
- 6      p ← thông điệp(kq, gợi ý lược đồ nếu lỗi,
+ 4      ng ← dấu hiệu đáng ngờ(D, s, kq) nếu tt = ok
+ 5      if tt không kích hoạt và không có ng:  dừng (accepted)
+ 6      if r = R:  dừng (max_rounds)
+ 7      cd ← chẩn đoán(D, s, kq) nếu tt thất bại
+ 8      p ← thông điệp(kq, ng, cd, gợi ý lược đồ nếu lỗi,
                           gợi ý giá trị nếu rỗng/NULL)
- 7      H ← H + [trả lời của M, p];  s' ← tách SQL từ M(H)
- 8      if s' = s:  dừng (unchanged)
- 9      if s' ∈ T:  dừng (repeated)
-10      s ← s'
-11  nộp lần thử cuối trong T; nếu lần đó lỗi hoặc quá hạn
+ 9      H ← H + [trả lời của M, p];  s' ← tách SQL từ M(H)
+10      if s' = s:  dừng (unchanged)
+11      if s' ∈ T:  dừng (repeated)
+12      s ← s'
+13  nộp lần thử cuối trong T; nếu lần đó lỗi hoặc quá hạn
     mà T có lần chạy được, nộp lần chạy được gần nhất
 ```
 
-![Hình 3.2. Vòng lặp phản hồi thực thi theo Thuật toán 3.1](../hinh/hinh-3-2-vong-lap-phan-hoi.png)
+![Hình 3.2. Vòng lặp phản hồi thực thi cơ bản](../hinh/hinh-3-2-vong-lap-phan-hoi.png)
 
-*Hình 3.2. Vòng lặp phản hồi thực thi theo Thuật toán 3.1*
+*Hình 3.2. Vòng lặp phản hồi thực thi cơ bản*
 
-Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Quy tắc ở bước 11 bảo đảm một lần sửa hỏng không kéo câu trả lời từ trạng thái chạy được xuống trạng thái lỗi; quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
+![Hình 3.3. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)](../hinh/hinh-3-3-chan-doan-phan-hoi.png)
+
+*Hình 3.3. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)*
+
+Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Quy tắc ở bước 13 bảo đảm một lần sửa hỏng không kéo câu trả lời từ trạng thái chạy được xuống trạng thái lỗi; quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
 
 ### 3.4.4. Suy ra cấu hình con từ một lượt chạy
 
-Toàn bộ việc thiết kế được làm trên tập kiểm định; tập kiểm tra không được dùng cho tới khi chốt cấu hình. Vì thông điệp cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Riêng gợi ý lược đồ được bổ sung sau và được đánh giá bằng một lượt chạy thật trong cùng phiên máy.
+Toàn bộ việc thiết kế được làm trên tập kiểm định; tập kiểm tra không được dùng cho tới khi chốt cấu hình. Vì thông điệp cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Ba thành phần bổ sung sau (gợi ý lược đồ, kiểm tra kết quả đáng ngờ, chẩn đoán nguyên nhân) thay đổi nội dung thông điệp hoặc điều kiện kích hoạt, nên mỗi thành phần được đánh giá bằng một lượt chạy thật trên tập kiểm định (mục 4.3).
 
 ## 3.5. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
 
 ### 3.5.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
 
-So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá năm cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.4). Ba cấu hình PHTT cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm; cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
+So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá bảy cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.5). Năm cấu hình phản hồi cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm; cấu hình cuối của thang là PHTT. Cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
 
-**Bảng 3.4.** Các cấu hình được đánh giá
+**Bảng 3.5.** Các cấu hình được đánh giá
 
 | Cấu hình | Khi nào gọi lại | Mô hình nhận được |
 |:---|:---|:---|
 | Zero-shot | Không gọi lại | Không có |
 | + Báo lỗi/rỗng | Lỗi, quá hạn, rỗng, NULL | Lỗi SQLite nguyên văn hoặc thông báo kết quả rỗng, toàn NULL |
-| + Gợi ý giá trị | Lỗi, quá hạn, rỗng, NULL | Như trên, thêm giá trị thật trong cột khi kết quả rỗng hoặc toàn NULL |
-| **PHTT đầy đủ** | **Lỗi, quá hạn, rỗng, NULL** | **Như trên, thêm gợi ý lược đồ khi SQLite báo sai tên bảng hoặc cột** |
+| + Gợi ý giá trị | Như trên | Như trên, thêm giá trị thật trong cột khi kết quả rỗng hoặc toàn NULL |
+| + Gợi ý lược đồ | Như trên | Như trên, thêm gợi ý lược đồ khi SQLite báo sai tên bảng hoặc cột |
+| + Kết quả đáng ngờ | Như trên, thêm kết quả đáng ngờ | Như trên, thêm dấu hiệu đáng ngờ và bằng chứng của nó |
+| **PHTT (+ Chẩn đoán)** | **Như trên** | **Như trên, thêm bằng chứng về nguyên nhân thất bại (Bảng 3.4)** |
 | Tự xem lại (đối chứng) | Mọi câu | Lời nhắc rà soát, không có thông tin thực thi |
 
 Lời nhắc của cấu hình tự xem lại:
 
 > Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql code block.
 
-Để so sánh công bằng, cấu hình tự xem lại không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp, và lời nhắc không thay đổi theo kết quả chạy. Nếu cấu hình này tăng EX ngang PHTT thì mức tăng đến từ việc gọi thêm một lượt; nếu không, phần quyết định là nội dung phản hồi. Cột zero-shot được lấy từ lần thử đầu của chính lượt chạy PHTT đầy đủ.
+Để so sánh công bằng, cấu hình tự xem lại không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp, và lời nhắc không thay đổi theo kết quả chạy. Nếu cấu hình này tăng EX ngang PHTT thì mức tăng đến từ việc gọi thêm một lượt; nếu không, phần quyết định là nội dung phản hồi. Cột zero-shot được lấy từ lần thử đầu của chính lượt chạy PHTT.
 
 ### 3.5.2. Few-shot
 
@@ -150,7 +182,7 @@ Lời nhắc của cấu hình tự xem lại:
 
 ## 3.6. TINH CHỈNH CÓ GIÁM SÁT BẰNG QLORA
 
-Phản hồi thực thi chỉ can thiệp khi câu SQL lỗi hoặc trả về rỗng, trong khi phần lớn câu còn sai là câu chạy ra dữ liệu nhưng sai nghĩa (mục 4.5.1). Để cải thiện chính mô hình, đề tài tinh chỉnh có giám sát Qwen2.5-Coder-7B-Instruct bằng QLoRA (Dettmers et al., 2023; Hu et al., 2022). Mô hình học trực tiếp từ lược đồ, mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt sang SQL chuẩn; không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện độc lập với nhau.
+Phản hồi thực thi chỉ can thiệp khi câu SQL lỗi, trả về rỗng hoặc có dấu hiệu đáng ngờ, trong khi phần lớn câu còn sai là câu chạy ra dữ liệu nhưng sai nghĩa (mục 4.6.1). Để cải thiện chính mô hình, đề tài tinh chỉnh có giám sát Qwen2.5-Coder-7B-Instruct bằng QLoRA (Dettmers et al., 2023; Hu et al., 2022). Mô hình học trực tiếp từ lược đồ, mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt sang SQL chuẩn; không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện độc lập với nhau.
 
 ### 3.6.1. Dữ liệu huấn luyện
 
@@ -160,9 +192,9 @@ Mỗi mẫu là một hội thoại ba lượt. Tin nhắn người dùng gồm 
 
 ### 3.6.2. Cấu hình huấn luyện
 
-Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT, để kiểm soát cách chuẩn hóa hàm mất mát và tiết kiệm bộ nhớ với ngữ cảnh dài. Hàm mất mát chỉ tính trên phần SQL và token kết thúc; toàn bộ prompt bị che (mục 2.4). Bảng 3.5 tóm tắt cấu hình.
+Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT, để kiểm soát cách chuẩn hóa hàm mất mát và tiết kiệm bộ nhớ với ngữ cảnh dài. Hàm mất mát chỉ tính trên phần SQL và token kết thúc; toàn bộ prompt bị che (mục 2.4). Bảng 3.6 tóm tắt cấu hình.
 
-**Bảng 3.5.** Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
+**Bảng 3.6.** Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
 
 | Thành phần | Cấu hình |
 |:---|:---|
@@ -178,4 +210,6 @@ Trước khi huấn luyện chính thức, hệ thống kiểm tra mặt nạ nh
 
 ### 3.6.3. Chọn checkpoint và điều kiện đánh giá
 
-Checkpoint được chọn theo EX trên tập kiểm định sau mỗi epoch, không theo loss, vì loss khi mô hình được mớm đáp án (teacher forcing) không phản ánh lỗi lúc tự sinh SQL; tập kiểm tra không được dùng để chọn. Để so sánh trong cùng điều kiện với hai mô hình gốc, Qwen-SFT được đánh giá bằng vLLM, nạp adapter LoRA lên mô hình gốc ở bf16, với cùng đầu vào D, cùng giới hạn 30 giây và cùng năm cấu hình. Lượt đánh giá đầu tiên của Qwen-SFT (Transformers + PEFT ở NF4 trên GPU T4, không giới hạn thời gian) được giữ ở mục 4.4.3 để đối chiếu.
+Checkpoint được chọn theo EX trên tập kiểm định sau mỗi epoch, không theo loss, vì loss khi mô hình được mớm đáp án (teacher forcing) không phản ánh lỗi lúc tự sinh SQL; tập kiểm tra không được dùng để chọn. Qwen-SFT được đánh giá đúng như lúc huấn luyện: Transformers + PEFT, mô hình gốc ở NF4, trên GPU T4, không giới hạn thời gian chạy SQL (Điều kiện B, mục 4.1.2).
+
+Điều kiện B khác thiết lập của hai mô hình gốc trên tập kiểm tra (vLLM, bf16, 30 giây). Nhóm đã thử đưa Qwen-SFT về cùng thiết lập bằng cách nạp adapter lên mô hình gốc bf16 trong vLLM, nhưng adapter học trên trọng số NF4 không chuyển được nguyên vẹn sang trọng số bf16: EX giảm từ 56,13% xuống 51,37% (cùng cấu hình phản hồi), và câu SQL đầu tiên chỉ trùng với bản NF4 ở 610/1.534 câu. Vì vậy báo cáo giữ kết quả Điều kiện B cho Qwen-SFT và không so trực tiếp với hai mô hình gốc. Huấn luyện lại bằng LoRA trên mô hình gốc bf16, để Qwen-SFT chạy được cùng thiết lập, là việc tiếp theo của đề tài.
