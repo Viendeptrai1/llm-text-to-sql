@@ -2,66 +2,39 @@
 
 **Đề tài:** Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi.
 
-Thư mục này chứa bản nháp báo cáo, viết bằng Markdown, mỗi chương một file. Khi nội dung ổn mới chuyển sang mẫu trình bày của khoa (Word hoặc LaTeX).
+Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/](scripts/) nên chữ và số liệu khớp nhau:
 
-| File | Nội dung |
+- **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản chính, theo Mẫu 5 Khoa CNTT HCMUTE (khoảng 22.000 từ, 69 trang, 25 bảng, 14 hình, 24 tài liệu tham khảo). Khi mở bằng Word, chọn **Yes** để cập nhật mục lục và số trang.
+- **Các tệp Markdown** trong thư mục này: bản đọc nhanh của cùng nội dung.
+
+Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.000 xuống khoảng 19.500 từ; ngày 29/11/2026 thêm mục 4.6 Thảo luận và sửa câu hỏi nghiên cứu, Tóm tắt, Mở đầu, Kết luận, phần tổng quan và tài liệu tham khảo theo góp ý phản biện.
+
+## Danh mục tệp
+
+| Tệp / Thư mục | Nội dung |
 |---|---|
-| [muc-luc.md](muc-luc.md) | Mục lục chi tiết, đánh dấu mục nào đã viết, mục nào còn thiếu số liệu |
-| [chuong/](chuong/) | Bản nháp từng chương; mỗi mục ghi nguồn số liệu |
-| [thuat-ngu.md](thuat-ngu.md) | Cách dịch và viết tắt thống nhất cho cả bài |
-| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Tài liệu cần đọc và trích dẫn |
-| [hinh/](hinh/) | Hình vẽ, biểu đồ |
+| [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx) | Bản Word hoàn chỉnh: bìa, phiếu nhận xét, Lời cảm ơn, Tóm tắt, mục lục tự động, Times New Roman 13 pt, giãn dòng 1,5, lề 2–2–3–2 cm |
+| [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md) | Bản Markdown ghép đủ, từ Lời cảm ơn đến hết Phụ lục D |
+| [muc-luc.md](muc-luc.md) | Mục lục, danh mục bảng và danh mục hình |
+| [chuong/](chuong/) | Từng phần rời: `00a-phan-dau.md` (Lời cảm ơn, Tóm tắt, Danh mục ký hiệu), `00-mo-dau.md` đến `06-ket-luan.md`, `phu-luc.md` |
+| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | 24 tài liệu tham khảo |
+| [thuat-ngu.md](thuat-ngu.md) | Quy ước dịch thuật ngữ dùng khi viết |
+| [hinh/](hinh/) | Hình của báo cáo (xem dưới) |
+| [scripts/](scripts/) | Nguồn của báo cáo: nội dung từng chương (`*_content.py`), danh mục tham khảo (`references_content.py`), `build_docx.py` dựng bản Word, `build_markdown.py` sinh Markdown (cần pandoc) và `discussion_stats.py` tính số liệu cho mục 4.6. Sửa nội dung trong các module rồi chạy, từ gốc repo, `python3 report/scripts/build_docx.py && python3 report/scripts/build_markdown.py` |
 
-## Quy ước khi viết
+## Hình
 
-- Mọi con số lấy từ `docs/` hoặc `outputs/`, ghi rõ nguồn ngay dưới bảng trong bản nháp. Không gõ tay số không có file gốc.
-- Phân biệt rõ hai loại kết quả:
-  - kết quả trên `tune` (một phần của train) chỉ dùng cho chọn mô hình, thiết kế phương pháp, ablation;
-  - kết quả trên ViSpider dev, ViSpider test, ViBIRD dev là kết quả báo cáo chính, mỗi cấu hình chạy đúng một lần.
-- Không báo cáo EX trên train.
-- Nhắc mỗi lần so với số của bài báo khác: EX ở đây so tập dòng kết quả (định nghĩa của BIRD), có thể lệch nhẹ so với bộ chấm test-suite của Spider.
-- Thuật ngữ theo [thuat-ngu.md](thuat-ngu.md).
+- `hinh-3-*`: sơ đồ Chương 3, vẽ bằng [hinh/ve_so_do.py](hinh/ve_so_do.py).
+- `hinh-4-*`: biểu đồ Chương 4. Hình 4.1–4.4 và 4.6–4.9 do notebook [14_tong_hop_benchmark](../notebooks/benchmark/14_tong_hop_benchmark.ipynb) vẽ (mục "Hình cho báo cáo", xuất vào `notebooks/benchmark/figures/report/`, thư mục không đưa vào git) rồi chép sang đây. Hình 4.5 (loss SFT) lấy từ notebook [11_ket_qua_fine_tuning](../notebooks/results/11_ket_qua_fine_tuning.ipynb).
+- `hinh-5-*`: ảnh chụp ứng dụng ViSQL ở Chương 5.
 
-## Checklist công việc
+## Quy ước phương pháp và số liệu
 
-Phần viết từng mục nằm trong [muc-luc.md](muc-luc.md). Dưới đây là các việc phải làm để có đủ nội dung.
-
-### Thực nghiệm
-
-- [x] Chia train thành `tune` / `fit` theo database, loại câu có SQL chuẩn lỗi
-- [x] Chọn mô hình: 12 mô hình zero-shot trên `tune`
-- [x] Phản hồi thực thi: vòng 1 và vòng 2 (gợi ý schema) trên `tune`
-- [x] Dev/test cho 4 cấu hình (2 mô hình × zero-shot / phản hồi), câu hỏi tiếng Việt và tiếng Anh
-- [ ] Đối chứng "tự sửa không chạy SQL" (self-review): thiết kế trên `tune`, sau đó dev/test một lần
-- [ ] Baseline few-shot (ví dụ lấy từ `fit`), và few-shot + phản hồi thực thi
-- [ ] Fine-tune
-  - [ ] Chốt ngân sách: (A) mua thêm CU, làm đủ cả 2 mô hình; (B) giữ 16,58 CU, ưu tiên Qwen
-  - [ ] Script: tạo dữ liệu SFT, huấn luyện LoRA, sinh nhiều mẫu + lọc bằng thực thi, nạp adapter vào vLLM (thử local trước)
-  - [ ] SFT trên SQL chuẩn của `fit`
-  - [ ] SFT trên dữ liệu tự sinh đã lọc bằng thực thi
-  - [ ] Bảng 2×2: có/không fine-tune × có/không phản hồi thực thi
-- [ ] (Tùy thời gian) Chọn SQL bằng thực thi: sinh 5–8 mẫu, chọn kết quả xuất hiện nhiều nhất
-- [ ] (Tùy thời gian) Một mô hình lớn làm mốc tham chiếu
-
-### Phân tích
-
-- [ ] Phân tích lỗi thủ công khoảng 100 câu sai (chia đều 2 bộ dữ liệu, 2 mô hình)
-- [ ] Bảng so sánh với các công trình đã công bố
-- [ ] Ghi thông số máy còn thiếu: CPU, RAM, driver, CUDA, PyTorch (lần mở Colab tới)
-- [ ] Hình vẽ
-  - [ ] Sơ đồ luồng hệ thống
-  - [ ] Sơ đồ vòng lặp phản hồi thực thi
-  - [x] Chia dữ liệu tune/fit (bản HTML: [hinh/data-split.html](hinh/data-split.html), cần xuất ảnh)
-  - [ ] Biểu đồ kết quả chính, kết quả theo độ khó, khoảng cách Việt–Anh
-
-### Kỹ thuật
-
-- [x] Commit phần web demo (`demo/`) và các thay đổi đi kèm trong `executor.py`, `feedback.py`, `methods/`
-- [x] Merge nhánh `exec-feedback-v1` vào `main`; việc mới làm trên nhánh riêng tách từ `main`
-- [ ] Sửa số tham số Gemma 4 trong `docs/chon-mo-hinh.md` thành "8,0B (4,5B hiệu dụng)"
-
-### Hình thức
-
-- [ ] Lấy mẫu trình bày của khoa (font, lề, cách đánh số, trích dẫn)
-- [ ] Hạn nộp: ____ (điền vào)
-- [ ] Gửi bản nháp cho giảng viên hướng dẫn
+- Mọi con số thực nghiệm lấy từ các tệp kết quả trong `outputs/`, `splits/vibird_train.json` và kết quả SFT ở `D:/vits-training-archive/` (xem [docs/ket-qua.md](../docs/ket-qua.md)).
+- Vai trò các tập ViBIRD:
+  - `tune` (551 câu, 7 cơ sở dữ liệu): chọn mô hình, thiết kế phản hồi, chọn few-shot và checkpoint SFT;
+  - `fit` (8.270 câu, 62 cơ sở dữ liệu; 8.162 mẫu cho SFT): huấn luyện QLoRA và kho ví dụ few-shot;
+  - `dev` (1.534 câu, 11 cơ sở dữ liệu): chỉ dùng để báo cáo, mỗi cấu hình chốt chạy một lần, không lọc câu nào.
+- Hai điều kiện đo, chỉ so sánh trong cùng một điều kiện:
+  - **Điều kiện A:** vLLM 0.34.0 (bf16) trên 1 × NVIDIA L4 24 GB, prompt không có mô tả cột, giới hạn chạy SQL 30 giây.
+  - **Điều kiện B:** Transformers + PEFT (NF4/fp16) trên NVIDIA T4, prompt có toàn bộ mô tả cột, không giới hạn thời gian chạy SQL. Huấn luyện chạy trên A100 80 GB.

@@ -15,6 +15,8 @@ dependencies = [
 vits-run = "vitext2sql.run:main"
 vits-eval = "vitext2sql.evaluate:main"
 vits-analyze = "vitext2sql.analyze:main"
+vits-prepare-run = "vitext2sql.training.config:main"
+vits-train = "vitext2sql.training.cli:main"
 
 [dependency-groups]
 dev = [
@@ -24,12 +26,44 @@ dev = [
 # Only needed by scripts/download_data.py
 data = [
     "huggingface-hub>=0.25",
-    "gdown>=5.2",
     "requests>=2.32",
 ]
 # Only needed to deploy modal_apps/serve_vllm.py
 serve = [
     "modal>=1.5",
+]
+# Only needed by scripts/sync_code.py on the local development machine
+sync = [
+    "paramiko>=3.5",
+]
+# CPU-only run preparation; exact tokenizer stack used by the saved ViBIRD audit
+preflight = [
+    "transformers==4.57.6",
+    "tokenizers==0.22.2",
+    "jinja2>=3.1",
+    "psutil>=7.0",
+]
+# Single-device QLoRA; keep this separate from the serving/data-preparation env.
+# TRL/Datasets are not used: the loop normalizes by actual supervised tokens.
+train = [
+    {include-group = "preflight"},
+    "torch==2.9.1",
+    "peft==0.17.1",
+    "accelerate==1.11.0",
+    "bitsandbytes==0.48.2; sys_platform == 'linux'",
+    "tensorboard==2.20.0",
+]
+# Modal control plane and training app definition; no GPU starts on import.
+modal = [
+    "modal==1.6.4",
+]
+eda = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "pandas>=3.1.1",
+    "sqlglot>=30.33.0",
 ]
 
 [tool.uv]
@@ -48,6 +82,21 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Thesis prose and WordprocessingML templates: long string literals by design.
+"report/scripts/*" = ["E501"]
+
+[tool.ruff.format]
+# These exact source bytes are bound by the active Vietnamese data manifest.
+exclude = [
+    "src/vitext2sql/data.py",
+    "src/vitext2sql/prompts.py",
+    "src/vitext2sql/column_descriptions.py",
+    "src/vitext2sql/schema.py",
+    "src/vitext2sql/executor.py",
+    "src/vitext2sql/preparation/vietnamese_sft.py",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

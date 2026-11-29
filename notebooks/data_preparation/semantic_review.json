@@ -1,0 +1,269 @@
+{
+  "source_sha256": "d9d117eeed90e4a248106093f5426676c09e601b78677cc353c43c87807c0d16",
+  "reviews": {
+    "bird-train-00001": {
+      "reason": "Question asks for all 1945 movie titles sorted by popularity, but SQL returns only one.",
+      "basis_sha256": "4e18b3d640e21681f4049177a966d34eab1103ad2c3ec08ad6b7b717c30d5be4"
+    },
+    "bird-train-00003": {
+      "reason": "Question asks for longest title; SQL orders by length of popularity.",
+      "basis_sha256": "87ab020bde4954bcf65a72b4ef4b40ff307e0749e2d9057f7278c5307874327d"
+    },
+    "bird-train-00004": {
+      "reason": "Question asks for the movie with the most ratings; SQL counts movie rows rather than ratings.",
+      "basis_sha256": "b47b6b18a3708e606023cdc67147bf145bd21cd7cf12f9938573ea30b80659b0"
+    },
+    "bird-train-00007": {
+      "reason": "Question asks for the latest rated movie, but SQL selects the rating date instead of a movie.",
+      "basis_sha256": "d3377fe280a7089f52956cf7370ecc85b0bdc12c64eb89f14a1c22f8eca8bce8"
+    },
+    "bird-train-00008": {
+      "reason": "Evidence divides by the sum of rating scores while SQL uses the count of ratings.",
+      "basis_sha256": "f37d55d6470ad76ce5b1d97a0b7f23d95f847f505bf467e2c3593279843e6e46"
+    },
+    "bird-train-00012": {
+      "reason": "Question asks for rating scores at least 4, but SQL compares the month extracted from the timestamp.",
+      "basis_sha256": "e7162b64f36b03b9170576ba5db8bbbaa14da3840e4c207105a5a026580ce5b0"
+    },
+    "bird-train-00074": {
+      "reason": "Question names A Way of Life; SQL filters a different film.",
+      "basis_sha256": "c62304d74c38fe5b5a32d6faf60e1efb7f8502cbe4f4b5efb0f5c3f884f92ce4"
+    },
+    "bird-train-00089": {
+      "reason": "Question names Álex de la Iclesia; SQL filters a different director.",
+      "basis_sha256": "d95ba40d361d1d59b08f4f772d47e3e15c7a3f5ea6d696339947ad54b408319b"
+    },
+    "bird-train-00093": {
+      "reason": "Question asks for the list with the most comments; SQL counts comment-field rows rather than maximizing the comment count.",
+      "basis_sha256": "db9d74b5b3c99088702984a1b6bee07558dd9dcbcf3d150c40f74823aa5196cb"
+    },
+    "bird-train-00244": {
+      "reason": "Question asks for male clients; SQL omits the gender condition.",
+      "basis_sha256": "91a4baaccf0b5a917de417826301eb270b47fbafea385f5cac42d2e6adccae2d"
+    },
+    "bird-train-00253": {
+      "reason": "Question asks for timely response; evidence and SQL say No.",
+      "basis_sha256": "4f92ab34139ddcfeb86daa876594eecc84b1ea59896e5e46e5edb6189668c6ec"
+    },
+    "bird-train-00450": {
+      "reason": "Question says at least 200; SQL uses greater than 200.",
+      "basis_sha256": "f9b841468833632ab4c11ac64d3943c1e33d8584a449dea3faa0925fcb66d7dc"
+    },
+    "bird-train-01121": {
+      "reason": "Question asks for phone brand and device models; SQL filters device_model and counts devices.",
+      "basis_sha256": "a9416a92812191dc4918b3163697546c2ebd23a335a784b17438b416f63decbb"
+    },
+    "bird-train-01414": {
+      "reason": "Question names care plan code 311791003; SQL uses 315043002.",
+      "basis_sha256": "861bb1cc4d607f90e3bb22f2cda87c9e234798adbe4a07db2857d8888cfb39a4"
+    },
+    "bird-train-01439": {
+      "reason": "Question names Angelo Buckridge; SQL filters Adolfo Schmitt.",
+      "basis_sha256": "71e2936241c5e7e8e370b085229bbb0a8514bff4c8ea268d67ff7612a7d0d02b"
+    },
+    "bird-train-01641": {
+      "reason": "Question asks percentage shipped before deadline; SQL counts a positive delay.",
+      "basis_sha256": "bfa0149ed2a6efdcf736541241a7667357aa5aab31debddfcbf4554d60a47346"
+    },
+    "bird-train-02253": {
+      "reason": "Question says ratings not more than 2; SQL excludes 2.",
+      "basis_sha256": "3c16a585d28894474068951fa86b4ebbc5e41c6bfd8a0b510b7a71d33384da38"
+    },
+    "bird-train-02297": {
+      "reason": "Question asks age 25–35; SQLite stores age buckets, including a 35–45 bucket.",
+      "basis_sha256": "0971ddafc71dddcaf9c4044665a8887705f7b8e4068882114fe29c54aee7092a"
+    },
+    "bird-train-02300": {
+      "reason": "Question requests ages; SQLite stores age categories, not exact ages.",
+      "basis_sha256": "89262108388622632fa19cbe5e413ab2c2256c37b070ecb8b69281b3f29c6dd8"
+    },
+    "bird-train-02312": {
+      "reason": "Question asks for different genres; SQL counts movie rows.",
+      "basis_sha256": "98bce5db0cccd4a31a1948d20b7ccb00292d599823181f761e5bad571052d231"
+    },
+    "bird-train-02314": {
+      "reason": "Drama stored as Drama but SQL uses drama; count of rows differs from distinct movies.",
+      "basis_sha256": "d344293f92c0fc701ab9dcf64710871d5404baa67d8d2c1bcbde7edf5425c57e"
+    },
+    "bird-train-02320": {
+      "reason": "Question requests exactly 25 years old; SQLite stores a 25–35 age bucket.",
+      "basis_sha256": "10d657d085f5ee8790ac271aeccb61e8dc38d6157330bcbbdd1c58a036dbf950"
+    },
+    "bird-train-02322": {
+      "reason": "Question requests ages; SQLite stores age categories, not exact ages.",
+      "basis_sha256": "f30da10e0e7ab0a44bb0a07851e1daf8224f6d866b96f31e3c2c725ff7e4c591"
+    },
+    "bird-train-02497": {
+      "reason": "Question constrains both genes in each pair; SQL checks only one gene.",
+      "basis_sha256": "f6d9f5e24f2c82ab641c23449924a67762ed2714c5333ee28f347da202314da2"
+    },
+    "bird-train-02499": {
+      "reason": "SQL filters NON-Essential but SQLite stores Non-Essential.",
+      "basis_sha256": "f258db1277730c55eca4313ff5f320ba61c25ca200a9a9c056d5a2d77c499844"
+    },
+    "bird-train-02502": {
+      "reason": "Question says both genes; SQL checks the class of only one gene.",
+      "basis_sha256": "5ab6e6791c55c4cfeccc5dc9528f3cd899838d8c3b79a11eeee02e7ad10457a8"
+    },
+    "bird-train-02507": {
+      "reason": "Question asks for cellular transport; SQL filters TRANSCRIPTION.",
+      "basis_sha256": "b864f26f03d11bcf5e88be1b8953b241146ac100c84cfb70cf60b67e88a3a34d"
+    },
+    "bird-train-02509": {
+      "reason": "Question asks for genetic interaction; SQL filters expression correlation instead.",
+      "basis_sha256": "a1ddf322fba34a7d098fda829f1bcd2e3ba9fad201876b7ebd395d6284ea6eba"
+    },
+    "bird-train-04151": {
+      "reason": "Question asks for words in both classes; SQL selects either class.",
+      "basis_sha256": "39d4a81af3a23045d78ee6e73d5c79d14c49c187417c820e129798c7220a6733"
+    },
+    "bird-train-04343": {
+      "reason": "Question asks for award wins; SQL does not filter Award.result.",
+      "basis_sha256": "a48c402ab7c377a76b16c2d1ef29239cc5d354e83f2fc7f737a5e260dde2b2c9"
+    },
+    "bird-train-04458": {
+      "reason": "Inequality join against male names does not establish female membership.",
+      "basis_sha256": "8ebb26e13e9dbf5df289b32fcd8ccbb431cafbf970da9178804a0151cfc14222"
+    },
+    "bird-train-04512": {
+      "reason": "Question asks for male students; SQL does not check male membership.",
+      "basis_sha256": "1a4d7f935c615836453d0de67f056ed7a9a321377006b8664a9c50d75e9d6d3c"
+    },
+    "bird-train-04569": {
+      "reason": "Question specifies no more than six months; SQL omits the duration condition.",
+      "basis_sha256": "e50f6574d87666cc269e1da1478bceeda8a2159c913b183646f5c1b7b4ad5f6d"
+    },
+    "bird-train-04778": {
+      "reason": "SQL treats name components as boolean expressions rather than matching the full name.",
+      "basis_sha256": "34fb5a477d767244bee8d14971134938f656b96463b70233d6d717d90e1e93b9"
+    },
+    "bird-train-04788": {
+      "reason": "SQL treats name components as boolean expressions rather than matching the full name.",
+      "basis_sha256": "6940722142da143a3b580047a7078e01a3570d605dedb5e1d4de130c9b66cfb0"
+    },
+    "bird-train-05391": {
+      "reason": "Question names Adrian; SQL filters Adam.",
+      "basis_sha256": "fd1046a299ef02f9b17bddaa58300ae7fb33cc292f365a125af33c56f5a0932d"
+    },
+    "bird-train-07185": {
+      "reason": "Question asks for product name; SQL selects ProductID.",
+      "basis_sha256": "48e600c975167238d7fa473587100e9a77a2068506915c3207726c562a7a1693"
+    },
+    "bird-train-07253": {
+      "reason": "Question names Ward and work period; SQL filters Word and department modification date.",
+      "basis_sha256": "991bd960fd36523a7e3593beb37550fdeabcb3464075df35840330d53d5966d2"
+    },
+    "bird-train-07379": {
+      "reason": "Question says at most 50,000; SQL uses less than 500,000.",
+      "basis_sha256": "de558d28e5706adbfbf69462ef50d09d57f6c765e2819963d76f487baf5c37d3"
+    },
+    "bird-train-07638": {
+      "reason": "Question asks for living goalies; SQL requires a death year.",
+      "basis_sha256": "8ffce815dd1b5cb2f8aa219cb9a3dd13577388978114e7a2a972878515ac79c1"
+    },
+    "bird-train-08244": {
+      "reason": "Question gives population threshold; SQL filters area.",
+      "basis_sha256": "f4b064d83a01c3dbd86d87526db7c76eba5b7d9009bebeebf1a2bef076d2405a"
+    },
+    "bird-train-08259": {
+      "reason": "Question asks for dates after 1999; SQL filters years before 1999.",
+      "basis_sha256": "7855b791e48527b1ee706d06575d5b45bc5dbc8d4d9f1523192fb82188f202c8"
+    },
+    "bird-train-08300": {
+      "reason": "Question asks for agriculture above 40%; SQL filters industry below 40%.",
+      "basis_sha256": "32d22150595fede5851143bab903fcb09a9bc03e663258c0e7cca0fac873ff69"
+    },
+    "bird-train-08303": {
+      "reason": "Question gives population and area bounds; SQL swaps the attributes.",
+      "basis_sha256": "3d33edb550a0637ffcd9b834ab87f6f93b35cab3f0b4da6581c6f90f6a51d589"
+    },
+    "bird-train-08312": {
+      "reason": "Question asks about Africa; SQL filters European.",
+      "basis_sha256": "a9daf926794689165ca901d8c4e3478b6eb7f51fe25e5ef6d073a34eec62bfff"
+    },
+    "bird-train-08315": {
+      "reason": "Question asks for mortality above 100; SQL uses below 100.",
+      "basis_sha256": "bea9a5d9d65325753317f18b0a34eeb1f17f2772e79350852c0025df78402686"
+    },
+    "bird-train-08316": {
+      "reason": "Not positive includes zero; SQL only counts negative growth.",
+      "basis_sha256": "c7c0f594e00601da1eb7dc67ae40c1ebd09f465e382f92657ede9a86136faab5"
+    },
+    "bird-train-08318": {
+      "reason": "Question asks for GDP per capita; SQL filters total GDP.",
+      "basis_sha256": "f0d24fe213eff1127d7daa4795199512e0af902afea3b0aa4c5a6b5fec9fb498"
+    },
+    "bird-train-08414": {
+      "reason": "Question asks for average length of tributaries; SQL selects the Donau row.",
+      "basis_sha256": "f6cd57068ef94bb63ab38a3f5c218b367e2e4c2533ccb180efa0d3a71e00f73e"
+    },
+    "bird-train-08416": {
+      "reason": "Question date begins March 1; SQL uses January 31.",
+      "basis_sha256": "c0c84f459866124fced9a0acf6649d643e689ad9c2f01c5c583b968a5b9d70a1"
+    },
+    "bird-train-08418": {
+      "reason": "Question gives a depth difference of 4232; SQL uses 4235.",
+      "basis_sha256": "1451d01d619e8ff12491746fdb4fc1877976e8d8e8f3b685a89c2ac850055de3"
+    },
+    "bird-train-09029": {
+      "reason": "Question specifies trip ID; SQL filters zip_code.",
+      "basis_sha256": "fd97435f626ac0485bf61168849ba31ba5f7b1df5210f2beff55212cf675a23e"
+    },
+    "bird-train-09327": {
+      "reason": "Question names Jennifer Davis; SQL filters Johnny Davis.",
+      "basis_sha256": "68c3ea5cc807813b6d55b0221d4373905e484c9edd58e7858b2d56297e68eb1a"
+    },
+    "bird-train-09387": {
+      "reason": "Question names Mary Smith and June; SQL filters Maria Miller and month 7.",
+      "basis_sha256": "fc669b485b1a090d299bab806a737a57095d1fca5d6227de0536d885b7122702"
+    },
+    "bird-train-02257": {
+      "reason": "Question counts actors; SQL counts joined rating rows, which contain repeated actors.",
+      "basis_sha256": "468b03ca342c44c72039cc23f4e6f07f94212b9b437fa5f72fc010f7d83993d1"
+    },
+    "bird-train-02273": {
+      "reason": "Question asks for movies acted in by the top five actors; SQL selects one arbitrary movie per grouped actor.",
+      "basis_sha256": "588b2875911000b5ea472779ef7b8b65113c812917de083dc96eb6cf2ab982a6"
+    },
+    "bird-train-04152": {
+      "reason": "Question asks for the least-cited paper, but SQL excludes papers with zero citations.",
+      "basis_sha256": "f729fe13a761241b2882dca8b3b6ed7c7f56af4e269e715e79dddbaab3805038"
+    },
+    "bird-train-04861": {
+      "reason": "Question asks for current Democrats; SQL also selects current legislators with a past Democratic term.",
+      "basis_sha256": "482dfdee970925f5228d9256fe984f23f67d6714ccb7dd620aa6bf484618dca1"
+    },
+    "bird-train-06240": {
+      "reason": "Question asks for an employee salary range, but SQL cross-joins an unrelated employee and the requested range is unclear.",
+      "basis_sha256": "efbc6d7ceb67cfefe566f9874f8e602d20d68da0465d27e3f2d1c6b799b78f18"
+    },
+    "bird-train-07328": {
+      "reason": "Question requests the salesperson's name and territory, but SQL returns only the territory.",
+      "basis_sha256": "4c67d346b525434df781a044e77799ece602fe9af7f616d2bbea228d10bfd1b1"
+    },
+    "bird-train-08223": {
+      "reason": "Question specifies infant mortality below 5 percent, but SQL uses 5 in a field described per thousand.",
+      "basis_sha256": "90f8443954bcec24c266db1ea3d509bc1dbfd9704049d807abd8e312c2ba3129"
+    },
+    "bird-train-08242": {
+      "reason": "The agriculture field is a percentage, but SQL multiplies it by GDP without dividing by 100.",
+      "basis_sha256": "a42eb74db9345c29f0134725fc29333f5a961e27e0ce10c44bc3ebd7268f3a61"
+    },
+    "bird-train-08302": {
+      "reason": "SQL omits the independent-country condition and does not group deserts by country.",
+      "basis_sha256": "a9dccef245c911f21d08738f9e9de8447eb3d86809a3b3e9866f6553216ea93d"
+    },
+    "bird-train-08308": {
+      "reason": "Question asks for borders between two independent countries; SQL checks independence on only one side.",
+      "basis_sha256": "c2440b28b33f50e176daba5919b3da759e3db674773fa4cd9a78b456b6c3b6eb"
+    },
+    "bird-train-08404": {
+      "reason": "The services field is a percentage, but SQL multiplies it by GDP without dividing by 100.",
+      "basis_sha256": "d3c87c2e167ae45b65afc05caee77aa73afdf7729dc48ff6e45f7f7c716d7319"
+    },
+    "bird-train-08712": {
+      "reason": "Question counts property crimes; SQL counts crime-code categories instead of crime records.",
+      "basis_sha256": "e76b753eaa4d0f05039d60579827ea74c470af13bd100743dc8b114a27ddfd16"
+    }
+  }
+}

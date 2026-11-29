@@ -3,6 +3,8 @@
 # outputs/ IS committed: re-running the experiments costs GPU time. Keep it
 # small: no model weights, no databases.
 outputs/**/*.bak
+# Raw training metadata, TensorBoard and checkpoints are backed up outside Git
+/outputs/training/
 
 # Secrets
 .env
@@ -17,7 +19,13 @@ __pycache__/
 dist/
 build/
 
+# Managed code releases; data, environments and checkpoints are kept separately
+/.code-sync/
+
 # OS / editor
 .DS_Store
 .idea/
 .vscode/
+
+/third_party/figures4papers/
+/notebooks/**/figures/

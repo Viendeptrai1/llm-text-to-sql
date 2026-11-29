@@ -3,8 +3,8 @@
 This is the single source of "execution feedback" in the project: both the
 evaluator and every feedback-based method go through execute().
 
-Model-written SQL is untrusted, so the database is opened read-only and every
-query has a wall-clock budget.
+Model-written SQL is untrusted, so the database is opened read-only. Queries
+have a wall-clock budget unless the caller explicitly selects timeout=None.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ def _authorize_select(action, _table, detail, database, _trigger) -> int:
 def execute(
     db_path: str | Path,
     sql: str,
-    timeout: float = 30.0,
+    timeout: float | None = 30.0,
     max_rows: int | None = None,
     *,
     select_only: bool = False,
@@ -60,21 +60,23 @@ def execute(
     max_rows caps how many rows are fetched (use it when the result is only
     going to be shown to a model). Leave it None for evaluation.
     select_only restricts SQLite to reads from the opened database.
+    timeout=None disables the SQL deadline, without changing read-only access.
     """
     path = Path(db_path)
     if not path.exists():
         raise FileNotFoundError(f"database not found: {path}")
 
     start = time.monotonic()
-    deadline = start + timeout
+    deadline = start + timeout if timeout is not None else None
     conn = sqlite3.connect(f"file:{quote(str(path))}?mode=ro", uri=True, check_same_thread=False)
-    # Some Spider databases contain bytes that are not valid UTF-8.
+    # Replace invalid UTF-8 bytes rather than failing to fetch a result.
     conn.text_factory = lambda b: b.decode("utf-8", errors="replace")
     if select_only:
         conn.set_authorizer(_authorize_select)
         conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
-    # Returning non-zero from the progress handler aborts the running query.
-    conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
+    if deadline is not None:
+        # Returning non-zero from the progress handler aborts the running query.
+        conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
     try:
         cur = conn.execute(sql)
         columns = [d[0] for d in cur.description] if cur.description else []
@@ -95,7 +97,7 @@ def execute(
     # ValueError covers things like a NUL byte in the query text.
     except (sqlite3.Error, sqlite3.Warning, ValueError) as e:
         elapsed = time.monotonic() - start
-        if time.monotonic() > deadline:
+        if deadline is not None and time.monotonic() > deadline:
             return ExecResult(ok=False, error="timeout", timed_out=True, elapsed=elapsed)
         return ExecResult(ok=False, error=f"{type(e).__name__}: {e}", elapsed=elapsed)
     finally:

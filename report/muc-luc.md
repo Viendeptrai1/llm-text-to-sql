@@ -1,104 +1,125 @@
-# Mục lục và tiến độ
+# Mục lục báo cáo
 
-Đánh dấu `[x]` khi mục đã có bản nháp. Nhãn sau mỗi mục cho biết nội dung đã sẵn sàng chưa:
+Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chương có bản Markdown trong [chuong/](chuong/), sinh từ cùng nội dung với bản Word; bản ghép đủ ở [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md).
 
-- **có số liệu**: số liệu, thiết kế đã có trong `docs/` hoặc `outputs/`, chỉ còn viết;
-- **cần chạy**: phải chạy thêm thực nghiệm;
-- **cần tài liệu**: phải đọc và trích dẫn tài liệu;
-- **chỉ viết**: không cần thêm gì.
+- [Lời cảm ơn, Tóm tắt, Danh mục ký hiệu và chữ viết tắt](chuong/00a-phan-dau.md)
+- [PHẦN 1: MỞ ĐẦU](chuong/00-mo-dau.md)
+  - 1\. LÝ DO CHỌN ĐỀ TÀI
+  - 2\. MỤC TIÊU VÀ CÂU HỎI NGHIÊN CỨU
+  - 3\. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
+  - 4\. PHƯƠNG PHÁP NGHIÊN CỨU
+  - 5\. CÁC ĐÓNG GÓP CHÍNH
+  - 6\. BỐ CỤC BÁO CÁO
+- [CHƯƠNG 1: TỔNG QUAN](chuong/01-tong-quan.md)
+  - 1.1. BÀI TOÁN TEXT-TO-SQL
+  - 1.2. CÁC BỘ DỮ LIỆU TEXT-TO-SQL
+  - 1.3. MÔ HÌNH NGÔN NGỮ LỚN CHO TEXT-TO-SQL
+  - 1.4. PHẢN HỒI THỰC THI TRONG CÁC NGHIÊN CỨU TRƯỚC
+  - 1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU
+- [CHƯƠNG 2: CƠ SỞ LÝ THUYẾT](chuong/02-co-so-ly-thuyet.md)
+  - 2.1. MÔ HÌNH NGÔN NGỮ LỚN VÀ MÔ HÌNH CHỈ DẪN
+  - 2.2. GIẢI MÃ THAM LAM VÀ ĐỘNG CƠ PHỤC VỤ VLLM
+  - 2.3. KỸ THUẬT PROMPT CHO TEXT-TO-SQL
+  - 2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ: LORA VÀ QLORA
+  - 2.5. ĐỘ ĐO EXECUTION ACCURACY (EX)
+  - 2.6. KIỂM ĐỊNH THỐNG KÊ
+- [CHƯƠNG 3: PHƯƠNG PHÁP](chuong/03-phuong-phap.md)
+  - 3.1. TỔNG QUAN HỆ THỐNG
+  - 3.2. THỰC THI SQL AN TOÀN
+  - 3.3. BASELINE ZERO-SHOT
+  - 3.4. PHẢN HỒI THỰC THI LÚC SUY LUẬN
+    - 3.4.1. Phân loại kết quả thực thi
+    - 3.4.2. Thông điệp phản hồi và các gợi ý
+    - 3.4.3. Vòng lặp sửa và quy tắc chọn câu nộp
+    - 3.4.4. Suy ra cấu hình con từ một lượt chạy
+  - 3.5. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
+    - 3.5.1. Thang thông tin L0–L4
+    - 3.5.2. Few-shot
+  - 3.6. TINH CHỈNH CÓ GIÁM SÁT BẰNG QLORA
+    - 3.6.1. Dữ liệu huấn luyện
+    - 3.6.2. Cấu hình huấn luyện
+    - 3.6.3. Chọn checkpoint và điều kiện đánh giá
+- [CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ](chuong/04-thuc-nghiem.md)
+  - 4.1. DỮ LIỆU VÀ THIẾT LẬP THỰC NGHIỆM
+    - 4.1.1. Dữ liệu ViBIRD và cách chia tập
+    - 4.1.2. Hai điều kiện đo và cấu hình sinh
+  - 4.2. CHỌN MÔ HÌNH TRÊN TẬP TUNE
+  - 4.3. THIẾT KẾ PHẢN HỒI THỰC THI TRÊN TẬP TUNE
+  - 4.4. KẾT QUẢ TRÊN VIBIRD DEV
+    - 4.4.1. Phản hồi thực thi và thang thông tin L0–L4
+    - 4.4.2. So sánh với few-shot
+    - 4.4.3. Tinh chỉnh QLoRA và kết hợp với phản hồi thực thi
+  - 4.5. PHÂN TÍCH
+    - 4.5.1. Phản hồi thực thi sửa được những lỗi nào
+    - 4.5.2. Theo độ khó
+    - 4.5.3. Khoảng cách tiếng Việt – tiếng Anh
+    - 4.5.4. Chi phí suy luận
+  - 4.6. THẢO LUẬN
+    - 4.6.1. Hai hướng cải thiện sửa cùng một loại lỗi
+    - 4.6.2. Tinh chỉnh thay đổi hành vi mô hình như thế nào
+    - 4.6.3. Phần chênh lệch tiếng Việt – tiếng Anh nằm ở đâu
+    - 4.6.4. Các quyết định trên tập tune đáng tin đến mức nào
+  - 4.7. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
+- [CHƯƠNG 5: ỨNG DỤNG MINH HỌA VISQL](chuong/05-ung-dung.md)
+  - 5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN
+  - 5.2. GIAO DIỆN VÀ LUỒNG SỬ DỤNG
+  - 5.3. GIỚI HẠN CỦA ỨNG DỤNG
+- [KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN](chuong/06-ket-luan.md)
+  - 1\. KẾT QUẢ ĐẠT ĐƯỢC
+  - 2\. HẠN CHẾ CỦA NGHIÊN CỨU
+  - 3\. HƯỚNG PHÁT TRIỂN
+- [Danh mục tài liệu tham khảo](tai-lieu-tham-khao.md)
+- [PHỤ LỤC](chuong/phu-luc.md)
+  - PHỤ LỤC A. PROMPT VÀ VÍ DỤ VẾT PHẢN HỒI
+    - A.1. Prompt ở Điều kiện A
+    - A.2. Prompt ở Điều kiện B
+    - A.3. Thông điệp phản hồi L1–L4
+    - A.4. Hai vết phản hồi trên ViBIRD dev
+  - PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
+  - PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN VIBIRD DEV
+  - PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI VIBIRD TRAIN VÀ GÓI SFT
 
-Ghi chú nguồn cho từng mục nằm trong file chương tương ứng.
+## Danh mục bảng
 
-## Phần đầu (làm cuối cùng)
+- Bảng 1.1. Một mẫu Text-to-SQL tiếng Việt trong ViBIRD dev (cơ sở dữ liệu california_schools)
+- Bảng 1.2. So sánh các bộ dữ liệu Text-to-SQL liên quan
+- Bảng 3.1. Năm trạng thái của một lần chạy SQL
+- Bảng 3.2. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
+- Bảng 3.3. Thông tin gợi ý schema bổ sung theo từng loại lỗi
+- Bảng 3.4. Thang thông tin năm mức
+- Bảng 3.5. Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
+- Bảng 4.1. Các tập dữ liệu ViBIRD và vai trò trong thực nghiệm
+- Bảng 4.2. Hai điều kiện đo
+- Bảng 4.3. EX zero-shot của 12 mô hình ứng viên trên tập tune
+- Bảng 4.4. EX (%) trên tune theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
+- Bảng 4.5. EX (%) trên ViBIRD dev theo thang thông tin L0–L4
+- Bảng 4.6. Chọn checkpoint trên tập tune (Điều kiện B)
+- Bảng 4.7. Mô hình gốc và mô hình SFT trên ViBIRD dev (Điều kiện B, L0)
+- Bảng 4.8. Chi phí suy luận trung bình mỗi câu trên ViBIRD dev
+- Bảng 4.9. Trạng thái lần thử đầu và số câu L4 sửa đúng trên ViBIRD dev
+- Bảng 4.10. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (ViBIRD dev, Điều kiện A)
+- Bảng 4.11. Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
+- Bảng 5.1. Các tham số vận hành mặc định của ViSQL
+- Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên
+- Bảng C.1. EX (%) theo loại câu SQL trên ViBIRD dev
+- Bảng C.2. EX (%) theo cơ sở dữ liệu trên ViBIRD dev
+- Bảng C.3. EX (%) theo độ khó trên ViBIRD dev
+- Bảng D.1. Các câu bị loại khi chia ViBIRD train thành tune và fit
+- Bảng D.2. Các câu bị loại thêm khi đóng gói dữ liệu SFT
 
-- [ ] Trang bìa, nhận xét của giảng viên — theo mẫu của khoa
-- [ ] Lời cảm ơn — chỉ viết
-- [ ] Tóm tắt — chỉ viết (sau khi xong các chương)
-- [ ] Mục lục, danh mục bảng, danh mục hình, danh mục từ viết tắt — tự sinh khi chuyển sang mẫu
+## Danh mục hình
 
-## [Mở đầu](chuong/00-mo-dau.md)
-
-- [ ] 1. Lý do chọn đề tài — cần tài liệu
-- [ ] 2. Mục tiêu và câu hỏi nghiên cứu — chỉ viết
-- [ ] 3. Đối tượng và phạm vi — chỉ viết
-- [ ] 4. Phương pháp nghiên cứu — chỉ viết
-- [ ] 5. Đóng góp — chỉ viết (sau khi có kết quả fine-tune)
-- [ ] 6. Bố cục báo cáo — chỉ viết
-
-## [Chương 1. Tổng quan](chuong/01-tong-quan.md)
-
-- [ ] 1.1. Bài toán Text-to-SQL — cần tài liệu
-- [ ] 1.2. Các bộ dữ liệu: Spider, BIRD, ViSpider, ViBIRD — cần tài liệu
-- [ ] 1.3. Mô hình ngôn ngữ lớn cho Text-to-SQL — cần tài liệu
-- [ ] 1.4. Phản hồi thực thi trong các nghiên cứu trước — cần tài liệu
-- [ ] 1.5. Text-to-SQL tiếng Việt và khoảng trống nghiên cứu — cần tài liệu
-
-## [Chương 2. Cơ sở lý thuyết](chuong/02-co-so-ly-thuyet.md)
-
-- [ ] 2.1. Mô hình ngôn ngữ lớn và mô hình chỉ dẫn (instruct) — cần tài liệu
-- [ ] 2.2. Sinh văn bản: giải mã tham lam và lấy mẫu — chỉ viết
-- [ ] 2.3. Kỹ thuật prompt cho Text-to-SQL — cần tài liệu
-- [ ] 2.4. Fine-tune hiệu quả tham số (LoRA) — cần tài liệu
-- [ ] 2.5. Độ đo Execution Accuracy — có số liệu
-- [ ] 2.6. Kiểm định thống kê: khoảng tin cậy Wilson, kiểm định McNemar — chỉ viết
-
-## [Chương 3. Phương pháp](chuong/03-phuong-phap.md)
-
-- [ ] 3.1. Tổng quan hệ thống — có số liệu
-- [ ] 3.2. Thực thi SQL an toàn — có số liệu
-- [ ] 3.3. Baseline zero-shot — có số liệu
-- [ ] 3.4. Phản hồi thực thi lúc suy luận — có số liệu
-  - [ ] 3.4.1. Phân loại kết quả thực thi
-  - [ ] 3.4.2. Các trục thiết kế
-  - [ ] 3.4.3. Vòng lặp sửa
-  - [ ] 3.4.4. Quy trình phát triển trên tập `tune`
-- [ ] 3.5. Các phương pháp đối chứng — cần chạy
-  - [ ] 3.5.1. Tự sửa không chạy SQL (self-review)
-  - [ ] 3.5.2. Few-shot
-- [ ] 3.6. Fine-tune với tín hiệu thực thi — cần chạy
-  - [ ] 3.6.1. SFT trên SQL chuẩn
-  - [ ] 3.6.2. Sinh dữ liệu và lọc bằng thực thi
-  - [ ] 3.6.3. Cấu hình huấn luyện
-
-## [Chương 4. Thực nghiệm và đánh giá](chuong/04-thuc-nghiem.md)
-
-- [ ] 4.1. Dữ liệu — có số liệu
-  - [ ] 4.1.1. ViSpider, ViBIRD và database gốc
-  - [ ] 4.1.2. Chia train thành `tune` và `fit`
-  - [ ] 4.1.3. Loại câu có SQL chuẩn lỗi
-  - [ ] 4.1.4. Kiểm tra bộ chấm bằng SQL chuẩn
-- [ ] 4.2. Thiết lập thực nghiệm — có số liệu (thiếu CPU, RAM, CUDA)
-- [ ] 4.3. Chọn mô hình — có số liệu
-- [ ] 4.4. Thiết kế phản hồi thực thi trên `tune` (ablation) — có số liệu; thêm đối chứng self-review: cần chạy
-- [ ] 4.5. Kết quả trên dev/test
-  - [ ] 4.5.1. Zero-shot và phản hồi thực thi — có số liệu
-  - [ ] 4.5.2. So với các phương pháp đối chứng — cần chạy
-  - [ ] 4.5.3. Fine-tune và kết hợp với phản hồi thực thi — cần chạy
-- [ ] 4.6. Phân tích
-  - [ ] 4.6.1. Sửa đúng, sửa hỏng và ảnh hưởng của SQL chuẩn lỗi — có số liệu
-  - [ ] 4.6.2. Theo độ khó — có số liệu
-  - [ ] 4.6.3. Loại lỗi: tự động (có số liệu) và thủ công (cần chạy)
-  - [ ] 4.6.4. Khoảng cách tiếng Việt – tiếng Anh — có số liệu
-  - [ ] 4.6.5. Chi phí: số lần gọi, token, thời gian — có số liệu
-- [ ] 4.7. So sánh với các công trình đã công bố — cần tài liệu
-
-## [Chương 5. Ứng dụng minh họa](chuong/05-ung-dung.md)
-
-- [ ] 5.1. Kiến trúc — đang làm (`demo/`)
-- [ ] 5.2. Giao diện và cách dùng — đang làm
-- [ ] 5.3. Giới hạn — chỉ viết
-
-## [Kết luận và hướng phát triển](chuong/06-ket-luan.md)
-
-- [ ] Kết quả đạt được (trả lời từng câu hỏi nghiên cứu)
-- [ ] Hạn chế
-- [ ] Hướng phát triển
-
-## [Tài liệu tham khảo](tai-lieu-tham-khao.md)
-
-## [Phụ lục](chuong/phu-luc.md)
-
-- [ ] A. Prompt đầy đủ — có số liệu
-- [ ] B. Cấu hình 12 mô hình ứng viên — có số liệu
-- [ ] C. Bảng kết quả đầy đủ — có số liệu
-- [ ] D. Danh sách câu bị loại khỏi `tune` / `fit` — có số liệu
+- Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện
+- Hình 3.2. Vòng lặp phản hồi thực thi theo Thuật toán 3.1
+- Hình 4.1. EX zero-shot của 12 mô hình trên tập tune
+- Hình 4.2. EX trên tune theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)
+- Hình 4.3. EX trên ViBIRD dev theo thang thông tin L0–L4
+- Hình 4.4. EX trên ViBIRD dev của few-shot (3 ví dụ ngẫu nhiên) và L4 (Điều kiện A)
+- Hình 4.5. Loss trên tập train và tập tune theo bước cập nhật
+- Hình 4.6. Tỷ lệ câu sai được L4 sửa đúng theo trạng thái lần thử đầu
+- Hình 4.7. EX trên ViBIRD dev khi bỏ từng thành phần của thông điệp phản hồi (Điều kiện A, cùng phiên máy)
+- Hình 4.8. EX trước và sau L4 theo độ khó trên ViBIRD dev
+- Hình 4.9. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên ViBIRD dev (Điều kiện A)
+- Hình 5.1. Giao diện chính của ViSQL
+- Hình 5.2. Tab So sánh SQL: lần sinh đầu và câu sau vòng sửa
+- Hình 5.3. Tab Nhật ký thực thi với thông điệp phản hồi đã gửi

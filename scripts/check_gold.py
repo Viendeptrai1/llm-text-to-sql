@@ -6,9 +6,8 @@ Writes outputs/gold_check/<dataset>_<split>.jsonl, one line per example: the
 status of the gold result (feedback.diagnose: ok / empty / null / error /
 timeout), its row count, and for an empty or all-NULL result:
 
-    empty_tables   tables the gold reads that have no rows at all (Spider ships
-                   the train_others databases, e.g. geo and scholar, mostly
-                   empty): every query that returns nothing "matches" it
+    empty_tables   tables the gold reads that have no rows at all: every query
+                   that returns nothing "matches" it
     near_misses    string literals the column does not store, but stores in a
                    slightly different form: other case, spacing, punctuation or
                    accents, or inside a longer value ('Little Mermaid' vs 'The
@@ -19,11 +18,10 @@ timeout), its row count, and for an empty or all-NULL result:
 `unscorable` is set when either of the first two applies; scripts/make_splits.py
 excludes those examples from the train subsets. A literal that is simply absent
 (a question about an entity the database does not have) is NOT flagged: the
-empty answer is right. Dev and test are never filtered.
+empty answer is right. Dev is never filtered.
 
-Spider gold queries quote strings with double quotes; they are rewritten to
-single quotes before the check, since the hint finder only reads SQL string
-literals.
+Double-quoted string literals are rewritten to single quotes before the check,
+since the hint finder only reads SQL string literals.
 """
 
 from __future__ import annotations
@@ -39,7 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vitext2sql.data import load_examples  # noqa: E402
+from vitext2sql.data import DATASETS, load_examples  # noqa: E402
 from vitext2sql.executor import execute  # noqa: E402
 from vitext2sql.feedback import (  # noqa: E402
     _COMPARISON,
@@ -138,8 +136,8 @@ def check(ex) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--dataset", required=True)
-    ap.add_argument("--split", default="train")
+    ap.add_argument("--dataset", required=True, choices=sorted(DATASETS))
+    ap.add_argument("--split", default="train", choices=DATASETS["vibird"]["splits"])
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
 

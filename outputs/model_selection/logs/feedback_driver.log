@@ -1,14 +1,10 @@
 [2026-11-17T11:51:29+00:00] qwen2.5-coder-7b: starting vLLM
 [2026-11-17T11:54:39+00:00] qwen2.5-coder-7b: ready after 190.0 s
-[2026-11-17T11:57:38+00:00] qwen2.5-coder-7b always-hints-rows5-r4 vispider: EX=78.53 calls/ex=2.193 gen=178.0s err=
 [2026-11-17T12:01:22+00:00] qwen2.5-coder-7b always-hints-rows5-r4 vibird: EX=58.57 calls/ex=2.314 gen=206.0s err=
-[2026-11-17T12:04:01+00:00] qwen2.5-coder-7b always-nohints-rows5-r4 vispider: EX=76.15 calls/ex=2.161 gen=157.8s err=
 [2026-11-17T12:07:45+00:00] qwen2.5-coder-7b always-nohints-rows5-r4 vibird: EX=59.64 calls/ex=2.268 gen=207.3s err=
 [2026-11-17T12:07:53+00:00] gemma-4-e4b: starting vLLM
 [2026-11-17T12:11:13+00:00] gemma-4-e4b: ready after 200.0 s
-[2026-11-17T12:13:38+00:00] gemma-4-e4b always-hints-rows5-r4 vispider: EX=79.82 calls/ex=2.433 gen=143.2s err=
 [2026-11-17T12:17:13+00:00] gemma-4-e4b always-hints-rows5-r4 vibird: EX=56.25 calls/ex=2.602 gen=198.0s err=
-[2026-11-17T12:19:31+00:00] gemma-4-e4b always-nohints-rows5-r4 vispider: EX=79.08 calls/ex=2.415 gen=135.6s err=
 [2026-11-17T12:22:47+00:00] gemma-4-e4b always-nohints-rows5-r4 vibird: EX=56.79 calls/ex=2.609 gen=179.4s err=
 [2026-11-17T12:22:55+00:00] all done
 DRIVER_EXIT=0
@@ -142,132 +138,4 @@ First-attempt outcome -> zero-shot>final correctness
 
 Empty first attempt: with hint {}  without hint {'final_wrong': 29, 'final_right': 17}
 Stop reasons: {'unchanged': 527, 'repeated': 29, 'max_rounds': 4}  fallback used: 28  truncated replies: 0  new SQL, same result: 44  largest prompt: 2286 tokens
-== outputs/vispider-train.tune-vi/gemma-4-e4b/exec_feedback-always-hints-rows5-r4/predictions.jsonl
-
-n = 545  missing predictions = 0  run = {'fb_trigger': 'always', 'fb_value_hints': True, 'fb_rows': 5, 'fb_rounds': 4}
-
-Ablation grid (derived from this run; last row of the last trigger = the run itself)
-trigger rounds     EX%          95% CI  fixed broken       p  calls   tok in tok out    sec
-error        0   77.80    [74.1, 81.1]      0      0   1.000   1.00     1056      61    5.8
-error        1   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.9
-error        2   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.9
-error        3   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.9
-error        4   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.9
-empty        0   77.80    [74.1, 81.1]      0      0   1.000   1.00     1056      61    5.8
-empty        1   79.27    [75.7, 82.5]     13      5   0.096   1.07     1134      67    6.3
-empty        2   79.82    [76.2, 83.0]     16      5   0.027   1.09     1162      69    6.5
-empty        3   79.82    [76.2, 83.0]     16      5   0.027   1.10     1180      71    6.6
-empty        4   79.63    [76.0, 82.8]     16      6   0.052   1.11     1198      72    6.7
-always       0   77.80    [74.1, 81.1]      0      0   1.000   1.00     1056      61    5.8
-always       1   79.63    [76.0, 82.8]     26     16   0.164   2.00     2278     124   10.8
-always       2   80.92    [77.4, 84.0]     25      8   0.005   2.31     2716     147   12.6
-always       3   80.00    [76.4, 83.1]     21      9   0.043   2.41     2876     155   13.1
-always       4   79.82    [76.2, 83.0]     21     10   0.071   2.43     2920     157   13.3
-
-Oracle (any attempt correct): 83.67%
-
-First-attempt outcome -> zero-shot>final correctness
-  empty    right>right=4  right>wrong=4  wrong>right=10  wrong>wrong=12
-  error    wrong>right=1  wrong>wrong=1
-  null     wrong>right=2  wrong>wrong=3
-  ok       right>right=410  right>wrong=6  wrong>right=8  wrong>wrong=84
-
-Empty first attempt: with hint {'final_right': 12, 'final_wrong': 9}  without hint {'final_wrong': 10, 'final_right': 4}
-Stop reasons: {'unchanged': 470, 'repeated': 70, 'max_rounds': 5}  fallback used: 70  truncated replies: 0  new SQL, same result: 120  largest prompt: 2831 tokens
-== outputs/vispider-train.tune-vi/gemma-4-e4b/exec_feedback-always-nohints-rows5-r4/predictions.jsonl
-
-n = 545  missing predictions = 0  run = {'fb_trigger': 'always', 'fb_value_hints': False, 'fb_rows': 5, 'fb_rounds': 4}
-
-Ablation grid (derived from this run; last row of the last trigger = the run itself)
-trigger rounds     EX%          95% CI  fixed broken       p  calls   tok in tok out    sec
-error        0   77.80    [74.1, 81.1]      0      0   1.000   1.00     1056      61    5.1
-error        1   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.1
-error        2   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.1
-error        3   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.1
-error        4   77.98    [74.3, 81.3]      1      0   1.000   1.00     1060      62    5.1
-empty        0   77.80    [74.1, 81.1]      0      0   1.000   1.00     1056      61    5.1
-empty        1   78.35    [74.7, 81.6]      5      2   0.453   1.07     1131      67    5.5
-empty        2   78.90    [75.3, 82.1]      8      2   0.109   1.09     1166      69    5.7
-empty        3   78.90    [75.3, 82.1]      8      2   0.109   1.11     1190      71    5.8
-empty        4   78.90    [75.3, 82.1]      8      2   0.109   1.12     1204      72    5.9
-always       0   77.80    [74.1, 81.1]      0      0   1.000   1.00     1056      61    5.1
-always       1   78.90    [75.3, 82.1]     18     12   0.362   2.00     2276     124   10.1
-always       2   80.00    [76.4, 83.1]     15      3   0.007   2.30     2694     146   11.7
-always       3   79.08    [75.5, 82.3]     12      5   0.143   2.39     2844     154   12.3
-always       4   79.08    [75.5, 82.3]     12      5   0.143   2.42     2889     157   12.4
-
-Oracle (any attempt correct): 82.02%
-
-First-attempt outcome -> zero-shot>final correctness
-  empty    right>right=8  wrong>right=3  wrong>wrong=18
-  error    wrong>right=1  wrong>wrong=1
-  null     wrong>wrong=5
-  ok       right>right=411  right>wrong=5  wrong>right=8  wrong>wrong=85
-
-Empty first attempt: with hint {}  without hint {'final_wrong': 23, 'final_right': 11}
-Stop reasons: {'unchanged': 467, 'repeated': 73, 'max_rounds': 5}  fallback used: 74  truncated replies: 0  new SQL, same result: 120  largest prompt: 2971 tokens
-== outputs/vispider-train.tune-vi/qwen2.5-coder-7b/exec_feedback-always-hints-rows5-r4/predictions.jsonl
-
-n = 545  missing predictions = 0  run = {'fb_trigger': 'always', 'fb_value_hints': True, 'fb_rows': 5, 'fb_rounds': 4}
-
-Ablation grid (derived from this run; last row of the last trigger = the run itself)
-trigger rounds     EX%          95% CI  fixed broken       p  calls   tok in tok out    sec
-error        0   76.15    [72.4, 79.5]      0      0   1.000   1.00      910      38    4.5
-error        1   78.17    [74.5, 81.4]     11      0   0.001   1.05      961      40    4.8
-error        2   78.35    [74.7, 81.6]     12      0   0.001   1.06      972      41    4.8
-error        3   78.35    [74.7, 81.6]     12      0   0.001   1.06      974      41    4.8
-error        4   78.35    [74.7, 81.6]     12      0   0.001   1.06      977      41    4.8
-empty        0   76.15    [72.4, 79.5]      0      0   1.000   1.00      910      38    4.5
-empty        1   79.82    [76.2, 83.0]     23      3   0.000   1.12     1026      44    5.2
-empty        2   80.00    [76.4, 83.1]     24      3   0.000   1.13     1047      45    5.3
-empty        3   80.00    [76.4, 83.1]     24      3   0.000   1.14     1057      45    5.3
-empty        4   80.00    [76.4, 83.1]     24      3   0.000   1.15     1068      46    5.4
-always       0   76.15    [72.4, 79.5]      0      0   1.000   1.00      910      38    4.5
-always       1   78.72    [75.1, 81.9]     25     11   0.029   2.00     1957     124   13.9
-always       2   78.17    [74.5, 81.4]     25     14   0.108   2.15     2134     140   15.6
-always       3   78.53    [74.9, 81.8]     25     12   0.047   2.18     2169     143   15.9
-always       4   78.53    [74.9, 81.8]     25     12   0.047   2.19     2188     144   16.0
-
-Oracle (any attempt correct): 80.92%
-
-First-attempt outcome -> zero-shot>final correctness
-  empty    right>right=4  right>wrong=3  wrong>right=10  wrong>wrong=15
-  error    wrong>right=11  wrong>wrong=16
-  null     wrong>right=2  wrong>wrong=2
-  ok       right>right=399  right>wrong=9  wrong>right=2  wrong>wrong=72
-
-Empty first attempt: with hint {'final_right': 12, 'final_wrong': 10}  without hint {'final_wrong': 10, 'final_right': 4}
-Stop reasons: {'unchanged': 528, 'max_rounds': 2, 'repeated': 15}  fallback used: 15  truncated replies: 0  new SQL, same result: 28  largest prompt: 2263 tokens
-== outputs/vispider-train.tune-vi/qwen2.5-coder-7b/exec_feedback-always-nohints-rows5-r4/predictions.jsonl
-
-n = 545  missing predictions = 0  run = {'fb_trigger': 'always', 'fb_value_hints': False, 'fb_rows': 5, 'fb_rounds': 4}
-
-Ablation grid (derived from this run; last row of the last trigger = the run itself)
-trigger rounds     EX%          95% CI  fixed broken       p  calls   tok in tok out    sec
-error        0   76.15    [72.4, 79.5]      0      0   1.000   1.00      910      38    4.5
-error        1   78.17    [74.5, 81.4]     11      0   0.001   1.05      961      40    4.8
-error        2   78.35    [74.7, 81.6]     12      0   0.001   1.06      972      41    4.8
-error        3   78.35    [74.7, 81.6]     12      0   0.001   1.06      974      41    4.9
-error        4   78.35    [74.7, 81.6]     12      0   0.001   1.06      977      41    4.9
-empty        0   76.15    [72.4, 79.5]      0      0   1.000   1.00      910      38    4.5
-empty        1   78.17    [74.5, 81.4]     11      0   0.001   1.12     1024      44    5.2
-empty        2   78.35    [74.7, 81.6]     12      0   0.001   1.14     1049      45    5.4
-empty        3   78.35    [74.7, 81.6]     12      0   0.001   1.14     1060      46    5.4
-empty        4   78.35    [74.7, 81.6]     12      0   0.001   1.15     1066      46    5.4
-always       0   76.15    [72.4, 79.5]      0      0   1.000   1.00      910      38    4.5
-always       1   76.33    [72.6, 79.7]     13     12   1.000   2.00     1955     125   14.1
-always       2   75.96    [72.2, 79.4]     13     14   1.000   2.13     2104     138   15.5
-always       3   76.15    [72.4, 79.5]     13     13   1.000   2.15     2135     141   15.8
-always       4   76.15    [72.4, 79.5]     13     13   1.000   2.16     2152     142   15.9
-
-Oracle (any attempt correct): 78.72%
-
-First-attempt outcome -> zero-shot>final correctness
-  empty    right>right=7  wrong>wrong=25
-  error    wrong>right=11  wrong>wrong=16
-  null     wrong>wrong=4
-  ok       right>right=395  right>wrong=13  wrong>right=2  wrong>wrong=72
-
-Empty first attempt: with hint {}  without hint {'final_wrong': 29, 'final_right': 7}
-Stop reasons: {'unchanged': 530, 'max_rounds': 2, 'repeated': 13}  fallback used: 14  truncated replies: 0  new SQL, same result: 25  largest prompt: 2256 tokens
 ALL_DONE

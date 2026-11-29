@@ -1,55 +1,53 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Research code for a Vietnamese Text-to-SQL thesis on **ViBIRD** (the only dataset). Two methods are compared against zero-shot: inference-time **execution feedback** (`exec_feedback`) and direct **QLoRA SFT** of Qwen2.5-Coder-7B (Vietnamese question/evidence + English schema and all column descriptions → gold SQL). Both are finished: SFT checkpoint 1022 scores 52.61 EX on dev (56.13 with full execution feedback, L4); results in `docs/ket-qua.md`. Keep the two methods independent: no feedback trajectories, synthetic-SQL filtering or repair-policy training.
 
-## What this is
-
-Research code for an undergraduate thesis (tiểu luận chuyên ngành): **"Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi"** — improving LLM Text-to-SQL on Vietnamese questions using execution feedback.
-
-The research plan uses execution feedback in two places: at **inference** (the model repairs its SQL after seeing what happened when it ran) and at **training** (fine-tuning on data built or filtered by execution). The goal is a comparison across several models and several methods to pick the best of each. The shared infrastructure, a zero-shot baseline, the inference-time feedback method (`exec_feedback`) and a 12-model zero-shot selection on the tune subsets (docs/chon-mo-hinh.md: Qwen2.5-Coder-7B main, Gemma 4 E4B second) exist so far; README.md has the status table.
-
-The user writes in Vietnamese. README and user-facing docs are Vietnamese; code, identifiers and comments are English.
+The user writes in Vietnamese. README and docs are Vietnamese; code, identifiers and comments are English. Docs: `docs/du-lieu.md`, `docs/phuong-phap.md` (method design and thesis method-chapter outline: keep in sync with code), `docs/ket-qua.md`, `docs/van-hanh.md`. `docs/chon-mo-hinh.md`, `docs/ket-qua-dev-test.md`, `notebooks/training/*.md` and `notebooks/EDA/02_xu_ly/bao-cao-xu-ly-vibird.md` are historical logs: fix links only, do not rewrite.
 
 ## Commands
 
 ```bash
-uv sync                                         # env (dev + data groups)
-uv run python scripts/download_data.py          # ~3.1 GB into data/ (gitignored)
-uv run pytest                                   # tests need no downloaded data
-uv run pytest tests/test_core.py::test_extract_sql
-uv run ruff check . && uv run ruff format .
-
-uv run vits-run --dataset vibird --method gold                 # pipeline sanity check, no model
-uv run vits-run --dataset vibird --model qwen2.5-coder-7b --method zero_shot --limit 50
-uv run vits-eval outputs/<...>/predictions.jsonl               # re-score
-
-MODEL=qwen2.5-coder-7b uv run --group serve modal deploy modal_apps/serve_vllm.py
+uv sync
+uv run pytest && uv run ruff check .        # tests need no downloaded data; do NOT run `ruff format .` repo-wide
+uv run vits-run --dataset vibird --method gold   # must give ~99.87% on dev; if not, evaluator/data is broken
+uv run vits-run --dataset vibird --split train --subset tune --lang vi --model qwen2.5-coder-7b --method zero_shot --column-descriptions data/processed/vibird_sft_vi/metadata.jsonl --tag vi-full-descriptions
+uv run vits-eval | vits-analyze outputs/<...>/predictions.jsonl
+uv run vits-prepare-run --inspect | vits-train ...   # SFT; see docs/van-hanh.md
 ```
 
-`--method gold` should give 100% on ViSpider dev and ~99.9% on ViBIRD dev (two BIRD gold queries exceed the 30 s timeout). If it does not, the evaluator or data layout is broken — check this before trusting any model number.
+Never run `modal deploy`/`modal run`, Colab/Kaggle GPU jobs, or touch the SSH serving services (`vits-model@*`, `vits-call@*`) unless the user asks: they cost money or are live deployments.
 
-Deploying to Modal rents a GPU and costs money: never run `modal deploy` / `modal run` without the user asking for it.
+## Layout
 
-## Architecture
+`src/vitext2sql/`: core (`data`, `schema`, `prompts`, `llm`, `executor`, `evaluation`, `statistics`, `feedback`, `methods/`, `run`), plus `preparation/` (SFT packaging), `analysis/` (EDA computations), `training/` (QLoRA trainer and CLIs). `notebooks/` holds all user-facing work by stage: `EDA/` (`01_truoc_xu_ly/` raw-data EDA and audit, `02_xu_ly/` SFT packaging, `03_sau_xu_ly/` post-processing views), `data_preparation/` (only the four frozen review JSONs), `training/`, `evaluation/`, `results/`; shared figure style and cross-stage charts in `notebooks/common/`. `scripts/` holds orchestration; `configs/models.yaml` is read by both the serving side (`scripts/vllm_cmd.py`, `modal_apps/serve_vllm.py`) and `llm.py`.
 
-Flow of one run (`run.py`): `load_examples` → `METHODS[name](example, llm, cfg)` per example in a thread pool → append to `predictions.jsonl` → `evaluate_file` → `results.jsonl` + `metrics.json`. Output folder is `outputs/<dataset>-<split>-<lang>/<model>/<method>[-<tag>]/`; re-running the same command resumes by skipping ids already in `predictions.jsonl`.
+## Rules that are easy to break
 
-Things that span files and are easy to get wrong:
+- **Frozen bytes.** `data/processed/vibird_sft_vi/manifest.json` hashes source files by path, including the four review JSONs in `notebooks/data_preparation/`. Do not move, rename or reformat them. Never edit manifests, receipts, `run.json` or checkpoints of past runs. A refactor creates a new source identity; old runs audit/resume from their own release.
+- **Notebooks that write data.** Notebooks are numbered 01–12 in run order and run with `uv run --group eda python scripts/run_notebooks.py` (read-only; steps 09–10 are Kaggle GPU and skipped). Only `04_sang_loc_vibird` (rewrites `data/processed/vibird_sft_en/`) and `05_chuan_bi_sft_tieng_viet` (rewrites `data/processed/vibird_sft_vi/`, the trained package) build data, and only when `VITS_REBUILD=1` (`--rebuild`); `safe_output.archive_before_rebuild` first copies the old folder to `data/archives/`. Never rebuild just to check that a notebook runs. `01_tai_du_lieu` downloads only when data is missing or `VITS_DOWNLOAD=1`.
+- **`executor.execute()` is the only way SQL runs**: read-only, timeout through a progress handler, returns `ExecResult` instead of raising. Model SQL is untrusted.
+- **A method** is `(example, llm, cfg) -> {"sql": ..., ...}` in `methods/__init__.py::METHODS`. Only the `gold` oracle may read `example.gold_sql`; feedback comes only from executing the model's own SQL.
+- **Execution feedback** = model-free `feedback.py` + loop `methods.exec_feedback`. Ablation axes are the `FeedbackConfig` fields (`--fb-trigger/-value-hints/-schema-hints/-rows/-rounds/-content`); the variant slug becomes the output tag.
+- **Output folders** `outputs/<dataset>-<split>-<lang>/<model>/<method>[-<tag>]/`; rerunning resumes. Use a new tag when the prompt or SQL timeout policy changes. SFT runs use `--timeout none`; historical runs used 30 s. Never mix the two in one table without saying so.
+- **Data**: HF `hoadm/vibird` + BIRD SQLite (`data.db_path()`); `VITS_DATA_DIR` overrides. On Kaggle, copy databases off `/kaggle/input` (`scripts/kaggle_data.sh`) or gold drops to ~80%.
 
-- **Data comes from two places.** The Hugging Face datasets (`hoadm/vispider`, `hoadm/vibird`) hold only questions and gold SQL. The SQLite files come from the original Spider and BIRD releases. `data.db_path()` encodes the mapping (ViSpider train/dev → `data/spider/database`, test → `data/spider/test_database`; ViBIRD → `data/bird/<split>_databases`). BIRD train databases are not downloaded by default (`--bird-train`). `VITS_DATA_DIR` overrides the data folder (data.py and download_data.py). On Kaggle the data comes from the private datasets `phanvin/vits-spider` and `phanvin/vits-bird`; `scripts/kaggle_data.sh` copies their databases to local disk (`WITH_BIRD_TRAIN=1` adds BIRD train) — never query `/kaggle/input` directly: it is slow enough that gold drops to ~80% on ViBIRD dev from timeouts. Kaggle takes about an hour to process a dataset with many CSVs (vits-bird), returning 403 until it is done; vits-spider holds only .sqlite + JSON and is ready in seconds.
-- **`Example` hides dataset differences.** Gold SQL is `query` in ViSpider and `SQL` in ViBIRD; `evidence` exists only in ViBIRD; `difficulty` only in ViBIRD dev. Vietnamese fields carry a `_vi` suffix and `--lang en` switches to the original English ones (useful for measuring the cross-lingual gap). Schema names and stored values are always English.
-- **`executor.execute()` is the only way SQL gets run**, for evaluation and for feedback alike. It opens the database read-only (model-written SQL is untrusted), enforces a wall-clock timeout via a SQLite progress handler, and returns an `ExecResult` instead of raising on SQL errors. `ExecResult.error` / `rows` are the raw material for execution-feedback methods; use `max_rows` when the result is only going to be shown to a model.
-- **Adding a method** = a function `(example, llm, cfg) -> {"sql": ..., ...extra logged fields}` registered in `methods/__init__.py::METHODS`. A method must never touch `example.gold_sql` or gold execution results (only the `gold` oracle does); feedback must come from executing the model's own SQL.
-- **Few-shot examples come from `fit` only** (`fewshot.py`): question (+ evidence) and gold SQL of other databases, no schema; `--shot-select similar` ranks the pool by TF-IDF over the question text, `random` is seeded by question id. `--shots` works with `few_shot` and with `exec_feedback` (whose first attempt is then few-shot); the target's own gold is never shown.
-- **Execution feedback is split in two.** `feedback.py` is model-free: it classifies an `ExecResult` (error / timeout / empty / null / ok), looks up value hints, and builds the feedback message. `methods.exec_feedback` is the repair loop. The ablation axes are the `FeedbackConfig` fields (`--fb-trigger`, `--fb-value-hints`, `--fb-schema-hints`, `--fb-rows`, `--fb-rounds`); `--fb-content signal|none` turns the loop into the control experiments (signal only / self-review, see `scripts/report_controls.py`). The variant slug becomes the output-folder tag. `docs/phan-hoi-thuc-thi.md` is the design and doubles as the outline of the method chapter — keep it in sync with the code. `--served-model` lets a run hit Ollama locally (its 4096-token default context truncates long prompts silently: smoke tests only).
-- **`configs/models.yaml` is read by both sides**: the serving side (`scripts/vllm_cmd.py` for Colab L4 / Kaggle T4, `modal_apps/serve_vllm.py` for Modal: weights, revision, context length, vLLM flags) and `llm.py` (request parameters, `extra_body`, plus `merge_system` for templates without a system role and `system_suffix` for tags such as Nemotron's `/no_think`). The YAML key is the `--model` value and the vLLM served-model name. It holds the 12 candidate models (≤10B, 2024–2026); all share greedy decoding, thinking switched off, and a 16k context, except where a 9B model in bf16 cannot hold it on 24 GB (per-entry overrides, each with the reason). Serving-only knobs (`--max-num-seqs`, `gpu_memory_utilization`, fixed KV size) must not change outputs; anything that could (context, prompt tags) is commented in the file and in docs/chon-mo-hinh.md.
-- **`demo/` is a local web app** (`python -m demo`, MLX or `VISQL_MODEL_URL`): the query page reuses the repo's prompts, feedback and executor. Its **Rà nhãn** tab (`python -m demo --review-only`, no model) is where the author reviews hand labels: `demo/review.py` defines one `Task` per labelling job (error analysis, translation check), each with a sample + Claude's first-pass labels under `outputs/<folder>/` and a fixed blind subset of 30 for agreement. Labels Claude made are a first pass: say so wherever they are reported until the author's `review.jsonl` replaces them (the `report_*` scripts do that automatically).
-- **Compute: Colab L4 is the working setup.** `colab` CLI session (`colab new -s vits --gpu L4`, 1.94 CU/h; `colab ssh -s vits -i ~/.config/colab-cli/colab_ssh_ed25519 -- CMD`, since `colab upload` fails on ~100 MB files: stream tarballs over ssh). `scripts/colab_setup.sh` installs vLLM + the project env and pulls all data from the private HF dataset `kotorii1/vits-data` (same layout as `data/`). `scripts/select_models.py` serves each model and runs zero-shot on the tune subsets. Recent huggingface_hub keeps weights in a shared `hub/blobs/`, so deleting `models--*` frees nothing (`prune_shared_blobs`). Stop sessions when done (`colab stop -s vits`). Kaggle sessions (T4 and CPU alike) get cancelled when container memory, page cache included, nears 30 GB, e.g. while copying BIRD train; use a Colab CPU runtime (`colab new -s NAME`, 0.08 CU/h, `SKIP_VLLM=1 VITS_DATA_INCLUDE=...` for colab_setup.sh) for CPU-only jobs.
-- **`serve_vllm.py` is imported twice** — locally, where it reads the YAML and builds the `vllm serve` command, and inside the container, where it reads that command back from the image environment. Keep anything that needs repo files inside the `modal.is_local()` branch. It uses Modal's `@app.server` API with `unauthenticated=True`; access control is vLLM's own `VLLM_API_KEY`, supplied by the Modal secret `vits-vllm`. The script has been import-checked but not yet deployed.
+- **Few-shot** (`fewshot.py`): examples from `fit` only (`--shots`, `--shot-select similar|random`), works with `few_shot` and `exec_feedback`.
+- **`demo/`**: local web app (`python -m demo`, MLX or `VISQL_MODEL_URL`) reusing the repo's prompts, feedback and executor.
 
-## Evaluation rules
+## Evaluation
 
-- EX = prediction executes and returns the same **set** of rows as gold (BIRD's official definition, applied to ViSpider as well). Row order and duplicates are ignored; column order matters. ViSpider numbers can therefore differ slightly from Spider's official test-suite evaluator — say so when comparing with published results.
-- The denominator is every example the run covers (split, cut by `--limit`). A missing prediction counts as wrong, so partial or failed runs cannot look better than they are. Keep it that way.
-- Gold SQL and database paths are always taken from the dataset files, never from `predictions.jsonl`.
-- Dev/test are for reporting only: ViSpider dev + test and ViBIRD dev, each run once per final configuration. Model selection and method development (feedback design, prompts) use the `tune` subset of the train splits; fine-tuning data and few-shot pools come from `fit`. Both are whole-database subsets listed in `splits/<dataset>_train.json` (made by `scripts/make_splits.py`, selected with `--subset`); train examples whose gold SQL errors or times out, or whose gold answer is empty for the wrong reason (reads a table with no rows; filters on a value stored in another form — `scripts/check_gold.py`), are excluded there. Never filter dev/test; report the noisy-gold effect separately instead.
+- EX = same **set** of rows as gold (BIRD definition): row order and duplicates ignored, column order matters.
+- Denominator = every example in the run; missing predictions count as wrong.
+- Gold SQL and DB paths come from dataset files, never from `predictions.jsonl`.
+- Use `tune` (551) for model, prompt and checkpoint selection and `fit` for training data (`splits/vibird_train.json`). ViBIRD dev (1,534) is for reporting only, once per final config, and is never filtered. There is no test split.
+- Do not compare numbers across backends (vLLM bf16/L4 vs Transformers NF4/T4) as if they were matched.
+
+## Charts and notebooks
+
+- **Before creating or changing any chart, use the local reference at `third_party/figures4papers/`** ([upstream](https://github.com/ChenLiu-1996/figures4papers)). Read its `scientific-figure-making/SKILL.md`, `references/design-theory.md`, `references/api.md` and a relevant `figure_*` example first.
+- If the folder is missing, clone it with `git clone --depth 1 https://github.com/ChenLiu-1996/figures4papers.git third_party/figures4papers`. Update only on request (`git -C third_party/figures4papers pull --ff-only`). It is a reference, not a library: adapt its Matplotlib patterns; do not import from it, run its scripts or modify it.
+- Use its palette, sans-serif fonts with Vietnamese glyphs, no top/right spines, and count axes from zero.
+- **Notebook code layout.** Keep notebooks short: setup, load data, call functions, show tables, explain. All plotting code (and any helper longer than a few lines) goes in **one `.py` file per stage folder**, inside a `plots/` subfolder next to the notebooks: `notebooks/EDA/01_truoc_xu_ly/plots/raw_plots.py`, `02_xu_ly/plots/processing_plots.py`, `03_sau_xu_ly/plots/processed_plots.py`, `notebooks/results/plots/results_plots.py`. A notebook adds its stage `plots/` folder to `sys.path` and imports only from that one file. Do not define plotting functions or write `plt`/`ax` drawing code inside `.ipynb` cells. Charts used by several stages live once in `notebooks/common/shared_plots.py` and are re-exported by each stage file; the shared style (`PALETTE`, `apply_figure_style`, `finalize_figure`) is `notebooks/common/figure_style.py`. Add a new stage folder the same way.
+- Each plotting cell displays its image inline (explicit IPython display, then close the figure) and exports PNG at 300 DPI plus PDF to a stable path under `notebooks/<stage>/figures/` (gitignored).
+- **Chart text is minimal (figures4papers style).** Titles are a 1–4 word noun phrase (`Train`, `Sàng lọc dữ liệu`, `EX theo độ khó`); no counts, `n=`, dataset prefix, explanation or second line in titles, legends or suptitles. Axis labels are `Đại lượng (đơn vị)`, e.g. `Câu hỏi (%)`, `Độ dài (ký tự)`. Legends are frameless and name only the series. Sample sizes, missing data and caveats go in the notebook markdown, not on the figure; exact values may go on bars.
+- Write EDA notebooks for non-technical readers: short natural Vietnamese, one purpose per cell, plain pandas/Matplotlib. Before every chart put a heading and a 2–4 sentence paragraph saying what it shows, what each axis measures (with units) and how to read it. State findings only when the executed output supports them.

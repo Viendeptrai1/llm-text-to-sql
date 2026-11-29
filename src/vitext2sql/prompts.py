@@ -3,37 +3,66 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
+from .column_descriptions import (
+    HEADING,
+    ColumnDescriptionIndex,
+    select_column_descriptions,
+    select_grounded_evidence,
+)
 from .data import Example
 from .schema import schema_text
 
 SYSTEM = (
     "You are an expert in SQLite. Given a database schema and a question, "
-    "write one SQLite query that answers the question. The question may be in Vietnamese; "
-    "table names, column names and stored values are in their original language, "
+    "write one SQLite query that answers the question. "
+    "Table names, column names and stored values are in their original language, "
     "so use them exactly as they appear in the schema. "
     "Return only the SQL query inside a ```sql code block."
 )
 
 
-def schema_block(ex: Example, sample_rows: int = 0) -> str:
-    return f"Database schema:\n{schema_text(ex.db_path, sample_rows)}"
-
-
-def task_block(ex: Example) -> str:
-    parts = [f"External knowledge: {ex.evidence}"] if ex.evidence else []
-    parts.append(f"Question: {ex.question}")
+def schema_block(
+    ex: Example, sample_rows: int = 0, *, descriptions: ColumnDescriptionIndex | None = None
+) -> str:
+    parts = [f"Database schema:\n{schema_text(ex.db_path, sample_rows)}"]
+    if descriptions is not None:
+        lines = select_column_descriptions(ex, descriptions)
+        if lines:
+            parts.append("\n".join([HEADING, *lines]))
     return "\n\n".join(parts)
 
 
-def question_block(ex: Example, sample_rows: int = 0) -> str:
-    return f"{schema_block(ex, sample_rows)}\n\n{task_block(ex)}"
+def task_block(ex: Example, *, descriptions: ColumnDescriptionIndex | None = None) -> str:
+    if descriptions is not None and not ex.evidence:
+        facts = select_grounded_evidence(ex, descriptions)
+        if facts:
+            ex = replace(ex, evidence=" ".join(fact.text for fact in facts))
+    missing = (
+        "Không có thông tin." if ex.meta.get("evidence_source") == "missing" else "Not provided."
+    )
+    return "\n\n".join(
+        [f"External knowledge: {ex.evidence or missing}", f"Question: {ex.question}"]
+    )
 
 
-def zero_shot_messages(ex: Example, sample_rows: int = 0) -> list[dict]:
+def question_block(
+    ex: Example, sample_rows: int = 0, *, descriptions: ColumnDescriptionIndex | None = None
+) -> str:
+    if descriptions is not None and not ex.evidence:
+        facts = select_grounded_evidence(ex, descriptions)
+        if facts:
+            ex = replace(ex, evidence=" ".join(fact.text for fact in facts))
+    return f"{schema_block(ex, sample_rows, descriptions=descriptions)}\n\n{task_block(ex)}"
+
+
+def zero_shot_messages(
+    ex: Example, sample_rows: int = 0, *, descriptions: ColumnDescriptionIndex | None = None
+) -> list[dict]:
     return [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": question_block(ex, sample_rows)},
+        {"role": "user", "content": question_block(ex, sample_rows, descriptions=descriptions)},
     ]
 
 
@@ -46,7 +75,13 @@ def shot_block(shot: Example) -> str:
     return "\n".join(parts)
 
 
-def few_shot_messages(ex: Example, shots: list[Example], sample_rows: int = 0) -> list[dict]:
+def few_shot_messages(
+    ex: Example,
+    shots: list[Example],
+    sample_rows: int = 0,
+    *,
+    descriptions: ColumnDescriptionIndex | None = None,
+) -> list[dict]:
     """Zero-shot prompt with solved examples from other databases between the schema
     and the task.
 
@@ -56,10 +91,14 @@ def few_shot_messages(ex: Example, shots: list[Example], sample_rows: int = 0) -
     caching): with the examples in front, every prompt was computed from scratch.
     """
     if not shots:
-        return zero_shot_messages(ex, sample_rows)
+        return zero_shot_messages(ex, sample_rows, descriptions=descriptions)
+    if descriptions is not None and not ex.evidence:
+        facts = select_grounded_evidence(ex, descriptions)
+        if facts:
+            ex = replace(ex, evidence=" ".join(fact.text for fact in facts))
     examples = "\n\n".join(shot_block(s) for s in shots)
     content = (
-        f"{schema_block(ex, sample_rows)}\n\n"
+        f"{schema_block(ex, sample_rows, descriptions=descriptions)}\n\n"
         "Examples of questions and their SQL queries, on other databases:\n\n"
         f"{examples}\n\n"
         "Now write the query for the database above.\n\n"

@@ -1,0 +1,126 @@
+{
+  "rules": [
+    {
+      "id": "cs_semester_registration_grade",
+      "split": "train",
+      "db_id": "cs_semester",
+      "table": "registration",
+      "column": "grade",
+      "csv": "bird/train_databases/cs_semester/database_description/registration.csv",
+      "csv_sha256": "84e75d546d6d4cbcf8a0512501585cebba7d9abd102f4ccb660344921f5ac3be",
+      "source_fragments": [
+        "A: excellent -- 4",
+        "B: good -- 3",
+        "C: fair -- 2",
+        "D: poorly pass -- 1"
+      ],
+      "expected_values": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "triggers": [
+        "grade of B",
+        "grade of D",
+        "điểm grade là b",
+        "điểm b",
+        "điểm d"
+      ],
+      "text": "The registration.grade codes are A: excellent -- 4; B: good -- 3; C: fair -- 2; D: poorly pass -- 1."
+    },
+    {
+      "id": "movielens_revenue_order",
+      "split": "train",
+      "db_id": "movielens",
+      "table": "directors",
+      "column": "avg_revenue",
+      "csv": "bird/train_databases/movielens/database_description/directors.csv",
+      "csv_sha256": "fe4877f25885ce445be26cf48923dfb3f1b4618e3fbae40a1d226f816675a194",
+      "source_fragments": [
+        "avg_revenue,average revenue,average revenue,integer",
+        "higher value is the higher, lower is the lower"
+      ],
+      "expected_values": ["4"],
+      "triggers": ["highest level of average revenue", "doanh thu trung bình cao nhất"],
+      "text": "Higher values of directors.avg_revenue indicate higher average revenue."
+    },
+    {
+      "id": "simpson_credit_flags",
+      "split": "train",
+      "db_id": "simpson_episodes",
+      "table": "Credit",
+      "column": "credited",
+      "csv": "bird/train_databases/simpson_episodes/database_description/Credit.csv",
+      "csv_sha256": "5a06862708d4ad4264854c2bbf533e28ff76cceef303bb016a5e7f122cb12302",
+      "source_fragments": [
+        "true: The person is included in the credit list",
+        "false: The person isn't included in the credit list"
+      ],
+      "expected_values": ["true", "false"],
+      "triggers": ["given credit", "được ghi công"],
+      "text": "In Credit.credited, 'true' means the person is included in the credit list; 'false' means the person is not included."
+    },
+    {
+      "id": "legislator_term_party",
+      "split": "train",
+      "db_id": "legislator",
+      "table": "current-terms",
+      "column": "party",
+      "csv": "bird/train_databases/legislator/database_description/current-terms.csv",
+      "csv_sha256": "3dbddcdd983fab0cfce8ee7e2d93481e2df9b6f3b7d49c5b106896613bffcd86",
+      "source_fragments": [
+        "this is the most recent party held during the term and party_affiliations will be set",
+        "This field is present if the legislator changed party or caucus affiliation during the term"
+      ],
+      "expected_values": ["Democrat"],
+      "triggers": ["party during how many terms", "bao nhiêu nhiệm kỳ trong đảng"],
+      "text": "The current-terms.party field records the most recent party held during a term. If affiliation changed within the term, party_affiliations records the periods."
+    },
+    {
+      "id": "olympics_height_units",
+      "split": "train",
+      "db_id": "olympics",
+      "table": "person",
+      "column": "height",
+      "csv": "bird/train_databases/olympics/database_description/person.csv",
+      "csv_sha256": "f97922383444c461bd0225fec53db4794d52e79c53346c83b46282bc24b95ba1",
+      "source_fragments": [
+        "The unit of height is cm",
+        "If the height or the weight of the person is 0"
+      ],
+      "expected_values": ["0"],
+      "triggers": ["height", "chiều cao"],
+      "text": "Person height is measured in centimetres. A recorded height of 0 means the height is missing."
+    },
+    {
+      "id": "olympics_weight_units",
+      "split": "train",
+      "db_id": "olympics",
+      "table": "person",
+      "column": "weight",
+      "csv": "bird/train_databases/olympics/database_description/person.csv",
+      "csv_sha256": "f97922383444c461bd0225fec53db4794d52e79c53346c83b46282bc24b95ba1",
+      "source_fragments": [
+        "the unit of weight is kg",
+        "If the height or the weight of the person is 0"
+      ],
+      "expected_values": ["0"],
+      "triggers": ["weight", "cân nặng"],
+      "text": "Person weight is measured in kilograms. A recorded weight of 0 means the weight is missing."
+    },
+    {
+      "id": "food_inspection_salary_units",
+      "split": "train",
+      "db_id": "food_inspection_2",
+      "table": "employee",
+      "column": "salary",
+      "csv": "bird/train_databases/food_inspection_2/database_description/employee.csv",
+      "csv_sha256": "385f86d5d7485cc7d11b86b9df7c33634cb37cdb5bbd27ee7d9349555b7d514e",
+      "source_fragments": ["salary,,the salary of the employee,integer", "us dollars / year"],
+      "expected_values": [],
+      "triggers": ["salary", "lương"],
+      "text": "Employee salary is recorded in US dollars per year."
+    }
+  ]
+}
