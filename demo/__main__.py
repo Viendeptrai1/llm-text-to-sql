@@ -23,11 +23,14 @@ from openai import APIError, APITimeoutError
 
 from .service import (
     DATABASES,
+    MAX_EVIDENCE,
     MAX_QUESTION,
     MODEL_REPO,
     MODEL_REVISION,
+    MODES,
     Model,
     config,
+    descriptions,
     metadata,
     run_question,
 )
@@ -207,7 +210,9 @@ class Handler(BaseHTTPRequestHandler):
         payload = self.read_query()
         if payload is None:
             return
-        name, question, repair = (payload.get(key) for key in ("database", "question", "repair"))
+        name, question = payload.get("database"), payload.get("question")
+        evidence = payload.get("evidence", "")
+        mode, use_descriptions = payload.get("mode"), payload.get("descriptions", False)
         database = DATABASES.get(name) if isinstance(name, str) else None
         if not database or not database.path.is_file():
             self.json({"error": "Hãy chọn cơ sở dữ liệu có sẵn."}, HTTPStatus.BAD_REQUEST)
@@ -218,15 +223,26 @@ class Handler(BaseHTTPRequestHandler):
                 HTTPStatus.BAD_REQUEST,
             )
             return
-        if not isinstance(repair, bool):
-            self.json({"error": "Trạng thái tự sửa không hợp lệ."}, HTTPStatus.BAD_REQUEST)
+        if not isinstance(evidence, str) or len(evidence) > MAX_EVIDENCE:
+            self.json(
+                {"error": f"Kiến thức ngoài tối đa {MAX_EVIDENCE:,} ký tự."},
+                HTTPStatus.BAD_REQUEST,
+            )
+            return
+        if mode not in MODES:
+            self.json({"error": "Chế độ phản hồi không hợp lệ."}, HTTPStatus.BAD_REQUEST)
+            return
+        if not isinstance(use_descriptions, bool) or (use_descriptions and descriptions() is None):
+            self.json({"error": "Chưa có file mô tả cột."}, HTTPStatus.BAD_REQUEST)
             return
         model = self.server.model
         if not model.lock.acquire(blocking=False):
             self.json({"error": "Mô hình đang xử lý một truy vấn khác."}, HTTPStatus.CONFLICT)
             return
         try:
-            result = run_question(database, question.strip(), repair, model)
+            result = run_question(
+                database, question.strip(), evidence.strip(), mode, use_descriptions, model
+            )
         except APITimeoutError:
             self.json(
                 {"error": "Mô hình phản hồi quá lâu. Hãy thử lại."}, HTTPStatus.GATEWAY_TIMEOUT

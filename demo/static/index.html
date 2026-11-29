@@ -30,11 +30,24 @@
             placeholder="Nhập câu hỏi về database đang chọn"
             aria-describedby="query-context"></textarea>
           <p id="query-context" class="context"></p>
-          <div class="query-actions">
-            <label class="option">
-              <input id="repair" type="checkbox" checked>
-              <span><strong>Tự sửa SQL</strong><small id="repair-description"></small></span>
+          <details class="evidence">
+            <summary class="field-title">Kiến thức ngoài (tuỳ chọn)</summary>
+            <textarea id="evidence" name="evidence" rows="2" maxlength="1500"
+              placeholder="Ví dụ: hướng đông ứng với direction = 'east'"></textarea>
+          </details>
+          <div class="query-settings">
+            <label class="setting">
+              <span class="field-title">Chế độ phản hồi</span>
+              <select id="mode" disabled></select>
+              <small id="mode-description" class="context"></small>
             </label>
+            <label class="option">
+              <input id="descriptions" type="checkbox">
+              <span><strong>Kèm mô tả cột</strong><small id="descriptions-note">Thêm mô tả cột của BIRD vào prompt (đầu vào D).</small></span>
+            </label>
+          </div>
+          <div class="query-actions">
+            <span id="run-hint" class="context">Ctrl/⌘ + Enter để chạy.</span>
             <button id="run-query" class="button primary" type="submit" disabled>Chạy truy vấn</button>
           </div>
           <p id="query-error" class="form-error" role="alert" hidden></p>
@@ -46,6 +59,8 @@
             <dl class="facts">
               <div><dt><code>system</code></dt><dd>Chỉ dẫn sinh SQL cho SQLite</dd></div>
               <div><dt><code>user</code></dt><dd id="input-user">DDL của database và câu hỏi tiếng Việt</dd></div>
+              <div><dt>Mô tả cột</dt><dd id="input-descriptions"></dd></div>
+              <div><dt>Kiến thức ngoài</dt><dd id="input-evidence"></dd></div>
               <div><dt>Dữ liệu bổ sung</dt><dd id="input-samples"></dd></div>
             </dl>
             <details class="code-details">

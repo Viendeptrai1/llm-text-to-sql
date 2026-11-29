@@ -3,7 +3,9 @@ const form = get("query-form");
 const database = get("database");
 const schemaTable = get("schema-table");
 const question = get("question");
-const repair = get("repair");
+const evidence = get("evidence");
+const mode = get("mode");
+const descriptions = get("descriptions");
 const run = get("run-query");
 const tabs = [...document.querySelectorAll("[data-tab]")];
 const rowNumber = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 6 });
@@ -43,7 +45,9 @@ function updateControls() {
   database.disabled = running || !settings?.databases.length;
   schemaTable.disabled = !schema;
   question.readOnly = running;
-  repair.disabled = running;
+  evidence.readOnly = running;
+  mode.disabled = running || !settings?.modes.length;
+  descriptions.disabled = running || !settings?.descriptions_available;
   run.disabled = running || !schema;
   run.textContent = running ? "Đang chạy…" : "Chạy truy vấn";
   for (const sample of get("samples").querySelectorAll("button")) sample.disabled = running;
@@ -263,7 +267,7 @@ function renderCompare(result) {
   const panels = element("div", undefined, "comparison");
   panels.append(
     comparePanel("Một lần sinh SQL", baseline, removed, "removed"),
-    comparePanel("Có phản hồi thực thi", final, added, "added"),
+    comparePanel(result.mode_label, final, added, "added"),
   );
   get("view-compare").replaceChildren(element("p", message, "context"), panels);
 }
@@ -274,18 +278,52 @@ function detailsBlock(title, content, className = "code-details") {
   return details;
 }
 
+function tokens(value) {
+  return value === null || value === undefined ? "—" : rowNumber.format(value);
+}
+
+function callLine(call) {
+  if (!call) return null;
+  return element(
+    "p",
+    `${tokens(call.prompt_tokens)} token vào · ${tokens(call.completion_tokens)} token ra · ${rowNumber.format(call.seconds ?? 0)} giây`,
+    "context",
+  );
+}
+
+function hintList(title, items) {
+  const box = element("div", undefined, "hint-box");
+  box.append(element("strong", title));
+  const list = element("ul");
+  const lines = items.flatMap((text) => text.split("\n"))
+    .map((line) => line.replace(/^\s*-\s*/, "").trim())
+    .filter(Boolean);
+  for (const line of lines) list.append(element("li", line));
+  box.append(list);
+  return box;
+}
+
 function renderTrace(result) {
   const list = element("ol", undefined, "attempt-list");
   for (const [index, attempt] of result.attempts.entries()) {
     const step = element("li");
     const heading = element("div", undefined, "attempt-heading");
-    const title = index ? `SQL sau vòng sửa ${index}` : "SQL ban đầu";
+    const title = index ? `Lần thử ${index + 1} (sau vòng sửa ${index})` : "Lần thử đầu";
     heading.append(element("h3", title), statusBadge(attempt));
-    if (index === result.chosen_attempt) heading.append(element("span", "Được chọn", "context"));
-    step.append(heading, sqlBlock(attempt.sql));
+    if (attempt.rows.length) heading.append(element("span", `${attempt.rows.length} dòng`, "context"));
+    if (index === result.chosen_attempt) heading.append(element("span", "Được nộp", "badge chosen"));
+    step.append(heading);
+    const line = callLine(attempt.call);
+    if (line) step.append(line);
+    step.append(sqlBlock(attempt.sql));
     if (attempt.error) step.append(element("p", attempt.error, "error-note result-note"));
-    if (attempt.feedback) {
-      step.append(detailsBlock("Phản hồi thực thi đã gửi", element("pre", attempt.feedback)));
+    if (attempt.triggered) {
+      step.append(element("p", `Kích hoạt vòng sửa vì ${attempt.reason}.`, "trigger-note"));
+      if (attempt.value_hints.length) step.append(hintList("Gợi ý giá trị đã gửi", attempt.value_hints));
+      if (attempt.schema_hints.length) step.append(hintList("Gợi ý lược đồ đã gửi", attempt.schema_hints));
+      step.append(detailsBlock("Toàn văn phản hồi thực thi đã gửi", element("pre", attempt.feedback)));
+    } else if (result.repair) {
+      step.append(element("p", "Không kích hoạt vòng sửa: truy vấn chạy được và có dữ liệu.", "context result-note"));
     }
     list.append(step);
   }
@@ -295,7 +333,10 @@ function renderTrace(result) {
   for (const [index, call] of result.calls.entries()) {
     const section = element("section", undefined, "request");
     const title = index ? `Vòng sửa ${index}` : "Lần sinh SQL đầu tiên";
-    section.append(element("h3", title), element("p", `${call.messages.length} thông điệp · ${rowNumber.format(call.seconds)} giây`, "context"));
+    section.append(
+      element("h3", title),
+      element("p", `${call.messages.length} thông điệp · ${tokens(call.prompt_tokens)} token vào · ${tokens(call.completion_tokens)} token ra · ${rowNumber.format(call.seconds ?? 0)} giây`, "context"),
+    );
     for (const message of call.messages) {
       section.append(detailsBlock(message.role, element("pre", message.content)));
     }
@@ -306,20 +347,63 @@ function renderTrace(result) {
   get("view-trace").replaceChildren(...sections);
 }
 
+function warningPanel(warnings) {
+  const box = element("div", undefined, "warning-box");
+  box.append(element("strong", "Cần kiểm tra lại: phản hồi thực thi không phát hiện được các trường hợp này"));
+  const list = element("ul");
+  for (const warning of warnings) list.append(element("li", warning.message));
+  box.append(list);
+  return box;
+}
+
+function costPanel(result) {
+  const { cost } = result;
+  const rows = result.calls.map((call, index) => [
+    index ? `Vòng sửa ${index}` : "Lần sinh đầu",
+    tokens(call.prompt_tokens),
+    tokens(call.completion_tokens),
+    `${rowNumber.format(call.seconds ?? 0)} giây`,
+  ]);
+  rows.push(["Tổng", tokens(cost.prompt_tokens), tokens(cost.completion_tokens), `${rowNumber.format(cost.llm_seconds)} giây`]);
+  const table = dataTable(["Lượt gọi mô hình", "Token vào", "Token ra", "Thời gian"], rows);
+  table.classList.add("cost-table");
+  const scroll = element("div", undefined, "data-scroll");
+  scroll.append(table);
+  return detailsBlock(`Chi phí: ${cost.calls} lượt gọi · ${tokens(cost.prompt_tokens + cost.completion_tokens)} token`, scroll, "code-details query-code");
+}
+
 function renderResult(result) {
   const summary = element("div", undefined, "summary");
   summary.append(statusBadge(result.final));
   if (result.final.rows.length) {
     summary.append(element("span", `${result.final.rows.length}${result.final.truncated ? "+" : ""} dòng`, "context"));
   }
-  const finalSQL = detailsBlock("SQL đã chọn", sqlBlock(result.final.sql), "code-details query-code");
+  summary.append(element("span", result.mode_label, "badge mode"));
+  if (result.descriptions) summary.append(element("span", "Có mô tả cột", "badge mode"));
+  if (result.evidence) summary.append(element("span", "Có kiến thức ngoài", "badge mode"));
+  const nodes = [summary];
+  if (result.warnings.length) nodes.push(warningPanel(result.warnings));
+  nodes.push(...resultRows(result.final));
+  nodes.push(detailsBlock("SQL đã nộp", sqlBlock(result.final.sql), "code-details query-code"), costPanel(result));
   get("run-state").hidden = true;
-  get("result-content").replaceChildren(summary, ...resultRows(result.final), finalSQL);
-  get("run-meta").textContent = `${rowNumber.format(result.seconds)} giây · ${result.calls.length} lượt gọi`;
+  get("result-content").replaceChildren(...nodes);
+  get("run-meta").textContent = `${rowNumber.format(result.seconds)} giây · ${result.calls.length} lượt gọi · prompt đầu ${tokens(result.cost.first_prompt_tokens)} token`;
   get("tab-trace").disabled = false;
   get("tab-compare").disabled = !result.repair;
   if (result.repair) renderCompare(result);
   renderTrace(result);
+}
+
+function updateModeDescription() {
+  const current = settings?.modes.find((item) => item.id === mode.value);
+  get("mode-description").textContent = current ? current.description : "";
+}
+
+function updateInputFacts() {
+  get("input-descriptions").textContent = descriptions.checked
+    ? "Có: toàn bộ mô tả cột của database (đầu vào D)."
+    : "Không gửi.";
+  get("input-evidence").textContent = evidence.value.trim() ? "Có, theo ô kiến thức ngoài." : "Không gửi.";
 }
 
 form.addEventListener("submit", async (event) => {
@@ -331,9 +415,15 @@ form.addEventListener("submit", async (event) => {
     question.focus();
     return;
   }
-  const options = { database: database.value, question: text, repair: repair.checked };
+  const options = {
+    database: database.value,
+    question: text,
+    evidence: evidence.value.trim(),
+    mode: mode.value,
+    descriptions: descriptions.checked,
+  };
   running = true;
-  clearRun(repair.checked
+  clearRun(mode.value !== "zero_shot"
     ? "Đang sinh SQL, chạy SQLite và sửa nếu cần…"
     : "Đang sinh SQL và chạy SQLite…");
   updateControls();
@@ -355,6 +445,9 @@ form.addEventListener("submit", async (event) => {
 
 database.addEventListener("change", selectDatabase);
 schemaTable.addEventListener("change", renderSchema);
+mode.addEventListener("change", updateModeDescription);
+descriptions.addEventListener("change", updateInputFacts);
+evidence.addEventListener("input", updateInputFacts);
 question.addEventListener("input", () => {
   get("query-error").hidden = true;
   if (get("result-content").childNodes.length) {
@@ -378,8 +471,15 @@ async function start() {
     get("model-name").textContent = settings.model;
     get("system-prompt").textContent = settings.system;
     question.maxLength = settings.max_question;
-    get("repair-description").textContent = `Tối đa ${settings.rounds} vòng khi truy vấn lỗi, rỗng hoặc chỉ có NULL.`;
-    get("input-samples").textContent = `${settings.sample_rows} dòng mẫu mỗi bảng. Ca demo không gửi evidence.`;
+    evidence.maxLength = settings.max_evidence;
+    makeOptions(mode, settings.modes.map((item) => [item.id, item.label]));
+    mode.value = settings.default_mode;
+    updateModeDescription();
+    if (!settings.descriptions_available) {
+      get("descriptions-note").textContent = "Chưa có file mô tả cột (đặt VISQL_DESCRIPTIONS).";
+    }
+    updateInputFacts();
+    get("input-samples").textContent = `${settings.sample_rows} dòng mẫu mỗi bảng. Phản hồi thực thi tối đa ${settings.rounds} vòng.`;
     if (!settings.databases.length) {
       errorMessage("Chưa có SQLite cho demo. Kiểm tra thư mục dữ liệu của repo.");
       return;
