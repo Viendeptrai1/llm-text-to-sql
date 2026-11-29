@@ -12,10 +12,10 @@ Text-to-SQL có một thuận lợi mà ít bài toán sinh văn bản có: câu
 
 Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có kiểm định thống kê hai hướng cải thiện LLM mở cỡ nhỏ cho Text-to-SQL tiếng Việt trên ViBIRD: phản hồi thực thi lúc suy luận kèm gợi ý giá trị và gợi ý lược đồ, và tinh chỉnh có giám sát bằng QLoRA. Báo cáo trả lời bốn câu hỏi:
 
-- **RQ1.** Mô hình mở cỡ nhỏ đạt EX bao nhiêu ở chế độ zero-shot trên ViBIRD, và câu hỏi tiếng Việt kém câu hỏi tiếng Anh gốc bao nhiêu?
-- **RQ2.** Phản hồi thực thi cải thiện EX bao nhiêu, thành phần nào của phản hồi thực sự đóng góp, và nó có tốt hơn việc tự xem lại không có thông tin thực thi hay few-shot không?
-- **RQ3.** Tinh chỉnh QLoRA trên dữ liệu tiếng Việt đã sàng lọc cải thiện Qwen2.5-Coder-7B bao nhiêu so với chính mô hình gốc trong cùng điều kiện đo?
-- **RQ4.** Khi áp dụng phản hồi thực thi lên mô hình đã tinh chỉnh, mức tăng có cộng dồn không, và chi phí tăng thêm là bao nhiêu?
+- **RQ1.** Mô hình mở cỡ nhỏ đạt EX bao nhiêu ở chế độ zero-shot trên ViBIRD, câu hỏi tiếng Việt kém câu hỏi tiếng Anh gốc bao nhiêu, và phần chênh lệch nằm ở loại lỗi nào?
+- **RQ2.** Phản hồi thực thi sửa được loại lỗi nào và không sửa được loại nào, và phần cải thiện đến từ nội dung phản hồi hay từ việc gọi thêm mô hình (so với tự xem lại và few-shot)?
+- **RQ3.** Tinh chỉnh QLoRA trên dữ liệu tiếng Việt đã sàng lọc cải thiện Qwen2.5-Coder-7B bao nhiêu so với chính mô hình gốc trong cùng điều kiện đo, và thay đổi loại lỗi nào?
+- **RQ4.** Hai hướng có sửa cùng một loại lỗi không, và khi kết hợp thì mức tăng có cộng dồn không, với chi phí bao nhiêu?
 
 ## 3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
 
@@ -29,14 +29,15 @@ Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có k
 - **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tune. Tập dev chỉ chạy sau khi đã chốt cấu hình.
 - **Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập; mỗi tỷ lệ kèm khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác.
 - **Tách nguyên nhân bằng đối chứng.** Thang thông tin L0–L4 tách tác dụng của việc gọi thêm một lượt, của việc chọn đúng câu cần sửa, của một tín hiệu báo sai và của nội dung phản hồi; thí nghiệm bỏ từng thành phần đo riêng gợi ý giá trị và gợi ý lược đồ.
+- **Phân tích theo loại lỗi.** Mỗi câu được xếp theo trạng thái của lần thử đầu (lỗi, rỗng, chạy ra dữ liệu nhưng sai), để biết mỗi hướng cải thiện tác động lên nhóm câu nào.
 - **Kiểm tra dữ liệu.** SQL chuẩn được chạy lại tự động để loại các câu không chấm được, và bản dịch được kiểm tra hình thức tự động trước khi diễn giải kết quả.
 
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
-- Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh.
-- Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy mức tăng đến từ nội dung phản hồi chứ không từ việc gọi thêm mô hình.
-- Quy trình sàng lọc dữ liệu và tinh chỉnh QLoRA tiếng Việt, cùng bằng chứng rằng tinh chỉnh và phản hồi thực thi bổ sung cho nhau (56,13% EX trên dev).
-- Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
+- Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các mô hình.
+- Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu (sai tên cột, sai dạng giá trị); khoảng 30% câu dev chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
+- Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh (56,13% khi kết hợp với QLoRA).
+- Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
 
 ## 6. BỐ CỤC BÁO CÁO
 
@@ -45,6 +46,6 @@ Ngoài phần Mở đầu, báo cáo gồm năm chương, phần Kết luận v�
 - **Chương 1** tổng quan bài toán Text-to-SQL, các bộ dữ liệu, các hướng dùng LLM và phản hồi thực thi, và khoảng trống nghiên cứu với tiếng Việt.
 - **Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA và QLoRA, độ đo EX và các công cụ thống kê.
 - **Chương 3** mô tả hệ thống, vòng lặp phản hồi thực thi, các phương pháp đối chứng và quy trình tinh chỉnh QLoRA.
-- **Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tune, kết quả trên dev và phân tích.
+- **Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tune, kết quả trên dev, phân tích và thảo luận.
 - **Chương 5** giới thiệu ứng dụng minh họa ViSQL.
 - **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.

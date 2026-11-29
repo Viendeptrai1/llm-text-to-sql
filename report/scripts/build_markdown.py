@@ -2,7 +2,8 @@
 
 A Markdown `Chapter` replaces doc.Chapter before the content modules are imported, so the prose, tables and
 numbering are exactly those of the Word file. Front matter that is not in the content modules (Lời cảm ơn, the
-abbreviation list, the references) is read back from the committed DOCX with pandoc.
+abbreviation list) is read back from the committed DOCX with pandoc; the references come from
+references_content.py.
 
 Run from the repo root: `python3 report/scripts/build_markdown.py` (needs pandoc on PATH; no other dependency).
 Chapter 4 charts are copied from notebooks/benchmark/figures/report/ when that folder exists (notebook 14);
@@ -138,10 +139,11 @@ import ch4_content  # noqa: E402
 import ch5_content  # noqa: E402
 import kl_content  # noqa: E402
 import mo_dau_content  # noqa: E402
+import references_content  # noqa: E402
 
 mo_dau_content.para = lambda text, **kw: inline(text) + "\n\n"
 
-# Front matter and references read back from the DOCX.
+# Front matter read back from the DOCX.
 gfm = subprocess.run(["pandoc", "-t", "gfm", "--wrap=none", str(REPORT / "bao-cao-hoan-chinh.docx")],
                      capture_output=True, text=True, check=True).stdout
 
@@ -154,7 +156,6 @@ def section(start, end):
 
 thanks = section("**LỜI CẢM ƠN**", "**TÓM TẮT**")
 abbrev = section("**DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT**", "# **PHẦN 1: MỞ ĐẦU**")
-refs = section("# **DANH MỤC TÀI LIỆU THAM KHẢO**", "# **PHỤ LỤC")
 
 
 def clean(md):
@@ -165,7 +166,7 @@ def clean(md):
     return re.sub(r"\n{3,}", "\n\n", md).strip()
 
 
-thanks, abbrev, refs = clean(thanks), clean(abbrev), clean(refs)
+thanks, abbrev = clean(thanks), clean(abbrev)
 
 FILES = [
     ("00-mo-dau.md", mo_dau_content.build(None)),
@@ -180,7 +181,8 @@ FILES = [
 
 front = ("# LỜI CẢM ƠN\n\n" + thanks + "\n\n# TÓM TẮT\n\n" + mo_dau_content.build_abstract().strip()
          + "\n\n# DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT\n\n" + abbrev + "\n")
-references = "# DANH MỤC TÀI LIỆU THAM KHẢO\n\n" + refs + "\n"
+references = ("# DANH MỤC TÀI LIỆU THAM KHẢO\n\n" + references_content.INTRO + "\n\n"
+              + "\n\n".join(f"[{i}] {r}" for i, r in enumerate(references_content.REFERENCES, 1)) + "\n")
 
 chuong = REPORT / "chuong"
 (chuong / "00a-phan-dau.md").write_text(front, encoding="utf-8")

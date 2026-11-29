@@ -22,7 +22,9 @@ Text-to-SQL cho phép người dùng hỏi cơ sở dữ liệu bằng ngôn ng�
 
 Đề tài đánh giá hai hướng cải thiện độc lập trên bộ dữ liệu ViBIRD. Hướng thứ nhất là phản hồi thực thi lúc suy luận: câu SQL được chạy thử ở chế độ chỉ đọc, và khi gặp lỗi hoặc kết quả rỗng, mô hình nhận lại thông báo lỗi kèm gợi ý giá trị và gợi ý lược đồ lấy từ chính cơ sở dữ liệu, không dùng SQL chuẩn. Hướng thứ hai là tinh chỉnh có giám sát bằng QLoRA trên 8.162 mẫu tiếng Việt đã sàng lọc. Mọi lựa chọn thiết kế được đưa ra trên tập tune (551 câu) tách từ tập train; 1.534 câu dev chỉ dùng để báo cáo, kèm khoảng tin cậy Wilson và kiểm định McNemar.
 
-Trên ViBIRD dev, phản hồi thực thi tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 47,59% lên 51,56% và của Gemma 4 E4B từ 51,37% lên 56,58% (p < 0,001), với khoảng 1,2–1,3 lần gọi mô hình mỗi câu. Thang đối chứng L0–L4 cho thấy mức tăng đến từ nội dung phản hồi chứ không phải từ việc gọi thêm một lượt: tự xem lại khi không có thông tin thực thi gần như không giúp, và few-shot làm giảm EX. Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% so với chính mô hình gốc trong cùng điều kiện đo; thêm phản hồi thực thi đưa kết quả lên 56,13%. Câu hỏi tiếng Việt vẫn thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, và phần lớn câu còn sai là lỗi ngữ nghĩa mà phản hồi thực thi chưa phát hiện được. Đề tài cũng xây dựng ứng dụng minh họa ViSQL dùng lại toàn bộ vòng lặp phản hồi.
+Trên ViBIRD dev, phản hồi thực thi tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 47,59% lên 51,56% và của Gemma 4 E4B từ 51,37% lên 56,58% (p < 0,001), với khoảng 1,2–1,3 lần gọi mô hình mỗi câu. Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% so với chính mô hình gốc trong cùng điều kiện đo; thêm phản hồi thực thi đưa kết quả lên 56,13%. Thang đối chứng L0–L4 cho thấy phần quyết định là nội dung phản hồi: few-shot làm giảm EX, còn tự xem lại khi không có thông tin thực thi giúp Gemma 4 nhưng làm giảm EX của Qwen.
+
+Phân tích theo trạng thái của lần thử đầu cho thấy hai hướng chủ yếu sửa cùng một loại lỗi: sai tên cột và sai dạng giá trị. Khoảng 30% câu dev có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi, và tinh chỉnh cũng không làm nhóm này nhỏ đi. Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, phần lớn do thêm câu lỗi và câu rỗng. Đề tài cũng xây dựng ứng dụng minh họa ViSQL dùng lại toàn bộ vòng lặp phản hồi.
 
 # DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT
 
@@ -73,10 +75,10 @@ Text-to-SQL có một thuận lợi mà ít bài toán sinh văn bản có: câu
 
 Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có kiểm định thống kê hai hướng cải thiện LLM mở cỡ nhỏ cho Text-to-SQL tiếng Việt trên ViBIRD: phản hồi thực thi lúc suy luận kèm gợi ý giá trị và gợi ý lược đồ, và tinh chỉnh có giám sát bằng QLoRA. Báo cáo trả lời bốn câu hỏi:
 
-- **RQ1.** Mô hình mở cỡ nhỏ đạt EX bao nhiêu ở chế độ zero-shot trên ViBIRD, và câu hỏi tiếng Việt kém câu hỏi tiếng Anh gốc bao nhiêu?
-- **RQ2.** Phản hồi thực thi cải thiện EX bao nhiêu, thành phần nào của phản hồi thực sự đóng góp, và nó có tốt hơn việc tự xem lại không có thông tin thực thi hay few-shot không?
-- **RQ3.** Tinh chỉnh QLoRA trên dữ liệu tiếng Việt đã sàng lọc cải thiện Qwen2.5-Coder-7B bao nhiêu so với chính mô hình gốc trong cùng điều kiện đo?
-- **RQ4.** Khi áp dụng phản hồi thực thi lên mô hình đã tinh chỉnh, mức tăng có cộng dồn không, và chi phí tăng thêm là bao nhiêu?
+- **RQ1.** Mô hình mở cỡ nhỏ đạt EX bao nhiêu ở chế độ zero-shot trên ViBIRD, câu hỏi tiếng Việt kém câu hỏi tiếng Anh gốc bao nhiêu, và phần chênh lệch nằm ở loại lỗi nào?
+- **RQ2.** Phản hồi thực thi sửa được loại lỗi nào và không sửa được loại nào, và phần cải thiện đến từ nội dung phản hồi hay từ việc gọi thêm mô hình (so với tự xem lại và few-shot)?
+- **RQ3.** Tinh chỉnh QLoRA trên dữ liệu tiếng Việt đã sàng lọc cải thiện Qwen2.5-Coder-7B bao nhiêu so với chính mô hình gốc trong cùng điều kiện đo, và thay đổi loại lỗi nào?
+- **RQ4.** Hai hướng có sửa cùng một loại lỗi không, và khi kết hợp thì mức tăng có cộng dồn không, với chi phí bao nhiêu?
 
 ## 3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
 
@@ -90,14 +92,15 @@ Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có k
 - **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tune. Tập dev chỉ chạy sau khi đã chốt cấu hình.
 - **Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập; mỗi tỷ lệ kèm khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác.
 - **Tách nguyên nhân bằng đối chứng.** Thang thông tin L0–L4 tách tác dụng của việc gọi thêm một lượt, của việc chọn đúng câu cần sửa, của một tín hiệu báo sai và của nội dung phản hồi; thí nghiệm bỏ từng thành phần đo riêng gợi ý giá trị và gợi ý lược đồ.
+- **Phân tích theo loại lỗi.** Mỗi câu được xếp theo trạng thái của lần thử đầu (lỗi, rỗng, chạy ra dữ liệu nhưng sai), để biết mỗi hướng cải thiện tác động lên nhóm câu nào.
 - **Kiểm tra dữ liệu.** SQL chuẩn được chạy lại tự động để loại các câu không chấm được, và bản dịch được kiểm tra hình thức tự động trước khi diễn giải kết quả.
 
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
-- Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh.
-- Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy mức tăng đến từ nội dung phản hồi chứ không từ việc gọi thêm mô hình.
-- Quy trình sàng lọc dữ liệu và tinh chỉnh QLoRA tiếng Việt, cùng bằng chứng rằng tinh chỉnh và phản hồi thực thi bổ sung cho nhau (56,13% EX trên dev).
-- Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
+- Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các mô hình.
+- Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu (sai tên cột, sai dạng giá trị); khoảng 30% câu dev chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
+- Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh (56,13% khi kết hợp với QLoRA).
+- Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
 
 ## 6. BỐ CỤC BÁO CÁO
 
@@ -106,7 +109,7 @@ Ngoài phần Mở đầu, báo cáo gồm năm chương, phần Kết luận v�
 - **Chương 1** tổng quan bài toán Text-to-SQL, các bộ dữ liệu, các hướng dùng LLM và phản hồi thực thi, và khoảng trống nghiên cứu với tiếng Việt.
 - **Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA và QLoRA, độ đo EX và các công cụ thống kê.
 - **Chương 3** mô tả hệ thống, vòng lặp phản hồi thực thi, các phương pháp đối chứng và quy trình tinh chỉnh QLoRA.
-- **Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tune, kết quả trên dev và phân tích.
+- **Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tune, kết quả trên dev, phân tích và thảo luận.
 - **Chương 5** giới thiệu ứng dụng minh họa ViSQL.
 - **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.
 
@@ -168,7 +171,9 @@ Vì câu SQL chạy được trực tiếp trên cơ sở dữ liệu, nhiều c
 
 Huang et al. (2024) lưu ý rằng LLM hiện nay chưa tự sửa suy luận ổn định khi không có tín hiệu kiểm chứng bên ngoài; mức cải thiện chủ yếu đến khi có phản hồi đáng tin cậy từ trình biên dịch hoặc cơ sở dữ liệu. Lúc huấn luyện, tín hiệu thực thi được dùng để lọc lời giải tự sinh (STaR, Zelikman et al., 2022) hoặc làm phần thưởng cho học tăng cường; SQL-R1 (Ma et al., 2025) và Arctic-Text2SQL-R1 (Yao et al., 2025) đạt 67,10% và 70,47% EX trên BIRD dev tiếng Anh với mô hình 7B–32B và chuỗi suy luận dài.
 
-Phương pháp phản hồi của đề tài thuộc nhánh tự sửa, với hai điểm bổ sung cho cơ sở dữ liệu kiểu BIRD: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Đề tài cũng dùng một thang đối chứng để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt, và đo khả năng kết hợp phản hồi thực thi với tinh chỉnh QLoRA.
+Trên BIRD, các hệ thống nhiều tác tử ghép các cơ chế này với việc đọc dữ liệu thật. MAC-SQL (Wang et al., 2025) có tác tử Refiner chạy thử câu SQL và sửa khi gặp lỗi. CHESS (Talaei et al., 2024) và CodeS (Li et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu theo từ khóa của câu hỏi để đưa vào prompt trước khi sinh SQL. Các hệ thống này đo trên câu hỏi tiếng Anh và báo cáo kết quả của cả hệ thống, ít tách riêng phần đóng góp của nội dung phản hồi.
+
+Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Điểm đề tài bổ sung không nằm ở từng thành phần mà ở cách đánh giá: một thang đối chứng tách nội dung phản hồi khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt; phép đo kết hợp với tinh chỉnh QLoRA; và phân tích loại lỗi mà mỗi hướng sửa được.
 
 ## 1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU
 
@@ -176,7 +181,7 @@ Nghiên cứu Text-to-SQL tiếng Việt dùng LLM còn ít. ViText2SQL (Nguyen 
 
 - Chưa có bảng so sánh thống nhất nhiều mô hình mở cỡ nhỏ thế hệ mới trong bối cảnh câu hỏi tiếng Việt, lược đồ tiếng Anh, cùng phép đo khoảng cách Việt–Anh trên từng câu hỏi.
 - Chưa rõ phản hồi thực thi giúp được bao nhiêu trên ViBIRD so với tự xem lại và few-shot, và từng thành phần của phản hồi đóng góp bao nhiêu.
-- Chưa có thực nghiệm cho thấy sau khi tinh chỉnh QLoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang lại thêm lợi ích hay không.
+- Chưa có thực nghiệm cho thấy sau khi tinh chỉnh QLoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang lại thêm lợi ích hay không, và hai hướng này sửa cùng hay khác loại lỗi.
 
 ---
 
@@ -302,6 +307,8 @@ Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo q
 ## 3.4. PHẢN HỒI THỰC THI LÚC SUY LUẬN
 
 Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với hai điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD: vòng sửa được kích hoạt không chỉ khi SQLite báo lỗi mà cả khi truy vấn chạy được nhưng trả về 0 dòng hoặc toàn NULL; và thông điệp phản hồi kèm gợi ý giá trị và gợi ý schema lấy trực tiếp từ cơ sở dữ liệu. Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn.
+
+Cả hai thành phần đều có tiền lệ: tác tử Refiner của MAC-SQL (Wang et al., 2025) chạy thử SQL và sửa khi gặp lỗi, còn CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu để đưa vào prompt trước khi sinh SQL. Khác biệt của đề tài là chỉ tra giá trị khi kết quả rỗng hoặc toàn NULL và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở những câu cần sửa.
 
 ### 3.4.1. Phân loại kết quả thực thi
 
@@ -455,7 +462,7 @@ Checkpoint được chọn theo EX trên tune sau mỗi epoch, không theo loss,
 
 # CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ
 
-Chương này trình bày dữ liệu và thiết lập đo, các bước chọn mô hình và thiết kế phản hồi thực thi trên tập tune, kết quả trên ViBIRD dev và một số phân tích đi kèm. Mọi quyết định thiết kế được đưa ra trên tune; dev chỉ dùng để báo cáo.
+Chương này trình bày dữ liệu và thiết lập đo, các bước chọn mô hình và thiết kế phản hồi thực thi trên tập tune, kết quả trên ViBIRD dev, các phân tích đi kèm và phần thảo luận về loại lỗi mà mỗi hướng cải thiện sửa được. Mọi quyết định thiết kế được đưa ra trên tune; dev chỉ dùng để báo cáo.
 
 ## 4.1. DỮ LIỆU VÀ THIẾT LẬP THỰC NGHIỆM
 
@@ -560,7 +567,7 @@ Nhờ tính chất suy ra cấu hình con (mục 3.4.4), chỉ cần một lần
 
 Về số vòng, vòng sửa thứ nhất mang lại phần lớn mức tăng (+2,18 điểm ở Qwen, +3,27 điểm ở Gemma 4), vòng thứ hai thêm 0,36–0,72 điểm, còn vòng thứ ba và thứ tư thêm không quá 0,18 điểm. Cấu hình chốt dùng tối đa 2 vòng.
 
-Sau bước này, lỗi còn nhiều nhất ở Qwen là sai tên cột (28 câu). Nhóm bổ sung gợi ý schema và chạy song song hai phiên bản trong cùng một phiên máy: trên Qwen, gợi ý schema nâng EX từ 60,80% lên 62,43% (9 câu sửa thêm, không câu nào bị làm sai, p = 0,004); trên Gemma 4, vốn ít viết sai tên cột, kết quả gần như không đổi (57,89% và 57,71%, p = 1,00). Cấu hình cuối cùng, gọi là L4, gồm kích hoạt empty, gợi ý giá trị, gợi ý schema và tối đa 2 vòng (cột cuối của Hình 4.2).
+Sau bước này, lỗi còn nhiều nhất ở Qwen là sai tên cột (28 câu). Nhóm bổ sung gợi ý schema và chạy song song hai phiên bản trong cùng một phiên máy: trên Qwen, gợi ý schema nâng EX từ 60,80% lên 62,43% (9 câu sửa thêm, không câu nào bị làm sai, p = 0,004); trên Gemma 4, vốn ít viết sai tên cột, kết quả gần như không đổi (57,89% và 57,71%, p = 1,00). Mốc 60,80% của Qwen thấp hơn 60,98% ở Bảng 4.4 vì đây là lượt chạy lại trong phiên mới (mục 4.1.2). Cấu hình cuối cùng, gọi là L4, gồm kích hoạt empty, gợi ý giá trị, gợi ý schema và tối đa 2 vòng (cột cuối của Hình 4.2).
 
 Bước này cũng làm lộ ra lỗi trong dữ liệu. Ở phiên bản tune cũ (560 câu), gợi ý giá trị bị ghi nhận 9 câu “làm sai” ở mỗi mô hình; khi xem lại, 17/18 trường hợp rơi vào 9 câu có SQL chuẩn lọc sai dạng giá trị (chẳng hạn 'Little Mermaid' thay vì 'The Little Mermaid'). Mô hình đã truy vấn đúng dữ liệu thật, nhưng EX lại thưởng cho kết quả rỗng của SQL chuẩn. Phát hiện này dẫn tới bước kiểm tra SQL chuẩn tự động ở mục 4.1.1.
 
@@ -588,15 +595,15 @@ Bảng 4.5 và Hình 4.3 trình bày thang thông tin trên ba mô hình: hai m�
 
 *Hình 4.3. EX trên ViBIRD dev theo thang thông tin L0–L4*
 
-So với zero-shot, L4 tăng EX 3,97 điểm ở Qwen2.5-Coder-7B (47,59% → 51,56%), 5,21 điểm ở Gemma 4 E4B (51,37% → 56,58%) và 3,52 điểm ở mô hình SFT (52,61% → 56,13%), cả ba đều có p < 0,001 theo McNemar. Tỷ lệ SQL chạy được tăng lên 98,6–99,2%. Mức tăng trên dev tương đương mức +3,8 điểm đã thấy trên tune.
+So với zero-shot, L4 tăng EX 3,97 điểm ở Qwen2.5-Coder-7B (47,59% → 51,56%), 5,21 điểm ở Gemma 4 E4B (51,37% → 56,58%) và 3,52 điểm ở mô hình SFT (52,61% → 56,13%), cả ba đều có p < 0,001 theo McNemar. Tỷ lệ SQL chạy được tăng lên 98,6–99,2%. Mức tăng trên dev tương đương mức +3,8 đến +4,0 điểm đã thấy trên tune.
 
 Thang thông tin cho biết mức tăng này đến từ đâu:
 
-- **L1** (gọi lại mọi câu, không có thông tin thực thi) tốn hơn gấp đôi lượt gọi. Trên Qwen gốc và mô hình SFT, L1 làm sai nhiều câu hơn số câu sửa được (34 so với 18 và 21 so với 8). Chỉ Gemma 4 được lợi từ L1. Kết quả này phù hợp với nhận định của Huang et al. (2024) rằng mô hình khó tự sửa khi không có tín hiệu bên ngoài.
-- **L2 và L3** chỉ gọi lại những câu lỗi, rỗng hoặc toàn NULL. Việc dùng kết quả thực thi để chọn câu cần sửa đã đủ để không làm sai câu nào, nhưng mức tăng còn nhỏ, đặc biệt trên mô hình SFT (3 câu).
+- **L1** (gọi lại mọi câu, không có thông tin thực thi) tốn hơn gấp đôi lượt gọi. Trên Qwen gốc và mô hình SFT, L1 làm sai nhiều câu hơn số câu sửa được (34 so với 18 và 21 so với 8), phù hợp với nhận định của Huang et al. (2024) rằng mô hình khó tự sửa khi không có tín hiệu bên ngoài. Gemma 4 thì ngược lại: L1 sửa đúng 58 câu và làm sai 24 câu. Mục 4.6.1 cho thấy đây là khác biệt về khả năng tự sửa giữa hai mô hình.
+- **L2 và L3** chỉ gọi lại những câu lỗi, rỗng hoặc toàn NULL, nên mức tăng còn nhỏ, đặc biệt trên mô hình SFT (3 câu). Các mức này không làm sai câu nào vì gần như mọi câu được gọi lại đều đã sai từ đầu; đây là hệ quả của cách chọn câu cần sửa (mục 4.6.1).
 - **L3 → L4** là bước đóng góp nhiều nhất: +2,41 điểm ở Qwen, +1,95 điểm ở Gemma 4 và +3,33 điểm ở mô hình SFT. Trên cả hai mô hình gốc, L4 vượt từng mức L1, L2, L3 với p < 0,001. Nói cách khác, phần quyết định là nội dung thông điệp (lỗi SQLite, gợi ý giá trị, gợi ý schema), không phải việc được gọi thêm một lượt.
 
-Khoảng tin cậy Wilson 95% của L4 là [49,06; 54,06] ở Qwen, [54,09; 59,04] ở Gemma 4 và [53,63; 58,59] ở mô hình SFT. Trên dev, Gemma 4 vượt Qwen ở cả L0 (p = 0,003) và L4 (p < 0,001), ngược với thứ hạng trên tune. Điều này cho thấy việc giữ hai họ mô hình trong toàn bộ thực nghiệm là cần thiết.
+Khoảng tin cậy Wilson 95% của L4 là [49,06; 54,06] ở Qwen, [54,09; 59,04] ở Gemma 4 và [53,63; 58,59] ở mô hình SFT. Trên dev, Gemma 4 vượt Qwen ở cả L0 (p = 0,003) và L4 (p < 0,001), ngược với thứ hạng trên tune; mục 4.6.4 phân tích sự đảo chiều này.
 
 ### 4.4.2. So sánh với few-shot
 
@@ -604,7 +611,7 @@ Khoảng tin cậy Wilson 95% của L4 là [49,06; 54,06] ở Qwen, [54,09; 59,0
 
 *Hình 4.4. EX trên ViBIRD dev của few-shot (3 ví dụ ngẫu nhiên) và L4 (Điều kiện A)*
 
-Few-shot làm giảm EX 2,80 điểm ở cả hai mô hình (p = 0,005 và 0,004; Hình 4.4). Số câu SQL báo lỗi tăng từ 172 lên 246 ở Qwen và từ 100 lên 129 ở Gemma 4, chủ yếu do sai tên cột. Mô hình hiếm khi chép tên cột từ ví dụ (12/119 câu lỗi mới ở Qwen, 1/57 ở Gemma 4); phần lớn là tự đặt tên cột không có trong lược đồ. Có vẻ các ví dụ thuộc cơ sở dữ liệu khác làm mô hình nhỏ bám lược đồ mục tiêu kém đi. L4 cao hơn few-shot 6,78 và 8,01 điểm (p < 0,001). Ghép few-shot với L4 không tốt hơn L4 đơn lẻ (50,72% và 55,80%; p = 0,39 và 0,43).
+Few-shot làm giảm EX 2,80 điểm ở cả hai mô hình (p = 0,005 và 0,004; Hình 4.4). Số câu SQL báo lỗi tăng từ 172 lên 246 ở Qwen và từ 100 lên 129 ở Gemma 4, chủ yếu do sai tên cột. Mô hình hiếm khi chép tên cột từ ví dụ (12/119 câu lỗi mới ở Qwen, 1/57 ở Gemma 4); phần lớn là tự đặt tên cột không có trong lược đồ. Như vậy, ví dụ thuộc cơ sở dữ liệu khác không truyền tên cột sai sang câu trả lời, mà làm mô hình bám lược đồ mục tiêu kém đi; cơ chế cụ thể chưa được kiểm chứng. L4 cao hơn few-shot 6,78 và 8,01 điểm (p < 0,001). Ghép few-shot với L4 không tốt hơn L4 đơn lẻ (50,72% và 55,80%; p = 0,39 và 0,43).
 
 ### 4.4.3. Tinh chỉnh QLoRA và kết hợp với phản hồi thực thi
 
@@ -640,7 +647,7 @@ SFT tăng EX 5,48 điểm (Bảng 4.7), thấp hơn mức +7,44 điểm trên tu
 
 Mức tăng không đều. Theo độ khó, SFT tăng 9,70 điểm ở nhóm trung bình và 5,62 điểm ở nhóm dễ, nhưng giảm 8,97 điểm ở 145 câu khó (37,93% → 28,97%). Theo cơ sở dữ liệu, thrombosis_prediction và debit_card_specializing tăng khoảng 20 điểm, còn formula_1, toxicology và european_football_2 giảm 3–4 điểm. Ngoài ra, adapter chưa gộp vào trọng số gốc làm thời gian sinh tăng khoảng 2,3 giây mỗi câu trên T4.
 
-Áp dụng L4 lên mô hình SFT tăng thêm 3,52 điểm, đạt 56,13%, tức cao hơn mô hình gốc cùng Điều kiện B 9,00 điểm. Trong cùng lượt chạy, L4 sửa đúng 54 câu và không làm sai câu nào (p = 1,1 × 10<sup>−16</sup>); 51 câu được sửa ngay ở vòng thứ nhất. Vì SFT đã giảm lỗi tên cột còn L4 xử lý tiếp phần lỗi và lệch giá trị còn lại, hai hướng bổ sung cho nhau thay vì trùng lặp.
+Áp dụng L4 lên mô hình SFT tăng thêm 3,52 điểm, đạt 56,13%, tức cao hơn mô hình gốc cùng Điều kiện B 9,00 điểm. Trong cùng lượt chạy, L4 sửa đúng 54 câu và không làm sai câu nào (p = 1,1 × 10<sup>−16</sup>); 51 câu được sửa ngay ở vòng thứ nhất. Hai hướng nhắm cùng một loại lỗi nhưng ở hai thời điểm khác nhau: SFT giảm lỗi tên cột ngay ở lần sinh đầu, còn L4 sửa phần lỗi và lệch giá trị còn lại khi có tín hiệu thực thi (mục 4.6.1).
 
 ## 4.5. PHÂN TÍCH
 
@@ -650,7 +657,7 @@ Mức tăng không đều. Theo độ khó, SFT tăng 9,70 điểm ở nhóm tru
 
 *Hình 4.6. Tỷ lệ câu sai được L4 sửa đúng theo trạng thái lần thử đầu*
 
-Hình 4.6 cho thấy tỷ lệ câu sai được sửa đúng theo trạng thái của lần thử đầu. Với câu báo lỗi, L4 sửa được 21% ở Qwen, 34% ở Gemma 4 và 25% ở mô hình SFT; với câu trả về rỗng, tỷ lệ tương ứng là 14%, 31% và 22%. Ở cả ba mô hình, L4 không làm sai câu nào và EX nộp cuối bằng đúng tỷ lệ câu có ít nhất một lần thử đúng, tức quy tắc chọn câu nộp không bỏ lỡ lần sửa đúng nào. Số câu SQL nộp cuối còn lỗi giảm từ 172 xuống 22 (Qwen), từ 100 xuống 13 (Gemma 4) và từ 77 xuống 16 (SFT); lỗi sai tên cột, vốn chiếm 78–85% lỗi ở zero-shot, giảm từ 146 xuống 18 ở Qwen và từ 78 xuống 9 ở Gemma 4.
+Hình 4.6 cho thấy tỷ lệ câu sai được sửa đúng theo trạng thái của lần thử đầu. Với câu báo lỗi, L4 sửa được 21% ở Qwen, 34% ở Gemma 4 và 25% ở mô hình SFT; với câu trả về 0 dòng, tỷ lệ tương ứng là 14%, 31% và 22%; với câu trả về toàn NULL là 9%, 22% và 11%. Ở cả ba mô hình, L4 không làm sai câu nào và EX nộp cuối bằng đúng tỷ lệ câu có ít nhất một lần thử đúng, tức quy tắc chọn câu nộp không bỏ lỡ lần sửa đúng nào. Số câu SQL nộp cuối còn lỗi giảm từ 172 xuống 22 (Qwen), từ 100 xuống 13 (Gemma 4) và từ 77 xuống 16 (SFT); lỗi sai tên cột, vốn chiếm 78–85% lỗi ở zero-shot, giảm từ 146 xuống 18 ở Qwen và từ 78 xuống 9 ở Gemma 4.
 
 Để tách đóng góp của từng thành phần thông điệp, nhóm chạy lại bốn biến thể của L4 trong cùng một phiên máy (Hình 4.7).
 
@@ -660,9 +667,9 @@ Hình 4.6 cho thấy tỷ lệ câu sai được sửa đúng theo trạng thái
 
 - Chỉ riêng việc báo lỗi SQLite hoặc báo kết quả rỗng đã mang lại phần lớn mức tăng: +2,74 điểm ở Qwen và +3,85 điểm ở Gemma 4 (p < 0,001).
 - Gợi ý giá trị cộng thêm 1,04 và 1,17 điểm (p = 0,002 và 0,003). Với các câu trả về rỗng hoặc toàn NULL, tỷ lệ sửa đúng khi thông điệp có gợi ý giá trị là 18,8% (Qwen), 36,7% (Gemma 4) và 28,6% (SFT), so với 5,3%, 17,5% và 3,1% khi không có gợi ý.
-- Gợi ý schema cộng thêm khoảng 0,5 điểm trên nền đã có gợi ý giá trị (p = 0,077 và 0,057). Mức này chưa đạt ngưỡng 0,05 trên dev, một phần vì dev có ít câu sai tên cột hơn tune.
+- Gợi ý schema cộng thêm khoảng 0,5 điểm trên nền đã có gợi ý giá trị (p = 0,077 và 0,057). Mức này chưa đạt ngưỡng 0,05 trên dev, dù trên tune gợi ý schema có ý nghĩa thống kê ở Qwen (p = 0,004, mục 4.3).
 
-Bản đủ hai gợi ý trong phiên này cao hơn lượt chạy chính khoảng 0,33 điểm (51,89% và 56,91%) do vLLM không hoàn toàn tất định giữa các phiên; mọi so sánh ở trên là trong cùng phiên. Giới hạn của phương pháp nằm ở chỗ phần lớn câu còn sai sau L4 có lần thử đầu chạy ra dữ liệu nên không kích hoạt vòng sửa: 450/743 câu ở Qwen (60,6%), 479/666 câu ở Gemma 4 (71,9%) và 468/673 câu ở mô hình SFT (69,5%). Đây là lỗi ngữ nghĩa (chọn sai cột có thật, hiểu sai điều kiện lọc hoặc cách gộp nhóm), mà nếu không có đáp án thì chỉ dựa vào kết quả thực thi không phát hiện được.
+Bản đủ hai gợi ý trong phiên này cao hơn lượt chạy chính khoảng 0,33 điểm (51,89% và 56,91%) do vLLM không hoàn toàn tất định giữa các phiên; mọi so sánh ở trên là trong cùng phiên. Giới hạn của phương pháp nằm ở chỗ phần lớn câu còn sai sau L4 có lần thử đầu chạy ra dữ liệu nên không kích hoạt vòng sửa: 450/743 câu ở Qwen (60,6%), 479/666 câu ở Gemma 4 (71,9%) và 468/673 câu ở mô hình SFT (69,5%). Đây là lỗi ngữ nghĩa (chọn sai cột có thật, hiểu sai điều kiện lọc hoặc cách gộp nhóm), mà nếu không có đáp án thì chỉ dựa vào kết quả thực thi không phát hiện được. Mục 4.6.1 bàn về giới hạn này.
 
 ### 4.5.2. Theo độ khó
 
@@ -678,7 +685,7 @@ Bản đủ hai gợi ý trong phiên này cao hơn lượt chạy chính khoả
 
 *Hình 4.9. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên ViBIRD dev (Điều kiện A)*
 
-Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu cho thấy câu hỏi tiếng Việt thấp hơn 5,21 điểm (L0) và 5,74 điểm (L4) ở Qwen, 3,19 và 2,94 điểm ở Gemma 4 (Hình 4.9); cả bốn khác biệt đều có ý nghĩa thống kê (p ≤ 0,003). L4 tăng EX gần như nhau ở hai ngôn ngữ (tiếng Anh: +4,50 và +4,96 điểm), nên không thu hẹp khoảng cách. Dù vậy, Gemma 4 với câu hỏi tiếng Việt và L4 (56,58%) đã vượt chính nó ở zero-shot tiếng Anh (54,56%), còn Qwen tiếng Việt với L4 (51,56%) tiến gần mức zero-shot tiếng Anh (52,80%). Do bộ kiểm tra hình thức chỉ gắn cờ 1,30% câu dev, khoảng cách này có lẽ đến chủ yếu từ khó khăn khi nối câu hỏi tiếng Việt với tên cột và giá trị tiếng Anh, hơn là từ lỗi dịch bề mặt; tuy nhiên kiểm tra hình thức không bắt được lỗi dịch về nghĩa.
+Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu cho thấy câu hỏi tiếng Việt thấp hơn 5,21 điểm (L0) và 5,74 điểm (L4) ở Qwen, 3,19 và 2,94 điểm ở Gemma 4 (Hình 4.9); cả bốn khác biệt đều có ý nghĩa thống kê (p ≤ 0,003). L4 tăng EX gần như nhau ở hai ngôn ngữ (tiếng Anh: +4,50 và +4,96 điểm), nên không thu hẹp khoảng cách. Dù vậy, Gemma 4 với câu hỏi tiếng Việt và L4 (56,58%) đã vượt chính nó ở zero-shot tiếng Anh (54,56%), còn Qwen tiếng Việt với L4 (51,56%) tiến gần mức zero-shot tiếng Anh (52,80%). Mục 4.6.3 phân tích phần chênh lệch này theo loại lỗi.
 
 ### 4.5.4. Chi phí suy luận
 
@@ -702,11 +709,81 @@ Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiế
 
 So với L0, L4 tăng tổng token 37% ở Qwen, 30% ở Gemma 4 và 24% ở mô hình SFT (Bảng 4.8), vì trung bình mỗi câu chỉ cần thêm 0,21–0,30 lượt gọi. Few-shot thêm token vào mọi câu nên tốn gần bằng L4 nhưng lại làm giảm EX. L1 tốn 2,2–2,6 lần token và làm giảm EX ở hai trong ba mô hình. Chi phí huấn luyện SFT là một lần: 5,81 giờ huấn luyện, 8,67 giờ cho cả phiên tính cả chấm EX trên tune và sao lưu.
 
-## 4.6. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
+## 4.6. THẢO LUẬN
 
-Hiện chưa có nhiều kết quả công bố trên ViBIRD dev với mô hình mở cỡ nhỏ; công trình gần nhất (Dinh & Tran, 2026) tập trung vào cách chọn ví dụ few-shot. Bảng 4.9 vì vậy đặt kết quả của đề tài cạnh các công trình trên BIRD dev tiếng Anh để tham khảo.
+Các mục trên cho biết mỗi phương pháp tăng bao nhiêu điểm. Mục này đặt các kết quả cạnh nhau để trả lời bốn câu hỏi: hai hướng cải thiện sửa loại lỗi nào, tinh chỉnh thay đổi hành vi mô hình ra sao, phần chênh lệch Việt–Anh nằm ở đâu, và các quyết định đưa ra trên tune đáng tin đến mức nào. Trừ khi ghi khác, “lần thử đầu” là câu SQL đầu tiên trong chính lượt chạy L4, nên có thể lệch 1–2 câu so với lượt zero-shot riêng ở Bảng 4.5.
 
-**Bảng 4.9.** Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
+### 4.6.1. Hai hướng cải thiện sửa cùng một loại lỗi
+
+Bảng 4.9 chia 1.534 câu dev theo trạng thái lần thử đầu.
+
+**Bảng 4.9.** Trạng thái lần thử đầu và số câu L4 sửa đúng trên ViBIRD dev
+
+| Mô hình (điều kiện) | Đúng ngay | Lỗi hoặc quá hạn | Rỗng hoặc toàn NULL | Chạy ra dữ liệu nhưng sai | L4 sửa đúng | EX sau L4 (%) | Trần (%) |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Qwen2.5-Coder-7B (A) | 732 | 172 | 180 | 450 | 59 (16,8%) | 51,56 | 70,66 |
+| Gemma 4 E4B (A) | 784 | 98 | 173 | 479 | 84 (31,0%) | 56,58 | 68,77 |
+| Qwen2.5-Coder-7B SFT (B) | 807 | 77 | 182 | 468 | 54 (20,8%) | 56,13 | 69,49 |
+
+*Trong ngoặc: tỷ lệ sửa đúng trong nhóm được kích hoạt (lỗi, quá hạn, rỗng hoặc toàn NULL). Trần: EX đạt được nếu mọi câu trong nhóm được kích hoạt đều được sửa đúng, tức giới hạn trên của mọi phương pháp chỉ kích hoạt theo trạng thái thực thi.*
+
+Bảng này cho ba nhận xét.
+
+**Thứ nhất, phương pháp chỉ kích hoạt theo trạng thái thực thi có trần khoảng 69–71%.** Khoảng 30% câu dev (450–479 câu) có lần thử đầu chạy ra dữ liệu nhưng sai. Với những câu này, cơ sở dữ liệu không phát ra tín hiệu nào để vòng sửa bám vào. SFT cũng không làm nhóm này nhỏ đi: tỷ lệ chạy được nhưng sai là 42,24% trước và 42,37% sau SFT (Bảng 4.7), và mô hình SFT vẫn có 468 câu thuộc nhóm này. SFT chuyển câu lỗi thành câu đúng; L4 chuyển câu lỗi hoặc rỗng thành câu đúng. Cả hai cùng tác động lên những câu sai vì neo vào cơ sở dữ liệu chưa đúng (sai tên cột, sai dạng giá trị), còn nhóm câu hiểu sai ý câu hỏi thì chưa hướng nào chạm tới. Kết hợp hai hướng vẫn có lợi vì SFT giảm số câu lỗi từ 163 xuống 77 trước khi L4 bắt đầu, và L4 sửa tiếp phần còn lại.
+
+**Thứ hai, L4 còn cách xa trần của chính nó.** L4 chỉ sửa đúng 16,8% số câu được kích hoạt ở Qwen, 31,0% ở Gemma 4 và 20,8% ở mô hình SFT, nên còn cách trần 19,1, 12,2 và 13,4 điểm. Thêm vòng sửa không thu hẹp khoảng này: trên tune, vòng thứ ba và thứ tư chỉ thêm tối đa 0,18 điểm (mục 4.3). Nút thắt vì vậy nằm ở khả năng của mô hình trong việc dùng thông tin phản hồi, không nằm ở khâu phát hiện câu sai.
+
+**Thứ ba, khả năng dùng phản hồi khác nhau giữa các mô hình.** Gemma 4 sửa được 31,0% số câu được kích hoạt, gần gấp đôi Qwen. Khác biệt này cũng xuất hiện ở L1, mức tự xem lại không có thông tin thực thi. Qwen đổi SQL ở 18,1% số câu (277 câu); trong 74 câu đúng bị đổi, 34 câu thành sai, và chỉ 7 câu thuộc nhóm chạy ra dữ liệu nhưng sai được sửa đúng. Gemma 4 đổi SQL ở 23,3% số câu (357 câu); trong 98 câu đúng bị đổi, chỉ 24 câu thành sai, và có tới 32 câu thuộc nhóm chạy ra dữ liệu nhưng sai được sửa đúng, đúng nhóm mà L4 không chạm tới. Như vậy nhận định của Huang et al. (2024) đúng với Qwen2.5-Coder-7B nhưng không hoàn toàn đúng với Gemma 4: khả năng tự sửa là thuộc tính của từng mô hình, không phải giới hạn chung của LLM cỡ nhỏ.
+
+Kết quả “L4 không làm sai câu nào” cũng cần đọc đúng nghĩa. Ở cả ba mô hình, chỉ có 1 câu vừa đúng ngay ở lần thử đầu vừa bị kích hoạt (đáp án chuẩn của câu đó là rỗng), và câu này vẫn được giữ đúng. Mọi câu khác mà L4 động tới đều đã sai từ đầu, và quy tắc chọn câu nộp còn lùi về lần chạy được gần nhất. Con số 0 vì vậy cho thấy cách chọn câu cần sửa là an toàn; còn mô hình sửa giỏi đến đâu thì đo bằng tỷ lệ 16,8–31,0% ở trên.
+
+### 4.6.2. Tinh chỉnh thay đổi hành vi mô hình như thế nào
+
+Ngoài việc giảm lỗi tên cột (mục 4.4.3), SFT để lại ba dấu vết trong nhật ký.
+
+- **Không còn viết chuỗi tiếng Việt vào câu SQL.** Qwen2.5-Coder-7B gốc ở Điều kiện A viết chuỗi tiếng Việt vào SQL ở 29 câu dev (mục 4.6.3); mô hình SFT không còn câu nào. Vì Điều kiện B còn thêm mô tả cột vào prompt, phần này chưa tách được tác dụng riêng của SFT.
+- **Ít đổi câu trả lời khi được yêu cầu xem lại.** Ở L1, mô hình SFT chỉ đổi SQL ở 9,0% số câu (138 câu), so với 18,1% của Qwen gốc. Lời nhắc chung chung ở L2 và L3 chỉ làm mô hình SFT sửa được 3 câu, còn thông điệp cụ thể của L4 sửa được 54 câu.
+- **Đổi đúng và đổi sai cùng lúc.** So với mô hình gốc trong cùng Điều kiện B, SFT sửa đúng 193 câu nhưng làm sai 109 câu vốn đúng, và nhóm 145 câu khó giảm từ 37,93% xuống 28,97%. Báo cáo chưa phân tích từng câu trong 109 câu bị làm sai, nên chưa xác định được nguyên nhân.
+
+Về mặt thực tế, Qwen SFT kèm L4 đạt 56,13% ở Điều kiện B, còn Gemma 4 gốc kèm L4 đạt 56,58% ở Điều kiện A mà không cần huấn luyện. Hai con số này không so trực tiếp được vì khác điều kiện đo. Muốn biết SFT có xứng với 8,67 giờ A100 hay không, cần đo hai mô hình trên cùng một điều kiện.
+
+### 4.6.3. Phần chênh lệch tiếng Việt – tiếng Anh nằm ở đâu
+
+Bảng 4.10 so lần thử đầu của cùng mô hình khi câu hỏi bằng tiếng Việt và khi câu hỏi bằng tiếng Anh gốc.
+
+**Bảng 4.10.** Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (ViBIRD dev, Điều kiện A)
+
+| Mô hình | Ngôn ngữ | Đúng | Lỗi hoặc quá hạn | Rỗng hoặc toàn NULL | Chạy ra dữ liệu nhưng sai | L4 sửa đúng / được kích hoạt |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|
+| Qwen2.5-Coder-7B | Việt | 732 | 172 | 180 | 450 | 59 / 352 (16,8%) |
+|  | Anh | 810 | 144 | 142 | 438 | 69 / 286 (24,1%) |
+|  | **Chênh lệch** | **−78** | **+28** | **+38** | **+12** |  |
+| Gemma 4 E4B | Việt | 784 | 98 | 173 | 479 | 84 / 271 (31,0%) |
+|  | Anh | 834 | 76 | 161 | 463 | 79 / 237 (33,3%) |
+|  | **Chênh lệch** | **−50** | **+22** | **+12** | **+16** |  |
+
+Phần lớn số câu đúng bị mất khi chuyển sang tiếng Việt rơi vào nhóm lỗi hoặc rỗng: 66/78 câu (85%) ở Qwen và 34/50 câu (68%) ở Gemma 4. Nhóm chạy ra dữ liệu nhưng sai chỉ tăng 12–16 câu. Câu hỏi tiếng Việt vì vậy chủ yếu làm mô hình nối sai sang tên cột hoặc giá trị tiếng Anh, còn mức hiểu ý câu hỏi gần như ngang bản tiếng Anh. Dù đây đúng là loại lỗi L4 nhắm tới, khoảng cách vẫn không thu hẹp vì hai lý do: bản tiếng Anh cũng được L4 sửa với tỷ lệ tương đương, và với Qwen, L4 kém hiệu quả hơn khi câu hỏi bằng tiếng Việt (16,8% so với 24,1%). Vì thế khoảng cách của Qwen nới từ 5,21 lên 5,74 điểm, còn ở Gemma 4, nơi hai tỷ lệ gần nhau, khoảng cách hẹp lại chút ít (3,19 xuống 2,94 điểm).
+
+Một nguyên nhân dễ thấy nhưng chiếm phần nhỏ là chuỗi tiếng Việt lọt vào câu SQL, gặp ở 29 câu với Qwen (1,9%) và 26 câu với Gemma 4 (1,7%). Có hai dạng:
+
+- **Nhãn đầu ra tiếng Việt**, chẳng hạn CASE WHEN label = '+' THEN 'Có' ELSE 'Không' END trong khi SQL chuẩn trả 'YES'/'NO'. Dạng này chiếm 21/29 câu ở Qwen. Về nội dung, câu trả lời không sai; EX chấm sai vì so khớp chuỗi.
+- **Giá trị lọc bị dịch**, chẳng hạn A3 = 'Đông Bohemia' thay cho giá trị được lưu 'east Bohemia'. Dạng này chiếm 15/26 câu ở Gemma 4.
+
+Trong 26/29 và 23/26 trường hợp, chuỗi tiếng Việt được chép từ câu hỏi hoặc kiến thức ngoài đã dịch. Có chỗ chính bản dịch đã đổi nghĩa: câu bird-dev-00090 dịch “east Bohemia” thành “Đông Bắc Bohemia”. Phản hồi thực thi gần như không cứu được nhóm này: chỉ 8/29 và 10/26 câu được kích hoạt, vì truy vấn đếm trả về 0 hoặc nhãn CASE vẫn được xem là có dữ liệu; sau L4 vẫn còn 26 và 17 câu chứa chuỗi tiếng Việt. Cùng các câu đó, bản tiếng Anh sau L4 đúng 10 câu ở mỗi mô hình, bản tiếng Việt chỉ đúng 3 câu (Qwen) và 6 câu (Gemma 4). Phần chênh này tương đương 0,3–0,5 điểm, chưa tới một phần mười khoảng cách Việt–Anh.
+
+### 4.6.4. Các quyết định trên tập tune đáng tin đến mức nào
+
+Tune được dùng cho hai loại quyết định, và hai loại này chuyển sang dev với mức độ khác nhau. Các quyết định về phương pháp, so trên cùng một mô hình, chuyển sang dev tốt: mức tăng của L4 là +3,99 và +3,81 điểm trên tune so với +3,97 và +5,21 điểm trên dev; few-shot không vượt zero-shot trên tune và làm giảm 2,80 điểm trên dev; SFT tăng 7,44 điểm trên tune và 5,48 điểm trên dev. Đây là so sánh cặp (cùng mô hình, cùng câu hỏi, chỉ khác phương pháp), nên ít phụ thuộc vào việc tune có những cơ sở dữ liệu nào.
+
+Xếp hạng giữa hai mô hình thì không chuyển sang dev. Trên tune, Qwen2.5-Coder-7B hơn Gemma 4 E4B 4,72 điểm, và khi lấy mẫu lại có hoàn lại theo cơ sở dữ liệu (10.000 lần), Qwen thắng trong 99,6% số lần, nên thứ hạng trên tune không phải do nhiễu. Trên dev, Gemma 4 thắng ở 8/11 cơ sở dữ liệu, cách xa nhất ở debit_card_specializing (57,8% so với 34,4%) và thrombosis_prediction (47,9% so với 34,4%); Gemma 4 cũng thắng với câu hỏi tiếng Anh (54,56% so với 52,80%), nên sự đảo chiều không do ngôn ngữ. Độ phức tạp SQL không giải thích được sự đảo chiều (SQL chuẩn của tune trung bình 176 ký tự so với 161 ký tự ở dev, cùng khoảng 0,9 phép JOIN mỗi câu), nguồn dịch cũng vậy (trên tune, Qwen dẫn ở cả ba nhóm dịch bởi người, GPT và mô hình mở). Cách giải thích còn lại là mỗi mô hình mạnh yếu khác nhau theo từng cơ sở dữ liệu, trong khi tune chỉ có 7 cơ sở dữ liệu, một trong số đó chỉ có 6 câu.
+
+Hệ quả là việc chọn cấu hình phản hồi và chọn checkpoint trên tune đáng tin, còn việc chọn Qwen2.5-Coder-7B làm mô hình chính chỉ đúng với 7 cơ sở dữ liệu của tune. Giữ Gemma 4 trong toàn bộ thực nghiệm là biện pháp phòng ngừa, và trên dev nó đã phát huy tác dụng. Nếu làm lại, nên chọn mô hình trên một tập tune có nhiều cơ sở dữ liệu hơn, kể cả khi mỗi cơ sở dữ liệu có ít câu hơn.
+
+## 4.7. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
+
+Hiện chưa có nhiều kết quả công bố trên ViBIRD dev với mô hình mở cỡ nhỏ; công trình gần nhất (Dinh & Tran, 2026) tập trung vào cách chọn ví dụ few-shot. Bảng 4.11 vì vậy đặt kết quả của đề tài cạnh các công trình trên BIRD dev tiếng Anh để tham khảo.
+
+**Bảng 4.11.** Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
 
 | Công trình | Câu hỏi | Mô hình nền | Phương pháp | EX (%) |
 |:---|:---|:---|:---|:---:|
@@ -783,10 +860,12 @@ Nhãn Đã thực thi chỉ cho biết câu SQL chạy được và có dữ li�
 
 Đề tài xây dựng một quy trình thực nghiệm tái lập được cho Text-to-SQL tiếng Việt trên ViBIRD, trong đó mọi quyết định thiết kế được đưa ra trên tập tune và tập dev chỉ dùng để báo cáo. Trên quy trình đó, nhóm đánh giá hai hướng cải thiện độc lập cho mô hình mở cỡ nhỏ: phản hồi thực thi lúc suy luận và tinh chỉnh có giám sát bằng QLoRA. Bốn câu hỏi nghiên cứu được trả lời như sau.
 
-- **RQ1 (năng lực zero-shot và khoảng cách ngôn ngữ).** Trên tune, EX của 12 mô hình mở trải từ 22,87% đến 58,80%; Qwen2.5-Coder-7B và Gemma 4 E4B dẫn đầu, còn mô hình mới hơn chưa chắc tốt hơn. Trên dev, câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 5,21 điểm ở Qwen và 3,19 điểm ở Gemma 4 (p ≤ 0,001). Khoảng cách này vẫn còn sau phản hồi thực thi, vì bản tiếng Anh cũng được lợi tương đương.
-- **RQ2 (hiệu quả và cơ chế của phản hồi thực thi).** Phản hồi đầy đủ L4 tăng EX trên dev từ 47,59% lên 51,56% ở Qwen và từ 51,37% lên 56,58% ở Gemma 4 (p < 0,001), với 1,24–1,30 lần gọi mỗi câu, và không làm sai câu nào trong cùng lượt chạy. Thang L0–L4 cho thấy gọi lại mọi câu mà không có thông tin thực thi (L1) tốn gấp đôi và còn làm giảm EX ở Qwen; mức tăng chủ yếu đến từ nội dung thông điệp (L3 → L4). Trong thông điệp, riêng việc báo lỗi hoặc báo kết quả rỗng đã đóng góp nhiều nhất, gợi ý giá trị thêm khoảng 1 điểm, gợi ý schema thêm khoảng 0,5 điểm. Few-shot với ví dụ từ cơ sở dữ liệu khác làm giảm EX 2,80 điểm ở cả hai mô hình.
-- **RQ3 (hiệu quả của SFT).** Tinh chỉnh QLoRA trên 8.162 mẫu đã sàng lọc tăng EX của Qwen2.5-Coder-7B trên dev từ 47,13% lên 52,61% so với chính mô hình gốc ở cùng Điều kiện B (p = 1,5 × 10<sup>−6</sup>). Phần tăng đến chủ yếu từ việc giảm lỗi thực thi (163 xuống 77 câu), trong khi tỷ lệ câu chạy được nhưng sai nghĩa gần như không đổi, và nhóm câu khó giảm 8,97 điểm.
-- **RQ4 (kết hợp SFT với phản hồi thực thi).** L4 vẫn tăng thêm 3,52 điểm trên mô hình SFT, đạt 56,13% (54 câu sửa đúng, không câu nào bị làm sai), tức cao hơn mô hình gốc cùng điều kiện 9,00 điểm, với chi phí tăng khoảng 24% token. Hai hướng bổ sung cho nhau: SFT giảm lỗi tên cột ngay từ lần sinh đầu, còn L4 xử lý phần lỗi và lệch giá trị còn lại.
+- **RQ1 (năng lực zero-shot và khoảng cách ngôn ngữ).** Trên tune, EX của 12 mô hình mở trải từ 22,87% đến 58,80%; Qwen2.5-Coder-7B và Gemma 4 E4B dẫn đầu, còn mô hình mới hơn chưa chắc tốt hơn. Thứ hạng giữa hai mô hình đầu đảo chiều trên dev, vì tune chỉ có 7 cơ sở dữ liệu. Trên dev, câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 5,21 điểm ở Qwen và 3,19 điểm ở Gemma 4 (p ≤ 0,001). Phần chênh lệch chủ yếu là câu lỗi và câu rỗng (85% ở Qwen, 68% ở Gemma 4), tức khó khăn khi nối câu hỏi tiếng Việt với tên cột và giá trị tiếng Anh; chuỗi tiếng Việt lọt vào SQL chỉ chiếm 0,3–0,5 điểm.
+- **RQ2 (phản hồi thực thi sửa được gì).** Phản hồi đầy đủ L4 tăng EX trên dev từ 47,59% lên 51,56% ở Qwen và từ 51,37% lên 56,58% ở Gemma 4 (p < 0,001), với 1,24–1,30 lần gọi mỗi câu. L4 sửa câu lỗi và câu rỗng, nhưng chỉ sửa đúng 16,8% (Qwen) và 31,0% (Gemma 4) số câu được kích hoạt; khoảng 30% câu dev chạy ra dữ liệu nhưng sai nghĩa thì nằm ngoài tầm. Thang L0–L4 cho thấy phần quyết định là nội dung thông điệp (L3 → L4): riêng việc báo lỗi hoặc báo kết quả rỗng đóng góp nhiều nhất, gợi ý giá trị thêm khoảng 1 điểm, gợi ý schema thêm khoảng 0,5 điểm. Tự xem lại không có thông tin thực thi (L1) tốn gấp đôi, làm giảm EX ở Qwen nhưng tăng ở Gemma 4; few-shot với ví dụ từ cơ sở dữ liệu khác làm giảm EX 2,80 điểm ở cả hai mô hình.
+- **RQ3 (SFT thay đổi gì).** Tinh chỉnh QLoRA trên 8.162 mẫu đã sàng lọc tăng EX của Qwen2.5-Coder-7B trên dev từ 47,13% lên 52,61% so với chính mô hình gốc ở cùng Điều kiện B (p = 1,5 × 10<sup>−6</sup>). Mức tăng đến từ việc giảm lỗi thực thi (163 xuống 77 câu), còn tỷ lệ câu chạy được nhưng sai nghĩa gần như không đổi. SFT không phải cải thiện thuần: mô hình sửa đúng 193 câu nhưng làm sai 109 câu vốn đúng, và nhóm câu khó giảm 8,97 điểm.
+- **RQ4 (kết hợp hai hướng).** L4 vẫn tăng thêm 3,52 điểm trên mô hình SFT, đạt 56,13% (54 câu sửa đúng), tức cao hơn mô hình gốc cùng điều kiện 9,00 điểm, với chi phí tăng khoảng 24% token. Hai hướng sửa cùng một loại lỗi nhưng ở hai thời điểm: SFT giảm lỗi tên cột ngay từ lần sinh đầu, còn L4 xử lý phần lỗi và lệch giá trị còn lại khi có tín hiệu thực thi.
+
+Gộp lại, cả hai hướng cải thiện đều tác động lên cùng một nhóm câu: những câu sai vì neo vào cơ sở dữ liệu chưa đúng. Còn hai khoảng trống: trong nhóm được kích hoạt, L4 còn cách trần 12–19 điểm vì mô hình chưa dùng hết thông tin phản hồi; ngoài nhóm đó, khoảng 30% câu dev hiểu sai ý câu hỏi mà chưa hướng nào chạm tới, vì chưa có cách phát hiện câu SQL chạy được nhưng sai nghĩa khi không có đáp án.
 
 Ngoài ra, nhóm xây dựng ứng dụng web cục bộ ViSQL dùng lại đúng prompt, vòng lặp L4 và hàm thực thi chỉ đọc của hệ thống thực nghiệm, để minh họa quá trình tự sửa SQL với câu hỏi tiếng Việt.
 
@@ -795,14 +874,18 @@ Ngoài ra, nhóm xây dựng ứng dụng web cục bộ ViSQL dùng lại đún
 - **Hai điều kiện đo chưa đồng nhất.** Mô hình gốc được đánh giá trên vLLM bf16, không có mô tả cột; mô hình SFT trên Transformers NF4, có mô tả cột và không giới hạn thời gian. Báo cáo chỉ so sánh trong cùng điều kiện, nên chưa có so sánh trực tiếp giữa Gemma 4 và mô hình SFT.
 - **SFT mới làm trên một mô hình** (Qwen2.5-Coder-7B), bằng SFT trực tiếp, chưa thử trên Gemma 4 hay với dữ liệu sinh có lọc.
 - **Phản hồi thực thi không thấy lỗi ngữ nghĩa.** Khoảng 60–72% câu còn sai sau L4 chạy ra dữ liệu ngay từ lần đầu nên không kích hoạt vòng sửa; truy vấn đếm trả về 0 cũng được xem là chạy thành công.
-- **SFT có tác dụng phụ.** EX ở nhóm câu khó giảm, một số cơ sở dữ liệu giảm 3–4 điểm, và adapter chưa gộp làm thời gian sinh tăng khoảng 2,3 giây mỗi câu. Nguyên nhân giảm ở nhóm câu khó chưa được phân tích ở mức từng truy vấn.
+- **SFT có tác dụng phụ.** SFT làm sai 109 câu vốn đúng, EX ở nhóm câu khó giảm, một số cơ sở dữ liệu giảm 3–4 điểm, và adapter chưa gộp làm thời gian sinh tăng khoảng 2,3 giây mỗi câu. Nguyên nhân chưa được phân tích ở mức từng truy vấn.
+- **Tune chỉ có 7 cơ sở dữ liệu.** Các quyết định so trên cùng một mô hình (cấu hình phản hồi, checkpoint) chuyển sang dev tốt, nhưng xếp hạng giữa các mô hình thì không: Qwen2.5-Coder-7B dẫn trên tune nhưng thua Gemma 4 ở 8/11 cơ sở dữ liệu dev.
+- **EX chấm sai một số câu trả lời chấp nhận được.** Ví dụ, nhãn 'Có'/'Không' thay cho 'YES'/'NO' bị tính là sai. Báo cáo chưa có phân tích lỗi thủ công để đo tỷ lệ những trường hợp như vậy.
 - **Giới hạn của dữ liệu và hạ tầng.** ViBIRD không có tập test công khai nên mọi kết quả cuối đo trên dev; dev có 7 câu đáp án không hoàn toàn tất định và toàn bộ được dịch bằng mô hình mở. vLLM cũng không hoàn toàn tất định giữa các phiên (lệch tới 0,3–0,4 điểm), và đề tài chỉ xét mô hình mở ≤ 10B đã tắt chế độ suy nghĩ.
 
 ## 3. HƯỚNG PHÁT TRIỂN
 
 - Gộp adapter vào trọng số gốc và phục vụ bằng vLLM, để so sánh mô hình gốc và mô hình SFT trên cùng một điều kiện và đo đúng tốc độ suy luận.
 - Tinh chỉnh Gemma 4 E4B trên cùng gói dữ liệu, và thử lấy mẫu có lọc theo kết quả thực thi (rejection sampling) để tạo thêm dữ liệu huấn luyện.
-- Mở rộng điều kiện kích hoạt cho một số lỗi ngữ nghĩa dễ nhận biết (như truy vấn đếm trả về 0), và kết hợp với sinh nhiều ứng viên rồi chọn theo kết quả thực thi.
+- Mở rộng điều kiện kích hoạt cho một số lỗi dễ nhận biết (truy vấn đếm trả về 0, câu SQL chứa chuỗi tiếng Việt), và kết hợp với sinh nhiều ứng viên rồi chọn theo kết quả thực thi, để chạm tới nhóm câu chạy ra dữ liệu nhưng sai.
+- Nâng tỷ lệ sửa đúng trong nhóm được kích hoạt, hiện mới 17–31%: thử thông điệp rõ hơn, hoặc dùng mô hình tự sửa tốt hơn (như Gemma 4) làm bộ sửa cho câu do mô hình khác sinh ra.
+- Chọn mô hình trên tập tune có nhiều cơ sở dữ liệu hơn, và phân tích thủ công một mẫu câu sai để đo phần EX chấm sai câu trả lời chấp nhận được.
 - Thử học tăng cường với phần thưởng từ kết quả thực thi, theo hướng của SQL-R1 và Arctic-Text2SQL-R1, và so sánh chế độ suy nghĩ có giới hạn token với cách “viết nhanh rồi sửa bằng phản hồi”.
 - Phát triển ViSQL: kết nối PostgreSQL và MySQL, hỗ trợ hội thoại nhiều lượt và dùng mô hình SFT đã gộp trọng số.
 
@@ -830,9 +913,9 @@ Các tài liệu dưới đây được sắp xếp theo thứ tự bảng chữ
 
 [9] Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J., Zhang, H., & Stoica, I. (2023). Efficient memory management for large language model serving with PagedAttention. *Proceedings of the 29th Symposium on Operating Systems Principles (SOSP '23)*, 611–626.
 
-[10] Li, J., Hui, B., Qu, G., Yang, J., Li, B., Li, B., Wang, B., Qin, B., Geng, R., Huo, N., Zhou, X., Ma, C., Li, G., Chang, K. C. C., Huang, F., Cheng, R., & Li, Y. (2023). Can LLM already serve as a database interface? A big bench for large-scale database grounded Text-to-SQLs. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 42330–42357.
+[10] Li, H., Zhang, J., Liu, H., Fan, J., Zhang, X., Zhu, J., Wei, R., Pan, H., Li, C., & Chen, H. (2024). CodeS: Towards building open-source language models for Text-to-SQL. *Proceedings of the ACM on Management of Data (SIGMOD 2024)*, 2(3), Article 127. arXiv:2402.16347.
 
-[11] Li, H., Zhang, J., Liu, H., Fan, J., Zhang, X., Zhu, J., Wei, R., Pan, H., Li, C., & Chen, H. (2024). CodeS: Towards building open-source language models for Text-to-SQL. *Proceedings of the ACM on Management of Data (SIGMOD 2024)*, 2(3), Article 127. arXiv:2402.16347.
+[11] Li, J., Hui, B., Qu, G., Yang, J., Li, B., Li, B., Wang, B., Qin, B., Geng, R., Huo, N., Zhou, X., Ma, C., Li, G., Chang, K. C. C., Huang, F., Cheng, R., & Li, Y. (2023). Can LLM already serve as a database interface? A big bench for large-scale database grounded Text-to-SQLs. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 42330–42357.
 
 [12] Ma, P., Zhuang, X., Xu, C., Jiang, X., Chen, R., & Guo, J. (2025). SQL-R1: Training natural language to SQL reasoning model by reinforcement learning. *Advances in Neural Information Processing Systems (NeurIPS 2025)*. arXiv:2504.08600.
 
@@ -844,17 +927,21 @@ Các tài liệu dưới đây được sắp xếp theo thứ tự bảng chữ
 
 [16] Shi, F., Fried, D., Ghazvininejad, M., Zettlemoyer, L., & Wang, S. I. (2022). Natural language to code translation with execution. *Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP 2022)*, 3533–3546.
 
-[17] Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., & Singh, R. (2018). Robust Text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.
+[17] Talaei, S., Pourreza, M., Chang, Y.-C., Mirhoseini, A., & Saberi, A. (2024). CHESS: Contextual harnessing for efficient SQL synthesis. arXiv:2405.16755.
 
-[18] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212.
+[18] Wang, B., Ren, C., Yang, J., Liang, X., Bai, J., Chai, L., Yan, Z., Zhang, Q.-W., Yin, D., Sun, X., & Li, Z. (2025). MAC-SQL: A multi-agent collaborative framework for Text-to-SQL. *Proceedings of the 31st International Conference on Computational Linguistics (COLING 2025)*, 540–557. arXiv:2312.11242.
 
-[19] Yao, Z., Sun, G., Borchmann, Ł., Shen, Z., Deng, M., Zhai, B., Zhang, H., Li, A., & He, Y. (2025). Arctic-Text2SQL-R1: Simple rewards, strong reasoning in Text-to-SQL. *Snowflake AI Research*, arXiv:2505.20315.
+[19] Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., & Singh, R. (2018). Robust Text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.
 
-[20] Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task. *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)*, 3911–3921.
+[20] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212.
 
-[21] Zelikman, E., Wu, Y., Mu, J., & Goodman, N. (2022). STaR: Bootstrapping reasoning with reasoning. *Advances in Neural Information Processing Systems (NeurIPS 2022)*, 35, 15476–15488.
+[21] Yao, Z., Sun, G., Borchmann, Ł., Shen, Z., Deng, M., Zhai, B., Zhang, H., Li, A., & He, Y. (2025). Arctic-Text2SQL-R1: Simple rewards, strong reasoning in Text-to-SQL. *Snowflake AI Research*, arXiv:2505.20315.
 
-[22] Zhong, R., Yu, T., & Klein, D. (2020). Semantic evaluation for Text-to-SQL with distilled test suites. *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP 2020)*, 396–411.
+[22] Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task. *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)*, 3911–3921.
+
+[23] Zelikman, E., Wu, Y., Mu, J., & Goodman, N. (2022). STaR: Bootstrapping reasoning with reasoning. *Advances in Neural Information Processing Systems (NeurIPS 2022)*, 35, 15476–15488.
+
+[24] Zhong, R., Yu, T., & Klein, D. (2020). Semantic evaluation for Text-to-SQL with distilled test suites. *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP 2020)*, 396–411.
 
 ---
 

@@ -54,7 +54,12 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
     - 4.5.2. Theo độ khó
     - 4.5.3. Khoảng cách tiếng Việt – tiếng Anh
     - 4.5.4. Chi phí suy luận
-  - 4.6. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
+  - 4.6. THẢO LUẬN
+    - 4.6.1. Hai hướng cải thiện sửa cùng một loại lỗi
+    - 4.6.2. Tinh chỉnh thay đổi hành vi mô hình như thế nào
+    - 4.6.3. Phần chênh lệch tiếng Việt – tiếng Anh nằm ở đâu
+    - 4.6.4. Các quyết định trên tập tune đáng tin đến mức nào
+  - 4.7. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
 - [CHƯƠNG 5: ỨNG DỤNG MINH HỌA VISQL](chuong/05-ung-dung.md)
   - 5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN
   - 5.2. GIAO DIỆN VÀ LUỒNG SỬ DỤNG
@@ -91,7 +96,9 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Bảng 4.6. Chọn checkpoint trên tập tune (Điều kiện B)
 - Bảng 4.7. Mô hình gốc và mô hình SFT trên ViBIRD dev (Điều kiện B, L0)
 - Bảng 4.8. Chi phí suy luận trung bình mỗi câu trên ViBIRD dev
-- Bảng 4.9. Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
+- Bảng 4.9. Trạng thái lần thử đầu và số câu L4 sửa đúng trên ViBIRD dev
+- Bảng 4.10. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (ViBIRD dev, Điều kiện A)
+- Bảng 4.11. Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
 - Bảng 5.1. Các tham số vận hành mặc định của ViSQL
 - Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên
 - Bảng C.1. EX (%) theo loại câu SQL trên ViBIRD dev

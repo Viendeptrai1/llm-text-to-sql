@@ -1,4 +1,7 @@
-"""Numbers for the draft of section 4.6 (Thảo luận). Read-only over outputs/."""
+"""Numbers for section 4.6 (Thảo luận). Read-only over outputs/.
+
+Run from the repo root: `python3 report/scripts/discussion_stats.py`.
+"""
 
 import collections
 import json

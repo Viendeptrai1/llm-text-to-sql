@@ -2,7 +2,10 @@
 
 **Đề tài:** Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi.
 
-**Bản chính là [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)** (Mẫu 5 Khoa CNTT HCMUTE, khoảng 19.500 từ, 62 trang, 23 bảng, 14 hình). Ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.000 từ. Các tệp Markdown trong thư mục này được sinh lại ngày 29/11/2026 từ cùng nguồn nội dung với bản Word, nên chữ, số liệu, số bảng và số hình khớp với bản Word tại thời điểm đó. Nếu bản Word được sửa tiếp, các tệp Markdown cần được sinh lại cho khớp.
+Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/](scripts/):
+
+- **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản Word theo Mẫu 5 Khoa CNTT HCMUTE, rút gọn ngày 28/11/2026 từ khoảng 36.000 xuống khoảng 19.500 từ (62 trang, 23 bảng, 14 hình, 22 tài liệu tham khảo).
+- **Các tệp Markdown** trong thư mục này: đã thêm các sửa đổi ngày 29/11/2026 theo góp ý phản biện, gồm mục 4.6 Thảo luận, câu hỏi nghiên cứu, Tóm tắt, Mở đầu, Kết luận, phần tổng quan và tài liệu tham khảo (25 bảng, 14 hình, 24 tài liệu tham khảo). **Bản Word chưa được cập nhật theo các sửa đổi này.**
 
 ## Danh mục tệp
 
@@ -12,11 +15,10 @@
 | [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md) | Bản Markdown ghép đủ, từ Lời cảm ơn đến hết Phụ lục D |
 | [muc-luc.md](muc-luc.md) | Mục lục, danh mục bảng và danh mục hình |
 | [chuong/](chuong/) | Từng phần rời: `00a-phan-dau.md` (Lời cảm ơn, Tóm tắt, Danh mục ký hiệu), `00-mo-dau.md` đến `06-ket-luan.md`, `phu-luc.md` |
-| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | 22 tài liệu tham khảo |
+| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | 24 tài liệu tham khảo |
 | [thuat-ngu.md](thuat-ngu.md) | Quy ước dịch thuật ngữ dùng khi viết |
-| [nhap-muc-4-6-thao-luan.md](nhap-muc-4-6-thao-luan.md) | Nháp mục 4.6 Thảo luận, chưa đưa vào bản Word |
 | [hinh/](hinh/) | Hình của báo cáo (xem dưới) |
-| [scripts/](scripts/) | Nội dung từng chương dùng để dựng bản Word (`*_content.py`), script sinh Markdown `build_markdown.py` (chạy `python3 report/scripts/build_markdown.py` từ gốc repo, cần pandoc) và `discussion_stats.py` tính số liệu cho nháp mục 4.6 |
+| [scripts/](scripts/) | Nội dung từng chương dùng để dựng bản Word (`*_content.py`), script sinh Markdown `build_markdown.py` (chạy `python3 report/scripts/build_markdown.py` từ gốc repo, cần pandoc) `references_content.py` (danh mục tham khảo) và `discussion_stats.py` tính số liệu cho mục 4.6 |
 
 ## Hình
 
