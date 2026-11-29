@@ -10,6 +10,15 @@ Optional overrides of configs/models.yaml for this deploy only (configs stay the
 earlier runs): MAX_MODEL_LEN=16384, VLLM_ARGS='["--language-model-only"]' (JSON list that
 replaces the model's vllm_args).
 
+A LoRA adapter (e.g. the Qwen-SFT checkpoint) is served next to its base model from the
+Modal volume vits-adapters, under its own app so the base app is untouched:
+
+    modal volume put vits-adapters <checkpoint dir> /qwen-sft-1022
+    MODEL=qwen2.5-coder-7b APP_SUFFIX=sft LORA=qwen2.5-coder-7b-sft=/adapters/qwen-sft-1022 \
+      uv run --group serve modal deploy modal_apps/serve_vllm.py
+
+Clients then request model "qwen2.5-coder-7b-sft" (vits-run --served-model).
+
 Requires a Modal secret holding the bearer key clients must send:
 
     modal secret create vits-vllm VLLM_API_KEY=<a long random string>
@@ -31,6 +40,7 @@ MINUTES = 60
 PORT = 8000
 SCALEDOWN_MINUTES = 5
 GPU = os.environ.get("GPU", "L40S")
+ADAPTER_VOLUME = "vits-adapters"
 
 # This module is imported twice: on your machine (where configs/ exists) and in
 # the container (where it does not). The command is built locally and handed to
@@ -60,9 +70,17 @@ if modal.is_local():
     if entry.get("revision"):
         VLLM_CMD += ["--revision", entry["revision"]]
     VLLM_CMD += entry.get("vllm_args", [])
+    LORA = os.environ.get("LORA", "")  # "<served name>=/adapters/<dir>"
+    if LORA:
+        VLLM_CMD += ["--enable-lora", "--max-lora-rank", "16", "--lora-modules", LORA]
+    APP_NAME = f"vits-{MODEL}" + (
+        f"-{os.environ['APP_SUFFIX']}" if os.environ.get("APP_SUFFIX") else ""
+    )
 else:
     MODEL = os.environ["MODEL"]
     VLLM_CMD = json.loads(os.environ["VLLM_CMD"])
+    LORA = os.environ.get("LORA", "")
+    APP_NAME = os.environ["APP_NAME"]
 
 image = (
     modal.Image.from_registry("nvidia/cuda:12.9.0-devel-ubuntu22.04", add_python="3.12")
@@ -70,10 +88,18 @@ image = (
     # Same vLLM as the earlier Condition A runs on Colab (scripts/colab_setup.sh); vLLM
     # picks its own compatible transformers (>=5.16.1, which includes Gemma 4).
     .uv_pip_install("vllm==0.34.0")
-    .env({"HF_XET_HIGH_PERFORMANCE": "1", "MODEL": MODEL, "VLLM_CMD": json.dumps(VLLM_CMD)})
+    .env(
+        {
+            "HF_XET_HIGH_PERFORMANCE": "1",
+            "MODEL": MODEL,
+            "VLLM_CMD": json.dumps(VLLM_CMD),
+            "LORA": LORA,
+            "APP_NAME": APP_NAME,
+        }
+    )
 )
 
-app = modal.App(f"vits-{MODEL}")
+app = modal.App(APP_NAME)
 
 
 @app.server(
@@ -88,6 +114,11 @@ app = modal.App(f"vits-{MODEL}")
             "huggingface-cache", create_if_missing=True
         ),
         "/root/.cache/vllm": modal.Volume.from_name("vllm-cache", create_if_missing=True),
+        **(
+            {"/adapters": modal.Volume.from_name(ADAPTER_VOLUME, create_if_missing=True)}
+            if LORA
+            else {}
+        ),
     },
     scaledown_window=SCALEDOWN_MINUTES * MINUTES,
     startup_timeout=20 * MINUTES,  # the first start downloads the weights

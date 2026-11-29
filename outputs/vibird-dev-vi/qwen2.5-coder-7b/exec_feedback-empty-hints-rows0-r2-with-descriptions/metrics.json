@@ -2,8 +2,9 @@
   "n": 1534,
   "ex": 49.8,
   "executable": 96.28,
+  "soft_f1": 53.66,
   "timeouts": 2,
-  "gold_errors": 3,
+  "gold_errors": 2,
   "breakdown": {
     "difficulty": {
       "challenging": {

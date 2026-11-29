@@ -1,9 +1,10 @@
 {
   "n": 1534,
   "ex": 59.26,
-  "executable": 98.96,
-  "timeouts": 2,
-  "gold_errors": 3,
+  "executable": 99.09,
+  "soft_f1": 62.6,
+  "timeouts": 0,
+  "gold_errors": 2,
   "breakdown": {
     "difficulty": {
       "challenging": {
@@ -66,5 +67,5 @@
   },
   "missing_predictions": 0,
   "sql_timeout_s": 30.0,
-  "timeout_rate": 0.001303780964797914
+  "timeout_rate": 0.0
 }

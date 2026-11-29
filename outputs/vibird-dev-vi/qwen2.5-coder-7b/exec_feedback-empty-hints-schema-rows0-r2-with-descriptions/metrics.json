@@ -2,6 +2,7 @@
   "n": 1534,
   "ex": 50.52,
   "executable": 97.91,
+  "soft_f1": 54.51,
   "timeouts": 2,
   "gold_errors": 2,
   "breakdown": {
