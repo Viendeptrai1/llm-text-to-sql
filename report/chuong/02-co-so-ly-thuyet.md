@@ -29,7 +29,7 @@ Cách giải mã này không có yếu tố ngẫu nhiên, nên kết quả tái
 Chất lượng SQL sinh ra phụ thuộc nhiều vào những gì được đưa vào prompt:
 
 - **Lược đồ dạng DDL:** các câu lệnh CREATE TABLE lấy trực tiếp từ cơ sở dữ liệu, giữ tên bảng, tên cột, kiểu dữ liệu, khóa chính và khóa ngoại. Dạng này gần với mã SQL mà mô hình đã thấy khi tiền huấn luyện.
-- **Mô tả cột:** trên BIRD, nhiều cột có tên viết tắt khó đoán (chẳng hạn `A2` là tên quận). Thêm mô tả cột từ tệp CSV của cơ sở dữ liệu giúp liên kết lược đồ, đổi lại prompt dài gấp đôi (trung bình từ khoảng 960 lên khoảng 1.920 token trên ViBIRD dev).
+- **Mô tả cột:** trên BIRD, nhiều cột có tên viết tắt khó đoán (chẳng hạn `A2` là tên quận). Thêm mô tả cột từ tệp CSV của cơ sở dữ liệu giúp liên kết lược đồ, đổi lại prompt dài gấp đôi (trung bình từ khoảng 960 lên khoảng 1.920 token trên tập kiểm tra).
 - **Kiến thức ngoài:** đoạn chú thích nghiệp vụ đi kèm câu hỏi, giải thích công thức hoặc quy ước giá trị.
 - **Zero-shot và few-shot:** zero-shot chỉ có chỉ dẫn, lược đồ, kiến thức ngoài và câu hỏi; few-shot thêm k cặp câu hỏi–SQL đã có lời giải làm ví dụ.
 
@@ -67,7 +67,7 @@ Ngoài EX, báo cáo dùng thêm tỷ lệ SQL chạy được (không lỗi, d�
 
 ## 2.6. KIỂM ĐỊNH THỐNG KÊ
 
-Vì tập đánh giá hữu hạn (551 câu tune, 1.534 câu dev), báo cáo dùng hai công cụ thống kê. Với một tỷ lệ quan sát p̂ = k/n, khoảng tin cậy Wilson 95% (Wilson, 1927) với z = 1,96 là:
+Vì tập đánh giá hữu hạn (551 câu của tập kiểm định, 1.534 câu của tập kiểm tra), báo cáo dùng hai công cụ thống kê. Với một tỷ lệ quan sát p̂ = k/n, khoảng tin cậy Wilson 95% (Wilson, 1927) với z = 1,96 là:
 
 $$
 \frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}

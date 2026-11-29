@@ -278,7 +278,9 @@ def _grouped_bars(ax, pivot, value_format="{:.1f}", inside=False):
     ax.set_xticks(x, [LEVEL_NAMES[level].replace(" · ", "\n") for level in pivot.columns])
 
 
-def plot_ex_levels(table, *, figure_dir, figsize=(14, 6.2), name="ex_all_levels"):
+def plot_ex_levels(
+    table, *, figure_dir, figsize=(14, 6.2), name="ex_all_levels", ylabel="EX trên ViBIRD dev (%)"
+):
     """EX of every model at every feedback level, with 95% intervals."""
     pivot = ex_pivot(table)
     fig, ax = plt.subplots(figsize=figsize)
@@ -301,7 +303,7 @@ def plot_ex_levels(table, *, figure_dir, figsize=(14, 6.2), name="ex_all_levels"
             capsize=4,
             linewidth=1,
         )
-    ax.set_ylabel("EX trên ViBIRD dev (%)")
+    ax.set_ylabel(ylabel)
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", ncol=3, fontsize=11)
     finalize_figure(fig, name, figure_dir=figure_dir)
@@ -452,7 +454,9 @@ def plot_repairs(table, *, figure_dir, figsize=(13, 5.6), name="repairs_by_statu
     finalize_figure(fig, name, figure_dir=figure_dir)
 
 
-def plot_language_gap(table, *, figure_dir, figsize=(12, 5.6), name="language_gap"):
+def plot_language_gap(
+    table, *, figure_dir, figsize=(12, 5.6), name="language_gap", ylabel="EX trên ViBIRD dev (%)"
+):
     """EX on Vietnamese and English questions (same databases and gold SQL)."""
     labels = [f"{m}\n{level}" for m, level in zip(table["Mô hình"], table["Mức"], strict=True)]
     x = np.arange(len(table))
@@ -472,7 +476,7 @@ def plot_language_gap(table, *, figure_dir, figsize=(12, 5.6), name="language_ga
         )
         ax.bar_label(bars, labels=[f"{v:.2f}" for v in table[column]], padding=3, fontsize=10)
     ax.set_xticks(x, labels)
-    ax.set_ylabel("EX trên ViBIRD dev (%)")
+    ax.set_ylabel(ylabel)
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", fontsize=11)
     finalize_figure(fig, name, figure_dir=figure_dir)
@@ -779,7 +783,7 @@ def plot_model_selection(table, *, figure_dir, figsize=(9, 5.6), name="model_sel
         table["Mô hình"], table["EX (%)"], color=colors, edgecolor="#4D4D4D", linewidth=1
     )
     ax.bar_label(bars, labels=[f"{v:.2f}" for v in table["EX (%)"]], padding=4, fontsize=12)
-    ax.set_xlabel("EX trên tune (%)")
+    ax.set_xlabel("EX trên tập kiểm định (%)")
     ax.set_xlim(0, 70)
     finalize_figure(fig, name, figure_dir=figure_dir)
 
@@ -824,7 +828,7 @@ def load_feedback_design(outputs_dir):
             ("Rỗng/\nNULL", grids["nohints"][("empty", 2)]["ex"]),
             ("Rỗng/NULL\n+ giá trị", hinted[("empty", 2)]["ex"]),
             ("Mọi câu\n+ giá trị", hinted[("always", 2)]["ex"]),
-            ("L4\n(+ schema)", l4["ex"]),
+            ("L4\n(+ lược đồ)", l4["ex"]),
         ]:
             settings.append({"Mô hình": model, "Cấu hình": label, "EX (%)": ex})
         for r in range(5):
@@ -863,7 +867,7 @@ def plot_feedback_design(
     )
     colors = {"Qwen2.5-Coder-7B": PALETTE["blue_main"], "Gemma 4 E4B": PALETTE["green"]}
     _model_bars(axes[0], pivot, colors, fontsize=10)
-    axes[0].set_ylabel("EX trên tune (%)")
+    axes[0].set_ylabel("EX trên tập kiểm định (%)")
     axes[0].set_ylim(0, 75)
     axes[0].legend(loc="upper left", ncol=2, fontsize=11)
     axes[0].tick_params(axis="x", labelsize=11)
@@ -873,7 +877,7 @@ def plot_feedback_design(
             rows["Số vòng"], rows["EX (%)"], marker="o", color=color, linewidth=2.5, label=model
         )
     axes[1].set_xlabel("Số vòng sửa tối đa")
-    axes[1].set_ylabel("EX trên tune (%)")
+    axes[1].set_ylabel("EX trên tập kiểm định (%)")
     axes[1].set_xticks(range(5))
     axes[1].set_ylim(0, 75)
     finalize_figure(fig, name, figure_dir=figure_dir)
@@ -905,7 +909,7 @@ def load_dev_ablations(outputs_dir):
             for key, label in [
                 ("ZS", "Zero-shot"),
                 ("none", "Chỉ báo\nlỗi/rỗng"),
-                ("schema", "+ schema"),
+                ("schema", "+ lược đồ"),
                 ("value", "+ giá trị"),
                 ("both", "Cả hai\ngợi ý"),
             ]
@@ -927,7 +931,7 @@ def plot_dev_ablation(table, *, figure_dir, name, figsize=(9, 4.6)):
         {"Qwen2.5-Coder-7B": PALETTE["blue_main"], "Gemma 4 E4B": PALETTE["green"]},
         "{:.2f}",
     )
-    ax.set_ylabel("EX trên ViBIRD dev (%)")
+    ax.set_ylabel("EX trên tập kiểm tra (%)")
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", ncol=2, fontsize=11)
     finalize_figure(fig, name, figure_dir=figure_dir)

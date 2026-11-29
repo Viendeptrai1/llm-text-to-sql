@@ -43,9 +43,9 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
   - 4.1. DỮ LIỆU VÀ THIẾT LẬP THỰC NGHIỆM
     - 4.1.1. Dữ liệu ViBIRD và cách chia tập
     - 4.1.2. Hai điều kiện đo và cấu hình sinh
-  - 4.2. CHỌN MÔ HÌNH TRÊN TẬP TUNE
-  - 4.3. THIẾT KẾ PHẢN HỒI THỰC THI TRÊN TẬP TUNE
-  - 4.4. KẾT QUẢ TRÊN VIBIRD DEV
+  - 4.2. CHỌN MÔ HÌNH TRÊN TẬP KIỂM ĐỊNH
+  - 4.3. THIẾT KẾ PHẢN HỒI THỰC THI TRÊN TẬP KIỂM ĐỊNH
+  - 4.4. KẾT QUẢ TRÊN TẬP KIỂM TRA
     - 4.4.1. Phản hồi thực thi và thang thông tin L0–L4
     - 4.4.2. So sánh với few-shot
     - 4.4.3. Tinh chỉnh QLoRA và kết hợp với phản hồi thực thi
@@ -58,7 +58,7 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
     - 4.6.1. Hai hướng cải thiện sửa cùng một loại lỗi
     - 4.6.2. Tinh chỉnh thay đổi hành vi mô hình như thế nào
     - 4.6.3. Phần chênh lệch tiếng Việt – tiếng Anh nằm ở đâu
-    - 4.6.4. Các quyết định trên tập tune đáng tin đến mức nào
+    - 4.6.4. Các quyết định trên tập kiểm định đáng tin đến mức nào
   - 4.7. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
 - [CHƯƠNG 5: ỨNG DỤNG MINH HỌA VISQL](chuong/05-ung-dung.md)
   - 5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN
@@ -74,10 +74,10 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
     - A.1. Prompt ở Điều kiện A
     - A.2. Prompt ở Điều kiện B
     - A.3. Thông điệp phản hồi L1–L4
-    - A.4. Hai vết phản hồi trên ViBIRD dev
+    - A.4. Hai vết phản hồi trên tập kiểm tra
   - PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
-  - PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN VIBIRD DEV
-  - PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI VIBIRD TRAIN VÀ GÓI SFT
+  - PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
+  - PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI TẬP NGUỒN VIBIRD-TRAIN VÀ DỮ LIỆU SFT
 
 ## Danh mục bảng
 
@@ -85,41 +85,41 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Bảng 1.2. So sánh các bộ dữ liệu Text-to-SQL liên quan
 - Bảng 3.1. Năm trạng thái của một lần chạy SQL
 - Bảng 3.2. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
-- Bảng 3.3. Thông tin gợi ý schema bổ sung theo từng loại lỗi
+- Bảng 3.3. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
 - Bảng 3.4. Thang thông tin năm mức
 - Bảng 3.5. Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
-- Bảng 4.1. Các tập dữ liệu ViBIRD và vai trò trong thực nghiệm
+- Bảng 4.1. Các tập dữ liệu và vai trò trong thực nghiệm
 - Bảng 4.2. Hai điều kiện đo
-- Bảng 4.3. EX zero-shot của 12 mô hình ứng viên trên tập tune
-- Bảng 4.4. EX (%) trên tune theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
-- Bảng 4.5. EX (%) trên ViBIRD dev theo thang thông tin L0–L4
-- Bảng 4.6. Chọn checkpoint trên tập tune (Điều kiện B)
-- Bảng 4.7. Mô hình gốc và mô hình SFT trên ViBIRD dev (Điều kiện B, L0)
-- Bảng 4.8. Chi phí suy luận trung bình mỗi câu trên ViBIRD dev
-- Bảng 4.9. Trạng thái lần thử đầu và số câu L4 sửa đúng trên ViBIRD dev
-- Bảng 4.10. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (ViBIRD dev, Điều kiện A)
+- Bảng 4.3. EX zero-shot của 12 mô hình ứng viên trên tập kiểm định
+- Bảng 4.4. EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
+- Bảng 4.5. EX (%) trên tập kiểm tra theo thang thông tin L0–L4
+- Bảng 4.6. Chọn checkpoint trên tập kiểm định (Điều kiện B)
+- Bảng 4.7. Qwen gốc và Qwen-SFT trên tập kiểm tra (Điều kiện B, L0)
+- Bảng 4.8. Chi phí suy luận trung bình mỗi câu trên tập kiểm tra
+- Bảng 4.9. Trạng thái lần thử đầu và số câu L4 sửa đúng trên tập kiểm tra
+- Bảng 4.10. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
 - Bảng 4.11. Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
 - Bảng 5.1. Các tham số vận hành mặc định của ViSQL
 - Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên
-- Bảng C.1. EX (%) theo loại câu SQL trên ViBIRD dev
-- Bảng C.2. EX (%) theo cơ sở dữ liệu trên ViBIRD dev
-- Bảng C.3. EX (%) theo độ khó trên ViBIRD dev
-- Bảng D.1. Các câu bị loại khi chia ViBIRD train thành tune và fit
+- Bảng C.1. EX (%) theo loại câu SQL trên tập kiểm tra
+- Bảng C.2. EX (%) theo cơ sở dữ liệu trên tập kiểm tra
+- Bảng C.3. EX (%) theo độ khó trên tập kiểm tra
+- Bảng D.1. Các câu bị loại khi chia tập nguồn ViBIRD-train thành tập kiểm định và tập huấn luyện
 - Bảng D.2. Các câu bị loại thêm khi đóng gói dữ liệu SFT
 
 ## Danh mục hình
 
 - Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện
 - Hình 3.2. Vòng lặp phản hồi thực thi theo Thuật toán 3.1
-- Hình 4.1. EX zero-shot của 12 mô hình trên tập tune
-- Hình 4.2. EX trên tune theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)
-- Hình 4.3. EX trên ViBIRD dev theo thang thông tin L0–L4
-- Hình 4.4. EX trên ViBIRD dev của few-shot (3 ví dụ ngẫu nhiên) và L4 (Điều kiện A)
-- Hình 4.5. Loss trên tập train và tập tune theo bước cập nhật
+- Hình 4.1. EX zero-shot của 12 mô hình trên tập kiểm định
+- Hình 4.2. EX trên tập kiểm định theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)
+- Hình 4.3. EX trên tập kiểm tra theo thang thông tin L0–L4
+- Hình 4.4. EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và L4 (Điều kiện A)
+- Hình 4.5. Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật
 - Hình 4.6. Tỷ lệ câu sai được L4 sửa đúng theo trạng thái lần thử đầu
-- Hình 4.7. EX trên ViBIRD dev khi bỏ từng thành phần của thông điệp phản hồi (Điều kiện A, cùng phiên máy)
-- Hình 4.8. EX trước và sau L4 theo độ khó trên ViBIRD dev
-- Hình 4.9. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên ViBIRD dev (Điều kiện A)
+- Hình 4.7. EX trên tập kiểm tra khi bỏ từng thành phần của thông điệp phản hồi (Điều kiện A, cùng phiên máy)
+- Hình 4.8. EX trước và sau L4 theo độ khó trên tập kiểm tra
+- Hình 4.9. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (Điều kiện A)
 - Hình 5.1. Giao diện chính của ViSQL
-- Hình 5.2. Tab So sánh SQL: lần sinh đầu và câu sau vòng sửa
+- Hình 5.2. Tab So sánh SQL: lần thử đầu và câu sau vòng sửa
 - Hình 5.3. Tab Nhật ký thực thi với thông điệp phản hồi đã gửi

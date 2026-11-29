@@ -14,16 +14,16 @@ def build_abstract():
         "lúc suy luận: câu SQL được chạy thử ở chế độ chỉ đọc, và khi gặp lỗi hoặc kết quả rỗng, mô hình nhận lại "
         "thông báo lỗi kèm gợi ý giá trị và gợi ý lược đồ lấy từ chính cơ sở dữ liệu, không dùng SQL chuẩn. Hướng "
         "thứ hai là tinh chỉnh có giám sát bằng QLoRA trên 8.162 mẫu tiếng Việt đã sàng lọc. Mọi lựa chọn thiết kế "
-        "được đưa ra trên tập tune (551 câu) tách từ tập train; 1.534 câu dev chỉ dùng để báo cáo, kèm khoảng tin "
+        "được đưa ra trên tập kiểm định (551 câu) tách từ tập nguồn ViBIRD-train; 1.534 câu của tập kiểm tra chỉ dùng để báo cáo, kèm khoảng tin "
         "cậy Wilson và kiểm định McNemar.",
-        "Trên ViBIRD dev, phản hồi thực thi tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 47,59% lên "
+        "Trên tập kiểm tra, phản hồi thực thi tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 47,59% lên "
         "51,56% và của Gemma 4 E4B từ 51,37% lên 56,58% (p < 0,001), với khoảng 1,2–1,3 lần gọi mô hình mỗi câu. "
         "Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% so với chính mô hình gốc trong cùng "
         "điều kiện đo; thêm phản hồi thực thi đưa kết quả lên 56,13%. Thang đối chứng L0–L4 cho thấy phần quyết "
         "định là nội dung phản hồi: few-shot làm giảm EX, còn tự xem lại khi không có thông tin thực thi giúp Gemma "
         "4 nhưng làm giảm EX của Qwen.",
         "Phân tích theo trạng thái của lần thử đầu cho thấy hai hướng chủ yếu sửa cùng một loại lỗi: sai tên cột và "
-        "sai dạng giá trị. Khoảng 30% câu dev có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng "
+        "sai dạng giá trị. Khoảng 30% câu của tập kiểm tra có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng "
         "70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi, và tinh chỉnh cũng không làm nhóm này nhỏ đi. "
         "Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, phần lớn do thêm câu lỗi và câu rỗng. Đề tài "
         "cũng xây dựng ứng dụng minh họa ViSQL dùng lại toàn bộ vòng lặp phản hồi.",
@@ -65,17 +65,21 @@ def build(media):
 
     H(2, "3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU")
     B("**Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được "
-      "đánh giá đầy đủ là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it; Qwen2.5-Coder-7B được tinh chỉnh QLoRA.",
-      "**Dữ liệu:** ViBIRD (9.428 câu train trên 69 cơ sở dữ liệu, 1.534 câu dev trên 11 cơ sở dữ liệu), dùng cơ sở "
-      "dữ liệu SQLite và mô tả cột gốc của BIRD. Tập train được tách theo cơ sở dữ liệu thành tune (551 câu) để "
-      "phát triển phương pháp và fit (8.270 câu) để huấn luyện; tập dev giữ nguyên và chỉ dùng để báo cáo.",
+      "đánh giá đầy đủ là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it; Qwen2.5-Coder-7B được tinh chỉnh QLoRA. "
+      "Để gọn, báo cáo gọi hai mô hình này là **Qwen** và **Gemma**, và gọi mô hình Qwen sau tinh chỉnh là "
+      "**Qwen-SFT**.",
+      "**Dữ liệu:** ViBIRD, gồm tập train (9.428 câu trên 69 cơ sở dữ liệu) và tập dev (1.534 câu trên 11 cơ sở "
+      "dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: tập train, "
+      "gọi là tập nguồn ViBIRD-train, được tách theo cơ sở dữ liệu thành **tập kiểm định** (551 câu) để phát triển "
+      "phương pháp và **tập huấn luyện** (8.270 câu) để huấn luyện; tập dev được dùng làm **tập kiểm tra**, giữ "
+      "nguyên và chỉ dùng để báo cáo.",
       "**Phần cứng:** suy luận trên một GPU NVIDIA L4 hoặc T4, huấn luyện trên một GPU NVIDIA A100.",
       "**Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội "
       "thoại nhiều lượt.")
 
     H(2, "4. PHƯƠNG PHÁP NGHIÊN CỨU")
     B("**Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint "
-      "đều làm trên tune. Tập dev chỉ chạy sau khi đã chốt cấu hình.",
+      "đều làm trên tập kiểm định. Tập kiểm tra chỉ chạy sau khi đã chốt cấu hình.",
       "**Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập; mỗi tỷ lệ kèm "
       "khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác.",
       "**Tách nguyên nhân bằng đối chứng.** Thang thông tin L0–L4 tách tác dụng của việc gọi thêm một lượt, của "
@@ -91,7 +95,7 @@ def build(media):
       "chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các "
       "mô hình.",
       "Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu "
-      "(sai tên cột, sai dạng giá trị); khoảng 30% câu dev chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả "
+      "(sai tên cột, sai dạng giá trị); khoảng 30% câu của tập kiểm tra chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả "
       "hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.",
       "Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược "
       "đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh (56,13% khi kết hợp "
@@ -107,7 +111,7 @@ def build(media):
       "công cụ thống kê.",
       "**Chương 3** mô tả hệ thống, vòng lặp phản hồi thực thi, các phương pháp đối chứng và quy trình tinh "
       "chỉnh QLoRA.",
-      "**Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tune, kết quả trên dev, phân tích và thảo "
+      "**Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tập kiểm định, kết quả trên tập kiểm tra, phân tích và thảo "
       "luận.",
       "**Chương 5** giới thiệu ứng dụng minh họa ViSQL.",
       "**Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.")

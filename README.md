@@ -40,7 +40,7 @@ Vòng phản hồi chỉ được kích hoạt khi câu SQL lỗi, quá hạn, t
 
 ## Kết quả chính
 
-Độ chính xác thực thi (EX, %) trên toàn bộ 1.534 câu ViBIRD dev, câu hỏi tiếng Việt:
+Độ chính xác thực thi (EX, %) trên toàn bộ 1.534 câu của tập kiểm tra (tập dev của ViBIRD), câu hỏi tiếng Việt:
 
 | Mô hình | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại có chọn lọc | L3 chỉ báo tín hiệu | L4 phản hồi đầy đủ |
 |---|---:|---:|---:|---:|---:|
@@ -52,13 +52,13 @@ Vòng phản hồi chỉ được kích hoạt khi câu SQL lỗi, quá hạn, t
 
 Năm mức L0–L4 là một thang đối chứng trên cùng vòng lặp, khác nhau ở lượng thông tin thực thi mô hình nhận được. L0 sinh SQL một lần. L1 bảo mô hình tự xem lại mọi câu mà không chạy SQL. L2 chỉ cho xem lại những câu lỗi hoặc rỗng. L3 báo thêm rằng kết quả có dấu hiệu sai. L4 gửi đầy đủ thông báo lỗi, gợi ý giá trị và gợi ý lược đồ. Thanh sai số là khoảng tin cậy Wilson 95%.
 
-![EX trên ViBIRD dev theo thang thông tin L0–L4](report/hinh/hinh-4-3-thang-thong-tin-dev.png)
+![EX trên tập kiểm tra theo thang thông tin L0–L4](report/hinh/hinh-4-3-thang-thong-tin-dev.png)
 
 Các phát hiện chính:
 
 - L4 tăng EX ở cả ba mô hình (+3,97, +5,21 và +3,52 điểm; McNemar chính xác, p < 0,001), chỉ tốn thêm 0,2–0,3 lần gọi mô hình mỗi câu. Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% trong cùng điều kiện đo; thêm L4 đưa kết quả lên 56,13%.
 - Phần quyết định là **nội dung** phản hồi (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ), không phải việc gọi mô hình thêm một lượt. Few-shot với ví dụ từ cơ sở dữ liệu khác làm giảm EX khoảng 2,8 điểm.
-- Phản hồi thực thi và tinh chỉnh cùng sửa một loại lỗi: sai tên cột và sai dạng giá trị. Khoảng 30% câu dev có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
+- Phản hồi thực thi và tinh chỉnh cùng sửa một loại lỗi: sai tên cột và sai dạng giá trị. Khoảng 30% câu của tập kiểm tra có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
 - Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, phần lớn do thêm câu SQL lỗi và câu trả về rỗng.
 
 <details>
@@ -110,7 +110,7 @@ Bên trái: các điểm L4 nằm cao và lệch trái (tăng nhiều, tốn ít
 
 Qwen2.5-Coder-7B-Instruct được tinh chỉnh bằng QLoRA: mô hình gốc lượng tử hóa NF4 4-bit và đóng băng, chỉ huấn luyện adapter LoRA rank 16 (α = 32, dropout 0,05) gắn vào cả 7 phép chiếu của tầng chú ý và MLP, tổng cộng **40,4 triệu tham số (0,53%)**. Huấn luyện 2 epoch (1.022 bước cập nhật) với lô hiệu dụng 16 và tốc độ học 10⁻⁴ theo lịch cosine; hàm mất mát chỉ tính trên phần SQL đáp án. Lần huấn luyện chạy 5,81 giờ trên một GPU A100 80 GB, xử lý 37,6 triệu token.
 
-Checkpoint được chọn theo EX trên tập `tune`, không dùng dev: mô hình gốc đạt 57,17%, sau epoch 1 là 64,07%, sau epoch 2 là **64,61%**, nên chọn checkpoint 1022. Loss trên `tune` chạm đáy rất sớm rồi tăng nhẹ trong khi EX vẫn tăng, nên chọn theo loss sẽ chọn sai. Trên dev, SFT giảm số câu SQL lỗi từ 163 xuống 77, nhưng tỷ lệ câu chạy được mà sai nghĩa gần như không đổi; SFT cũng làm sai 109 câu vốn đúng và làm giảm EX ở nhóm câu khó.
+Checkpoint được chọn theo EX trên tập kiểm định, không dùng tập kiểm tra: mô hình gốc đạt 57,17%, sau epoch 1 là 64,07%, sau epoch 2 là **64,61%**, nên chọn checkpoint 1022. Loss trên tập kiểm định chạm đáy rất sớm rồi tăng nhẹ trong khi EX vẫn tăng, nên chọn theo loss sẽ chọn sai. Trên tập kiểm tra, SFT giảm số câu SQL lỗi từ 163 xuống 77, nhưng tỷ lệ câu chạy được mà sai nghĩa gần như không đổi; SFT cũng làm sai 109 câu vốn đúng và làm giảm EX ở nhóm câu khó.
 
 <details>
 <summary><strong>Chi phí suy luận của adapter LoRA</strong></summary>
@@ -130,9 +130,9 @@ Mô hình SFT sinh chậm hơn khoảng 34% mỗi token (0,177 so với 0,132 gi
 <img src="assets/readme/data_sql_components.png" width="30%">
 </p>
 
-ViBIRD có 9.428 câu train trên 69 cơ sở dữ liệu và 1.534 câu dev trên 11 cơ sở dữ liệu. Mỗi câu gồm câu hỏi và kiến thức ngoài (evidence) đã dịch sang tiếng Việt cùng SQL đáp án; cơ sở dữ liệu SQLite lấy từ BIRD gốc nên tên bảng, tên cột và giá trị vẫn là tiếng Anh. Dev gồm 925 câu simple, 464 moderate và 145 challenging.
+ViBIRD công bố tập train (9.428 câu trên 69 cơ sở dữ liệu) và tập dev (1.534 câu trên 11 cơ sở dữ liệu). Mỗi câu gồm câu hỏi và kiến thức ngoài (evidence) đã dịch sang tiếng Việt cùng SQL đáp án; cơ sở dữ liệu SQLite lấy từ BIRD gốc nên tên bảng, tên cột và giá trị vẫn là tiếng Anh. Tập dev, dùng làm tập kiểm tra, gồm 925 câu simple, 464 moderate và 145 challenging.
 
-Tập train được chia theo nguyên cơ sở dữ liệu thành `tune` (551 câu) và `fit` (8.270 câu), sau khi loại 607 câu không chấm được bằng thực thi: SQL đáp án lỗi hoặc chạy quá 30 giây (479), đọc bảng rỗng (25), hoặc lọc theo giá trị mà cơ sở dữ liệu lưu ở dạng khác (103). Gói SFT loại thêm 108 câu có nghi vấn về nội dung, còn **8.162 mẫu**; mỗi mẫu chứa lược đồ của cả cơ sở dữ liệu, toàn bộ mô tả cột có sẵn, kiến thức ngoài và câu hỏi tiếng Việt.
+Tập train của ViBIRD (gọi là tập nguồn ViBIRD-train) được chia theo nguyên cơ sở dữ liệu thành tập kiểm định (551 câu) và tập huấn luyện (8.270 câu), sau khi loại 607 câu không chấm được bằng thực thi: SQL đáp án lỗi hoặc chạy quá 30 giây (479), đọc bảng rỗng (25), hoặc lọc theo giá trị mà cơ sở dữ liệu lưu ở dạng khác (103). Dữ liệu SFT lấy từ tập huấn luyện, loại thêm 108 câu có nghi vấn về nội dung, còn **8.162 mẫu**; mỗi mẫu chứa lược đồ của cả cơ sở dữ liệu, toàn bộ mô tả cột có sẵn, kiến thức ngoài và câu hỏi tiếng Việt.
 
 <details>
 <summary><strong>Khoảng cách tiếng Việt và tiếng Anh</strong></summary>
@@ -148,7 +148,15 @@ Với cùng cơ sở dữ liệu và cùng đáp án, câu hỏi tiếng Việt 
 ## Cách đánh giá
 
 - **Độ đo:** EX theo định nghĩa của BIRD: câu dự đoán đúng khi trả về cùng tập dòng với SQL chuẩn (bỏ qua thứ tự dòng và dòng trùng, giữ thứ tự cột). Mẫu số luôn là toàn bộ tập; câu thiếu dự đoán bị tính sai.
-- **Chia tập:** `tune` dùng để chọn mô hình, thiết kế phản hồi và chọn checkpoint; `fit` dùng để huấn luyện và lấy ví dụ few-shot; dev chỉ dùng để báo cáo, chạy một lần cho mỗi cấu hình đã chốt và không lọc câu nào. Danh sách câu của từng phần nằm trong [splits/](splits/).
+- **Chia tập:** các tập được gọi theo vai trò. **Tập kiểm định** dùng để chọn mô hình, thiết kế phản hồi và chọn checkpoint; **tập huấn luyện** dùng để tinh chỉnh và lấy ví dụ few-shot; **tập kiểm tra** (tập dev của ViBIRD, vì BIRD không công bố tập test) chỉ dùng để báo cáo, chạy một lần cho mỗi cấu hình đã chốt và không lọc câu nào. Danh sách câu của từng phần nằm trong [splits/](splits/).
+
+| Tên trong báo cáo | Số câu | Tên trong mã nguồn và `outputs/` |
+|---|---:|---|
+| Tập nguồn ViBIRD-train | 9.428 | `train` |
+| Tập huấn luyện (dữ liệu SFT: 8.162 mẫu) | 8.270 | `fit` (gói `vibird_sft_vi`) |
+| Tập kiểm định | 551 | `tune` |
+| Tập kiểm tra | 1.534 | `dev` |
+
 - **Thống kê:** khoảng tin cậy Wilson 95% cho mỗi tỷ lệ, kiểm định McNemar chính xác cho mỗi so sánh trên cùng tập câu hỏi.
 - **Hai điều kiện đo:** mọi lần chạy đều giải mã tham lam (greedy), tối đa 1.024 token mỗi câu trả lời.
 
@@ -185,7 +193,7 @@ uv run python scripts/vllm_cmd.py qwen2.5-coder-7b --gpu l4     # in lệnh vllm
 Sau đó chạy và chấm:
 
 ```bash
-# Zero-shot trên dev
+# Zero-shot trên tập kiểm tra (dev)
 uv run vits-run --dataset vibird --model qwen2.5-coder-7b --method zero_shot \
   --base-url http://127.0.0.1:8000/v1
 
@@ -216,7 +224,7 @@ Các notebook trong [notebooks/](notebooks/README.md) được đánh số theo 
 | 01–03 | `EDA/01_truoc_xu_ly/` | Tải ViBIRD và SQLite, đánh giá ban đầu tập train, khám phá dữ liệu gốc |
 | 04–05 | `EDA/02_xu_ly/` | Sàng lọc nguồn, đóng gói dữ liệu SFT tiếng Việt |
 | 06–08 | `EDA/03_sau_xu_ly/` | Đánh giá sau xử lý, kiểm tra từng mẫu, biểu đồ tổng hợp |
-| 09–10 | `evaluation/` | Benchmark dev và các mức phản hồi của mô hình SFT trên Kaggle (GPU) |
+| 09–10 | `evaluation/` | Benchmark trên tập kiểm tra và các mức phản hồi của mô hình SFT trên Kaggle (GPU) |
 | 11 | `results/11_ket_qua_fine_tuning` | Nhật ký huấn luyện và chọn checkpoint |
 | 12 | `results/12_danh_gia_truoc_sau_finetuning` | Dev trước và sau tinh chỉnh: EX, McNemar, độ khó, loại lỗi, thời gian |
 | 13 | `results/13_chi_phi_va_phan_tich` | Chi phí huấn luyện và suy luận, phản hồi trên mô hình SFT |
@@ -247,7 +255,7 @@ src/vitext2sql/   gói chính
   run.py, evaluate.py, analyze.py              lệnh vits-run, vits-eval, vits-analyze
 notebooks/        notebook 01–14 theo giai đoạn, mỗi giai đoạn có plots/*.py
 outputs/          dự đoán và kết quả chấm của các lượt chạy trong báo cáo
-splits/           danh sách câu của tune, fit và các câu bị loại
+splits/           danh sách câu của tập kiểm định, tập huấn luyện và các câu bị loại
 configs/          cấu hình 12 mô hình, công thức huấn luyện QLoRA
 scripts/          tải dữ liệu, chia tập, phục vụ mô hình, báo cáo
 demo/             ứng dụng ViSQL
@@ -261,7 +269,7 @@ tests/            kiểm thử
 | Tài liệu | Nội dung |
 |---|---|
 | [report/](report/README.md) | Báo cáo tiểu luận: [bản Word](report/bao-cao-hoan-chinh.docx), [bản Markdown](report/bao-cao-hoan-chinh.md) và [mục lục](report/muc-luc.md) |
-| [docs/du-lieu.md](docs/du-lieu.md) | ViBIRD, cách chia tune/fit/dev, gói dữ liệu SFT tiếng Việt |
+| [docs/du-lieu.md](docs/du-lieu.md) | ViBIRD, cách chia tập, gói dữ liệu SFT tiếng Việt |
 | [docs/phuong-phap.md](docs/phuong-phap.md) | Prompt, cách chấm EX, thiết kế phản hồi thực thi, công thức QLoRA |
 | [docs/ket-qua.md](docs/ket-qua.md) | Bảng kết quả và các đối chứng |
 | [docs/van-hanh.md](docs/van-hanh.md) | Lệnh chạy, chấm điểm, huấn luyện và phục vụ mô hình |

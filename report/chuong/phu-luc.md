@@ -44,7 +44,7 @@ Question: <câu hỏi hiện tại>
 
 ### A.2. Prompt ở Điều kiện B
 
-Ở Điều kiện B (mô hình SFT và mốc so sánh), tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:
+Ở Điều kiện B (Qwen-SFT và mốc so sánh), tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:
 
 ```text
 Database schema:
@@ -74,13 +74,13 @@ I executed your query on the database, and the outcome suggests that it does not
 
 L4 dựng thông điệp theo trạng thái của lần chạy:
 
-- Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý schema nếu lỗi liên quan đến tên, rồi yêu cầu sửa câu SQL.
+- Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý lược đồ nếu lỗi liên quan đến tên, rồi yêu cầu sửa câu SQL.
 - Khi quá hạn: “I executed your query on the database and it did not finish within 30 seconds. Write a more efficient query.”
 - Khi rỗng hoặc toàn NULL: “It ran but returned 0 rows.” (hoặc “returned only NULL”), kèm khối gợi ý giá trị nếu có, rồi yêu cầu kiểm tra giá trị lọc và phép nối, cho phép giữ nguyên câu cũ nếu chắc chắn đáp án rỗng.
 
-### A.4. Hai vết phản hồi trên ViBIRD dev
+### A.4. Hai vết phản hồi trên tập kiểm tra
 
-Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với L4 trên ViBIRD dev (Điều kiện A).
+Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với L4 trên tập kiểm tra (Điều kiện A).
 
 **Ví dụ 1: gợi ý giá trị** (bird-dev-00011, california_schools). Câu hỏi: “Đối với trường có điểm trung bình cao nhất trong bài kiểm tra SAT ở môn Reading, số lượng FRPM cho học sinh từ 5 đến 17 tuổi là bao nhiêu?”. Lần thử đầu trả về 0 dòng vì cột rtype không lưu chuỗi 'Reading':
 
@@ -109,7 +109,7 @@ INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds
 WHERE T2.rtype = 'S' ORDER BY T2.AvgScrRead DESC LIMIT 1
 ```
 
-**Ví dụ 2: gợi ý schema** (bird-dev-00012, california_schools). Câu hỏi: “Vui lòng liệt kê các mã trường có tổng số học sinh vượt quá 500.”, với kiến thức ngoài cho biết tổng số học sinh là `Enrollment (K-12)` + `Enrollment (Ages 5-17)`. Ở lần thử đầu, mô hình tự thay khoảng trắng và dấu ngoặc bằng dấu gạch dưới:
+**Ví dụ 2: gợi ý lược đồ** (bird-dev-00012, california_schools). Câu hỏi: “Vui lòng liệt kê các mã trường có tổng số học sinh vượt quá 500.”, với kiến thức ngoài cho biết tổng số học sinh là `Enrollment (K-12)` + `Enrollment (Ages 5-17)`. Ở lần thử đầu, mô hình tự thay khoảng trắng và dấu ngoặc bằng dấu gạch dưới:
 
 ```text
 SELECT CDSCode FROM frpm
@@ -156,11 +156,11 @@ Cả 12 mô hình được ghim phiên bản trọng số, chạy bằng vLLM 0.
 | olmo-3-7b | allenai/Olmo-3-7B-Instruct | 6e5971d9eb | 16.384 | Mặc định | Thay thế Llama 3.1 8B (repo gated); ghi nhận 3 câu bị cắt ở 1.024 token |
 | phi-4-mini | microsoft/Phi-4-mini-instruct | cfbefacb99 | 16.384 | Mặc định | Mô hình nhỏ nhất (3,8B), tốc độ sinh cao nhất trên L4 |
 
-## PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN VIBIRD DEV
+## PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
 
-Các bảng dưới đây phân rã EX (%) trên 1.534 câu ViBIRD dev. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en), thuộc Điều kiện A; cột “SFT” là mô hình SFT với L4, thuộc Điều kiện B. Ở các bảng này, L0 là lượt chạy zero-shot riêng, nên số liệu theo độ khó có thể lệch nhẹ so với Hình 4.8, nơi L0 là lần thử đầu trong chính lượt chạy L4.
+Các bảng dưới đây phân rã EX (%) trên 1.534 câu của tập kiểm tra. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en), thuộc Điều kiện A; cột “SFT” là Qwen-SFT với L4, thuộc Điều kiện B. Ở các bảng này, L0 là lượt chạy zero-shot riêng, nên số liệu theo độ khó có thể lệch nhẹ so với Hình 4.8, nơi L0 là lần thử đầu trong chính lượt chạy L4.
 
-**Bảng C.1.** EX (%) theo loại câu SQL trên ViBIRD dev
+**Bảng C.1.** EX (%) theo loại câu SQL trên tập kiểm tra
 
 | Loại câu SQL | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -175,7 +175,7 @@ Các bảng dưới đây phân rã EX (%) trên 1.534 câu ViBIRD dev. “Qwen�
 | SET_OP | 3 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 0,00 |
 | **Tổng** | **1.534** | **47,59** | **51,56** | **52,80** | **57,30** | **51,37** | **56,58** | **54,56** | **59,52** | **56,13** |
 
-**Bảng C.2.** EX (%) theo cơ sở dữ liệu trên ViBIRD dev
+**Bảng C.2.** EX (%) theo cơ sở dữ liệu trên tập kiểm tra
 
 | Cơ sở dữ liệu (db_id) | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -191,7 +191,7 @@ Các bảng dưới đây phân rã EX (%) trên 1.534 câu ViBIRD dev. “Qwen�
 | thrombosis_prediction | 163 | 34,36 | 38,65 | 42,94 | 47,85 | 47,85 | 52,15 | 57,67 | 60,12 | 53,37 |
 | toxicology | 145 | 35,86 | 37,24 | 40,69 | 44,83 | 42,76 | 45,52 | 42,07 | 46,90 | 38,62 |
 
-**Bảng C.3.** EX (%) theo độ khó trên ViBIRD dev
+**Bảng C.3.** EX (%) theo độ khó trên tập kiểm tra
 
 | Mức độ khó | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -199,20 +199,20 @@ Các bảng dưới đây phân rã EX (%) trên 1.534 câu ViBIRD dev. “Qwen�
 | moderate | 464 | 37,28 | 40,52 | 42,67 | 46,34 | 44,61 | 49,78 | 46,98 | 53,02 | 50,86 |
 | challenging | 145 | 32,41 | 39,31 | 34,48 | 41,38 | 35,17 | 43,45 | 46,21 | 51,03 | 34,48 |
 
-## PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI VIBIRD TRAIN VÀ GÓI SFT
+## PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI TẬP NGUỒN VIBIRD-TRAIN VÀ DỮ LIỆU SFT
 
-Mọi bước loại câu chỉ áp dụng trên tập train; tập dev giữ nguyên. Danh sách từng câu và lý do được lưu trong kho mã nguồn (splits/vibird_train.json và tệp loại trừ của gói SFT).
+Mọi bước loại câu chỉ áp dụng trên tập nguồn ViBIRD-train; tập kiểm tra giữ nguyên. Danh sách từng câu và lý do được lưu trong kho mã nguồn (splits/vibird_train.json và tệp loại trừ của dữ liệu SFT).
 
-**Bảng D.1.** Các câu bị loại khi chia ViBIRD train thành tune và fit
+**Bảng D.1.** Các câu bị loại khi chia tập nguồn ViBIRD-train thành tập kiểm định và tập huấn luyện
 
-| Nhóm lý do loại | Số câu | Tỷ lệ trên train gốc (%) | Đặc điểm chính |
+| Nhóm lý do loại | Số câu | Tỷ lệ trên tập nguồn (%) | Đặc điểm chính |
 |:---|:---:|:---:|:---|
 | SQL chuẩn báo lỗi thực thi SQLite (OperationalError) | 350 | 3,71 | Tập trung 330 câu tại retail_world (sai tên bảng Order Details, EmployeeTerritories hoặc sai tên cột CompanyName, Salary) |
 | SQL chuẩn vượt quá thời gian 30 giây (timeout) | 125 | 1,33 | Truy vấn ghép bảng lớn hoặc thiếu chỉ mục làm mất ổn định đánh giá |
 | Giá trị lọc trong SQL chuẩn lệch định dạng lưu trữ | 103 | 1,09 | Chênh chữ hoa/thường ('Russell' vs 'RUSSELL'), thiếu hậu tố .0 ở mốc thời gian, hoặc thiếu dấu \ trong đường dẫn |
 | SQL chuẩn đọc bảng không có dòng dữ liệu nào | 25 | 0,27 | Chủ yếu bảng mountain (22 câu) và Customer (3 câu) rỗng |
 | Chạy lại SQL chuẩn không ổn định (timeout lần hai) | 4 | 0,04 | Không đảm bảo kết quả tham chiếu tái lập |
-| **Tổng số câu bị loại bước chia tập** | **607** | **6,44** | **Còn lại 8.821 câu hợp lệ (551 tune + 8.270 fit)** |
+| **Tổng số câu bị loại bước chia tập** | **607** | **6,44** | **Còn lại 8.821 câu hợp lệ (551 câu kiểm định + 8.270 câu huấn luyện)** |
 
 **Bảng D.2.** Các câu bị loại thêm khi đóng gói dữ liệu SFT
 

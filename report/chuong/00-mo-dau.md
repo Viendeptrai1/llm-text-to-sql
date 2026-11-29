@@ -19,14 +19,14 @@ Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có k
 
 ## 3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
 
-- **Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được đánh giá đầy đủ là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it; Qwen2.5-Coder-7B được tinh chỉnh QLoRA.
-- **Dữ liệu:** ViBIRD (9.428 câu train trên 69 cơ sở dữ liệu, 1.534 câu dev trên 11 cơ sở dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Tập train được tách theo cơ sở dữ liệu thành tune (551 câu) để phát triển phương pháp và fit (8.270 câu) để huấn luyện; tập dev giữ nguyên và chỉ dùng để báo cáo.
+- **Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được đánh giá đầy đủ là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it; Qwen2.5-Coder-7B được tinh chỉnh QLoRA. Để gọn, báo cáo gọi hai mô hình này là **Qwen** và **Gemma**, và gọi mô hình Qwen sau tinh chỉnh là **Qwen-SFT**.
+- **Dữ liệu:** ViBIRD, gồm tập train (9.428 câu trên 69 cơ sở dữ liệu) và tập dev (1.534 câu trên 11 cơ sở dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: tập train, gọi là tập nguồn ViBIRD-train, được tách theo cơ sở dữ liệu thành **tập kiểm định** (551 câu) để phát triển phương pháp và **tập huấn luyện** (8.270 câu) để huấn luyện; tập dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo.
 - **Phần cứng:** suy luận trên một GPU NVIDIA L4 hoặc T4, huấn luyện trên một GPU NVIDIA A100.
 - **Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt.
 
 ## 4. PHƯƠNG PHÁP NGHIÊN CỨU
 
-- **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tune. Tập dev chỉ chạy sau khi đã chốt cấu hình.
+- **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tập kiểm định. Tập kiểm tra chỉ chạy sau khi đã chốt cấu hình.
 - **Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập; mỗi tỷ lệ kèm khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác.
 - **Tách nguyên nhân bằng đối chứng.** Thang thông tin L0–L4 tách tác dụng của việc gọi thêm một lượt, của việc chọn đúng câu cần sửa, của một tín hiệu báo sai và của nội dung phản hồi; thí nghiệm bỏ từng thành phần đo riêng gợi ý giá trị và gợi ý lược đồ.
 - **Phân tích theo loại lỗi.** Mỗi câu được xếp theo trạng thái của lần thử đầu (lỗi, rỗng, chạy ra dữ liệu nhưng sai), để biết mỗi hướng cải thiện tác động lên nhóm câu nào.
@@ -35,7 +35,7 @@ Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có k
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
 - Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các mô hình.
-- Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu (sai tên cột, sai dạng giá trị); khoảng 30% câu dev chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
+- Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu (sai tên cột, sai dạng giá trị); khoảng 30% câu của tập kiểm tra chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
 - Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh (56,13% khi kết hợp với QLoRA).
 - Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
 
@@ -46,6 +46,6 @@ Ngoài phần Mở đầu, báo cáo gồm năm chương, phần Kết luận v�
 - **Chương 1** tổng quan bài toán Text-to-SQL, các bộ dữ liệu, các hướng dùng LLM và phản hồi thực thi, và khoảng trống nghiên cứu với tiếng Việt.
 - **Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA và QLoRA, độ đo EX và các công cụ thống kê.
 - **Chương 3** mô tả hệ thống, vòng lặp phản hồi thực thi, các phương pháp đối chứng và quy trình tinh chỉnh QLoRA.
-- **Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tune, kết quả trên dev, phân tích và thảo luận.
+- **Chương 4** trình bày dữ liệu, thiết lập, các bước thiết kế trên tập kiểm định, kết quả trên tập kiểm tra, phân tích và thảo luận.
 - **Chương 5** giới thiệu ứng dụng minh họa ViSQL.
 - **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.

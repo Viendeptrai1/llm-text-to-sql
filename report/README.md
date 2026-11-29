@@ -31,10 +31,11 @@ Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.00
 ## Quy ước phương pháp và số liệu
 
 - Mọi con số thực nghiệm lấy từ các tệp kết quả trong `outputs/`, `splits/vibird_train.json` và kết quả SFT ở `D:/vits-training-archive/` (xem [docs/ket-qua.md](../docs/ket-qua.md)).
-- Vai trò các tập ViBIRD:
-  - `tune` (551 câu, 7 cơ sở dữ liệu): chọn mô hình, thiết kế phản hồi, chọn few-shot và checkpoint SFT;
-  - `fit` (8.270 câu, 62 cơ sở dữ liệu; 8.162 mẫu cho SFT): huấn luyện QLoRA và kho ví dụ few-shot;
-  - `dev` (1.534 câu, 11 cơ sở dữ liệu): chỉ dùng để báo cáo, mỗi cấu hình chốt chạy một lần, không lọc câu nào.
+- Tên các tập trong báo cáo (theo vai trò) và trong mã nguồn:
+  - **tập kiểm định** (`tune`, 551 câu, 7 cơ sở dữ liệu): chọn mô hình, thiết kế phản hồi, chọn few-shot và checkpoint SFT;
+  - **tập huấn luyện** (`fit`, 8.270 câu, 62 cơ sở dữ liệu): kho ví dụ few-shot; **dữ liệu SFT** (8.162 mẫu) lấy từ tập này;
+  - **tập kiểm tra** (`dev`, tập dev của ViBIRD, 1.534 câu, 11 cơ sở dữ liệu): chỉ dùng để báo cáo, mỗi cấu hình chốt chạy một lần, không lọc câu nào;
+  - hai tập đầu tách từ **tập nguồn ViBIRD-train** (`train`, 9.428 câu). Bảng thuật ngữ đầy đủ ở [thuat-ngu.md](thuat-ngu.md).
 - Hai điều kiện đo, chỉ so sánh trong cùng một điều kiện:
   - **Điều kiện A:** vLLM 0.34.0 (bf16) trên 1 × NVIDIA L4 24 GB, prompt không có mô tả cột, giới hạn chạy SQL 30 giây.
   - **Điều kiện B:** Transformers + PEFT (NF4/fp16) trên NVIDIA T4, prompt có toàn bộ mô tả cột, không giới hạn thời gian chạy SQL. Huấn luyện chạy trên A100 80 GB.

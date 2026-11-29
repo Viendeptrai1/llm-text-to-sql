@@ -25,13 +25,18 @@ Các thuật ngữ dưới đây được sử dụng thống nhất xuyên su�
 | Ablation | thí nghiệm loại bỏ thành phần (ablation) | |
 | Trigger | điều kiện kích hoạt | |
 | Value hints | gợi ý giá trị | dò giá trị lưu trữ thực tế trong SQLite |
-| Schema hints | gợi ý schema | dò bảng/cột tương tự trong SQLite |
+| Schema hints | gợi ý lược đồ | dò bảng/cột tương tự trong SQLite |
 | Repair round | vòng sửa | |
 | Self-review | tự xem lại (không chạy SQL) | nấc đối chứng L1 (mọi câu) và L2 (câu thất bại) |
 | Binary error signal | tín hiệu sai nhị phân | nấc đối chứng L3 |
 | Information ladder (L0–L4) | thang thông tin (L0–L4) | năm mức thông tin thực thi tăng dần |
-| Tune / fit subset | tập `tune` / tập `fit` | tách theo cơ sở dữ liệu từ ViBIRD train |
-| Dev / test | tập dev / tập test | ViBIRD dev (1.534 câu) đóng vai đánh giá chính |
+| ViBIRD train | tập nguồn ViBIRD-train | 9.428 câu; trong mã nguồn: `train` |
+| Training set | tập huấn luyện | 8.270 câu tách từ tập nguồn; kho ví dụ few-shot; trong mã nguồn: `fit` |
+| SFT data | dữ liệu SFT | 8.162 mẫu lấy từ tập huấn luyện để tinh chỉnh; trong mã nguồn: gói `vibird_sft_vi` |
+| Validation set | tập kiểm định | 551 câu tách từ tập nguồn; chọn mô hình, cấu hình và checkpoint; trong mã nguồn: `tune` |
+| Test set | tập kiểm tra | tập dev của ViBIRD (1.534 câu), chỉ dùng để báo cáo; trong mã nguồn: `dev` |
+| First attempt | lần thử đầu | câu SQL đầu tiên trong một lượt chạy; không dùng "lần sinh đầu" |
+| Model short names | Qwen, Gemma, Qwen-SFT | Qwen2.5-Coder-7B-Instruct, Gemma 4 E4B-it và Qwen sau tinh chỉnh QLoRA |
 | Condition A / Condition B | Điều kiện A / Điều kiện B | tách biệt vLLM bf16 (không mô tả cột) với PEFT NF4 (có mô tả cột) |
 | Timeout | quá thời gian (timeout) | 30 s ở Điều kiện A; không giới hạn ở Điều kiện B |
 | Instruct model | mô hình chỉ dẫn | |

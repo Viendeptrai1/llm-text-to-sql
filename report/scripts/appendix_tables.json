@@ -526,7 +526,7 @@
 [
 "Nhóm lý do loại",
 "Số câu",
-"Tỷ lệ trên train gốc (%)",
+"Tỷ lệ trên tập nguồn (%)",
 "Đặc điểm chính"
 ],
 [
@@ -563,7 +563,7 @@
 "Tổng số câu bị loại bước chia tập",
 "607",
 "6,44",
-"Còn lại 8.821 câu hợp lệ (551 tune + 8.270 fit)"
+"Còn lại 8.821 câu hợp lệ (551 câu kiểm định + 8.270 câu huấn luyện)"
 ]
 ],
 [

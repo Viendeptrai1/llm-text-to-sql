@@ -40,7 +40,7 @@ def build(media):
     c.CODE(box_text(2))
 
     H(3, "A.2. Prompt ở Điều kiện B")
-    P("Ở Điều kiện B (mô hình SFT và mốc so sánh), tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, "
+    P("Ở Điều kiện B (Qwen-SFT và mốc so sánh), tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, "
       "và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:", keep_next=True)
     c.CODE(box_text(3))
 
@@ -51,15 +51,15 @@ def build(media):
     P("L3 chỉ báo rằng kết quả có dấu hiệu sai, không kèm chi tiết:", keep_next=True)
     c.CODE(box_text(5))
     P("L4 dựng thông điệp theo trạng thái của lần chạy:")
-    B("Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý schema nếu lỗi "
+    B("Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý lược đồ nếu lỗi "
       "liên quan đến tên, rồi yêu cầu sửa câu SQL.",
       "Khi quá hạn: “I executed your query on the database and it did not finish within 30 seconds. Write a more "
       "efficient query.”",
       "Khi rỗng hoặc toàn NULL: “It ran but returned 0 rows.” (hoặc “returned only NULL”), kèm khối gợi ý giá trị "
       "nếu có, rồi yêu cầu kiểm tra giá trị lọc và phép nối, cho phép giữ nguyên câu cũ nếu chắc chắn đáp án rỗng.")
 
-    H(3, "A.4. Hai vết phản hồi trên ViBIRD dev")
-    P("Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với L4 trên ViBIRD dev (Điều kiện A).")
+    H(3, "A.4. Hai vết phản hồi trên tập kiểm tra")
+    P("Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với L4 trên tập kiểm tra (Điều kiện A).")
     P("**Ví dụ 1: gợi ý giá trị** (bird-dev-00011, california_schools). Câu hỏi: “Đối với trường có điểm trung bình "
       "cao nhất trong bài kiểm tra SAT ở môn Reading, số lượng FRPM cho học sinh từ 5 đến 17 tuổi là bao nhiêu?”. "
       "Lần thử đầu trả về 0 dòng vì cột rtype không lưu chuỗi 'Reading':", keep_next=True)
@@ -68,7 +68,7 @@ def build(media):
     c.CODE(box_text(7))
     P("Lần thử thứ hai chạy được, trả về 1 dòng và khớp SQL chuẩn:", keep_next=True)
     c.CODE(box_text(8))
-    P("**Ví dụ 2: gợi ý schema** (bird-dev-00012, california_schools). Câu hỏi: “Vui lòng liệt kê các mã trường có "
+    P("**Ví dụ 2: gợi ý lược đồ** (bird-dev-00012, california_schools). Câu hỏi: “Vui lòng liệt kê các mã trường có "
       "tổng số học sinh vượt quá 500.”, với kiến thức ngoài cho biết tổng số học sinh là `Enrollment (K-12)` + "
       "`Enrollment (Ages 5-17)`. Ở lần thử đầu, mô hình tự thay khoảng trắng và dấu ngoặc bằng dấu gạch dưới:",
       keep_next=True)
@@ -85,25 +85,25 @@ def build(media):
     T("models", "Cấu hình phục vụ vLLM của 12 mô hình ứng viên", header, body,
       [1400, 2150, 1350, 850, 2100, 2100], "lllcll", num="B.1", sz=18)
 
-    H(2, "PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN VIBIRD DEV")
-    P("Các bảng dưới đây phân rã EX (%) trên 1.534 câu ViBIRD dev. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 "
-      "E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en), thuộc Điều kiện A; cột “SFT” là mô hình SFT với L4, "
+    H(2, "PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA")
+    P("Các bảng dưới đây phân rã EX (%) trên 1.534 câu của tập kiểm tra. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 "
+      "E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en), thuộc Điều kiện A; cột “SFT” là Qwen-SFT với L4, "
       "thuộc Điều kiện B. Ở các bảng này, L0 là lượt chạy zero-shot riêng, nên số liệu theo độ khó có "
       "thể lệch nhẹ so với Hình 4.8, nơi L0 là lần thử đầu trong chính lượt chạy L4.")
     widths = [1600, 600] + [763] * 9
     header, body = rows(13)
-    T("sql_class", "EX (%) theo loại câu SQL trên ViBIRD dev", header, body, widths, "l" + "c" * 10,
+    T("sql_class", "EX (%) theo loại câu SQL trên tập kiểm tra", header, body, widths, "l" + "c" * 10,
       num="C.1", sz=18, bold_rows=(len(body) - 1,))
     header, body = rows(14)
-    T("db", "EX (%) theo cơ sở dữ liệu trên ViBIRD dev", header, body, widths, "l" + "c" * 10, num="C.2", sz=18)
+    T("db", "EX (%) theo cơ sở dữ liệu trên tập kiểm tra", header, body, widths, "l" + "c" * 10, num="C.2", sz=18)
     header, body = rows(15)
-    T("difficulty", "EX (%) theo độ khó trên ViBIRD dev", header, body, widths, "l" + "c" * 10, num="C.3", sz=18)
+    T("difficulty", "EX (%) theo độ khó trên tập kiểm tra", header, body, widths, "l" + "c" * 10, num="C.3", sz=18)
 
-    H(2, "PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI VIBIRD TRAIN VÀ GÓI SFT")
-    P("Mọi bước loại câu chỉ áp dụng trên tập train; tập dev giữ nguyên. Danh sách từng câu và lý do được lưu trong "
-      "kho mã nguồn (splits/vibird_train.json và tệp loại trừ của gói SFT).")
+    H(2, "PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI TẬP NGUỒN VIBIRD-TRAIN VÀ DỮ LIỆU SFT")
+    P("Mọi bước loại câu chỉ áp dụng trên tập nguồn ViBIRD-train; tập kiểm tra giữ nguyên. Danh sách từng câu và lý do được lưu trong "
+      "kho mã nguồn (splits/vibird_train.json và tệp loại trừ của dữ liệu SFT).")
     header, body = rows(16)
-    T("split", "Các câu bị loại khi chia ViBIRD train thành tune và fit", header, body,
+    T("split", "Các câu bị loại khi chia tập nguồn ViBIRD-train thành tập kiểm định và tập huấn luyện", header, body,
       [3000, 900, 1300, 3871], "lccl", num="D.1", bold_rows=(len(body) - 1,))
     header, body = rows(17)
     T("sft", "Các câu bị loại thêm khi đóng gói dữ liệu SFT", header, body,
