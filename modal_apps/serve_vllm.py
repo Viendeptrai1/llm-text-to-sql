@@ -6,6 +6,9 @@ One Modal app per model, named vits-<model key>:
     uv run --group serve modal app stop vits-qwen2.5-coder-7b
 
 Optional: GPU=L40S (default), e.g. GPU=A100-40GB.
+Optional overrides of configs/models.yaml for this deploy only (configs stay the record of
+earlier runs): MAX_MODEL_LEN=16384, VLLM_ARGS='["--language-model-only"]' (JSON list that
+replaces the model's vllm_args).
 
 Requires a Modal secret holding the bearer key clients must send:
 
@@ -42,6 +45,10 @@ if modal.is_local():
     if MODEL not in cfg["models"]:
         raise SystemExit(f"Set MODEL to one of: {', '.join(cfg['models'])}")
     entry = {**cfg.get("defaults", {}), **cfg["models"][MODEL]}
+    if os.environ.get("MAX_MODEL_LEN"):
+        entry["max_model_len"] = int(os.environ["MAX_MODEL_LEN"])
+    if os.environ.get("VLLM_ARGS"):
+        entry["vllm_args"] = json.loads(os.environ["VLLM_ARGS"])
     VLLM_CMD = [
         "vllm", "serve", entry["hf_id"],
         "--served-model-name", MODEL,
@@ -60,8 +67,9 @@ else:
 image = (
     modal.Image.from_registry("nvidia/cuda:12.9.0-devel-ubuntu22.04", add_python="3.12")
     .entrypoint([])
-    # Version pair taken from Modal's official vLLM example.
-    .uv_pip_install("vllm==0.21.0", "transformers==5.8.1")
+    # Same vLLM as the earlier Condition A runs on Colab (scripts/colab_setup.sh); vLLM
+    # picks its own compatible transformers (>=5.16.1, which includes Gemma 4).
+    .uv_pip_install("vllm==0.34.0")
     .env({"HF_XET_HIGH_PERFORMANCE": "1", "MODEL": MODEL, "VLLM_CMD": json.dumps(VLLM_CMD)})
 )
 
