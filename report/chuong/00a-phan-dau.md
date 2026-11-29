@@ -39,7 +39,6 @@ Phân tích theo trạng thái của lần thử đầu cho thấy hai hướng 
 | GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
 | KTC 95% | 95% Confidence Interval | Khoảng tin cậy 95% (theo công thức Wilson) |
 | KV cache | Key–Value Cache | Bộ nhớ đệm khóa–giá trị trong suy luận Transformer |
-| L0–L4 | Information Ladder Levels 0 to 4 | Thang thông tin phản hồi năm nấc đối chứng |
 | LLM | Large Language Model | Mô hình ngôn ngữ lớn |
 | LoRA | Low-Rank Adaptation | Thích ứng hạng thấp cho tinh chỉnh hiệu quả tham số |
 | MBR-Exec | Minimum Bayes Risk Execution | Chọn ứng viên theo sự đồng thuận kết quả thực thi |
@@ -47,6 +46,7 @@ Phân tích theo trạng thái của lần thử đầu cho thấy hai hướng 
 | NF4 | 4-bit NormalFloat | Định dạng lượng tử hóa 4-bit trong QLoRA |
 | NLL | Negative Log-Likelihood | Hàm mất mát âm log-hợp lý |
 | PEFT | Parameter-Efficient Fine-Tuning | Tinh chỉnh hiệu quả tham số |
+| PHTT | Execution Feedback | Phản hồi thực thi (phương pháp chính của đề tài) |
 | QLoRA | Quantized Low-Rank Adaptation | Tinh chỉnh LoRA trên mô hình lượng tử hóa 4-bit |
 | RAM / VRAM | Random Access Memory / Video RAM | Bộ nhớ hệ thống / Bộ nhớ đồ họa GPU |
 | RQ1–RQ4 | Research Questions 1 to 4 | Bốn câu hỏi nghiên cứu của đề tài |

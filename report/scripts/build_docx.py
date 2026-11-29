@@ -17,6 +17,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import appendix_content  # noqa: E402
@@ -148,7 +149,23 @@ x = replace_list(x, "DANH MỤC BẢNG BIỂU", "DANH MỤC KÝ HIỆU", "Bảng
 
 # Abbreviation list: drop administrative and no-longer-used entries; DB becomes CSDL.
 DROP = {"API", "CJK", "CNTT", "CPU", "CU", "EDA", "EOS", "GRPO", "GVHD", "GVPB", "JSON / JSONL", "LR", "MSSV",
-        "OOM", "RL", "TLCN"}
+        "OOM", "RL", "TLCN", "L0–L4"}
+# New entries, each inserted after the row whose key is given (cells: key, English, Vietnamese).
+ADD_AFTER = {"PEFT": ("PHTT", "Execution Feedback", "Phản hồi thực thi (phương pháp chính của đề tài)")}
+
+
+def _with_texts(row, texts):
+    """Copy of a table row with each cell's text replaced (formatting of the first run kept)."""
+    cells = re.findall(r"<w:tc>.*?</w:tc>", row, re.S)
+    out = row
+    for cell, text in zip(cells, texts, strict=True):
+        runs = list(re.finditer(r"(<w:t[^>]*>)([^<]*)(</w:t>)", cell))
+        new = cell
+        for i, m in enumerate(reversed(runs)):
+            value = text if i == len(runs) - 1 else ""
+            new = new[: m.start(2)] + escape(value) + new[m.end(2):]
+        out = out.replace(cell, new, 1)
+    return out
 ab_s = x.find("DANH MỤC KÝ HIỆU")
 ab_t0 = x.find("<w:tbl>", ab_s)
 ab_t1 = x.find("</w:tbl>", ab_t0) + len("</w:tbl>")
@@ -162,7 +179,9 @@ for row in re.findall(r"<w:tr[ >].*?</w:tr>", ab_tbl, re.S):
     if key == "DB":
         row = row.replace(">DB<", ">CSDL<", 1)
     kept.append(row)
-dropped = len(re.findall(r"<w:tr[ >]", ab_tbl)) - len(kept)
+    if key in ADD_AFTER:
+        kept.append(_with_texts(row, ADD_AFTER[key]))
+dropped = len(re.findall(r"<w:tr[ >]", ab_tbl)) - len(kept) + len(ADD_AFTER)
 assert dropped == len(DROP), dropped
 head = ab_tbl[: ab_tbl.find("<w:tr")]
 x = x[:ab_t0] + head + "".join(kept) + "</w:tbl>" + x[ab_t1:]

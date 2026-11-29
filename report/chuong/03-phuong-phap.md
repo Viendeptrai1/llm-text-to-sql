@@ -26,7 +26,7 @@ Baseline zero-shot gọi mô hình đúng một lần với hai tin nhắn. Tin 
 
 > You are an expert in SQLite. Given a database schema and a question, write one SQLite query that answers the question. The question may be in Vietnamese; table names, column names and stored values are in their original language, so use them exactly as they appear in the schema. Return only the SQL query inside a ```sql code block.
 
-Tin nhắn người dùng gồm lược đồ dưới dạng các câu lệnh CREATE TABLE lấy trực tiếp từ tệp SQLite (giữ khóa chính, khóa ngoại và tên cột có khoảng trắng), kiến thức ngoài tiếng Việt nếu có, và câu hỏi. Ở Điều kiện B (mục 3.6.3), tin nhắn có thêm khối mô tả cột lấy từ tệp CSV của BIRD. Mẫu prompt đầy đủ ở Phụ lục A.
+Tin nhắn người dùng gồm bốn phần: lược đồ dưới dạng các câu lệnh CREATE TABLE lấy trực tiếp từ tệp SQLite (giữ khóa chính, khóa ngoại và tên cột có khoảng trắng); khối mô tả cột; kiến thức ngoài tiếng Việt nếu có; và câu hỏi. Khối mô tả cột lấy từ các tệp CSV đi kèm cơ sở dữ liệu của BIRD, gồm tên đầy đủ, ý nghĩa, định dạng và cách mã hóa giá trị của từng cột; mọi cột có mô tả đều được đưa vào, không chọn lọc theo SQL chuẩn. Báo cáo gọi prompt này là **đầu vào D**. Đầu vào D dùng chung cho mọi mô hình và mọi cấu hình trong các kết quả trên tập kiểm tra, và trùng từng byte với prompt dùng khi huấn luyện Qwen-SFT. Các bước sàng lọc mô hình và thiết kế phản hồi trên tập kiểm định (mục 4.2 và 4.3) được làm trước, với prompt chưa có khối mô tả cột. Mẫu prompt đầy đủ ở Phụ lục A.
 
 Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo quy tắc cố định: lấy khối mã cuối cùng nếu có; nếu không, lấy đoạn bắt đầu từ WITH hoặc SELECT; sau đó giữ câu lệnh đầu tiên. Nếu không tách được, dự đoán là chuỗi rỗng và bị chấm sai.
 
@@ -124,29 +124,25 @@ Toàn bộ việc thiết kế được làm trên tập kiểm định; tập k
 
 ## 3.5. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
 
-### 3.5.1. Thang thông tin L0–L4
+### 3.5.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
 
-So với zero-shot, phản hồi thực thi khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này. Đề tài dùng một thang năm mức (Bảng 3.4) với cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa.
+So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá năm cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.4). Ba cấu hình PHTT cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm; cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
 
-**Bảng 3.4.** Thang thông tin năm mức
+**Bảng 3.4.** Các cấu hình được đánh giá
 
-| Mức | Tên | Khi nào gọi lại | Mô hình nhận được |
-|:---:|:---|:---|:---|
-| L0 | Zero-shot | Không gọi lại | Không có |
-| L1 | Tự xem lại mọi câu | Mọi câu | Lời nhắc rà soát, không có thông tin thực thi |
-| L2 | Tự xem lại câu thất bại | Lỗi, quá hạn, rỗng, NULL | Cùng lời nhắc như L1 |
-| L3 | Chỉ báo tín hiệu sai | Lỗi, quá hạn, rỗng, NULL | Câu báo rằng kết quả chạy cho thấy SQL chưa đúng |
-| **L4** | **Phản hồi đầy đủ** | **Lỗi, quá hạn, rỗng, NULL** | **Lỗi SQLite, trạng thái rỗng, gợi ý giá trị và schema** |
+| Cấu hình | Khi nào gọi lại | Mô hình nhận được |
+|:---|:---|:---|
+| Zero-shot | Không gọi lại | Không có |
+| + Báo lỗi/rỗng | Lỗi, quá hạn, rỗng, NULL | Lỗi SQLite nguyên văn hoặc thông báo kết quả rỗng, toàn NULL |
+| + Gợi ý giá trị | Lỗi, quá hạn, rỗng, NULL | Như trên, thêm giá trị thật trong cột khi kết quả rỗng hoặc toàn NULL |
+| **PHTT đầy đủ** | **Lỗi, quá hạn, rỗng, NULL** | **Như trên, thêm gợi ý lược đồ khi SQLite báo sai tên bảng hoặc cột** |
+| Tự xem lại (đối chứng) | Mọi câu | Lời nhắc rà soát, không có thông tin thực thi |
 
-Lời nhắc của L1 và L2:
+Lời nhắc của cấu hình tự xem lại:
 
 > Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql code block.
 
-Lời nhắc của L3:
-
-> I executed your query on the database, and the outcome suggests that it does not answer the question. Check the query and fix it so that it answers the question. If you are sure it is correct, return the same query unchanged. Return only the SQL query inside a ```sql code block.
-
-Để so sánh công bằng, L1 không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp; lời nhắc của L1, L2 và L3 không thay đổi theo kết quả chạy; và L2 được suy ra chính xác từ nhật ký của L1. Khi đó, L0 → L1 đo tác dụng của việc gọi thêm một lượt; L0 → L2 đo giá trị của việc chọn đúng câu cần sửa; L2 → L3 đo giá trị của một tín hiệu báo sai; và L3 → L4 đo riêng phần nội dung phản hồi.
+Để so sánh công bằng, cấu hình tự xem lại không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp, và lời nhắc không thay đổi theo kết quả chạy. Nếu cấu hình này tăng EX ngang PHTT thì mức tăng đến từ việc gọi thêm một lượt; nếu không, phần quyết định là nội dung phản hồi. Cột zero-shot được lấy từ lần thử đầu của chính lượt chạy PHTT đầy đủ.
 
 ### 3.5.2. Few-shot
 
@@ -182,4 +178,4 @@ Trước khi huấn luyện chính thức, hệ thống kiểm tra mặt nạ nh
 
 ### 3.6.3. Chọn checkpoint và điều kiện đánh giá
 
-Checkpoint được chọn theo EX trên tập kiểm định sau mỗi epoch, không theo loss, vì loss khi mô hình được mớm đáp án (teacher forcing) không phản ánh lỗi lúc tự sinh SQL; tập kiểm tra không được dùng để chọn. Mô hình gốc và Qwen-SFT được so sánh trong cùng Điều kiện B: cùng prompt có mô tả cột, cùng Transformers + PEFT ở NF4 trên GPU T4 và không giới hạn thời gian chạy SQL. Thang L1–L4 trên Qwen-SFT cũng chạy ở điều kiện này. Các thí nghiệm trên mô hình gốc ở Điều kiện A (vLLM bf16, không mô tả cột, giới hạn 30 giây) không được so trực tiếp với Điều kiện B (Bảng 4.2).
+Checkpoint được chọn theo EX trên tập kiểm định sau mỗi epoch, không theo loss, vì loss khi mô hình được mớm đáp án (teacher forcing) không phản ánh lỗi lúc tự sinh SQL; tập kiểm tra không được dùng để chọn. Để so sánh trong cùng điều kiện với hai mô hình gốc, Qwen-SFT được đánh giá bằng vLLM, nạp adapter LoRA lên mô hình gốc ở bf16, với cùng đầu vào D, cùng giới hạn 30 giây và cùng năm cấu hình. Lượt đánh giá đầu tiên của Qwen-SFT (Transformers + PEFT ở NF4 trên GPU T4, không giới hạn thời gian) được giữ ở mục 4.4.3 để đối chiếu.

@@ -58,21 +58,15 @@ External knowledge: <kiến thức ngoài hoặc "Not provided." / "Không có t
 Question: <câu hỏi tiếng Việt>
 ```
 
-### A.3. Thông điệp phản hồi L1–L4
+### A.3. Thông điệp của các cấu hình
 
-Mọi thông điệp đều tất định, không dùng thêm mô hình và không đọc SQL chuẩn. L1 và L2 dùng chung lời nhắc rà soát; L1 gọi lại với mọi câu, L2 chỉ với câu lỗi, quá hạn, rỗng hoặc toàn NULL:
+Mọi thông điệp đều tất định, không dùng thêm mô hình và không đọc SQL chuẩn. Cấu hình tự xem lại gửi cùng một lời nhắc rà soát cho mọi câu, không kèm kết quả chạy:
 
 ```text
 Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql code block.
 ```
 
-L3 chỉ báo rằng kết quả có dấu hiệu sai, không kèm chi tiết:
-
-```text
-I executed your query on the database, and the outcome suggests that it does not answer the question. Check the query and fix it so that it answers the question. If you are sure it is correct, return the same query unchanged. Return only the SQL query inside a ```sql code block.
-```
-
-L4 dựng thông điệp theo trạng thái của lần chạy:
+Các cấu hình PHTT dựng thông điệp theo trạng thái của lần chạy. Cấu hình + báo lỗi/rỗng gửi phần mô tả trạng thái; + gợi ý giá trị thêm khối gợi ý giá trị; PHTT đầy đủ thêm khối gợi ý lược đồ:
 
 - Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý lược đồ nếu lỗi liên quan đến tên, rồi yêu cầu sửa câu SQL.
 - Khi quá hạn: “I executed your query on the database and it did not finish within 30 seconds. Write a more efficient query.”
@@ -80,7 +74,7 @@ L4 dựng thông điệp theo trạng thái của lần chạy:
 
 ### A.4. Hai vết phản hồi trên tập kiểm tra
 
-Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với L4 trên tập kiểm tra (Điều kiện A).
+Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với PHTT đầy đủ trên tập kiểm tra, trong đợt chạy với prompt chưa có mô tả cột.
 
 **Ví dụ 1: gợi ý giá trị** (bird-dev-00011, california_schools). Câu hỏi: “Đối với trường có điểm trung bình cao nhất trong bài kiểm tra SAT ở môn Reading, số lượng FRPM cho học sinh từ 5 đến 17 tuổi là bao nhiêu?”. Lần thử đầu trả về 0 dòng vì cột rtype không lưu chuỗi 'Reading':
 

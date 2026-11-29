@@ -33,7 +33,7 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
     - 3.4.3. Vòng lặp sửa và quy tắc chọn câu nộp
     - 3.4.4. Suy ra cấu hình con từ một lượt chạy
   - 3.5. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
-    - 3.5.1. Thang thông tin L0–L4
+    - 3.5.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
     - 3.5.2. Few-shot
   - 3.6. TINH CHỈNH CÓ GIÁM SÁT BẰNG QLORA
     - 3.6.1. Dữ liệu huấn luyện
@@ -73,7 +73,7 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
   - PHỤ LỤC A. PROMPT VÀ VÍ DỤ VẾT PHẢN HỒI
     - A.1. Prompt ở Điều kiện A
     - A.2. Prompt ở Điều kiện B
-    - A.3. Thông điệp phản hồi L1–L4
+    - A.3. Thông điệp của các cấu hình
     - A.4. Hai vết phản hồi trên tập kiểm tra
   - PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
   - PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
@@ -86,7 +86,7 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Bảng 3.1. Năm trạng thái của một lần chạy SQL
 - Bảng 3.2. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
 - Bảng 3.3. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
-- Bảng 3.4. Thang thông tin năm mức
+- Bảng 3.4. Các cấu hình được đánh giá
 - Bảng 3.5. Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
 - Bảng 4.1. Các tập dữ liệu và vai trò trong thực nghiệm
 - Bảng 4.2. Hai điều kiện đo

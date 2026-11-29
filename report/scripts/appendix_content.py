@@ -44,13 +44,12 @@ def build(media):
       "và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:", keep_next=True)
     c.CODE(box_text(3))
 
-    H(3, "A.3. Thông điệp phản hồi L1–L4")
-    P("Mọi thông điệp đều tất định, không dùng thêm mô hình và không đọc SQL chuẩn. L1 và L2 dùng chung lời nhắc "
-      "rà soát; L1 gọi lại với mọi câu, L2 chỉ với câu lỗi, quá hạn, rỗng hoặc toàn NULL:", keep_next=True)
+    H(3, "A.3. Thông điệp của các cấu hình")
+    P("Mọi thông điệp đều tất định, không dùng thêm mô hình và không đọc SQL chuẩn. Cấu hình tự xem lại gửi cùng "
+      "một lời nhắc rà soát cho mọi câu, không kèm kết quả chạy:", keep_next=True)
     c.CODE(box_text(4))
-    P("L3 chỉ báo rằng kết quả có dấu hiệu sai, không kèm chi tiết:", keep_next=True)
-    c.CODE(box_text(5))
-    P("L4 dựng thông điệp theo trạng thái của lần chạy:")
+    P("Các cấu hình PHTT dựng thông điệp theo trạng thái của lần chạy. Cấu hình + báo lỗi/rỗng gửi phần mô tả "
+      "trạng thái; + gợi ý giá trị thêm khối gợi ý giá trị; PHTT đầy đủ thêm khối gợi ý lược đồ:")
     B("Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý lược đồ nếu lỗi "
       "liên quan đến tên, rồi yêu cầu sửa câu SQL.",
       "Khi quá hạn: “I executed your query on the database and it did not finish within 30 seconds. Write a more "
@@ -59,7 +58,8 @@ def build(media):
       "nếu có, rồi yêu cầu kiểm tra giá trị lọc và phép nối, cho phép giữ nguyên câu cũ nếu chắc chắn đáp án rỗng.")
 
     H(3, "A.4. Hai vết phản hồi trên tập kiểm tra")
-    P("Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với L4 trên tập kiểm tra (Điều kiện A).")
+    P("Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với PHTT đầy đủ trên tập kiểm tra, trong đợt chạy "
+      "với prompt chưa có mô tả cột.")
     P("**Ví dụ 1: gợi ý giá trị** (bird-dev-00011, california_schools). Câu hỏi: “Đối với trường có điểm trung bình "
       "cao nhất trong bài kiểm tra SAT ở môn Reading, số lượng FRPM cho học sinh từ 5 đến 17 tuổi là bao nhiêu?”. "
       "Lần thử đầu trả về 0 dòng vì cột rtype không lưu chuỗi 'Reading':", keep_next=True)

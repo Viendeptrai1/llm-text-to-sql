@@ -390,7 +390,9 @@ def plot_oracle(table, *, figure_dir):
     finalize_figure(fig, "oracle_l1_l4", figure_dir=figure_dir)
 
 
-def plot_difficulty(table, *, figure_dir, figsize=None, name="difficulty_l0_l4"):
+def plot_difficulty(
+    table, *, figure_dir, figsize=None, name="difficulty_l0_l4", labels=("EX L0", "EX L4")
+):
     """EX at L0 and L4 per difficulty group, one panel per model."""
     models = list(dict.fromkeys(table["Mô hình"]))
     figsize = figsize or (5.6 * len(models), 5.4)
@@ -398,9 +400,9 @@ def plot_difficulty(table, *, figure_dir, figsize=None, name="difficulty_l0_l4")
     for ax, model in zip(np.atleast_1d(axes), models, strict=True):
         rows = table[table["Mô hình"].eq(model)]
         x = np.arange(len(rows))
-        for offset, column, color in [
-            (-0.2, "EX L0 (%)", PALETTE["neutral"]),
-            (0.2, "EX L4 (%)", MODEL_COLORS[model]),
+        for offset, column, color, label in [
+            (-0.2, "EX L0 (%)", PALETTE["neutral"], labels[0]),
+            (0.2, "EX L4 (%)", MODEL_COLORS[model], labels[1]),
         ]:
             bars = ax.bar(
                 x + offset,
@@ -409,7 +411,7 @@ def plot_difficulty(table, *, figure_dir, figsize=None, name="difficulty_l0_l4")
                 color=color,
                 edgecolor="#4D4D4D",
                 linewidth=1,
-                label=column.replace(" (%)", ""),
+                label=label,
             )
             ax.bar_label(bars, labels=[f"{v:.1f}" for v in rows[column]], padding=3, fontsize=9)
         ax.set_xticks(
@@ -422,7 +424,9 @@ def plot_difficulty(table, *, figure_dir, figsize=None, name="difficulty_l0_l4")
     finalize_figure(fig, name, figure_dir=figure_dir)
 
 
-def plot_repairs(table, *, figure_dir, figsize=(13, 5.6), name="repairs_by_status"):
+def plot_repairs(
+    table, *, figure_dir, figsize=(13, 5.6), name="repairs_by_status", show_counts=True
+):
     """Share of initially wrong questions fixed by L4, by status of the first SQL."""
     reacted = {STATUS_NAMES[s] for s in ("error", "empty", "null")}  # what L4 reacts to
     order = [s for s in STATUS_NAMES.values() if s in reacted]
@@ -447,7 +451,10 @@ def plot_repairs(table, *, figure_dir, figsize=(13, 5.6), name="repairs_by_statu
             bars, labels=["" if np.isnan(v) else f"{v:.0f}" for v in values], padding=3, fontsize=9
         )
     counts = table.groupby("Trạng thái lần đầu")["Sai lúc đầu"].sum().reindex(order)
-    ax.set_xticks(x, [f"{s}\n({int(c)} câu sai)" for s, c in counts.items()])
+    if show_counts:
+        ax.set_xticks(x, [f"{s}\n({int(c)} câu sai)" for s, c in counts.items()])
+    else:
+        ax.set_xticks(x, order)
     ax.set_ylabel("Câu sai được sửa đúng (%)")
     ax.set_ylim(0, 100)
     ax.legend(loc="upper right", fontsize=11)
@@ -935,6 +942,8 @@ def plot_dev_ablation(table, *, figure_dir, name, figsize=(9, 4.6)):
     ax.set_ylim(0, 75)
     ax.legend(loc="upper left", ncol=2, fontsize=11)
     finalize_figure(fig, name, figure_dir=figure_dir)
+
+
 # --- how questions move between attempts (alluvial / Sankey) --------------------------------
 
 FLOW_STATES = {  # state of one attempt -> colour; a right answer counts as right whatever its rows
@@ -1292,3 +1301,322 @@ def plot_upset(sets, *, figure_dir, level="L4"):
     ax_size.spines["right"].set_visible(True)
     ax_size.tick_params(axis="y", length=0, labelleft=False, labelright=False)
     finalize_figure(fig, f"upset_{level.lower()}", figure_dir=figure_dir)
+
+
+# --- Input D (every column description in the prompt): the report's final table ----------------
+
+D_CONFIGS = [  # (column of the final table, folder tag; None = first attempt of the full run)
+    ("Zero-shot", None),
+    ("+ Báo lỗi/rỗng", "empty-nohints-rows0-r2"),
+    ("+ Gợi ý giá trị", "empty-hints-rows0-r2"),
+    ("PHTT đầy đủ", "empty-hints-schema-rows0-r2"),
+    ("Tự xem lại", "always-review-r2"),
+]
+D_MODELS = {  # display name: (output folder, tag suffix); all served by vLLM on Modal
+    "Qwen2.5-Coder-7B": ("qwen2.5-coder-7b", ""),
+    "Gemma 4 E4B": ("gemma-4-e4b", ""),
+    # Qwen-SFT is left out: its QLoRA adapter was trained on an NF4 base, and served on the bf16
+    # base it scores well below its NF4 evaluation, so it is reported separately.
+}
+D_FULL = "empty-hints-schema-rows0-r2"
+
+
+def d_run_dir(outputs_dir, model, tag, lang="vi", method="exec_feedback"):
+    folder, suffix = D_MODELS[model]
+    name = f"{method}-{tag}{suffix}-with-descriptions"
+    return Path(outputs_dir) / f"vibird-dev-{lang}" / folder / name
+
+
+def load_final_table(outputs_dir):
+    """One row per (model, configuration) of the final table, with in-run fixed/broken."""
+    rows = []
+    for model in D_MODELS:
+        full = d_run_dir(outputs_dir, model, D_FULL) / "analysis.json"
+        if not full.is_file():
+            continue
+        zero = read_json(full)["grid"][0]  # rounds 0 of the full run = its first attempt
+        for config, tag in D_CONFIGS:
+            if tag is None:
+                cell = zero | {"fixed": 0, "broken": 0, "p_value": 1.0, "calls_per_example": 1.0}
+            else:
+                path = d_run_dir(outputs_dir, model, tag) / "analysis.json"
+                if not path.is_file():
+                    continue
+                cell = read_json(path)["grid"][-1]  # the last row is the run itself
+            rows.append(
+                {
+                    "Mô hình": model,
+                    "Cấu hình": config,
+                    "EX (%)": cell["ex"],
+                    "CI thấp": cell["ex_ci95"][0],
+                    "CI cao": cell["ex_ci95"][1],
+                    "Lần thử đầu (%)": cell["ex_initial"],
+                    "Sửa đúng": cell["fixed"],
+                    "Làm sai": cell["broken"],
+                    "p": cell["p_value"],
+                    "Lần gọi / câu": cell["calls_per_example"],
+                    "Token / câu": cell["prompt_tokens_per_example"]
+                    + cell["completion_tokens_per_example"],
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def plot_final_table(table, *, figure_dir, figsize=(13, 5.2), name="final_table_d"):
+    """EX of every model under every configuration of the final table, with 95% intervals."""
+    configs = [c for c, _ in D_CONFIGS]
+    models = [m for m in D_MODELS if m in set(table["Mô hình"])]
+    fig, ax = plt.subplots(figsize=figsize)
+    width = 0.8 / len(models)
+    x = np.arange(len(configs))
+    for i, model in enumerate(models):
+        rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình").reindex(configs)
+        values = rows["EX (%)"].to_numpy(dtype=float)
+        position = x - 0.4 + width * (i + 0.5)
+        bars = ax.bar(
+            position,
+            np.nan_to_num(values),
+            width=width,
+            color=MODEL_COLORS[model],
+            edgecolor="#4D4D4D",
+            linewidth=1,
+            label=model,
+        )
+        ax.bar_label(
+            bars,
+            labels=["" if np.isnan(v) else f"{v:.1f}" for v in values],
+            label_type="center",
+            fontsize=9,
+            color="white",
+        )
+        ok = ~np.isnan(values)
+        ax.errorbar(
+            position[ok],
+            values[ok],
+            yerr=[(rows["EX (%)"] - rows["CI thấp"])[ok], (rows["CI cao"] - rows["EX (%)"])[ok]],
+            fmt="none",
+            ecolor="#1A1A1A",
+            capsize=4,
+            linewidth=1,
+        )
+        for config, pos, top in zip(configs, position, rows["CI cao"], strict=True):
+            row = rows.loc[config]
+            if config == "Zero-shot" or np.isnan(top):
+                continue
+            ax.text(
+                pos,
+                top + 1.2,
+                f"+{int(row['Sửa đúng'])}/−{int(row['Làm sai'])}",
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                color="#333333",
+            )
+    ax.set_xticks(x, configs)
+    ax.tick_params(axis="x", labelsize=11)
+    ax.set_ylabel("EX trên tập kiểm tra (%)")
+    ax.set_ylim(0, 75)
+    ax.legend(loc="upper left", ncol=3, fontsize=11)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+def load_d_details(outputs_dir):
+    """Analysis of the full-feedback run of each model, for the difficulty and repair charts."""
+    details = {}
+    for model in D_MODELS:
+        path = d_run_dir(outputs_dir, model, D_FULL) / "analysis.json"
+        if path.is_file():
+            details[model] = read_json(path)
+    return details
+
+
+def load_language_gap_d(outputs_dir):
+    """Zero-shot and full feedback with Vietnamese and original English questions (input D)."""
+    rows = []
+    for model in ("Qwen2.5-Coder-7B", "Gemma 4 E4B"):
+        grids = {}
+        for lang in ("vi", "en"):
+            path = d_run_dir(outputs_dir, model, D_FULL, lang=lang) / "analysis.json"
+            if path.is_file():
+                grids[lang] = read_json(path)["grid"]
+        if len(grids) < 2:
+            continue
+        for level, index in (("Zero-shot", 0), ("PHTT đầy đủ", -1)):
+            rows.append(
+                {
+                    "Mô hình": model,
+                    "Mức": level,
+                    "Tiếng Việt": grids["vi"][index]["ex"],
+                    "Tiếng Anh": grids["en"][index]["ex"],
+                }
+            )
+    table = pd.DataFrame(rows)
+    if not table.empty:
+        table["Chênh lệch (Anh − Việt)"] = table["Tiếng Anh"] - table["Tiếng Việt"]
+    return table
+
+
+def load_fewshot_d(outputs_dir):
+    """Few-shot (3 random examples) against zero-shot and full feedback, input D."""
+    rows = []
+    for model in ("Qwen2.5-Coder-7B", "Gemma 4 E4B"):
+        full = d_run_dir(outputs_dir, model, D_FULL) / "analysis.json"
+        few = d_run_dir(outputs_dir, model, "random-k3", method="few_shot") / "metrics.json"
+        both = d_run_dir(outputs_dir, model, f"{D_FULL}-fs-random-k3") / "metrics.json"
+        if not (full.is_file() and few.is_file() and both.is_file()):
+            continue
+        grid = read_json(full)["grid"]
+        for config, ex in (
+            ("Zero-shot", grid[0]["ex"]),
+            ("Few-shot", read_json(few)["ex"]),
+            ("PHTT đầy đủ", grid[-1]["ex"]),
+            ("Few-shot + PHTT", read_json(both)["ex"]),
+        ):
+            rows.append({"Mô hình": model, "Cấu hình": config, "EX (%)": ex})
+    return pd.DataFrame(rows)
+
+
+def plot_cost_d(table, *, figure_dir, figsize=(10, 5.2), name="cost_d"):
+    """EX against tokens per question: zero-shot, full feedback and the self-review control."""
+    shown = {"Zero-shot": ("o", 110), "PHTT đầy đủ": ("*", 320), "Tự xem lại": ("X", 130)}
+    fig, ax = plt.subplots(figsize=figsize)
+    for model in [m for m in D_MODELS if m in set(table["Mô hình"])]:
+        rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình")
+        start = rows.loc["Zero-shot"]
+        for target in ("PHTT đầy đủ", "Tự xem lại"):
+            end = rows.loc[target]
+            ax.annotate(
+                "",
+                xy=(end["Token / câu"], end["EX (%)"]),
+                xytext=(start["Token / câu"], start["EX (%)"]),
+                arrowprops={
+                    "arrowstyle": "->",
+                    "color": MODEL_COLORS[model],
+                    "lw": 1.6,
+                    "shrinkA": 9,
+                    "shrinkB": 11,
+                },
+            )
+        for config, (marker, size) in shown.items():
+            row = rows.loc[config]
+            ax.scatter(
+                row["Token / câu"],
+                row["EX (%)"],
+                marker=marker,
+                s=size,
+                color=MODEL_COLORS[model],
+                edgecolor="#333333",
+                linewidth=0.8,
+                zorder=3,
+            )
+            below = model == "Qwen2.5-Coder-7B"  # the lower series: labels under its points
+            ax.annotate(
+                f"{row['EX (%)']:.1f}",
+                (row["Token / câu"], row["EX (%)"]),
+                textcoords="offset points",
+                xytext=(0, -13 if below else 11),
+                ha="center",
+                va="top" if below else "bottom",
+                fontsize=10,
+            )
+    model_handles = [
+        plt.Line2D(
+            [],
+            [],
+            marker="s",
+            linestyle="",
+            color=MODEL_COLORS[m],
+            markersize=10,
+            markeredgecolor="#333333",
+            label=m,
+        )
+        for m in D_MODELS
+        if m in set(table["Mô hình"])
+    ]
+    config_handles = [
+        plt.Line2D(
+            [],
+            [],
+            marker=marker,
+            linestyle="",
+            color="#BDBDBD",
+            markeredgecolor="#333333",
+            markersize=13 if config == "PHTT đầy đủ" else 9,
+            label=config,
+        )
+        for config, (marker, _) in shown.items()
+    ]
+    ax.legend(handles=model_handles + config_handles, loc="lower right", fontsize=10, ncol=2)
+    ax.set_xlabel("Token mô hình xử lý (token / câu)")
+    ax.set_ylabel("EX trên tập kiểm tra (%)")
+    ax.set_xlim(0, 5600)
+    ax.set_ylim(0, 70)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+def _hbar_panel(ax, labels, values, colors, texts, errors=None, xmax=75):
+    """Horizontal bars, first label on top, with a value label at the end of each bar."""
+    y = np.arange(len(labels))[::-1]
+    ax.barh(y, values, height=0.68, color=colors, edgecolor="#4D4D4D", linewidth=1)
+    if errors is not None:
+        ax.errorbar(values, y, xerr=errors, fmt="none", ecolor="#1A1A1A", capsize=3, linewidth=1)
+    right = values if errors is None else values + errors[1]
+    for yi, xi, text in zip(y, right, texts, strict=True):
+        ax.text(xi + 1, yi, text, va="center", fontsize=11)
+    ax.set_yticks(y, labels)
+    ax.set_xlim(0, xmax)
+
+
+def plot_final_table_h(table, *, figure_dir, figsize=(14, 4.8), name="final_table_d_h"):
+    """Final table as horizontal bars, one panel per model; full feedback highlighted."""
+    configs = [c for c, _ in D_CONFIGS]
+    models = [m for m in D_MODELS if m in set(table["Mô hình"])]
+    fig, axes = plt.subplots(1, len(models), figsize=figsize, sharey=True)
+    for ax, model in zip(np.atleast_1d(axes), models, strict=True):
+        rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình").reindex(configs)
+        values = rows["EX (%)"].to_numpy(dtype=float)
+        errors = np.vstack([values - rows["CI thấp"], rows["CI cao"] - values])
+        colors = [
+            PALETTE["blue_main"] if c == "PHTT đầy đủ" else PALETTE["neutral"] for c in configs
+        ]
+        texts = [
+            f"{v:.2f}" if c == "Zero-shot" else f"{v:.2f}  (+{int(f)}/−{int(b)})"
+            for c, v, f, b in zip(configs, values, rows["Sửa đúng"], rows["Làm sai"], strict=True)
+        ]
+        _hbar_panel(ax, configs, values, colors, texts, errors=errors, xmax=80)
+        ax.set_title(model, fontsize=13)
+        ax.set_xlabel("EX trên tập kiểm tra (%)")
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+def plot_difficulty_h(table, *, figure_dir, figsize=(14, 4.2), name="difficulty_d_h"):
+    """Zero-shot and full feedback per difficulty group as grouped horizontal bars."""
+    models = list(dict.fromkeys(table["Mô hình"]))
+    fig, axes = plt.subplots(1, len(models), figsize=figsize, sharey=True)
+    for ax, model in zip(np.atleast_1d(axes), models, strict=True):
+        rows = table[table["Mô hình"].eq(model)].reset_index(drop=True)
+        y = np.arange(len(rows))[::-1]
+        for offset, column, color, label in [
+            (0.19, "EX L0 (%)", PALETTE["neutral"], "Zero-shot"),
+            (-0.19, "EX L4 (%)", PALETTE["blue_main"], "PHTT đầy đủ"),
+        ]:
+            values = rows[column].to_numpy(dtype=float)
+            ax.barh(
+                y + offset,
+                values,
+                height=0.36,
+                color=color,
+                edgecolor="#4D4D4D",
+                linewidth=1,
+                label=label,
+            )
+            for yi, v in zip(y + offset, values, strict=True):
+                ax.text(v + 1, yi, f"{v:.2f}", va="center", fontsize=11)
+        ax.set_yticks(
+            y, [f"{d}\n(n={n})" for d, n in zip(rows["Độ khó"], rows["Số câu"], strict=True)]
+        )
+        ax.set_xlim(0, 75)
+        ax.set_title(model, fontsize=13)
+        ax.set_xlabel("EX trên tập kiểm tra (%)")
+    np.atleast_1d(axes)[0].legend(loc="lower right", fontsize=11)
+    finalize_figure(fig, name, figure_dir=figure_dir)
