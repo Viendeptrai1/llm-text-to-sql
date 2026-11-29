@@ -553,3 +553,19 @@ def test_bird_train_download_preserves_original_questions(tmp_path, monkeypatch)
         b'[{"question":"Original"}]'
     )
     assert (tmp_path / "bird/train_databases/school/school.sqlite").read_bytes() == b"database"
+
+
+def test_soft_f1_matches_bird_mini_dev_definition():
+    from vitext2sql.evaluation import soft_f1
+
+    assert soft_f1([], []) == 1.0
+    assert soft_f1([(1,)], []) == 0.0
+    assert soft_f1([(1, "a")], [(1, "a")]) == 1.0
+    # Values match within a row whatever the column order; rows pair by position.
+    assert soft_f1([("a", 1)], [(1, "a")]) == 1.0
+    # Row 1 full match, row 2 half (2 matches, 'x' vs 'b'), one extra predicted row:
+    # tp = 1.5, fp = 1.5, fn = 0.5 -> precision 0.5, recall 0.75, F1 0.6.
+    pred = [("a", 1), (2, "x"), (3, "c")]
+    assert abs(soft_f1(pred, [(1, "a"), (2, "b")]) - 0.6) < 1e-9
+    # Duplicate rows are dropped before pairing.
+    assert soft_f1([(1,), (1,), (2,)], [(1,), (2,)]) == 1.0

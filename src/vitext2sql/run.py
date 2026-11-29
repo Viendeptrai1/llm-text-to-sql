@@ -29,6 +29,7 @@ from tqdm import tqdm
 
 from .column_descriptions import ColumnDescriptionIndex, load_column_descriptions
 from .data import DATASETS, ROOT, select_examples
+from .diagnostics import SUSPECTS
 from .evaluate import evaluate_file, print_metrics, read_jsonl
 from .evaluation import TIMEOUT, parse_timeout
 from .feedback import CONTENTS, TRIGGERS, FeedbackConfig
@@ -127,6 +128,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="control experiments: what the model learns from execution. full = the method; "
         "signal = only that something looks wrong; none = self-review (with --fb-trigger "
         "always, execution is used for nothing). signal/none send no hints and no rows",
+    )
+    fb.add_argument(
+        "--fb-diagnostics",
+        action=argparse.BooleanOptionalAction,
+        default=d.diagnostics,
+        help="design version 3: explain why a query failed, timed out or returned nothing "
+        "(which join or filter empties it, SQLite forms of foreign functions, ...)",
+    )
+    fb.add_argument(
+        "--fb-suspect",
+        default=",".join(d.suspect),
+        help="design version 3: comma-separated checks that send feedback on results that ran "
+        f"but look wrong; choose from {', '.join(SUSPECTS)}",
     )
     args = ap.parse_args(argv)
     if args.method not in NO_LLM and not args.model:

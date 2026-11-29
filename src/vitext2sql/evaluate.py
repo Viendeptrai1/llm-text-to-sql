@@ -69,6 +69,8 @@ def evaluate_file(
 
 def print_metrics(m: dict) -> None:
     print(f"\nEX = {m['ex']:.2f}%  (n={m['n']}, executable={m['executable']:.2f}%)")
+    if "soft_f1" in m:
+        print(f"Soft F1 = {m['soft_f1']:.2f}  (BIRD Mini-Dev, secondary metric)")
     if "sql_timeout_s" in m:
         policy = "none (unlimited)" if m["sql_timeout_s"] is None else f"{m['sql_timeout_s']:g}s"
         print(f"SQL timeout: {policy}")

@@ -1,8 +1,13 @@
-"""Execution Accuracy (EX).
+"""Execution Accuracy (EX), plus Soft F1 as a secondary metric.
 
 A prediction is correct when it executes and returns the same *set* of rows as
 the gold query. This is the official BIRD definition: row order and duplicate
 rows are ignored, while column order matters.
+
+Soft F1 is the partial-credit metric of BIRD Mini-Dev (bird-bench/mini_dev,
+evaluation/evaluation_f1.py), reimplemented exactly: duplicate rows dropped,
+the i-th predicted row compared with the i-th gold row in the order SQLite
+returns them, values matched within a row regardless of column order.
 """
 
 from __future__ import annotations
@@ -37,6 +42,32 @@ def results_match(pred: ExecResult, gold: ExecResult) -> bool:
     return pred.ok and gold.ok and set(pred.rows) == set(gold.rows)
 
 
+def _row_match(pred_row: tuple, gold_row: tuple) -> tuple[float, float, float]:
+    """Mini-Dev calculate_row_match: (matched, pred-only, gold-only) / gold columns."""
+    n = len(gold_row)
+    matched = sum(v in gold_row for v in pred_row)
+    return matched / n, (len(pred_row) - matched) / n, sum(v not in pred_row for v in gold_row) / n
+
+
+def soft_f1(pred_rows: list[tuple] | None, gold_rows: list[tuple] | None) -> float:
+    """Mini-Dev calculate_f1_score for one example (0 to 1)."""
+    if not pred_rows and not gold_rows:
+        return 1.0
+    pred = list(dict.fromkeys(pred_rows or []))
+    gold = list(dict.fromkeys(gold_rows or []))
+    tp = fp = fn = 0.0
+    for i, gold_row in enumerate(gold):
+        if i >= len(pred):
+            fn += 1
+            continue
+        m, p, g = _row_match(pred[i], gold_row)
+        tp, fp, fn = tp + m, fp + p, fn + g
+    fp += max(0, len(pred) - len(gold))
+    precision = tp / (tp + fp) if tp + fp > 0 else 0
+    recall = tp / (tp + fn) if tp + fn > 0 else 0
+    return 2 * precision * recall / (precision + recall) if precision + recall > 0 else 0.0
+
+
 def score(example: Example, pred_sql: str, timeout: float | None = TIMEOUT) -> dict:
     gold = _gold(example.db_path, example.gold_sql, timeout)
     if not pred_sql.strip():
@@ -46,6 +77,8 @@ def score(example: Example, pred_sql: str, timeout: float | None = TIMEOUT) -> d
     return {
         "id": example.id,
         "correct": results_match(pred, gold),
+        # A query that fails or times out scores 0, as in Mini-Dev.
+        "soft_f1": round(soft_f1(pred.rows, gold.rows), 6) if pred.ok and gold.ok else 0.0,
         "pred_executable": pred.ok,
         "pred_error": pred.error,
         "gold_error": gold.error,  # non-null means the item cannot be scored fairly
@@ -66,6 +99,12 @@ def summarize(examples: list[Example], scores: list[dict]) -> dict:
         "n": n,
         "ex": pct(scores, "correct"),
         "executable": pct(scores, "pred_executable"),
+        # Mean per-example Soft F1 x 100 (absent from results scored before it existed).
+        **(
+            {"soft_f1": round(100 * sum(s["soft_f1"] for s in scores) / n, 2)}
+            if n and all("soft_f1" in s for s in scores)
+            else {}
+        ),
         "timeouts": sum(s["pred_error"] == "timeout" for s in scores),
         "gold_errors": sum(s["gold_error"] is not None for s in scores),
         "breakdown": {},

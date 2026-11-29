@@ -20,12 +20,15 @@ from ..feedback import (
     EMPTY,
     ERROR,
     NULL,
+    OK,
     FeedbackConfig,
     build_feedback,
     diagnose,
+    diagnosis,
     pick_final,
     schema_hints,
     should_trigger,
+    suspect_check,
     value_hints,
 )
 from ..fewshot import shots_for
@@ -122,8 +125,14 @@ def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
             "exec_seconds": round(res.elapsed, 3),
         }
         trace.append(step)
+        # Version 3: a result that ran may still be flagged by a suspect check.
+        suspect = (
+            suspect_check(ex.db_path, sql, res, fb.suspect) if fb.suspect and status == OK else None
+        )
+        if suspect:
+            step["suspect"] = suspect.code
 
-        if not should_trigger(status, fb.trigger):
+        if not should_trigger(status, fb.trigger) and not suspect:
             stop = "accepted"
             break
         if rnd == fb.max_rounds:
@@ -133,8 +142,21 @@ def exec_feedback(ex: Example, llm: LLM, cfg, *, run_query=execute) -> dict:
         step["hints"] = value_hints(ex.db_path, sql) if use_hints else []
         use_schema = fb.uses_hints and fb.schema_hints and status == ERROR
         step["schema_hints"] = schema_hints(ex.db_path, sql, res.error) if use_schema else []
+        evidence = suspect.lines if suspect else []
+        if fb.diagnostics and fb.uses_hints and not suspect:
+            found = diagnosis(ex.db_path, sql, res, status)
+            if found:
+                step["diagnosis"] = found.code
+                evidence = found.lines
+        step["evidence"] = evidence
         step["feedback"] = build_feedback(
-            res, fb, step["hints"], cfg.timeout, schema=step["schema_hints"]
+            res,
+            fb,
+            step["hints"],
+            cfg.timeout,
+            schema=step["schema_hints"],
+            evidence=evidence,
+            suspect=bool(suspect),
         )
         messages += [
             {"role": "assistant", "content": reply.text},

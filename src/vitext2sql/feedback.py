@@ -12,7 +12,15 @@ The design has five knobs (FeedbackConfig), each one an ablation axis:
     show_rows     how many result rows the model is shown (0 = none)
     max_rounds    how many repair attempts are allowed
 
-A sixth knob, `content`, exists for control experiments: how much of the
+Design version 3 adds two knobs (`diagnostics.py`):
+
+    diagnostics   say why a query failed, timed out, returned nothing or only NULL
+                  (which join or filter removes every row, the SQLite form of a
+                  foreign function, a division by 0, ...)
+    suspect       also send feedback on results that ran but look wrong (a single 0,
+                  a Vietnamese string the column does not store, an integer division)
+
+A further knob, `content`, exists for control experiments: how much of the
 execution the model is told about. "full" is the method; "signal" says only that
 something looks wrong (one bit, from execution); "none" is self-review: the model
 is asked to check its query and learns nothing from execution. With trigger
@@ -30,6 +38,14 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+from .diagnostics import (
+    SUSPECTS,
+    diagnose_error,
+    explain_empty,
+    explain_null,
+    explain_timeout,
+    suspicions,
+)
 from .executor import ExecResult, execute
 
 TRIGGERS = ("error", "empty", "always")
@@ -51,8 +67,15 @@ class FeedbackConfig:
     max_rounds: int = 2
     schema_hints: bool = True  # added in design version 2; off reproduces version 1.1
     content: str = "full"  # control experiments: "signal" or "none" (self-review)
+    diagnostics: bool = False  # design version 3; off reproduces version 2
+    suspect: tuple[str, ...] = ()  # version 3: suspect checks on results that ran
 
     def __post_init__(self):
+        unknown = set(self.suspect) - set(SUSPECTS)
+        if unknown:
+            raise ValueError(f"suspect checks must be among {SUSPECTS}, got {sorted(unknown)}")
+        if self.suspect and (self.trigger != "empty" or self.content != "full"):
+            raise ValueError("suspect checks extend trigger='empty' of the full method")
         if self.trigger not in TRIGGERS:
             raise ValueError(f"trigger must be one of {TRIGGERS}, got {self.trigger!r}")
         if self.content not in CONTENTS:
@@ -86,6 +109,8 @@ class FeedbackConfig:
             max_rounds=getattr(cfg, "fb_rounds", d.max_rounds),
             schema_hints=getattr(cfg, "fb_schema_hints", d.schema_hints),
             content=getattr(cfg, "fb_content", d.content),
+            diagnostics=getattr(cfg, "fb_diagnostics", d.diagnostics),
+            suspect=parse_suspect(getattr(cfg, "fb_suspect", d.suspect)),
         )
 
     def slug(self) -> str:
@@ -95,7 +120,38 @@ class FeedbackConfig:
             return f"{self.trigger}-{name}-r{self.max_rounds}"
         hints = "hints" if self.value_hints else "nohints"
         schema = "-schema" if self.schema_hints else ""  # version-1 names stay valid
-        return f"{self.trigger}-{hints}{schema}-rows{self.show_rows}-r{self.max_rounds}"
+        diag = "-diag" if self.diagnostics else ""  # version-2 names stay valid
+        sus = ("-sus-" + "+".join(SUSPECT_SLUGS[c] for c in SUSPECTS if c in self.suspect)
+               if self.suspect else "")  # fmt: skip
+        return f"{self.trigger}-{hints}{schema}{diag}{sus}-rows{self.show_rows}-r{self.max_rounds}"
+
+
+SUSPECT_SLUGS = {"zero_result": "zero", "vi_literal": "vi", "int_division": "intdiv"}
+
+
+def parse_suspect(value) -> tuple[str, ...]:
+    """'zero_result,vi_literal' (CLI) or a sequence -> tuple in SUSPECTS order."""
+    items = [v.strip() for v in value.split(",")] if isinstance(value, str) else list(value)
+    return tuple(c for c in SUSPECTS if c in items) + tuple(
+        sorted(set(i for i in items if i) - set(SUSPECTS))
+    )  # unknown names are kept so that __post_init__ rejects them
+
+
+def diagnosis(db_path: Path, sql: str | None, res: ExecResult, status: str):
+    """Version-3 explanation of a failing outcome (diagnostics.Diagnosis or None)."""
+    if status == ERROR:
+        return diagnose_error(db_path, sql, res.error or "")
+    if status == TIMEOUT:
+        return explain_timeout(db_path, sql)
+    if status == EMPTY:
+        return explain_empty(db_path, sql)
+    if status == NULL:
+        return explain_null(db_path, sql)
+    return None
+
+
+def suspect_check(db_path: Path, sql: str, res: ExecResult, checks: tuple[str, ...]):
+    return suspicions(db_path, sql, res, checks, value_hints)
 
 
 def diagnose(res: ExecResult) -> str:
@@ -391,8 +447,13 @@ def build_feedback(
     hints: list[str] | None = None,
     timeout: float = 30.0,
     schema: list[str] | None = None,
+    evidence: list[str] | None = None,
+    suspect: bool = False,
 ) -> str:
-    """The user message sent back to the model after its query was executed."""
+    """The user message sent back to the model after its query was executed.
+
+    `evidence` holds the version-3 diagnosis lines; `suspect` marks a result that ran
+    and returned rows but failed a suspect check (its lines are in `evidence`)."""
     if cfg.content == "none":
         return REVIEW_MESSAGE
     if cfg.content == "signal":
@@ -410,6 +471,8 @@ def build_feedback(
         parts.append("I executed your query on the database. It ran but returned 0 rows.")
     elif status == NULL:
         parts.append("I executed your query on the database. It ran but returned only NULL.")
+    elif suspect:
+        parts.append("I executed your query on the database. It ran, but the result looks wrong.")
     else:
         parts.append("I executed your query on the database.")
 
@@ -421,6 +484,8 @@ def build_feedback(
         parts.append(
             "About the names in the error, from the database schema:\n" + "\n".join(schema)
         )
+    if evidence:
+        parts.append("What the database shows:\n" + "\n".join(evidence))
     if hints:
         parts.append(
             "Literals in your query that do not match the stored values:\n" + "\n".join(hints)
@@ -428,7 +493,7 @@ def build_feedback(
 
     if status in (ERROR, TIMEOUT):
         parts.append(f"Fix the query so that it answers the question. {_REPLY_FORMAT}")
-    elif status in (EMPTY, NULL):
+    elif status in (EMPTY, NULL) or suspect:
         parts.append(
             "Check the filter values and the joins, and fix the query so that it answers the "
             "question. If you are sure this result is the correct answer, return the same "
