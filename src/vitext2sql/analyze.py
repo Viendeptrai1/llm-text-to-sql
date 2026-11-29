@@ -46,7 +46,10 @@ def derive(pred: dict, trigger: str, rounds: int, content: str = "full") -> dict
     fallback = allows_fallback(trigger, content)
     trace, last = pred["trace"], len(pred["trace"]) - 1
     for i, step in enumerate(trace):
-        if not should_trigger(step["status"], trigger):
+        # A suspect result (design version 3) fired the repair although its status is ok;
+        # suspect checks only run with the empty trigger, so a weaker error trigger ignores them.
+        suspect = bool(step.get("suspect")) and trigger != "error"
+        if not should_trigger(step["status"], trigger) and not suspect:
             stop = "accepted"
             break
         if i == rounds:

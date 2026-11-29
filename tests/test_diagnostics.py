@@ -205,3 +205,13 @@ def test_loop_sends_diagnosis_on_errors(db):
     plain = FakeLLM("SELECT COUNT(*) FROM cars WHERE YEAR(id) = 1", "SELECT COUNT(*) FROM cars")
     run(db, plain)
     assert "STRFTIME" not in plain.seen[1][-1]["content"]  # version 2 message unchanged
+
+
+def test_analysis_reproduces_a_run_with_suspect_repairs(db):
+    from vitext2sql.analyze import derive
+
+    out = run(db, FakeLLM(ZERO, FIXED), suspect="zero_result")
+    real = derive(out, "empty", 2)
+    assert out["trace"][real["chosen"]]["sql"] == FIXED and real["n_calls"] == 2
+    weaker = derive(out, "error", 2)  # suspect checks need the empty trigger
+    assert out["trace"][weaker["chosen"]]["sql"] == ZERO and weaker["n_calls"] == 1
