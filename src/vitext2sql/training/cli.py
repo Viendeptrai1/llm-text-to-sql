@@ -153,28 +153,34 @@ def _require_gpu_stack():
         if version(package).split("+")[0] != pin:
             raise ValueError(f"Training package {package} differs from the pinned train group")
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported(including_emulation=False):
-        raise ValueError("Production QLoRA requires a CUDA GPU with native bf16; no CPU fallback")
+        raise ValueError("SFT requires a CUDA GPU with native bf16; no CPU fallback")
     if torch.distributed.is_initialized() and torch.distributed.get_world_size() != 1:
         raise ValueError("This recipe supports a single training process/device")
 
 
-def load_qlora(config: dict, local_files_only=False):
+def load_model(config: dict, local_files_only=False):
+    """The base model with a fresh LoRA adapter: QLoRA when the recipe declares NF4
+    quantization, otherwise LoRA on the bf16 base (the weights vLLM later serves)."""
     import torch
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, BitsAndBytesConfig, set_seed
 
     _require_gpu_stack()
     set_seed(config["seeds"]["seed"])
-    quantization = {**config["quantization"], "bnb_4bit_compute_dtype": torch.bfloat16}
+    quantized = config["quantization"] is not None
+    extra = {}
+    if quantized:
+        quantization = {**config["quantization"], "bnb_4bit_compute_dtype": torch.bfloat16}
+        extra["quantization_config"] = BitsAndBytesConfig(**quantization)
     model = AutoModelForCausalLM.from_pretrained(
         config["model"]["hf_id"],
         revision=config["model"]["revision"],
-        quantization_config=BitsAndBytesConfig(**quantization),
         dtype=torch.bfloat16,
         device_map={"": torch.cuda.current_device()},
         attn_implementation="sdpa",
         trust_remote_code=False,
         local_files_only=local_files_only,
+        **extra,
     )
     if (
         model.config.model_type != "qwen2"
@@ -182,11 +188,17 @@ def load_qlora(config: dict, local_files_only=False):
     ):
         raise ValueError("Loaded model architecture/revision differs from the declared base")
     model.config.use_cache = False
-    model = prepare_model_for_kbit_training(
-        model,
-        use_gradient_checkpointing=config["training"]["gradient_checkpointing"],
-        gradient_checkpointing_kwargs={"use_reentrant": False},
-    )
+    checkpointing = config["training"]["gradient_checkpointing"]
+    if quantized:
+        model = prepare_model_for_kbit_training(
+            model,
+            use_gradient_checkpointing=checkpointing,
+            gradient_checkpointing_kwargs={"use_reentrant": False},
+        )
+    elif checkpointing:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        # Frozen embeddings: let checkpointed blocks still pass gradients to the adapters.
+        model.enable_input_require_grads()
     return get_peft_model(
         model,
         LoraConfig(
@@ -275,7 +287,7 @@ def execute(args, *, sync_callback=None) -> dict:
     artifacts.event("preflight_completed", duration_s=attempt["preflight_duration_s"])
     try:
         with artifacts.phase("load_model"):
-            model = load_qlora(config, args.local_files_only)
+            model = load_model(config, args.local_files_only)
             record_model_metadata(attempt_dir, model)
             runtime = environment_snapshot(run_dir)
             artifacts.event("loaded_environment", **runtime)

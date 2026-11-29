@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 
 SHARED_ROOT = Path("/opt/vits")
 BACKUP_ROOT = Path("/vits-backups")
-RECIPE = "configs/sft_qwen25_coder_7b_vi.yaml"
+RECIPE = "configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml"
 BOOTSTRAP = "src/vitext2sql/modal_training.py"
 PACKAGE = "processed/vibird_sft_vi"
 PACKAGE_FILES = (

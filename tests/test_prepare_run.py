@@ -5,7 +5,13 @@ import copy
 import pytest
 import yaml
 
-from vitext2sql.training.config import CONFIG_PATH, MODEL_ID, resolve_config, resolve_schedule
+from vitext2sql.training.config import (
+    CONFIG_PATH,
+    MODEL_ID,
+    QLORA_CONFIG_PATH,
+    resolve_config,
+    resolve_schedule,
+)
 
 
 @pytest.fixture
@@ -44,13 +50,14 @@ def recipe(tmp_path):
         {"logging": {"save_only_model": True}},
         {"logging": {"logging_nan_inf_filter": True}},
         {"quantization": {"load_in_4bit": 1}},
+        {"quantization": {"load_in_4bit": True}},  # incomplete NF4 section
     ],
 )
 def test_recipe_rejects_unsupported_or_silently_changed_contract(recipe, mutation):
     root, path, config = recipe
     for key, value in mutation.items():
         if isinstance(value, dict):
-            config[key].update(value)
+            config[key] = {**(config[key] or {}), **value}
         else:
             config[key] = value
     path.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -108,3 +115,21 @@ def test_schedule_keeps_the_remainder_and_counts_only_optimizer_updates(
     assert schedule["warmup_steps"] == warmup
     assert (updates - 1) * schedule["effective_batch_size"] + last == samples
     assert config == original
+
+
+@pytest.mark.parametrize("source", [CONFIG_PATH, QLORA_CONFIG_PATH])
+def test_bf16_lora_and_first_run_qlora_recipes_both_resolve(recipe, source):
+    root, path, _ = recipe
+    config = yaml.safe_load(source.read_text(encoding="utf-8"))
+    path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    resolved = resolve_config(path, root=root)
+    assert (resolved["quantization"] is None) == (source == CONFIG_PATH)
+
+
+def test_bf16_recipe_differs_from_the_first_run_only_in_quantization():
+    bf16 = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
+    qlora = yaml.safe_load(QLORA_CONFIG_PATH.read_text(encoding="utf-8"))
+    assert bf16["quantization"] is None and qlora["quantization"]["load_in_4bit"] is True
+    assert {k: v for k, v in bf16.items() if k != "quantization"} == {
+        k: v for k, v in qlora.items() if k != "quantization"
+    }

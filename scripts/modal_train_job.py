@@ -175,7 +175,7 @@ def _expected_binding(payload, snapshot_id):
     files = {
         "lock_sha256": "uv.lock",
         "pyproject_sha256": "pyproject.toml",
-        "recipe_sha256": "configs/sft_qwen25_coder_7b_vi.yaml",
+        "recipe_sha256": "configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml",
         "models_sha256": "configs/models.yaml",
     }
     expected = {

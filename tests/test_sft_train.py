@@ -115,7 +115,7 @@ def test_full_training_starts_before_base_sql_evaluation(monkeypatch, tmp_path):
             attempt,
         ),
     )
-    monkeypatch.setattr(sft_train, "load_qlora", lambda *args: object())
+    monkeypatch.setattr(sft_train, "load_model", lambda *args: object())
     monkeypatch.setattr(sft_train, "record_model_metadata", lambda *args: None)
     monkeypatch.setattr(sft_train, "environment_snapshot", lambda *args: {})
     monkeypatch.setattr(training_artifacts, "TrainingArtifacts", FakeArtifacts)

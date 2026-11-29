@@ -3,7 +3,7 @@
 Dự án so sánh hai cách cải thiện mô hình Text-to-SQL trên câu hỏi tiếng Việt, cả hai đều so với baseline zero-shot:
 
 1. **Phản hồi thực thi lúc suy luận** (`exec_feedback`): mô hình được xem kết quả chạy câu SQL của chính nó rồi sửa lại.
-2. **Fine-tuning có giám sát (SFT)**: huấn luyện QLoRA trực tiếp từ câu hỏi tiếng Việt sang SQL đáp án.
+2. **Fine-tuning có giám sát (SFT)**: huấn luyện LoRA trực tiếp từ câu hỏi tiếng Việt sang SQL đáp án.
 
 Hai hướng được giữ độc lập: SFT không huấn luyện trên trajectory của vòng phản hồi, cũng không dùng SQL tự sinh rồi lọc bằng thực thi.
 
@@ -68,21 +68,21 @@ Số liệu chi tiết của từng vòng nằm trong [nhật ký lịch sử](k
 
 Giới hạn: 70–85% số câu còn sai là câu chạy được nhưng sai nghĩa, mà cấu hình chính không phản hồi những câu đó. Tên cột trong kết quả cũng không cho biết cột đến từ lần JOIN nào.
 
-## 2. Fine-tuning có giám sát (QLoRA)
+## 2. Fine-tuning có giám sát (LoRA)
 
-Recipe được khai báo trong [`configs/sft_qwen25_coder_7b_vi.yaml`](../configs/sft_qwen25_coder_7b_vi.yaml); code nằm ở `vitext2sql.training`.
+Recipe hiện tại là [`configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml`](../configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml): LoRA trên mô hình gốc bf16, đúng trọng số mà vLLM phục vụ khi đánh giá. Lần chạy đầu (checkpoint 1022) dùng QLoRA với [`configs/sft_qwen25_coder_7b_vi.yaml`](../configs/sft_qwen25_coder_7b_vi.yaml); hai recipe chỉ khác mục `quantization`. Adapter QLoRA nạp lên mô hình bf16 trong vLLM mất khoảng 5 điểm EX (56,13 → 51,37 với phản hồi), nên lần chạy đầu không đánh giá được cùng điều kiện với hai mô hình gốc. Code nằm ở `vitext2sql.training`.
 
 | Thành phần | Giá trị |
 |---|---|
 | Mô hình gốc | `Qwen/Qwen2.5-Coder-7B-Instruct`, revision `c03e6d35…` |
 | Dữ liệu | 8.162 mẫu train của gói SFT tiếng Việt; 551 mẫu tune dùng để chọn checkpoint |
-| Lượng tử hóa | NF4 4-bit, double quantization, tính toán bf16 |
+| Lượng tử hóa | không (mô hình gốc bf16); lần chạy đầu: NF4 4-bit, double quantization |
 | LoRA | r = 16, α = 32, dropout 0,05, đủ 7 projection của attention và MLP |
 | Tối ưu | AdamW, LR 1e-4 theo cosine, warmup 3%, weight decay 0,01, clip 1,0 |
 | Batch | 1 × gradient accumulation 16; 2 epoch = 1.022 update |
 | Context | 16.384 token; không cắt schema hay mô tả; không packing |
 | Loss | NLL chỉ trên SQL, code fence và EOS (mask phần prompt), chuẩn hóa theo tổng số token có nhãn của cả cửa sổ accumulation |
-| Chọn checkpoint | theo EX trên `tune` sau mỗi epoch; không dùng dev |
+| Chọn checkpoint | theo EX zero-shot trên `tune`, phục vụ bằng vLLM bf16 như hai mô hình gốc; mọi checkpoint (mỗi 50 update) đều được backup nên chấm được sau khi train ([`scripts/select_sft_checkpoint.py`](../scripts/select_sft_checkpoint.py)); không dùng dev |
 | Sinh khi đánh giá | greedy, tối đa 1.024 token mới, không giới hạn thời gian chạy SQL |
 
 Trainer viết trực tiếp bằng PyTorch + PEFT, không dùng TRL. Logits chỉ được tính tại các vị trí có nhãn, để tiết kiệm bộ nhớ với schema dài khoảng 13k token. Mỗi checkpoint lưu cả trạng thái optimizer/scheduler, RNG và con trỏ dữ liệu, nên resume ra đúng từng bit như khi chạy liên tục. Cách chạy ở [vận hành](van-hanh.md); kế hoạch và các bước kiểm tra gốc ở [notebooks/training/](../notebooks/training/ke-hoach-fine-tuning.md).

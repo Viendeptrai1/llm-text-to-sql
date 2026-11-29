@@ -17,7 +17,9 @@ Modal volume vits-adapters, under its own app so the base app is untouched:
     MODEL=qwen2.5-coder-7b APP_SUFFIX=sft LORA=qwen2.5-coder-7b-sft=/adapters/qwen-sft-1022 \
       uv run --group serve modal deploy modal_apps/serve_vllm.py
 
-Clients then request model "qwen2.5-coder-7b-sft" (vits-run --served-model).
+Clients then request model "qwen2.5-coder-7b-sft" (vits-run --served-model). To compare
+checkpoints in one session, list several adapters separated by spaces:
+LORA="sft-512=/adapters/run/checkpoint-512 sft-1022=/adapters/run/checkpoint-1022".
 
 Requires a Modal secret holding the bearer key clients must send:
 
@@ -70,9 +72,12 @@ if modal.is_local():
     if entry.get("revision"):
         VLLM_CMD += ["--revision", entry["revision"]]
     VLLM_CMD += entry.get("vllm_args", [])
-    LORA = os.environ.get("LORA", "")  # "<served name>=/adapters/<dir>"
+    # "<served name>=/adapters/<dir>", or several separated by spaces (checkpoint selection)
+    LORA = os.environ.get("LORA", "")
     if LORA:
-        VLLM_CMD += ["--enable-lora", "--max-lora-rank", "16", "--lora-modules", LORA]
+        modules = LORA.split()
+        VLLM_CMD += ["--enable-lora", "--max-lora-rank", os.environ.get("LORA_RANK", "16")]
+        VLLM_CMD += ["--max-loras", str(len(modules)), "--lora-modules", *modules]
     APP_NAME = f"vits-{MODEL}" + (
         f"-{os.environ['APP_SUFFIX']}" if os.environ.get("APP_SUFFIX") else ""
     )

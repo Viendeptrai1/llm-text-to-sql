@@ -17,7 +17,9 @@ from ..llm import load_model_config
 from .audit import audit_dataset
 from .metadata import code_snapshot, create_attempt, environment_snapshot
 
-CONFIG_PATH = ROOT / "configs" / "sft_qwen25_coder_7b_vi.yaml"
+CONFIG_PATH = ROOT / "configs" / "sft_qwen25_coder_7b_vi_lora_bf16.yaml"
+# The first run (checkpoint 1022) used QLoRA; its recipe stays valid for audits.
+QLORA_CONFIG_PATH = ROOT / "configs" / "sft_qwen25_coder_7b_vi.yaml"
 MODEL_KEY = "qwen2.5-coder-7b"
 MODEL_ID = "Qwen/Qwen2.5-Coder-7B-Instruct"
 SECTIONS = {
@@ -122,6 +124,8 @@ def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
     if not isinstance(config, dict) or set(config) != expected:
         raise ValueError("The SFT recipe has missing or unsupported top-level fields")
     for name, keys in SECTIONS.items():
+        if name == "quantization" and config[name] is None:
+            continue  # LoRA on the bf16 base
         if not isinstance(config[name], dict) or set(config[name]) != keys:
             raise ValueError(f"The SFT recipe has missing or unsupported {name} fields")
     fixed = {
@@ -142,8 +146,10 @@ def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
         "bnb_4bit_use_double_quant": True,
         "bnb_4bit_compute_dtype": "bfloat16",
     }
-    if any(type(q[k]) is not type(v) or q[k] != v for k, v in expected_quantization.items()):
-        raise ValueError("The declared quantization must be NF4/double-quant/bfloat16")
+    if q is not None and any(
+        type(q[k]) is not type(v) or q[k] != v for k, v in expected_quantization.items()
+    ):
+        raise ValueError("The declared quantization must be null (bf16) or NF4/double-quant")
     modules = lora["target_modules"]
     if (
         not isinstance(modules, list)

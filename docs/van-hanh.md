@@ -64,9 +64,11 @@ uv run vits-run $COMMON --fb-trigger always --fb-content none --tag always-revie
 - Câu lỗi request không có dự đoán và bị tính sai: chạy lại cùng lệnh cho tới khi báo 0 câu lỗi.
 - Độ dài hội thoại nhiều vòng tối đa khoảng 6k token, dưới giới hạn 16.384 − 1.024 của endpoint (server từ chối chứ không cắt nếu vượt).
 
-## 2. Huấn luyện QLoRA
+## 2. Huấn luyện LoRA
 
-Full run và benchmark dev **đã hoàn tất** ([kết quả](ket-qua.md)). Không gửi lại job GPU chỉ để kiểm tra cấu trúc dự án.
+Lần chạy QLoRA đầu tiên và benchmark dev **đã hoàn tất** ([kết quả](ket-qua.md)). Recipe mặc định giờ là LoRA trên mô hình bf16 (`configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml`); chưa chạy. Không gửi job GPU chỉ để kiểm tra cấu trúc dự án.
+
+**Chọn checkpoint bằng vLLM:** `uv run python scripts/select_sft_checkpoint.py plan --run-id RUN --steps 100,200,...` in lệnh chép adapter từ volume backup sang `vits-adapters`, deploy `serve_vllm.py` với nhiều adapter cùng lúc (`LORA="tên=/adapters/... tên2=..."`) và chạy zero-shot trên `tune`; `summarize` chọn checkpoint có EX cao nhất (bằng nhau thì lấy checkpoint sớm hơn).
 
 **Chuẩn bị (CPU, không tải trọng số):** `vits-prepare-run` kiểm tra hash của nguồn, gói dữ liệu và split, rồi duyệt toàn bộ mẫu để kiểm tra template, prefix mask, EOS và padding.
 
