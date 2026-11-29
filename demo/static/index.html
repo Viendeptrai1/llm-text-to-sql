@@ -12,9 +12,41 @@
   <header class="top">
     <div class="shell top-content">
       <a class="brand" href="/" aria-label="ViSQL — Trang tra cứu"><span aria-hidden="true">Vi</span>ViSQL</a>
-      <span id="model-name" class="model">Đang tải cấu hình…</span>
+      <button id="model-button" class="model-button" type="button" aria-haspopup="dialog" disabled>
+        <span id="model-name" class="model">Đang tải cấu hình…</span>
+        <span class="model-change">Đổi mô hình</span>
+      </button>
     </div>
   </header>
+
+  <dialog id="model-dialog" class="model-dialog" aria-labelledby="model-dialog-title">
+    <form id="model-form" class="model-form">
+      <h2 id="model-dialog-title">Cài đặt mô hình</h2>
+      <fieldset>
+        <legend class="field-title">Chạy trên máy (MLX)</legend>
+        <div id="local-models" class="model-choices"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="field-title">Endpoint API</legend>
+        <label class="option">
+          <input type="radio" name="source" value="api">
+          <span>API tương thích OpenAI<small>vLLM, Modal, OpenRouter, OpenAI…</small></span>
+        </label>
+        <div id="api-fields" class="api-fields">
+          <label>URL<input id="api-url" type="url" placeholder="https://…/v1" autocomplete="off"></label>
+          <label>Tên mô hình<input id="api-name" type="text" placeholder="qwen2.5-coder-7b" autocomplete="off"></label>
+          <label>API key<input id="api-key" type="password" autocomplete="off"></label>
+          <label>Tên hiển thị<input id="api-label" type="text" placeholder="Không bắt buộc" autocomplete="off"></label>
+          <p class="context">API key chỉ giữ trong bộ nhớ của demo trên máy này, không gửi lại trình duyệt và mất khi tắt demo.</p>
+        </div>
+      </fieldset>
+      <p id="model-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="model-cancel" class="button" type="button">Hủy</button>
+        <button id="model-apply" class="button primary" type="submit">Áp dụng</button>
+      </div>
+    </form>
+  </dialog>
 
   <main class="shell workspace">
     <div class="intro">

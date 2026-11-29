@@ -19,9 +19,26 @@ Nếu máy chưa có model hoặc CLI MLX, cài `mlx-lm` cho Python chạy trên
 hf download Qwen/Qwen2.5-Coder-3B-Instruct --revision 488639f1ff808d1d3d0ba301aef8c11461451ec5
 ```
 
-Ứng dụng đọc hai database ViBIRD train `trains` và `retail_world` trong
-`data/bird/train_databases/` hoặc thư mục do `VITS_DATA_DIR` trỏ đến. Cần tải
-database train bằng `uv run python scripts/download_data.py --only bird --bird-train`.
+Ứng dụng liệt kê mọi database ViBIRD có trên máy: 69 database của tập nguồn
+ViBIRD-train và 11 database của tập kiểm tra (ViBIRD dev), trong `data/bird/` hoặc thư
+mục do `VITS_DATA_DIR` trỏ đến. `trains` và `retail_world` đứng đầu với câu hỏi viết tay;
+các database khác có tối đa 4 câu hỏi mẫu lấy từ ViBIRD, bấm vào câu mẫu thì điền cả kiến
+thức ngoài. Cần tải database train bằng
+`uv run python scripts/download_data.py --only bird --bird-train`.
+
+## Đổi mô hình
+
+Bấm tên mô hình ở góc phải trên để mở **Cài đặt mô hình**:
+
+- **Chạy trên máy (MLX)**: Qwen2.5-Coder-3B BF16 (mặc định) hoặc Qwen3.5-0.8B BF16
+  (`mlx-community/Qwen3.5-0.8B-bf16`, tắt chế độ suy nghĩ). Mỗi lúc chỉ chạy một tiến
+  trình MLX; đổi mô hình thì tiến trình cũ tắt sau khi mô hình mới sẵn sàng. Tải trước
+  bằng `hf download mlx-community/Qwen3.5-0.8B-bf16`. Mở thẳng mô hình này khi khởi
+  động: `uv run --frozen python -m demo --model qwen3.5-0.8b`.
+- **Endpoint API**: URL tương thích OpenAI (có hậu tố `/v1`), tên mô hình, API key và tên
+  hiển thị. Demo thử gọi `/models` trước khi nhận endpoint. API key chỉ nằm trong bộ nhớ
+  của tiến trình demo, không gửi lại trình duyệt và mất khi tắt demo; để trống ô key thì
+  giữ key đã lưu cho cùng URL.
 
 ## Thử luồng bảo vệ
 

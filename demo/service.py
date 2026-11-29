@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from openai import OpenAI
 
 from vitext2sql.column_descriptions import ColumnDescriptionIndex, load_column_descriptions
-from vitext2sql.data import DATA_DIR, Example, db_path
+from vitext2sql.data import DATA_DIR, Example, db_path, load_examples
 from vitext2sql.executor import ExecResult, execute
 from vitext2sql.feedback import FeedbackConfig, diagnose
 from vitext2sql.llm import Reply
@@ -50,10 +50,22 @@ MODES = {
         "Thêm các giá trị thật trong cột khi kết quả rỗng hoặc toàn NULL.",
         {"fb_schema_hints": False},
     ),
-    "full": (
-        "PHTT đầy đủ",
+    "schema": (
+        "+ Gợi ý lược đồ",
         "Thêm gợi ý lược đồ khi SQLite báo sai tên bảng hoặc cột.",
         {},
+    ),
+    "suspect": (
+        "+ Kết quả đáng ngờ",
+        "Gửi phản hồi cả khi kết quả chạy được nhưng đáng ngờ: chỉ là một số 0, hoặc lọc "
+        "theo chuỗi tiếng Việt không có trong cột.",
+        {"fb_suspect": "zero_result,vi_literal"},
+    ),
+    "full": (
+        "PHTT (bản cuối)",
+        "Thêm chẩn đoán nguyên nhân: phép nối hoặc điều kiện làm rỗng, hàm không có trong "
+        "SQLite, chia cho 0…",
+        {"fb_diagnostics": True, "fb_suspect": "zero_result,vi_literal"},
     ),
     "self_review": (
         "Tự xem lại (đối chứng)",
@@ -68,6 +80,12 @@ TRIGGER_REASONS = {
     "empty": "kết quả trả về 0 dòng",
     "null": "kết quả chỉ có NULL",
     "ok": "chế độ tự xem lại gọi lại mọi câu",
+}
+
+SUSPECT_REASONS = {
+    "zero_result": "kết quả chỉ là một số 0 (đáng ngờ)",
+    "vi_literal": "lọc bằng chuỗi tiếng Việt mà cột không lưu (đáng ngờ)",
+    "int_division": "phép chia số nguyên làm tròn kết quả (đáng ngờ)",
 }
 
 # Blind spots of execution feedback (report section 4.6.3).
@@ -116,45 +134,90 @@ class Database:
     id: str
     label: str
     description: str
-    samples: tuple[str, ...]
+    samples: tuple[tuple[str, str], ...]  # (question, evidence)
+    split: str = "train"
 
     @property
     def path(self) -> Path:
-        return db_path("vibird", "train", self.id)
+        return db_path("vibird", self.split, self.id)
 
     def describe(self) -> dict:
         return {
             "id": self.id,
             "label": self.label,
             "description": self.description,
-            "samples": self.samples,
+            "group": SPLIT_LABELS[self.split],
+            "samples": [{"question": q, "evidence": e} for q, e in self.samples],
         }
 
 
-DATABASES = {
-    database.id: database
-    for database in (
-        Database(
-            "trains",
-            "Đoàn tàu",
-            "Đoàn tàu, hướng chạy và các toa tàu.",
-            (
-                "Có bao nhiêu đoàn tàu?",
-                "Có bao nhiêu đoàn tàu chạy theo hướng đông?",
-                "Có bao nhiêu toa trên đoàn tàu số 1?",
-            ),
+SPLIT_LABELS = {"train": "Tập nguồn ViBIRD-train", "dev": "Tập kiểm tra (ViBIRD dev)"}
+SAMPLES_PER_DATABASE = 4
+CJK = re.compile(r"[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]")  # leftover translation errors
+# Hand-written labels and questions for the databases shown first.
+CURATED = {
+    "trains": (
+        "Đoàn tàu",
+        "Đoàn tàu, hướng chạy và các toa tàu.",
+        (
+            ("Có bao nhiêu đoàn tàu?", ""),
+            ("Có bao nhiêu đoàn tàu chạy theo hướng đông?", ""),
+            ("Có bao nhiêu toa trên đoàn tàu số 1?", ""),
         ),
-        Database(
-            "retail_world",
-            "Cửa hàng bán lẻ",
-            "Sản phẩm, nhà cung cấp, khách hàng và đơn hàng.",
-            (
-                "Có bao nhiêu sản phẩm?",
-                "Liệt kê tên các sản phẩm có nhà cung cấp ở Nhật Bản.",
-            ),
+    ),
+    "retail_world": (
+        "Cửa hàng bán lẻ",
+        "Sản phẩm, nhà cung cấp, khách hàng và đơn hàng.",
+        (
+            ("Có bao nhiêu sản phẩm?", ""),
+            ("Liệt kê tên các sản phẩm có nhà cung cấp ở Nhật Bản.", ""),
         ),
-    )
+    ),
 }
+
+
+def dataset_samples(examples: list[Example]) -> tuple[tuple[str, str], ...]:
+    """A few ViBIRD questions of increasing length, spread over the database's questions."""
+    clean = [
+        example for example in examples
+        if not CJK.search(example.question + example.evidence)
+    ] or examples  # fmt: skip
+    ranked = sorted(clean, key=lambda example: (len(example.question), example.id))
+    picks = [ranked[len(ranked) * (2 * i + 1) // (2 * SAMPLES_PER_DATABASE + 2)]
+             for i in range(SAMPLES_PER_DATABASE)]  # fmt: skip
+    return tuple(dict.fromkeys((example.question, example.evidence) for example in picks))
+
+
+def load_databases() -> dict[str, Database]:
+    """The curated databases first, then every ViBIRD database found in the dataset."""
+    found: dict[str, Database] = {}
+    for split in SPLIT_LABELS:
+        try:
+            examples = load_examples("vibird", split, "vi")
+        except FileNotFoundError:
+            continue
+        by_db: dict[str, list[Example]] = {}
+        for example in examples:
+            by_db.setdefault(example.db_id, []).append(example)
+        for db_id, rows in by_db.items():
+            if db_id in CURATED:
+                label, description, samples = CURATED[db_id]
+                samples = samples + dataset_samples(rows)[:2]
+            else:
+                label = db_id.replace("_", " ")
+                description = f"{len(rows)} câu hỏi ViBIRD trên cơ sở dữ liệu này."
+                samples = dataset_samples(rows)
+            found[db_id] = Database(db_id, label, description, samples, split)
+    for db_id, (label, description, samples) in CURATED.items():
+        found.setdefault(db_id, Database(db_id, label, description, samples))
+    rest = sorted(
+        (db for db_id, db in found.items() if db_id not in CURATED),
+        key=lambda db: (list(SPLIT_LABELS).index(db.split), db.label),
+    )
+    return {db.id: db for db in [found[db_id] for db_id in CURATED] + rest}
+
+
+DATABASES = load_databases()
 
 
 def metadata_rows(path: Path, sql: str) -> list[tuple]:
@@ -193,11 +256,40 @@ def metadata(database: Database) -> dict:
     return database.describe() | {"tables": tables}
 
 
+@dataclass(frozen=True)
+class LocalModel:
+    """A checkpoint the demo can serve itself with MLX from the Hugging Face cache."""
+
+    id: str
+    label: str
+    repo: str
+    revision: str
+    template_args: dict | None = None  # passed to the chat template (mlx_lm.server)
+
+
+LOCAL_MODELS = {
+    model.id: model
+    for model in (
+        LocalModel("qwen2.5-coder-3b", "Qwen2.5-Coder-3B · BF16", MODEL_REPO, MODEL_REVISION),
+        LocalModel(
+            "qwen3.5-0.8b",
+            "Qwen3.5-0.8B · BF16",
+            "mlx-community/Qwen3.5-0.8B-bf16",
+            "3067585164dbcc505eec73d554349de6a27571a4",
+            {"enable_thinking": False},  # answer with SQL directly, no reasoning block
+        ),
+    )
+}
+DEFAULT_LOCAL_MODEL = "qwen2.5-coder-3b"
+
+
 class Model:
-    def __init__(self, url: str, name: str, label: str, api_key: str):
+    def __init__(self, url: str, name: str, label: str, api_key: str, source: str = "api"):
         self.client = OpenAI(base_url=url, api_key=api_key, timeout=90, max_retries=0)
+        self.url = url
         self.name = name
         self.label = label
+        self.source = source  # a LOCAL_MODELS key, or "api"
         self.lock = Lock()
 
 
@@ -330,8 +422,15 @@ def run_question(
                 "feedback": step.get("feedback"),
                 "value_hints": step.get("hints") or [],
                 "schema_hints": step.get("schema_hints") or [],
+                "evidence": step.get("evidence") or [],
+                "diagnosis": step.get("diagnosis") or step.get("suspect"),
                 "triggered": triggered,
-                "reason": TRIGGER_REASONS.get(attempt["status"]) if triggered else None,
+                "reason": (
+                    SUSPECT_REASONS.get(step.get("suspect"))
+                    or TRIGGER_REASONS.get(attempt["status"])
+                )
+                if triggered
+                else None,
                 "call": calls[index] if index < len(calls) else None,
             }
         )

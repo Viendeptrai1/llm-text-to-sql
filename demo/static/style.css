@@ -51,6 +51,27 @@ pre {
   font: 700 .79rem ui-monospace, monospace;
 }
 .model { color: var(--muted); font-size: .85rem; font-weight: 600; text-align: right; }
+.model-button {
+  display: inline-flex; align-items: center; gap: .55rem; padding: .3rem .55rem;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.model-button:hover:not(:disabled) { background: var(--label); }
+.model-change { color: var(--blue); font-size: .8rem; font-weight: 650; white-space: nowrap; }
+.model-dialog {
+  width: min(100% - 2rem, 460px); padding: 0; color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
+}
+.model-dialog::backdrop { background: rgb(24 40 58 / .35); }
+.model-form { display: grid; gap: .85rem; padding: 1rem; }
+.model-form h2 { font-size: 1.1rem; color: var(--blue); }
+.model-form fieldset { display: grid; gap: .45rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.model-choices { display: grid; gap: .45rem; }
+.api-fields { display: grid; gap: .45rem; padding-left: 1.5rem; }
+.api-fields label { display: grid; gap: .15rem; font-size: .84rem; font-weight: 650; }
+.api-fields input { padding: .42rem .55rem; font: inherit; font-size: .9rem; font-weight: 400; }
+.api-fields input:disabled { background: var(--label); color: var(--muted); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .workspace { padding-block: 1.3rem 3rem; }
 .intro { margin-bottom: 1rem; }
 h1 { color: var(--blue); font-size: 1.85rem; line-height: 1.25; letter-spacing: -.025em; }
@@ -68,7 +89,7 @@ details[open] > .panel-title { border-bottom: 1px solid var(--line); }
 .details-body, .query-form { padding: .8rem; }
 .query-form { display: grid; gap: .48rem; }
 .field-title { font-size: .9rem; font-weight: 690; }
-textarea, select {
+textarea, select, input:is([type="text"], [type="url"], [type="password"]) {
   width: 100%; min-width: 0; color: var(--ink);
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
 }
@@ -187,6 +208,8 @@ mark.added { background: var(--green-bg); color: var(--green); }
   .option small { display: none; }
   .query-actions { flex-wrap: wrap; }
   .model { font-size: .78rem; }
+  .model-change { display: none; }
+  .api-fields { padding-left: 0; }
 }
 @media (pointer: coarse) {
   :is(button, select, summary) { min-height: 44px; }

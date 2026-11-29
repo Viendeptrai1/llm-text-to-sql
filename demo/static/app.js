@@ -49,6 +49,7 @@ function updateControls() {
   mode.disabled = running || !settings?.modes.length;
   descriptions.disabled = running || !settings?.descriptions_available;
   run.disabled = running || !schema;
+  get("model-button").disabled = running || !settings;
   run.textContent = running ? "Đang chạy…" : "Chạy truy vấn";
   for (const sample of get("samples").querySelectorAll("button")) sample.disabled = running;
 }
@@ -100,12 +101,16 @@ function makeOptions(select, values) {
 }
 
 function renderSamples(records) {
-  get("samples").replaceChildren(...records.map((text) => {
-    const button = element("button", text);
+  get("samples").replaceChildren(...records.map((sample) => {
+    const button = element("button", sample.question);
     button.type = "button";
-    button.setAttribute("aria-pressed", String(question.value === text));
+    button.dataset.evidence = sample.evidence;
+    button.title = sample.evidence ? `Kiến thức ngoài: ${sample.evidence}` : "Không có kiến thức ngoài";
+    button.setAttribute("aria-pressed", String(question.value === sample.question));
     button.addEventListener("click", () => {
-      question.value = text;
+      question.value = sample.question;
+      evidence.value = sample.evidence;
+      evidence.dispatchEvent(new Event("input"));
       question.dispatchEvent(new Event("input"));
       question.focus();
     });
@@ -321,6 +326,7 @@ function renderTrace(result) {
       step.append(element("p", `Kích hoạt vòng sửa vì ${attempt.reason}.`, "trigger-note"));
       if (attempt.value_hints.length) step.append(hintList("Gợi ý giá trị đã gửi", attempt.value_hints));
       if (attempt.schema_hints.length) step.append(hintList("Gợi ý lược đồ đã gửi", attempt.schema_hints));
+      if (attempt.evidence?.length) step.append(hintList(`Chẩn đoán đã gửi (${attempt.diagnosis})`, attempt.evidence));
       step.append(detailsBlock("Toàn văn phản hồi thực thi đã gửi", element("pre", attempt.feedback)));
     } else if (result.repair) {
       step.append(element("p", "Không kích hoạt vòng sửa: truy vấn chạy được và có dữ liệu.", "context result-note"));
@@ -469,6 +475,7 @@ async function start() {
   try {
     settings = await api("/api/config");
     get("model-name").textContent = settings.model;
+    get("model-button").disabled = false;
     get("system-prompt").textContent = settings.system;
     question.maxLength = settings.max_question;
     evidence.maxLength = settings.max_evidence;
@@ -484,12 +491,109 @@ async function start() {
       errorMessage("Chưa có SQLite cho demo. Kiểm tra thư mục dữ liệu của repo.");
       return;
     }
-    makeOptions(database, settings.databases.map((item) => [item.id, item.label]));
+    const groups = new Map();
+    for (const item of settings.databases) {
+      if (!groups.has(item.group)) groups.set(item.group, []);
+      groups.get(item.group).push(item);
+    }
+    database.replaceChildren(...[...groups].map(([group, items]) => {
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = `${group} (${items.length})`;
+      optgroup.append(...items.map((item) => new Option(item.label, item.id)));
+      return optgroup;
+    }));
     await selectDatabase();
   } catch (error) {
     get("model-name").textContent = "Chưa tải được cấu hình";
     errorMessage(error.message);
   }
 }
+
+// Model settings: local MLX checkpoints or an OpenAI-compatible endpoint.
+const modelDialog = get("model-dialog");
+const modelForm = get("model-form");
+const apiInputs = ["api-url", "api-name", "api-key", "api-label"].map(get);
+
+function selectedSource() {
+  return modelForm.querySelector("input[name=source]:checked")?.value;
+}
+
+function updateApiFields() {
+  const api = selectedSource() === "api";
+  for (const input of apiInputs) input.disabled = !api;
+}
+
+function renderModels(models) {
+  get("local-models").replaceChildren(...models.local.map((item) => {
+    const label = element("label", undefined, "option");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "source";
+    input.value = item.id;
+    input.disabled = !item.available;
+    const text = element("span", item.label);
+    text.append(element("small", item.available ? item.repo : `Chưa có trong cache: ${item.repo}`));
+    label.append(input, text);
+    return label;
+  }));
+  get("api-url").value = models.api.url;
+  get("api-name").value = models.api.name;
+  get("api-label").value = models.api.label;
+  get("api-key").value = "";
+  get("api-key").placeholder = models.api.has_key ? "Đã lưu, để trống để giữ" : "Để trống nếu endpoint không cần";
+  const active = modelForm.querySelector(`input[name=source][value="${models.active}"]`)
+    || modelForm.querySelector("input[name=source][value=api]");
+  active.checked = true;
+  updateApiFields();
+}
+
+function showModelError(message) {
+  get("model-error").textContent = message;
+  get("model-error").hidden = !message;
+}
+
+get("model-button").addEventListener("click", async () => {
+  showModelError("");
+  try {
+    renderModels(await api("/api/models"));
+    modelDialog.showModal();
+  } catch (error) {
+    errorMessage(error.message);
+  }
+});
+get("model-cancel").addEventListener("click", () => modelDialog.close());
+modelForm.addEventListener("change", updateApiFields);
+modelForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const apply = get("model-apply");
+  const source = selectedSource();
+  showModelError("");
+  apply.disabled = true;
+  get("model-cancel").disabled = true;
+  apply.textContent = source === "api" ? "Đang kiểm tra…" : "Đang mở mô hình…";
+  try {
+    const result = await api("/api/model", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        source,
+        url: get("api-url").value,
+        name: get("api-name").value,
+        key: get("api-key").value,
+        label: get("api-label").value,
+      }),
+    });
+    settings.model = result.label;
+    get("model-name").textContent = result.label;
+    clearRun("Đã đổi mô hình. Kết quả sẽ hiển thị sau khi chạy truy vấn.");
+    modelDialog.close();
+  } catch (error) {
+    showModelError(error.message);
+  } finally {
+    apply.disabled = false;
+    get("model-cancel").disabled = false;
+    apply.textContent = "Áp dụng";
+  }
+});
 
 start();
