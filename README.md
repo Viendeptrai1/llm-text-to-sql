@@ -1,15 +1,30 @@
-# vitext2sql: Text-to-SQL tiếng Việt với phản hồi thực thi
+<div align="center">
+
+<h1><code>vitext2sql</code></h1>
+
+<h3>Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi</h3>
+
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Dataset](https://img.shields.io/badge/Dataset-ViBIRD-orange)](https://huggingface.co/datasets/hoadm/vibird)
+[![Model](https://img.shields.io/badge/Model-Qwen2.5--Coder--7B-0F4D92)](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)
+[![Fine-tuning](https://img.shields.io/badge/QLoRA-r%3D16-8BCF8B)](configs/sft_qwen25_coder_7b_vi.yaml)
+[![Code license](https://img.shields.io/badge/Code-MIT-blue)](LICENSE)
+[![Data license](https://img.shields.io/badge/ViBIRD-CC_BY--SA_4.0-lightgrey)](https://creativecommons.org/licenses/by-sa/4.0/)
+
+</div>
 
 Mã nguồn, dữ liệu kết quả và báo cáo của tiểu luận chuyên ngành **"Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi"** (Khoa Công nghệ Thông tin, Trường Đại học Sư phạm Kỹ thuật TP.HCM, 2026).
 
-Đề tài nghiên cứu cách giúp các mô hình ngôn ngữ lớn mã nguồn mở cỡ nhỏ (tối đa khoảng 10 tỉ tham số, chạy được trên một GPU) trả lời câu hỏi tiếng Việt trên cơ sở dữ liệu có tên bảng, tên cột và giá trị tiếng Anh. Thực nghiệm dùng bộ dữ liệu [ViBIRD](https://huggingface.co/datasets/hoadm/vibird) và so sánh hai hướng cải thiện với baseline zero-shot:
+Đề tài nghiên cứu cách giúp các mô hình ngôn ngữ lớn mã nguồn mở cỡ nhỏ (tối đa khoảng 10 tỉ tham số, chạy được trên một GPU) trả lời câu hỏi tiếng Việt trên cơ sở dữ liệu có tên bảng, tên cột và giá trị tiếng Anh. Thực nghiệm dùng bộ dữ liệu [ViBIRD](https://huggingface.co/datasets/hoadm/vibird), bản tiếng Việt của BIRD, và so sánh hai hướng cải thiện với baseline zero-shot:
 
-- **Phản hồi thực thi lúc suy luận:** chạy thử câu SQL của mô hình ở chế độ chỉ đọc; nếu câu lỗi, quá hạn, trả về rỗng hoặc toàn NULL, gửi lại cho mô hình thông báo lỗi kèm gợi ý giá trị và gợi ý lược đồ lấy từ chính cơ sở dữ liệu. Vòng sửa không dùng SQL chuẩn.
+- **Phản hồi thực thi lúc suy luận:** chạy thử câu SQL của mô hình ở chế độ chỉ đọc; nếu câu lỗi, quá hạn, trả về rỗng hoặc toàn NULL, gửi lại cho mô hình thông báo lỗi kèm gợi ý giá trị và gợi ý lược đồ lấy từ chính cơ sở dữ liệu. Vòng sửa không dùng SQL chuẩn và không cần huấn luyện thêm.
 - **Tinh chỉnh có giám sát bằng QLoRA:** tinh chỉnh Qwen2.5-Coder-7B-Instruct trên 8.162 mẫu tiếng Việt đã sàng lọc.
 
 Ví dụ dưới đây lấy từ ứng dụng minh họa ViSQL. Với câu hỏi "Liệt kê mã các đoàn tàu chạy theo hướng đông.", mô hình viết điều kiện lọc bằng tiếng Việt (`direction = 'đông'`) nên truy vấn trả về 0 dòng. Phản hồi thực thi báo cho mô hình rằng cột này chỉ lưu `'east'` và `'west'`, và ở lượt sửa, mô hình viết lại đúng giá trị:
 
 ![So sánh câu SQL lần sinh đầu và câu SQL sau vòng sửa trong ViSQL](report/hinh/hinh-5-2-so-sanh-sql.png)
+
+<br>
 
 ## Hệ thống
 
@@ -21,36 +36,130 @@ Vòng phản hồi chỉ được kích hoạt khi câu SQL lỗi, quá hạn, t
 
 ![Vòng lặp phản hồi thực thi](report/hinh/hinh-3-2-vong-lap-phan-hoi.png)
 
+<br>
+
 ## Kết quả chính
 
 Độ chính xác thực thi (EX, %) trên toàn bộ 1.534 câu ViBIRD dev, câu hỏi tiếng Việt:
 
-| Mô hình | Zero-shot (L0) | + Phản hồi thực thi (L4) | Lần gọi mô hình / câu (L4) |
-|---|---:|---:|---:|
-| Qwen2.5-Coder-7B-Instruct | 47,59 | 51,56 | 1,30 |
-| Gemma 4 E4B-it | 51,37 | **56,58** | 1,24 |
-| Qwen2.5-Coder-7B sau QLoRA † | 52,61 | **56,13** | 1,21 |
+| Mô hình | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại có chọn lọc | L3 chỉ báo tín hiệu | L4 phản hồi đầy đủ |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-Coder-7B | 47,59 | 46,61 | 48,50 | 49,15 | 51,56 |
+| Gemma 4 E4B | 51,37 | 53,46 | 53,26 | 54,63 | **56,58** |
+| Qwen2.5-Coder-7B SFT (checkpoint 1022) † | 52,61 | 51,76 | 52,80 | 52,80 | **56,13** |
 
-† Hàng này đo ở điều kiện khác hai hàng trên: prompt có mô tả cột, Transformers + PEFT NF4 trên T4, không giới hạn thời gian chạy SQL. Hai hàng trên đo bằng vLLM bf16 trên L4, prompt không có mô tả cột, giới hạn 30 giây. Trong cùng điều kiện với hàng †, Qwen2.5-Coder-7B gốc đạt 47,13%. Mọi so sánh chỉ hợp lệ trong cùng một điều kiện đo.
+† Hàng này đo ở điều kiện khác hai hàng trên (xem [Cách đánh giá](#cách-đánh-giá)). Trong cùng điều kiện với hàng †, Qwen2.5-Coder-7B gốc đạt 47,13%. Mọi so sánh chỉ hợp lệ trong cùng một điều kiện đo.
 
-Để biết mức tăng đến từ đâu, đề tài dùng một thang đối chứng năm mức trên cùng vòng lặp: L0 là zero-shot; L1 cho mô hình tự xem lại mọi câu mà không có thông tin thực thi; L2 chỉ cho tự xem lại những câu lỗi hoặc rỗng; L3 chỉ báo rằng kết quả có dấu hiệu sai; L4 gửi phản hồi đầy đủ. Thanh sai số là khoảng tin cậy Wilson 95%.
+Năm mức L0–L4 là một thang đối chứng trên cùng vòng lặp, khác nhau ở lượng thông tin thực thi mô hình nhận được. L0 sinh SQL một lần. L1 bảo mô hình tự xem lại mọi câu mà không chạy SQL. L2 chỉ cho xem lại những câu lỗi hoặc rỗng. L3 báo thêm rằng kết quả có dấu hiệu sai. L4 gửi đầy đủ thông báo lỗi, gợi ý giá trị và gợi ý lược đồ. Thanh sai số là khoảng tin cậy Wilson 95%.
 
 ![EX trên ViBIRD dev theo thang thông tin L0–L4](report/hinh/hinh-4-3-thang-thong-tin-dev.png)
 
 Các phát hiện chính:
 
-- Mọi mức tăng ở bảng trên đều có ý nghĩa thống kê (kiểm định McNemar chính xác, p < 0,001).
-- Thang đối chứng L0–L4 cho thấy phần quyết định là **nội dung** phản hồi (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ), không phải việc gọi mô hình thêm một lượt. Few-shot với ví dụ từ cơ sở dữ liệu khác làm giảm EX khoảng 2,8 điểm.
+- L4 tăng EX ở cả ba mô hình (+3,97, +5,21 và +3,52 điểm; McNemar chính xác, p < 0,001), chỉ tốn thêm 0,2–0,3 lần gọi mô hình mỗi câu. Tinh chỉnh QLoRA tăng EX của Qwen2.5-Coder-7B từ 47,13% lên 52,61% trong cùng điều kiện đo; thêm L4 đưa kết quả lên 56,13%.
+- Phần quyết định là **nội dung** phản hồi (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ), không phải việc gọi mô hình thêm một lượt. Few-shot với ví dụ từ cơ sở dữ liệu khác làm giảm EX khoảng 2,8 điểm.
 - Phản hồi thực thi và tinh chỉnh cùng sửa một loại lỗi: sai tên cột và sai dạng giá trị. Khoảng 30% câu dev có câu SQL chạy ra dữ liệu nhưng sai nghĩa; nhóm này đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
 - Câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc 3–6 điểm, phần lớn do thêm câu SQL lỗi và câu trả về rỗng.
 
+<details>
+<summary><strong>EX và token theo mọi mức, EX theo mô hình và độ khó</strong></summary>
+
+<img src="assets/readme/heatmap_ex_tokens.png" width="800">
+
+Dòng cuối mỗi bảng là mức thay đổi từ L0 lên L4: EX tăng +3,97 / +5,21 / +3,52 điểm, đổi lại mỗi câu tốn thêm khoảng 350–465 token.
+
+<img src="assets/readme/radar_difficulty.png" width="650">
+
+Mỗi trục là một mô hình kết hợp với một nhóm câu (tổng, simple, moderate, challenging); mỗi trục có thang riêng. Đường L4 nằm ngoài cùng ở cả 12 trục.
+
+</details>
+
 Chi tiết, các đối chứng và giới hạn của từng kết quả ở [Chương 4 của báo cáo](report/chuong/04-thuc-nghiem.md).
+
+<br>
+
+## Phản hồi thực thi sửa được gì và không sửa được gì
+
+### Tự xem lại không có thông tin dễ làm hỏng câu đúng
+
+<img src="assets/readme/oracle_l1_l4.png" width="800">
+
+"Mức trần" là tỷ lệ câu có ít nhất một lần thử đúng trong quá trình sửa. Ở L1, EX được nộp thấp hơn mức trần: mô hình từng viết đúng rồi tự "sửa" thành sai. Qwen2.5-Coder-7B ở L1 sửa đúng 18 câu nhưng làm sai 34 câu; mô hình SFT sửa đúng 8 câu, làm sai 21 câu. Riêng Gemma 4 được lợi từ L1 (sửa đúng 58, làm sai 24), tức khả năng tự sửa khác nhau giữa các mô hình. Ở L4, EX nộp bằng đúng mức trần và không câu nào bị làm sai; điều này phần lớn là do thiết kế, vì phản hồi chỉ được gửi cho câu đã lỗi hoặc rỗng.
+
+### Phản hồi cứu được loại lỗi nào
+
+<img src="assets/readme/repairs_by_status.png" width="800">
+
+Trong các câu sai ở lần thử đầu, L4 sửa được 21–34% số câu có SQL lỗi, 14–31% số câu trả về rỗng và 9–22% số câu toàn NULL; Gemma 4 tận dụng phản hồi tốt nhất. Nhóm lớn nhất, các câu SQL chạy ra dữ liệu nhưng sai nghĩa, nằm ngoài tầm của phương pháp vì không có tín hiệu thực thi nào để phản hồi.
+
+<p align="center">
+<img src="assets/readme/gain_vs_tokens.png" width="49%">
+<img src="assets/readme/difficulty_l0_l4.png" width="49%">
+</p>
+
+Bên trái: các điểm L4 nằm cao và lệch trái (tăng nhiều, tốn ít token), còn L1 nằm xa bên phải vì tốn gấp đôi token. Bên phải: L4 tăng EX ở cả ba nhóm độ khó, nhiều nhất ở nhóm challenging.
+
+<br>
+
+## Tinh chỉnh QLoRA
+
+<p align="center">
+<img src="assets/readme/train_loss.png" width="49%">
+<img src="assets/readme/train_tune_checkpoints.png" width="49%">
+</p>
+
+Qwen2.5-Coder-7B-Instruct được tinh chỉnh bằng QLoRA: mô hình gốc lượng tử hóa NF4 4-bit và đóng băng, chỉ huấn luyện adapter LoRA rank 16 (α = 32, dropout 0,05) gắn vào cả 7 phép chiếu của tầng chú ý và MLP, tổng cộng **40,4 triệu tham số (0,53%)**. Huấn luyện 2 epoch (1.022 bước cập nhật) với lô hiệu dụng 16 và tốc độ học 10⁻⁴ theo lịch cosine; hàm mất mát chỉ tính trên phần SQL đáp án. Lần huấn luyện chạy 5,81 giờ trên một GPU A100 80 GB, xử lý 37,6 triệu token.
+
+Checkpoint được chọn theo EX trên tập `tune`, không dùng dev: mô hình gốc đạt 57,17%, sau epoch 1 là 64,07%, sau epoch 2 là **64,61%**, nên chọn checkpoint 1022. Loss trên `tune` chạm đáy rất sớm rồi tăng nhẹ trong khi EX vẫn tăng, nên chọn theo loss sẽ chọn sai. Trên dev, SFT giảm số câu SQL lỗi từ 163 xuống 77, nhưng tỷ lệ câu chạy được mà sai nghĩa gần như không đổi; SFT cũng làm sai 109 câu vốn đúng và làm giảm EX ở nhóm câu khó.
+
+<details>
+<summary><strong>Chi phí suy luận của adapter LoRA</strong></summary>
+
+<img src="assets/readme/cost_seconds_per_token.png" width="600">
+
+Mô hình SFT sinh chậm hơn khoảng 34% mỗi token (0,177 so với 0,132 giây trung vị trên T4), dù số token đầu ra gần bằng nhau, vì adapter LoRA chưa được gộp vào trọng số. Gộp adapter trước khi triển khai sẽ bỏ được phần chậm này.
+
+</details>
+
+<br>
+
+## Dữ liệu
+
+<p align="center">
+<img src="assets/readme/data_schema.png" width="60%">
+<img src="assets/readme/data_sql_components.png" width="30%">
+</p>
+
+ViBIRD có 9.428 câu train trên 69 cơ sở dữ liệu và 1.534 câu dev trên 11 cơ sở dữ liệu. Mỗi câu gồm câu hỏi và kiến thức ngoài (evidence) đã dịch sang tiếng Việt cùng SQL đáp án; cơ sở dữ liệu SQLite lấy từ BIRD gốc nên tên bảng, tên cột và giá trị vẫn là tiếng Anh. Dev gồm 925 câu simple, 464 moderate và 145 challenging.
+
+Tập train được chia theo nguyên cơ sở dữ liệu thành `tune` (551 câu) và `fit` (8.270 câu), sau khi loại 607 câu không chấm được bằng thực thi: SQL đáp án lỗi hoặc chạy quá 30 giây (479), đọc bảng rỗng (25), hoặc lọc theo giá trị mà cơ sở dữ liệu lưu ở dạng khác (103). Gói SFT loại thêm 108 câu có nghi vấn về nội dung, còn **8.162 mẫu**; mỗi mẫu chứa lược đồ của cả cơ sở dữ liệu, toàn bộ mô tả cột có sẵn, kiến thức ngoài và câu hỏi tiếng Việt.
+
+<details>
+<summary><strong>Khoảng cách tiếng Việt và tiếng Anh</strong></summary>
+
+<img src="assets/readme/language_gap.png" width="600">
+
+Với cùng cơ sở dữ liệu và cùng đáp án, câu hỏi tiếng Việt thấp hơn câu hỏi tiếng Anh gốc khoảng 3–6 điểm EX. Phần lớn chênh lệch là câu SQL lỗi và câu trả về rỗng, tức mô hình nối sai sang tên cột hoặc giá trị tiếng Anh. Phản hồi thực thi tăng điểm ở cả hai ngôn ngữ nhưng chưa thu hẹp được khoảng cách này.
+
+</details>
+
+<br>
 
 ## Cách đánh giá
 
 - **Độ đo:** EX theo định nghĩa của BIRD: câu dự đoán đúng khi trả về cùng tập dòng với SQL chuẩn (bỏ qua thứ tự dòng và dòng trùng, giữ thứ tự cột). Mẫu số luôn là toàn bộ tập; câu thiếu dự đoán bị tính sai.
-- **Chia tập:** tập train của ViBIRD được tách theo cơ sở dữ liệu thành `tune` (551 câu, 7 cơ sở dữ liệu) để chọn mô hình, thiết kế phản hồi và chọn checkpoint, và `fit` (8.270 câu, 62 cơ sở dữ liệu) để huấn luyện và lấy ví dụ few-shot. Tập dev (1.534 câu, 11 cơ sở dữ liệu) chỉ dùng để báo cáo, chạy một lần cho mỗi cấu hình đã chốt và không lọc câu nào. Danh sách câu của từng phần nằm trong [splits/](splits/).
+- **Chia tập:** `tune` dùng để chọn mô hình, thiết kế phản hồi và chọn checkpoint; `fit` dùng để huấn luyện và lấy ví dụ few-shot; dev chỉ dùng để báo cáo, chạy một lần cho mỗi cấu hình đã chốt và không lọc câu nào. Danh sách câu của từng phần nằm trong [splits/](splits/).
 - **Thống kê:** khoảng tin cậy Wilson 95% cho mỗi tỷ lệ, kiểm định McNemar chính xác cho mỗi so sánh trên cùng tập câu hỏi.
+- **Hai điều kiện đo:** mọi lần chạy đều giải mã tham lam (greedy), tối đa 1.024 token mỗi câu trả lời.
+
+| | Điều kiện A | Điều kiện B |
+|---|---|---|
+| Mô hình | Qwen2.5-Coder-7B, Gemma 4 E4B | Qwen2.5-Coder-7B gốc và SFT (checkpoint 1022) |
+| Prompt | Lược đồ, kiến thức ngoài, câu hỏi | Thêm toàn bộ mô tả cột |
+| Phục vụ mô hình | vLLM bf16, GPU L4 | Transformers + PEFT NF4/fp16, GPU T4 |
+| Giới hạn chạy SQL | 30 giây | Không giới hạn |
+
+<br>
 
 ## Cài đặt
 
@@ -88,9 +197,32 @@ uv run vits-eval outputs/<...>/predictions.jsonl       # chấm lại
 uv run vits-analyze outputs/<...>/predictions.jsonl    # phân tích từng lần thử của vòng sửa
 ```
 
-Kết quả ghi vào `outputs/<dataset>-<split>-<lang>/<model>/<method>[-<tag>]/`; chạy lại cùng lệnh sẽ tiếp tục từ chỗ dở. Các cờ khác (`--lang en`, `--timeout none`, các trục của phản hồi `--fb-*`, few-shot `--shots`) và quy trình huấn luyện QLoRA ở [docs/van-hanh.md](docs/van-hanh.md).
+Các mức đối chứng dùng `--fb-trigger always --fb-content none` (L1) và `--fb-content signal` (L3). Kết quả ghi vào `outputs/<dataset>-<split>-<lang>/<model>/<method>[-<tag>]/`; chạy lại cùng lệnh sẽ tiếp tục từ chỗ dở. Các cờ khác (`--lang en`, `--timeout none`, few-shot `--shots`) và quy trình huấn luyện QLoRA ở [docs/van-hanh.md](docs/van-hanh.md).
 
-Thư mục [outputs/](outputs/) đã có sẵn dự đoán và kết quả chấm của các lượt chạy trong báo cáo, nên có thể tính lại mọi bảng và biểu đồ mà không cần GPU, chẳng hạn bằng notebook [14_tong_hop_benchmark](notebooks/benchmark/14_tong_hop_benchmark.ipynb) (cài thêm `uv sync --group eda`).
+Thư mục [outputs/](outputs/) đã có sẵn dự đoán và kết quả chấm của các lượt chạy trong báo cáo, nên có thể tính lại mọi bảng và biểu đồ mà không cần GPU bằng các notebook:
+
+```bash
+uv sync --group eda
+uv run --group eda python scripts/run_notebooks.py     # chỉ đọc dữ liệu, không ghi đè gói SFT
+```
+
+<details>
+<summary><strong>Danh sách notebook</strong></summary>
+
+Các notebook trong [notebooks/](notebooks/README.md) được đánh số theo thứ tự chạy; mỗi giai đoạn có một file `plots/*.py` chứa code vẽ, notebook chỉ gọi hàm và giải thích. Hình được vẽ theo quy tắc của [figures4papers](https://github.com/ChenLiu-1996/figures4papers).
+
+| # | Notebook | Nội dung |
+|---|---|---|
+| 01–03 | `EDA/01_truoc_xu_ly/` | Tải ViBIRD và SQLite, đánh giá ban đầu tập train, khám phá dữ liệu gốc |
+| 04–05 | `EDA/02_xu_ly/` | Sàng lọc nguồn, đóng gói dữ liệu SFT tiếng Việt |
+| 06–08 | `EDA/03_sau_xu_ly/` | Đánh giá sau xử lý, kiểm tra từng mẫu, biểu đồ tổng hợp |
+| 09–10 | `evaluation/` | Benchmark dev và các mức phản hồi của mô hình SFT trên Kaggle (GPU) |
+| 11 | `results/11_ket_qua_fine_tuning` | Nhật ký huấn luyện và chọn checkpoint |
+| 12 | `results/12_danh_gia_truoc_sau_finetuning` | Dev trước và sau tinh chỉnh: EX, McNemar, độ khó, loại lỗi, thời gian |
+| 13 | `results/13_chi_phi_va_phan_tich` | Chi phí huấn luyện và suy luận, phản hồi trên mô hình SFT |
+| 14 | `benchmark/14_tong_hop_benchmark` | Tổng hợp benchmark của mọi mô hình và mọi mức phản hồi, hình cho báo cáo |
+
+</details>
 
 ## Demo ViSQL
 
@@ -113,13 +245,14 @@ src/vitext2sql/   gói chính
   feedback.py, methods/                        phản hồi thực thi; zero_shot, few_shot, exec_feedback, gold
   preparation/, training/, analysis/           đóng gói dữ liệu SFT, huấn luyện QLoRA, phân tích dữ liệu
   run.py, evaluate.py, analyze.py              lệnh vits-run, vits-eval, vits-analyze
-notebooks/        phân tích dữ liệu, huấn luyện, đánh giá và biểu đồ, theo thứ tự các bước
+notebooks/        notebook 01–14 theo giai đoạn, mỗi giai đoạn có plots/*.py
 outputs/          dự đoán và kết quả chấm của các lượt chạy trong báo cáo
 splits/           danh sách câu của tune, fit và các câu bị loại
 configs/          cấu hình 12 mô hình, công thức huấn luyện QLoRA
 scripts/          tải dữ liệu, chia tập, phục vụ mô hình, báo cáo
 demo/             ứng dụng ViSQL
 report/           báo cáo tiểu luận (Word và Markdown) và script dựng báo cáo
+assets/readme/    hình dùng trong README
 tests/            kiểm thử
 ```
 
