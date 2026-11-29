@@ -2,10 +2,12 @@
 
 **Đề tài:** Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi.
 
-Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/](scripts/):
+Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/](scripts/) nên chữ và số liệu khớp nhau:
 
-- **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản Word theo Mẫu 5 Khoa CNTT HCMUTE, rút gọn ngày 28/11/2026 từ khoảng 36.000 xuống khoảng 19.500 từ (62 trang, 23 bảng, 14 hình, 22 tài liệu tham khảo).
-- **Các tệp Markdown** trong thư mục này: đã thêm các sửa đổi ngày 29/11/2026 theo góp ý phản biện, gồm mục 4.6 Thảo luận, câu hỏi nghiên cứu, Tóm tắt, Mở đầu, Kết luận, phần tổng quan và tài liệu tham khảo (25 bảng, 14 hình, 24 tài liệu tham khảo). **Bản Word chưa được cập nhật theo các sửa đổi này.**
+- **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản chính, theo Mẫu 5 Khoa CNTT HCMUTE (khoảng 22.000 từ, 69 trang, 25 bảng, 14 hình, 24 tài liệu tham khảo). Khi mở bằng Word, chọn **Yes** để cập nhật mục lục và số trang.
+- **Các tệp Markdown** trong thư mục này: bản đọc nhanh của cùng nội dung.
+
+Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.000 xuống khoảng 19.500 từ; ngày 29/11/2026 thêm mục 4.6 Thảo luận và sửa câu hỏi nghiên cứu, Tóm tắt, Mở đầu, Kết luận, phần tổng quan và tài liệu tham khảo theo góp ý phản biện.
 
 ## Danh mục tệp
 
@@ -18,7 +20,7 @@ Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/]
 | [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | 24 tài liệu tham khảo |
 | [thuat-ngu.md](thuat-ngu.md) | Quy ước dịch thuật ngữ dùng khi viết |
 | [hinh/](hinh/) | Hình của báo cáo (xem dưới) |
-| [scripts/](scripts/) | Nội dung từng chương dùng để dựng bản Word (`*_content.py`), script sinh Markdown `build_markdown.py` (chạy `python3 report/scripts/build_markdown.py` từ gốc repo, cần pandoc) `references_content.py` (danh mục tham khảo) và `discussion_stats.py` tính số liệu cho mục 4.6 |
+| [scripts/](scripts/) | Nguồn của báo cáo: nội dung từng chương (`*_content.py`), danh mục tham khảo (`references_content.py`), `build_docx.py` dựng bản Word, `build_markdown.py` sinh Markdown (cần pandoc) và `discussion_stats.py` tính số liệu cho mục 4.6. Sửa nội dung trong các module rồi chạy, từ gốc repo, `python3 report/scripts/build_docx.py && python3 report/scripts/build_markdown.py` |
 
 ## Hình
 
