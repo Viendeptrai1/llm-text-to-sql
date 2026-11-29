@@ -1,251 +1,183 @@
-# Chương 3. Phương pháp
+# CHƯƠNG 3: PHƯƠNG PHÁP
 
-Chương này mô tả kiến trúc hệ thống thực nghiệm và hai hướng cải thiện LLM mở cỡ nhỏ trên bài toán Text-to-SQL tiếng Việt với bộ dữ liệu ViBIRD: **phản hồi thực thi lúc suy luận** (mục 3.4) và **tinh chỉnh có giám sát bằng QLoRA** (mục 3.6). Các phương pháp đối chứng gồm thang thông tin L0–L4 và few-shot (mục 3.5) dùng chung hạ tầng ở các mục 3.1–3.3 và vòng lặp sửa ở mục 3.4.
+Chương này mô tả hệ thống thực nghiệm và hai hướng cải thiện mô hình mở cỡ nhỏ cho Text-to-SQL tiếng Việt: phản hồi thực thi lúc suy luận (mục 3.4) và tinh chỉnh có giám sát bằng QLoRA (mục 3.6). Hai hướng được thiết kế độc lập, nên có thể đo riêng từng hướng và đo khi kết hợp. Các phương pháp đối chứng ở mục 3.5 dùng chung hạ tầng với phản hồi thực thi.
 
-## 3.1. Tổng quan hệ thống
+## 3.1. TỔNG QUAN HỆ THỐNG
 
-Mỗi lần chạy thực nghiệm đều đi qua cùng một quy trình khép kín (Hình 3.1):
+Mỗi lần chạy đi qua cùng một quy trình (Hình 3.1). Với mỗi câu hỏi, hệ thống dựng prompt từ câu hỏi, kiến thức ngoài và lược đồ của cơ sở dữ liệu, gọi mô hình để sinh SQL, có thể chạy thử SQL và gửi phản hồi lại cho mô hình, rồi ghi câu SQL cuối cùng cùng toàn bộ nhật ký. Sau đó, bộ chấm chạy câu SQL dự đoán và SQL chuẩn trên cùng cơ sở dữ liệu để tính EX. Mô hình đã tinh chỉnh được dùng bằng cách nạp adapter QLoRA vào mô hình gốc; mọi bước còn lại giữ nguyên.
 
-1. Đọc danh sách câu hỏi và kiến thức ngoài của tập cần chạy trên ViBIRD, kèm đường dẫn tới file cơ sở dữ liệu SQLite tương ứng.
-2. Với mỗi câu hỏi, gọi một phương pháp suy luận (zero-shot, few-shot, phản hồi thực thi L1–L4, trên mô hình gốc hoặc mô hình đã nạp adapter SFT). Phương pháp dựng prompt, gửi yêu cầu tới mô hình ngôn ngữ, có thể thực thi thử SQL trên cơ sở dữ liệu và trả về câu SQL cuối cùng kèm toàn bộ nhật ký.
-3. Ghi kết quả từng câu vào `predictions.jsonl` ngay khi hoàn thành.
-4. Chấm độ chính xác thực thi (EX): chạy câu SQL dự đoán và SQL chuẩn trên cùng cơ sở dữ liệu SQLite, so sánh tập dòng kết quả rồi tổng hợp vào `results.jsonl`, `metrics.json` và `analysis.json`.
+![Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện](../hinh/hinh-3-1-kien-truc-he-thong.png)
 
-![Kiến trúc hệ thống thực nghiệm Text-to-SQL tiếng Việt trên ViBIRD](../hinh/hinh-3-1-kien-truc-he-thong.png)
+*Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện*
 
-**Hình 3.1.** Kiến trúc hệ thống thực nghiệm trên ViBIRD với hai hướng cải thiện độc lập nhưng kết hợp được: phản hồi thực thi lúc suy luận và tinh chỉnh có giám sát QLoRA.
+Hệ thống tuân theo ba nguyên tắc:
 
-Hệ thống tuân thủ bốn nguyên tắc thiết kế:
+- **Một hàm chạy SQL duy nhất.** Mọi câu SQL, dù để tạo phản hồi hay để chấm điểm, đều đi qua cùng một hàm (mục 3.2), nên điều mô hình thấy trong vòng sửa khớp với điều bộ chấm thấy.
+- **Không đọc SQL chuẩn khi suy luận.** SQL chuẩn chỉ dùng ở bước chấm EX và khi đóng gói dữ liệu huấn luyện từ tập fit. Phản hồi chỉ dựa trên cơ sở dữ liệu và chính câu SQL mô hình vừa viết.
+- **Lưu đủ nhật ký thô.** Mỗi lần gọi mô hình (prompt, câu trả lời, số token, thời gian) và mỗi lần chạy SQL (trạng thái, thông báo lỗi, số dòng, gợi ý đã gửi) đều được lưu, nên mọi phân tích ở Chương 4 tính lại được từ nhật ký mà không cần gọi lại mô hình. Câu nào thiếu dự đoán vẫn nằm trong mẫu số và bị tính sai.
 
-- **Một hàm chạy SQL duy nhất:** Mọi câu SQL, dù phục vụ tạo phản hồi hay chấm điểm, đều đi qua cùng hàm `executor.execute()` (mục 3.2). Điều mô hình nhận được trong vòng sửa khớp hoàn toàn với điều bộ chấm quan sát.
-- **Không bao giờ đọc SQL chuẩn trong quá trình suy luận:** SQL chuẩn chỉ xuất hiện ở bước chấm EX (và ở bước đóng gói dữ liệu huấn luyện từ tập `fit`). Phản hồi thực thi chỉ sử dụng cơ sở dữ liệu mục tiêu và chính câu SQL mà mô hình vừa viết.
-- **Lưu toàn bộ dữ liệu thô:** Mỗi lần gọi mô hình (prompt, câu trả lời nguyên văn, số token vào/ra, thời gian, cờ cắt cụt) và mỗi lần thử SQL (truy vấn, trạng thái, thông báo lỗi, số dòng, mã băm tập kết quả, gợi ý và thông điệp phản hồi) đều được lưu lại. Mọi phép phân tích hậu kỳ và cấu hình suy ra ở Chương 4 được tính lại trực tiếp từ nhật ký mà không cần gọi lại mô hình.
-- **Chạy tiếp an toàn khi bị ngắt:** Chạy lại cùng lệnh sẽ bỏ qua các câu đã có trong `predictions.jsonl`. Câu nào bị lỗi kết nối hoặc không tách được SQL vẫn nằm trong mẫu số và bị tính sai, ngăn việc một lần chạy dở dang làm sai lệch tỷ lệ EX.
+## 3.2. THỰC THI SQL AN TOÀN
 
-Trong nhóm thí nghiệm trên mô hình gốc (**Điều kiện A**), các mô hình được phục vụ bằng vLLM (Kwon et al., 2023) qua giao diện tương thích OpenAI, gửi đồng thời 64 câu hỏi để vLLM gom batch trên GPU L4. Cấu hình từng mô hình (định danh Hugging Face, mã commit cố định, độ dài ngữ cảnh, tham số sinh) nằm trong một file duy nhất (`configs/models.yaml`) dùng chung cho cả phía phục vụ và phía gọi mô hình. Trong nhóm thí nghiệm trước/sau tinh chỉnh SFT (**Điều kiện B**), mô hình được phục vụ tuần tự qua Transformers + PEFT NF4/fp16 với kiểm tra mã băm SHA-256 của adapter trước mỗi lượt chạy (`--expect-adapter`).
+SQL do mô hình sinh ra được coi là đầu vào không đáng tin: có thể sai cú pháp, gọi nhầm tên hoặc tạo phép nối chéo chạy rất lâu. Hàm thực thi mở cơ sở dữ liệu SQLite ở chế độ chỉ đọc, nên mọi lệnh ghi hay sửa lược đồ đều bị từ chối, và chỉ chạy câu lệnh đầu tiên. Giới hạn thời gian được thực hiện bằng một hàm kiểm tra tiến trình mà SQLite gọi định kỳ; truy vấn quá hạn bị ngắt mà không phải dừng chương trình. Mọi kết quả (thành công, lỗi hay quá hạn) được trả về dưới cùng một cấu trúc gồm các dòng, tên cột và thông báo lỗi nguyên văn của SQLite, thay vì ném ngoại lệ. Khi chạy để tạo phản hồi, số dòng đọc về được giới hạn để một truy vấn thiếu điều kiện lọc không làm tràn bộ nhớ.
 
-## 3.2. Thực thi SQL an toàn
+## 3.3. BASELINE ZERO-SHOT
 
-Câu SQL do mô hình sinh ra là đầu vào không đáng tin: có thể sai cú pháp, truy vấn nhầm tên, hoặc tạo phép nối chéo tiêu tốn nhiều phút. Hàm `executor.execute()` xử lý theo năm cơ chế:
+Baseline zero-shot gọi mô hình đúng một lần với hai tin nhắn. Tin nhắn hệ thống giữ bằng tiếng Anh cho mọi mô hình và nói rõ đặc thù của ViBIRD: câu hỏi có thể bằng tiếng Việt, còn tên bảng, tên cột và giá trị phải giữ đúng như trong lược đồ:
 
-- **Chế độ chỉ đọc:** Cơ sở dữ liệu SQLite luôn mở với cờ `mode=ro` qua URI, từ chối mọi thao tác ghi hoặc sửa đổi lược đồ (`INSERT`, `UPDATE`, `DELETE`, `DROP`).
-- **Giới hạn thời gian theo đồng hồ thực:** Khi bật giới hạn thời gian (30 giây trong Điều kiện A), SQLite gọi hàm kiểm tra tiến trình sau mỗi 10.000 lệnh máy ảo và ngắt ngay truy vấn quá hạn. Cơ chế này chặn được các phép nối chéo bị treo mà không cần giết tiến trình chính. Trong Điều kiện B (đánh giá SFT), giới hạn thời gian được tắt (`--timeout none`) theo chính sách đánh giá riêng và được ghi rõ trong metadata của từng lần chạy.
-- **Trả về cấu trúc lỗi thay vì ném ngoại lệ:** Mọi trường hợp chạy thành công, báo lỗi hoặc quá thời gian đều trả về cùng một đối tượng `ExecResult` chứa trạng thái thành công, danh sách dòng và tên cột, thông báo lỗi nguyên văn của SQLite, cờ quá thời gian và thời gian chạy.
-- **Chỉ chạy một câu lệnh:** Sau bước tách SQL (mục 3.3), chỉ câu lệnh đầu tiên được gửi vào SQLite.
-- **Chịu được dữ liệu không chuẩn UTF-8:** Các chuỗi byte lỗi mã hóa trong cơ sở dữ liệu được thay bằng ký tự thay thế để không làm vỡ luồng thực thi.
+> You are an expert in SQLite. Given a database schema and a question, write one SQLite query that answers the question. The question may be in Vietnamese; table names, column names and stored values are in their original language, so use them exactly as they appear in the schema. Return only the SQL query inside a ```sql code block.
 
-Khi chạy SQL để phục vụ phản hồi (không phải để chấm EX), hàm cho phép giới hạn số dòng đọc về bộ nhớ (`max_rows`), tránh tình trạng một câu truy vấn thiếu điều kiện `WHERE` kéo hàng triệu dòng gây tràn RAM. Ở bước chấm EX, kết quả của SQL chuẩn được lưu đệm trong bộ nhớ phiên chạy nên mỗi câu SQL chuẩn chỉ cần chạy một lần.
+Tin nhắn người dùng gồm lược đồ dưới dạng các câu lệnh CREATE TABLE lấy trực tiếp từ tệp SQLite (giữ khóa chính, khóa ngoại và tên cột có khoảng trắng), kiến thức ngoài tiếng Việt nếu có, và câu hỏi. Ở Điều kiện B (mục 3.6.3), tin nhắn có thêm khối mô tả cột lấy từ tệp CSV của BIRD. Mẫu prompt đầy đủ ở Phụ lục A.
 
-## 3.3. Baseline zero-shot
+Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo quy tắc cố định: lấy khối mã cuối cùng nếu có; nếu không, lấy đoạn bắt đầu từ WITH hoặc SELECT; sau đó giữ câu lệnh đầu tiên. Nếu không tách được, dự đoán là chuỗi rỗng và bị chấm sai.
 
-Baseline zero-shot gọi mô hình đúng một lần với hội thoại hai lượt (`system` và `user`).
+## 3.4. PHẢN HỒI THỰC THI LÚC SUY LUẬN
 
-**Tin nhắn hệ thống** giữ nguyên bằng tiếng Anh cho mọi mô hình để tương thích tốt nhất với năng lực tuân thủ chỉ dẫn SQL đã tiền huấn luyện:
-
-> You are an expert in SQLite. Given a database schema and a question, write one SQLite query that answers the question. The question may be in Vietnamese; table names, column names and stored values are in their original language, so use them exactly as they appear in the schema. Return only the SQL query inside a \`\`\`sql code block.
-
-Chỉ dẫn này nêu rõ hai đặc thù của bài toán ViBIRD: câu hỏi có thể bằng tiếng Việt, nhưng tên bảng, tên cột và giá trị lưu trữ phải giữ đúng ngôn ngữ gốc trong lược đồ.
-
-**Tin nhắn người dùng** ở Điều kiện A gồm ba phần theo thứ tự:
-
-1. **Lược đồ (`Database schema:`):** Các câu lệnh `CREATE TABLE` trích trực tiếp từ `sqlite_master` của file SQLite (giữ nguyên khóa chính, khóa ngoại, tên cột có khoảng trắng hoặc ký tự đặc biệt), không chèn dòng dữ liệu mẫu.
-2. **Kiến thức ngoài (`External knowledge:`):** Chuỗi `evidence` tiếng Việt đi kèm câu hỏi (khi câu hỏi có kiến thức ngoài).
-3. **Câu hỏi (`Question:`):** Câu hỏi tiếng Việt (hoặc tiếng Anh gốc khi chạy đối chứng ngôn ngữ).
-
-Ở Điều kiện B (gói SFT tiếng Việt và đối chứng trước/sau SFT), tin nhắn người dùng bổ sung khối **Mô tả cột (`Column descriptions:`)** ngay sau phần `CREATE TABLE`, liệt kê toàn bộ mô tả cột có sẵn trong file CSV chính thức của cơ sở dữ liệu, và khi câu hỏi thiếu kiến thức ngoài sẽ ghi rõ `External knowledge: Không có thông tin.`.
-
-**Tách SQL từ câu trả lời.** Do các mô hình chỉ dẫn đôi khi kèm câu giải thích ngắn hoặc viết lại câu truy vấn cuối cùng, hàm `extract_sql` tách truy vấn theo ba bước tất định:
-
-1. Nếu câu trả lời có khối mã Markdown (` ```sqlite `, ` ```sql ` hoặc ` ``` ` không nhãn; khớp nhãn dài hơn `sqlite` trước để tránh cắt nhầm phần `ite`), lấy **khối cuối cùng**.
-2. Nếu không có khối mã, lấy đoạn văn bản bắt đầu từ từ khóa `WITH` hoặc `SELECT` đầu tiên.
-3. Giữ lại câu lệnh đầu tiên trước dấu `;` và chuẩn hóa khoảng trắng. Nếu không trích được chuỗi giống SQL, dự đoán là chuỗi rỗng và bị chấm sai.
-
-## 3.4. Phản hồi thực thi lúc suy luận
-
-Phương pháp phản hồi thực thi thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), nhưng được thiết kế chuyên biệt cho đặc thù của cơ sở dữ liệu thực tế trên ViBIRD ở hai điểm: (1) kích hoạt sửa không chỉ khi SQLite báo lỗi cú pháp/tên mà cả khi truy vấn chạy được nhưng trả về **0 dòng** hoặc **toàn NULL**; và (2) đính kèm **gợi ý giá trị** và **gợi ý schema** truy xuất trực tiếp từ cơ sở dữ liệu để chỉ đích danh sai lệch thay vì chỉ lặp lại lỗi thô. Toàn bộ mô-đun tạo phản hồi (`feedback.py`) hoàn toàn tất định, không gọi mô hình phụ và không đọc SQL chuẩn.
+Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với hai điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD: vòng sửa được kích hoạt không chỉ khi SQLite báo lỗi mà cả khi truy vấn chạy được nhưng trả về 0 dòng hoặc toàn NULL; và thông điệp phản hồi kèm gợi ý giá trị và gợi ý schema lấy trực tiếp từ cơ sở dữ liệu. Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn.
 
 ### 3.4.1. Phân loại kết quả thực thi
 
-Mỗi lần thử SQL được phân vào một trong năm trạng thái rời nhau (Bảng 3.1).
+Mỗi lần chạy SQL được xếp vào một trong năm trạng thái (Bảng 3.1).
 
-**Bảng 3.1.** Năm trạng thái phân loại kết quả thực thi SQL.
+**Bảng 3.1.** Năm trạng thái của một lần chạy SQL
 
-| Trạng thái | Điều kiện phân loại |
-|---|---|
-| `error` | SQLite báo lỗi thực thi (sai cú pháp, sai tên bảng/cột, sai hàm gộp, ...) hoặc câu trả lời không tách được SQL |
-| `timeout` | Truy vấn vượt quá giới hạn thời gian cho phép |
-| `empty` | Truy vấn chạy thành công nhưng trả về 0 dòng |
-| `null` | Truy vấn chạy thành công, không bị cắt dòng và mọi ô kết quả đều là `NULL` |
-| `ok` | Truy vấn chạy thành công và trả về ít nhất một giá trị khác `NULL` |
+| Trạng thái | Điều kiện |
+|:---|:---|
+| error | SQLite báo lỗi (sai cú pháp, sai tên bảng hoặc cột, ...) hoặc không tách được SQL |
+| timeout | Truy vấn vượt giới hạn thời gian |
+| empty | Chạy thành công nhưng trả về 0 dòng |
+| null | Chạy thành công, mọi ô kết quả đều là NULL |
+| ok | Chạy thành công và có ít nhất một giá trị khác NULL |
 
-Trạng thái `ok` không bảo đảm câu SQL đúng về mặt ngữ nghĩa: mô hình vẫn có thể chọn sai cột, thiếu điều kiện lọc hoặc hiểu nhầm yêu cầu. Ngược lại, `empty` không chắc là sai vì một số câu hỏi thực sự có đáp án rỗng. Do đó, thông điệp phản hồi cho `empty`/`null` phải cho phép mô hình giữ nguyên câu SQL cũ nếu chắc chắn kết quả rỗng là đúng.
+Trạng thái ok không bảo đảm câu SQL đúng nghĩa, và empty cũng không chắc là sai vì một số câu hỏi có đáp án rỗng thật. Vì vậy thông điệp cho empty và null luôn cho phép mô hình giữ nguyên câu cũ nếu chắc chắn kết quả rỗng là đúng.
 
-### 3.4.2. Các trục thiết kế và cấu tạo thông điệp
+### 3.4.2. Thông điệp phản hồi và các gợi ý
 
-Hệ thống tham số hóa phản hồi thực thi qua năm trục độc lập (`FeedbackConfig`, Bảng 3.2), mỗi trục tương ứng một chiều của thí nghiệm loại bỏ thành phần trên `tune` ở mục 4.4.
+Phản hồi được tham số hóa theo năm trục, mỗi trục ứng với một chiều thí nghiệm trên tune ở mục 4.3 (Bảng 3.2).
 
-**Bảng 3.2.** Năm trục thiết kế của phản hồi thực thi và cấu hình được chọn trên ViBIRD `tune`.
+**Bảng 3.2.** Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
 
-| Trục thiết kế | Tập giá trị khảo sát | Cấu hình chốt (mục 4.4) |
-|---|---|---|
-| Điều kiện kích hoạt | `error`, `empty`, `always` | `empty` |
+| Trục | Các giá trị đã thử | Cấu hình chốt |
+|:---|:---|:---|
+| Điều kiện kích hoạt | error ⊂ empty ⊂ always | empty (lỗi, quá hạn, rỗng, toàn NULL) |
 | Gợi ý giá trị | bật / tắt | bật |
 | Gợi ý schema | bật / tắt | bật |
-| Số dòng kết quả hiển thị | 0, 1, 2, ..., 5 | 0 |
-| Số vòng sửa tối đa ($R$) | 0, 1, 2, 3, 4 | 2 |
+| Số dòng kết quả gửi kèm | 0–5 | 0 |
+| Số vòng sửa tối đa | 0–4 | 2 |
 
-**Điều kiện kích hoạt** gồm ba mức lồng nhau (`error` $\subset$ `empty` $\subset$ `always`): mức `error` chỉ sửa khi `error` hoặc `timeout`; mức `empty` mở rộng thêm `empty` và `null`; mức `always` phản hồi cả khi `ok` bằng cách đưa vài dòng đầu của kết quả để mô hình tự kiểm tra lại.
+Mức error chỉ sửa khi lỗi hoặc quá hạn; mức empty thêm hai trạng thái rỗng và toàn NULL; mức always phản hồi cả khi ok bằng cách gửi vài dòng kết quả đầu để mô hình tự kiểm tra.
 
-**Gợi ý giá trị (value hints).** Khi câu SQL trả về `empty` hoặc `null`, nguyên nhân phổ biến trên cơ sở dữ liệu kiểu BIRD là hằng chuỗi lọc không khớp định dạng lưu trữ (ví dụ `'narrator'` thay vì `'Narrator'`, `'Reading'` thay vì `'S'`). Mô-đun tạo gợi ý giá trị hoạt động theo bốn bước:
+**Gợi ý giá trị.** Khi truy vấn trả về rỗng hoặc toàn NULL, nguyên nhân thường gặp trên BIRD là hằng chuỗi trong điều kiện lọc không khớp cách dữ liệu được lưu, chẳng hạn 'narrator' thay vì 'Narrator', hay 'Reading' trong khi cột chỉ lưu mã 'S'. Mô-đun gợi ý giá trị làm như sau:
 
-1. Trích tối đa 5 hằng chuỗi từ các phép so sánh `cột = 'chuỗi'`, `!=`, `<>`, `LIKE` (bỏ qua mẫu có ký tự đại diện) và phần tử đầu của `IN (...)` bằng biểu thức chính quy.
-2. Ánh xạ bí danh bảng sau `FROM`/`JOIN` về tên bảng thật trong SQLite; nếu cột không có tiền tố bảng, xét mọi bảng trong câu truy vấn có chứa cột đó.
-3. Kiểm tra chuỗi đó có tồn tại trong cột ứng viên nào hay không. Nếu đã tồn tại, bỏ qua không gợi ý.
-4. Nếu chưa tồn tại, tìm giá trị gần nhất và dừng ở mức đầu tiên có kết quả: (i) trùng khi bỏ qua hoa/thường và khoảng trắng hai đầu; (ii) giá trị lưu chứa hằng chuỗi đó; (iii) giá trị gần giống về mặt ký tự (`difflib`, ngưỡng tương đồng 0,6 trên tối đa 1.000 giá trị khác nhau của cột); (iv) tối đa 5 giá trị mẫu có trong cột để mô hình thấy quy ước mã hóa; (v) nếu bảng không có dòng nào, thông báo thẳng bảng rỗng. Mỗi truy vấn dò bị giới hạn tối đa 5 giây để không làm chậm vòng sửa.
+- Tìm tối đa 5 hằng chuỗi trong các phép so sánh với cột (=, !=, LIKE không có ký tự đại diện, phần tử đầu của IN) và xác định cột tương ứng, kể cả khi cột viết qua bí danh bảng.
+- Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/thường và khoảng trắng; giá trị chứa chuỗi đó; giá trị gần giống về ký tự; và nếu vẫn không có, đưa tối đa 5 giá trị mẫu của cột để mô hình thấy cách mã hóa.
+- Mỗi truy vấn dò bị giới hạn 5 giây để không làm chậm vòng sửa.
 
-**Gợi ý schema (schema hints).** Khi SQLite báo lỗi định danh (`no such column`, `no such table`, `ambiguous column name`), thông báo gốc của SQLite chỉ nêu tên bị thiếu. Mô-đun gợi ý schema bổ sung thông tin trực tiếp từ lược đồ SQLite (Bảng 3.3).
+**Gợi ý schema.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo gốc chỉ nêu tên bị thiếu. Mô-đun gợi ý schema bổ sung thông tin đọc từ lược đồ (Bảng 3.3).
 
-**Bảng 3.3.** Các trường hợp xử lý của mô-đun gợi ý schema.
+**Bảng 3.3.** Thông tin gợi ý schema bổ sung theo từng loại lỗi
 
-| Thông báo lỗi của SQLite | Thông tin bổ sung trong thông điệp phản hồi |
-|---|---|
-| `no such column: T.x` (bảng ứng với `T` không có cột `x`) | Chỉ rõ bảng của `T` không có `x`; liệt kê các bảng thực sự có `x`; liệt kê tối đa 30 cột của bảng `T` |
-| `no such column: x` (không tiền tố, nhưng bảng khác có `x`) | Liệt kê các bảng chứa `x` và nhắc nối bảng kèm tiền tố |
-| `no such column: x` (không bảng nào có `x`) | Đề xuất tối đa 3 tên cột gần giống nhất trong toàn cơ sở dữ liệu kèm tên bảng |
-| `no such table: t` | Đề xuất các tên bảng gần giống nhất trong cơ sở dữ liệu |
-| `ambiguous column name: x` | Liệt kê các bảng trong truy vấn cùng có cột `x` và nhắc ghi rõ tiền tố |
+| Lỗi SQLite | Thông tin bổ sung |
+|:---|:---|
+| no such column: T.x (bảng của T không có x) | Các bảng thực sự có x; các cột của bảng T |
+| no such column: x (bảng khác có x) | Các bảng chứa x, nhắc nối bảng và ghi rõ tiền tố |
+| no such column: x (không bảng nào có x) | Tối đa 3 tên cột gần giống nhất kèm tên bảng |
+| no such table: t | Các tên bảng gần giống nhất |
+| ambiguous column name: x | Các bảng trong truy vấn cùng có x, nhắc ghi rõ tiền tố |
 
-**Cấu trúc thông điệp phản hồi** ghép lần lượt: (1) mô tả kết quả vừa chạy (lỗi SQLite nguyên văn, quá thời gian, hoặc 0 dòng / toàn `NULL`); (2) vài dòng kết quả mẫu nếu kích hoạt `always`; (3) khối gợi ý schema nếu có; (4) khối gợi ý giá trị nếu có; và (5) yêu cầu sửa câu SQL (kèm điều khoản cho phép trả lại nguyên câu cũ nếu trạng thái là `empty`/`null` và mô hình chắc chắn đáp án đúng là rỗng).
-
-Hai ví dụ thực tế trên ViBIRD `tune` với Qwen2.5-Coder-7B minh họa cách gợi ý giá trị và gợi ý schema giúp sửa đúng ngay sau một vòng:
-
-> **Ví dụ 1 — Gợi ý giá trị (`bird-train-01354`, cơ sở dữ liệu `law_episode`):** Câu hỏi: *Nơi sinh của diễn viên có số nm0007064 chưa được ghi nhận cho vai trò "Narrator" là ở đâu?*
-> - SQL lần đầu: `... WHERE T1.person_id = 'nm0007064' AND T2.role = 'narrator' AND T2.credited = 'false'` → trạng thái `empty` (0 dòng).
-> - Gợi ý gửi mô hình: `Credit.role has no value 'narrator'. Stored values include: 'Narrator'.`
-> - SQL sau vòng 1: đổi `'narrator'` thành `'Narrator'` → khớp đúng SQL chuẩn.
-
-> **Ví dụ 2 — Gợi ý schema (`bird-train-01289`, cơ sở dữ liệu `law_episode`):** Câu hỏi: *Ai là stunt coordinator trong tập số 3?*
-> - SQL lần đầu: `SELECT T2.name FROM Credit AS T1 INNER JOIN Person AS T2 ON T1.person_id = T2.person_id WHERE T1.episode = 3 AND T1.role = 'stunt coordinator'` → lỗi `OperationalError: no such column: T1.episode`.
-> - Gợi ý gửi mô hình: `Table Credit (alias T1) has no column episode. Tables that have it: Episode. Columns of Credit: episode_id, person_id, category, role, credited.`
-> - SQL sau vòng 1: nối sang bảng `Episode` qua `episode_id` → khớp đúng SQL chuẩn.
+Thông điệp phản hồi ghép theo thứ tự: mô tả kết quả vừa chạy (lỗi SQLite nguyên văn, quá hạn, 0 dòng hoặc toàn NULL), khối gợi ý schema nếu có, khối gợi ý giá trị nếu có, và yêu cầu sửa câu SQL. Phụ lục A.4 trình bày hai vết sửa đầy đủ trên dev, một cho mỗi loại gợi ý.
 
 ### 3.4.3. Vòng lặp sửa và quy tắc chọn câu nộp
 
-Thuật toán 3.1 và Hình 3.2(a) mô tả chi tiết vòng lặp sửa lỗi cho mỗi câu hỏi.
+Thuật toán 3.1 và Hình 3.2 mô tả vòng lặp cho một câu hỏi.
+
+**Thuật toán 3.1. Vòng lặp phản hồi thực thi cho một câu hỏi**
+
+Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, R vòng)
 
 ```text
-Thuật toán 3.1. Vòng lặp phản hồi thực thi cho một câu hỏi
-Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, số dòng, R vòng)
- 1  H ← hội thoại prompt ban đầu của q
- 2  s ← tách SQL từ M(H);   T ← []
- 3  for r = 0, 1, ..., R:
- 4      kq ← execute(D, s);   tt ← phân loại(kq);   thêm (s, tt, kq) vào T
- 5      if không kích hoạt(tt):  dừng với lý do "accepted"
- 6      if r = R:                dừng với lý do "max_rounds"
- 7      p ← dựng thông điệp phản hồi(kq, gợi ý giá trị nếu tt ∈ {empty, null},
-                                        gợi ý schema nếu tt = error)
- 8      H ← H + [câu trả lời của M, p]
- 9      s' ← tách SQL từ M(H)
-10      if s' = s:  dừng với lý do "unchanged"   // mô hình xác nhận câu cũ
-11      if s' ∈ T:  dừng với lý do "repeated"    // quay lại câu đã thử
-12      s ← s'
-13  nộp lần thử cuối trong T; nếu lần cuối bị lỗi/quá hạn mà T có lần chạy được,
-    nộp lần thử chạy được gần nhất (quy tắc fallback chỉ dùng tín hiệu thực thi)
+ 1  H ← prompt ban đầu của q;  s ← tách SQL từ M(H);  T ← []
+ 2  for r = 0, 1, …, R:
+ 3      kq ← chạy(D, s);  tt ← phân loại(kq);  thêm (s, tt) vào T
+ 4      if tt không kích hoạt:  dừng (accepted)
+ 5      if r = R:  dừng (max_rounds)
+ 6      p ← thông điệp(kq, gợi ý schema nếu lỗi,
+                          gợi ý giá trị nếu rỗng/NULL)
+ 7      H ← H + [trả lời của M, p];  s' ← tách SQL từ M(H)
+ 8      if s' = s:  dừng (unchanged)
+ 9      if s' ∈ T:  dừng (repeated)
+10      s ← s'
+11  nộp lần thử cuối trong T; nếu lần đó lỗi hoặc quá hạn
+    mà T có lần chạy được, nộp lần chạy được gần nhất
 ```
 
-![Vòng lặp phản hồi thực thi và thang thông tin đối chứng L0–L4](../hinh/hinh-3-2-vong-lap-phan-hoi.png)
+![Hình 3.2. Vòng lặp phản hồi thực thi theo Thuật toán 3.1](../hinh/hinh-3-2-vong-lap-phan-hoi.png)
 
-**Hình 3.2.** (a) Sơ đồ vòng lặp phản hồi thực thi theo Thuật toán 3.1; (b) Thang thông tin năm nấc L0–L4 dùng để cô lập tác dụng của từng mức thông tin thực thi.
+*Hình 3.2. Vòng lặp phản hồi thực thi theo Thuật toán 3.1*
 
-Bốn điều kiện dừng (`accepted`, `max_rounds`, `unchanged`, `repeated`) tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc dao động giữa hai câu đã thử. Quy tắc fallback ở dòng 13 bảo đảm một lần sửa hỏng không làm câu trả lời rơi từ trạng thái chạy được xuống trạng thái lỗi; quy tắc này chỉ dựa vào cờ thực thi, không dùng đáp án.
+Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Quy tắc ở bước 11 bảo đảm một lần sửa hỏng không kéo câu trả lời từ trạng thái chạy được xuống trạng thái lỗi; quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
 
-### 3.4.4. Quy trình phát triển trên tập `tune` và tính chất suy ra cấu hình
+### 3.4.4. Suy ra cấu hình con từ một lượt chạy
 
-Toàn bộ việc thiết kế và chỉnh sửa phương pháp được thực hiện theo vòng lặp trên tập ViBIRD `tune` (551 câu); tập dev không được sử dụng cho tới khi cấu hình được chốt.
+Toàn bộ việc thiết kế được làm trên tập tune; dev không được dùng cho tới khi chốt cấu hình. Vì thông điệp cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Riêng gợi ý schema được bổ sung sau và được đánh giá bằng một lượt chạy thật trong cùng phiên máy.
 
-Do thông điệp cho các trạng thái thất bại (`error`, `timeout`, `empty`, `null`) không phụ thuộc vào mức kích hoạt hay số dòng kết quả, nên với giải mã tham lam, một cấu hình yếu hơn (mức kích hoạt hẹp hơn hoặc ít vòng hơn) sẽ đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên mà nó không kích hoạt rồi dừng. Nhờ tính chất này (được kiểm tra bằng unit test tự động), chỉ cần chạy một lần ở cấu hình rộng nhất (`always`, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi tổ hợp mức kích hoạt × số vòng nhỏ hơn. Qua vòng lặp trên `tune`, phương pháp tiến hóa qua ba phiên bản: phiên bản 1 (khảo sát điều kiện kích hoạt, số vòng, gợi ý giá trị và phát hiện các câu SQL chuẩn rỗng sai lý do), phiên bản 1.1 (sửa lỗi regex nhận diện bảng trong cú pháp `FROM a JOIN b` không bí danh), và phiên bản 2 (bổ sung gợi ý schema, được chạy thật độc lập trong cùng phiên máy để chốt cấu hình báo cáo).
+## 3.5. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
 
-## 3.5. Các phương pháp đối chứng
+### 3.5.1. Thang thông tin L0–L4
 
-### 3.5.1. Thang thông tin: tự xem lại và tín hiệu sai (L0–L4)
+So với zero-shot, phản hồi thực thi khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này. Đề tài dùng một thang năm mức (Bảng 3.4) với cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa.
 
-Phản hồi thực thi khác zero-shot ở hai yếu tố đồng thời: mô hình có thêm lượt suy luận để sửa và mô hình nhận được thông tin cụ thể từ cơ sở dữ liệu. Nhiều nghiên cứu chỉ ra rằng LLM khó tự sửa suy luận nếu không có tín hiệu kiểm chứng từ bên ngoài (Huang et al., 2024). Để phân tách hai yếu tố này, đề tài thiết lập **thang thông tin năm nấc** (Bảng 3.4 và Hình 3.2(b)) dùng chung vòng lặp Thuật toán 3.1, chung prompt đầu vào và chung giới hạn tối đa 2 vòng sửa.
+**Bảng 3.4.** Thang thông tin năm mức
 
-**Bảng 3.4.** Thang thông tin năm nấc đối chứng trên ViBIRD.
+| Mức | Tên | Khi nào gọi lại | Mô hình nhận được |
+|:---:|:---|:---|:---|
+| L0 | Zero-shot | Không gọi lại | Không có |
+| L1 | Tự xem lại mọi câu | Mọi câu | Lời nhắc rà soát, không có thông tin thực thi |
+| L2 | Tự xem lại câu thất bại | Lỗi, quá hạn, rỗng, NULL | Cùng lời nhắc như L1 |
+| L3 | Chỉ báo tín hiệu sai | Lỗi, quá hạn, rỗng, NULL | Câu báo rằng kết quả chạy cho thấy SQL chưa đúng |
+| **L4** | **Phản hồi đầy đủ** | **Lỗi, quá hạn, rỗng, NULL** | **Lỗi SQLite, trạng thái rỗng, gợi ý giá trị và schema** |
 
-| Nấc | Tên phương pháp | Điều kiện gọi lại | Nội dung thông điệp gửi mô hình |
-|---|---|---|---|
-| **L0** | Zero-shot | Không gọi lại | Không có |
-| **L1** | Tự xem lại mọi câu | Mọi câu | Không có thông tin thực thi (yêu cầu rà soát lại SQL) |
-| **L2** | Tự xem lại câu thất bại | `error`, `timeout`, `empty`, `null` | Cùng thông điệp với L1 (không thông tin thực thi) |
-| **L3** | Chỉ tín hiệu sai | `error`, `timeout`, `empty`, `null` | Chỉ báo kết quả chạy cho thấy câu SQL chưa đúng |
-| **L4** | Phản hồi thực thi đầy đủ | `error`, `timeout`, `empty`, `null` | Lỗi SQLite nguyên văn, trạng thái rỗng, gợi ý giá trị và gợi ý schema |
+Lời nhắc của L1 và L2:
 
-Thông điệp cố định của L1 và L2:
+> Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql code block.
 
-> Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a \`\`\`sql code block.
+Lời nhắc của L3:
 
-Thông điệp cố định của L3:
+> I executed your query on the database, and the outcome suggests that it does not answer the question. Check the query and fix it so that it answers the question. If you are sure it is correct, return the same query unchanged. Return only the SQL query inside a ```sql code block.
 
-> I executed your query on the database, and the outcome suggests that it does not answer the question. Check the query and fix it so that it answers the question. If you are sure it is correct, return the same query unchanged. Return only the SQL query inside a \`\`\`sql code block.
+Để so sánh công bằng, L1 không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp; lời nhắc của L1, L2 và L3 không thay đổi theo kết quả chạy; và L2 được suy ra chính xác từ nhật ký của L1. Khi đó, L0 → L1 đo tác dụng của việc gọi thêm một lượt; L0 → L2 đo giá trị của việc chọn đúng câu cần sửa; L2 → L3 đo giá trị của một tín hiệu báo sai; và L3 → L4 đo riêng phần nội dung phản hồi.
 
-Ba quy tắc đảm bảo công bằng giữa các nấc: (1) ở L1, kết quả thực thi không được dùng ở bất kỳ khâu nào, kể cả quy tắc fallback chọn câu nộp (chỉ ghi nhật ký để phân tích); (2) thông điệp của L1/L2 và L3 hoàn toàn bất biến theo kết quả chạy, không rò rỉ bất kỳ lỗi hay giá trị nào; và (3) L2 được suy ra chính xác từ nhật ký của L1 tại bước dừng khi gặp trạng thái `ok`. So sánh từng bước `L0 → L1` đo hiệu ứng gọi thêm lượt thuần túy; `L0 → L2` đo giá trị của việc lọc đúng câu cần sửa bằng thực thi; `L2 → L3` đo giá trị của một bit tín hiệu báo sai; và `L3 → L4` cô lập đóng góp riêng của nội dung phản hồi chi tiết (lỗi SQLite + gợi ý giá trị + gợi ý schema).
+### 3.5.2. Few-shot
 
-### 3.5.2. Đối chứng few-shot
+Đối chứng few-shot trả lời hai câu hỏi: phản hồi thực thi có tốt hơn cách chỉ thêm ví dụ vào prompt (theo hướng của Gao et al., 2024) hay không, và ghép hai cách có cộng dồn hay không. Ví dụ được lấy từ tập fit, thuộc các cơ sở dữ liệu khác với tune và dev, gồm câu hỏi, kiến thức ngoài và SQL chuẩn, không kèm lược đồ vì lược đồ BIRD dài hàng nghìn token. Hai cách chọn được thử trên tune: ngẫu nhiên 3 ví dụ, và 3 hoặc 5 câu gần nhất theo độ tương đồng TF-IDF của câu hỏi. Khối ví dụ được đặt sau lược đồ để tận dụng bộ nhớ đệm tiền tố của vLLM. Khi ghép với phản hồi, prompt few-shot chỉ dùng cho lần sinh đầu.
 
-Đối chứng few-shot kiểm tra hai câu hỏi: (1) phản hồi thực thi có vượt trội hơn một phương pháp chỉ bổ sung ví dụ trong prompt hay không (tương tự hướng in-context learning của Gao et al., 2024); và (2) ghép prompt few-shot với vòng lặp phản hồi thực thi có tạo ra mức tăng cộng dồn không.
+## 3.6. TINH CHỈNH CÓ GIÁM SÁT BẰNG QLORA
 
-Các ví dụ được rút hoàn toàn từ tập `fit` của ViBIRD (62 cơ sở dữ liệu tách biệt hoàn toàn với `tune` và dev, đã loại SQL chuẩn lỗi). Mỗi ví dụ gồm câu hỏi tiếng Việt, kiến thức ngoài tiếng Việt (nếu có) và SQL chuẩn, **không kèm lược đồ** của cơ sở dữ liệu ví dụ vì lược đồ ViBIRD dài hàng nghìn token. Hai chiến lược chọn $k$ ví dụ được thử nghiệm trên `tune`: chọn ngẫu nhiên theo mã câu hỏi (`random`, $k = 3$) và chọn $k$ câu gần nhất theo độ tương đồng cosin trên vectơ TF-IDF unigram + bigram của câu hỏi (`similar`, $k \in \{3, 5\}$, đặt câu gần nhất sát câu hỏi mục tiêu).
+Phản hồi thực thi chỉ can thiệp khi câu SQL lỗi hoặc trả về rỗng, trong khi phần lớn câu còn sai là câu chạy ra dữ liệu nhưng sai nghĩa (mục 4.5.1). Để cải thiện chính mô hình, đề tài tinh chỉnh có giám sát Qwen2.5-Coder-7B-Instruct bằng QLoRA (Dettmers et al., 2023; Hu et al., 2022). Mô hình học trực tiếp từ lược đồ, mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt sang SQL chuẩn; không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện độc lập với nhau.
 
-Trong prompt, khối ví dụ được đặt **sau** lược đồ của cơ sở dữ liệu đang hỏi (`schema → ví dụ trên database khác → kiến thức ngoài & câu hỏi`) nhằm tận dụng bộ nhớ đệm tiền tố (prefix caching) của vLLM cho các câu hỏi cùng cơ sở dữ liệu (mục 4.4.6). Khi ghép với phản hồi thực thi, prompt few-shot chỉ dùng cho lần sinh đầu tiên; các vòng sửa tiếp theo giữ nguyên như L4.
+### 3.6.1. Dữ liệu huấn luyện
 
-## 3.6. Tinh chỉnh có giám sát bằng QLoRA (SFT)
+Dữ liệu xuất phát từ tập fit (8.270 câu, 62 cơ sở dữ liệu) đã loại các câu SQL chuẩn không chấm được (mục 4.1.1). Trước khi huấn luyện, nhóm loại thêm 108 câu: 66 câu có nghi vấn giữa câu hỏi và SQL chuẩn, 18 câu lọc theo giá trị không có căn cứ trong câu hỏi hay kiến thức ngoài, 12 câu có kiến thức ngoài gốc không hợp lệ, 10 câu trùng hoặc xung đột đầu vào và 2 câu không xác nhận lại được khi chạy (chi tiết ở Phụ lục D). Gói cuối gồm 8.162 mẫu huấn luyện và 551 mẫu tune; tập dev không tham gia.
 
-Phản hồi thực thi lúc suy luận chỉ can thiệp khi câu SQL lỗi hoặc trả về rỗng, trong khi phần lớn câu còn sai sau L4 là các câu chạy ra dữ liệu nhưng sai ngữ nghĩa (mục 4.6.3). Để cải thiện trực tiếp năng lực liên kết lược đồ tiếng Việt – tiếng Anh và suy luận SQL của mô hình nền, đề tài thực hiện tinh chỉnh có giám sát (SFT) bằng QLoRA (Dettmers et al., 2023; Hu et al., 2022) trên mô hình chính `Qwen2.5-Coder-7B-Instruct`.
+Mỗi mẫu là một hội thoại ba lượt. Tin nhắn người dùng gồm lược đồ, toàn bộ mô tả cột có sẵn của cơ sở dữ liệu (không dùng SQL chuẩn để chọn cột), kiến thức ngoài (ghi “Không có thông tin.” khi thiếu) và câu hỏi tiếng Việt; lượt trả lời là SQL chuẩn trong khối mã. Theo tokenizer của Qwen2.5-Coder, mẫu dài nhất có 13.435 token và không mẫu nào vượt 16.384 token, nên độ dài ngữ cảnh được đặt là 16.384 để không phải cắt lược đồ hay mô tả cột; các mẫu không được ghép chung (no packing).
 
-Hai hướng cải thiện được thiết kế độc lập: SFT huấn luyện trực tiếp từ `(lược đồ, mô tả cột, kiến thức ngoài, câu hỏi tiếng Việt) → SQL chuẩn`, không dùng quỹ đạo sửa lỗi và không dùng dữ liệu tự sinh. Cách tách bạch này cho phép đánh giá rành mạch từng đóng góp: SFT một mình cải thiện bao nhiêu, và khi áp dụng thêm vòng lặp L0–L4 lên mô hình SFT thì hiệu quả có cộng dồn hay không.
+### 3.6.2. Cấu hình huấn luyện
 
-### 3.6.1. Đóng gói và sàng lọc dữ liệu SFT tiếng Việt
+Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT, để kiểm soát cách chuẩn hóa hàm mất mát và tiết kiệm bộ nhớ với ngữ cảnh dài. Hàm mất mát chỉ tính trên phần SQL và token kết thúc; toàn bộ prompt bị che (mục 2.4). Bảng 3.5 tóm tắt cấu hình.
 
-Dữ liệu huấn luyện xuất phát từ tập `fit` chính thức của ViBIRD (8.270 câu thuộc 62 cơ sở dữ liệu, đã loại 607 câu SQL chuẩn lỗi/quá hạn/rỗng sai lý do ở mục 4.1.3). Trước khi huấn luyện, mô-đun `vitext2sql.preparation` thực hiện thêm một lớp sàng lọc chất lượng dữ liệu nguồn và kiểm tra nhất quán tiếng Việt:
+**Bảng 3.5.** Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
 
-- Đối chiếu 545 câu thiếu kiến thức ngoài với `train.json` gốc của BIRD xác nhận 533 câu trống và 12 câu chỉ là dấu giữ chỗ (như `FALSE;`), không phải lỗi thất lạc khi dịch.
-- Loại thêm **108 câu** trong tập `fit` (`fit_exclusions.jsonl`) gồm: 66 câu có nghi vấn giữa câu hỏi và SQL chuẩn, 18 câu chứa chuỗi lọc không có căn cứ trong câu hỏi hoặc evidence, 12 câu có evidence gốc không hợp lệ, 4 câu trùng hoàn toàn đầu vào và SQL, 4 câu trùng đầu vào tiếng Việt nhưng khác SQL, 2 câu trùng đầu vào tiếng Anh nhưng khác SQL và 2 câu không xác nhận lại được kết quả thực thi.
-- Giữ riêng 106 câu qua kiểm tra chất lượng nhưng nằm ngoài ranh giới `fit` chính thức (`clean_outside_fit.jsonl`) để không làm thay đổi quy ước chia tập ban đầu.
-- Kết quả chốt gói `data/processed/vibird_sft_vi/` gồm **8.162 mẫu huấn luyện** (62 cơ sở dữ liệu) và **551 mẫu `tune`** (7 cơ sở dữ liệu, giữ đủ toàn bộ ID `tune` không lọc). Tập dev (1.534 câu, 11 cơ sở dữ liệu) hoàn toàn không tham gia vào quy trình này.
+| Thành phần | Cấu hình |
+|:---|:---|
+| Lượng tử hóa | NF4 4-bit, lượng tử hóa kép, tính toán bfloat16 |
+| Adapter LoRA | r = 16, α = 32, dropout 0,05, gắn vào cả 7 phép chiếu tuyến tính; 40,4 triệu tham số (0,53%) |
+| Bộ tối ưu | AdamW, tốc độ học đỉnh 10<sup>−4</sup>, khởi động 3%, giảm theo cosine về 0, weight decay 0,01, cắt chuẩn gradient tại 1,0 |
+| Lô và số bước | Lô hiệu dụng 16 (1 × tích lũy 16), 2 epoch = 1.022 bước cập nhật |
+| Ngữ cảnh | 16.384 token, không ghép mẫu, gradient checkpointing |
+| Hàm mất mát | NLL trên SQL và token kết thúc, chuẩn hóa theo tổng token có nhãn trong cửa sổ tích lũy |
+| Phần cứng | 1 × NVIDIA A100 80 GB; lưu checkpoint mỗi 50 bước và cuối mỗi epoch |
 
-Mỗi mẫu được định dạng thành hội thoại ba lượt `system`, `user`, `assistant`:
+Trước khi huấn luyện chính thức, hệ thống kiểm tra mặt nạ nhãn trên toàn bộ 8.162 + 551 mẫu (không có lỗi) và chạy thử 20 bước có chứa mẫu dài nhất, kèm kiểm tra khôi phục từ checkpoint.
 
-- **Ngữ cảnh `user`:** Lược đồ DDL SQLite nguyên bản + **toàn bộ mô tả cột có sẵn** của cơ sở dữ liệu lấy từ file CSV gốc của BIRD (`metadata.jsonl`, tối đa 420 dòng mô tả, không dùng SQL chuẩn để chọn cột) + `External knowledge:` (7.629 câu dùng bản Việt có sẵn, 4 câu dịch có đối chiếu từ evidence gốc và 529 câu ghi `Không có thông tin.` trong train; tương ứng 518 / 1 / 32 trong `tune`) + câu hỏi tiếng Việt.
-- **Mục tiêu `assistant`:** Câu SQL chuẩn đặt trong khối mã ` ```sql ... ``` `.
+### 3.6.3. Chọn checkpoint và điều kiện đánh giá
 
-Kiểm toán độ dài bằng đúng tokenizer `Qwen/Qwen2.5-Coder-7B-Instruct` (revision `c03e6d35…`, Transformers 4.57.6) cho thấy tập train có trung vị 1.344 token, phân vị 95 là 13.267 token, dài nhất 13.435 token (`bird-train-07078`, 13.440 token sau padding bội 8), với 901 mẫu vượt 4.096 token, 456 mẫu vượt 8.192 token và **0 mẫu vượt 16.384 token** (tổng 18.803.210 token cho một epoch; tập `tune` dài nhất 3.388 token). Vì vậy giới hạn ngữ cảnh được đặt là **16.384 token**, không cắt cụt lược đồ hay mô tả cột và không ghép nối mẫu (packing) để bảo toàn ranh giới từng cơ sở dữ liệu.
-
-### 3.6.2. Cấu hình huấn luyện QLoRA và che nhãn mất mát
-
-Bộ huấn luyện (`vitext2sql.training`) được cài đặt trực tiếp trên PyTorch 2.9.1 và PEFT 0.17.1 (không dùng lớp bọc TRL) nhằm kiểm soát chính xác việc chuẩn hóa hàm mất mát trên toàn cửa sổ tích lũy và tiết kiệm VRAM với ngữ cảnh dài 13k token bằng kỹ thuật chỉ tính logits tại các vị trí có nhãn mục tiêu. Bảng 3.5 tóm tắt toàn bộ cấu hình huấn luyện (khai báo tại `configs/sft_qwen25_coder_7b_vi.yaml`).
-
-**Bảng 3.5.** Cấu hình huấn luyện QLoRA cho `Qwen2.5-Coder-7B-Instruct` trên gói SFT ViBIRD tiếng Việt.
-
-| Thành phần | Cấu hình cố định |
-|---|---|
-| Mô hình gốc | `Qwen/Qwen2.5-Coder-7B-Instruct` (revision `c03e6d358207e414f1eca0bb1891e29f1db0e242`) |
-| Dữ liệu | 8.162 mẫu train (62 DB); 551 mẫu `tune` (7 DB) để theo dõi loss và chọn checkpoint |
-| Lượng tử hóa | NF4 4-bit, lượng tử hóa kép (double quantization), kiểu tính toán `bfloat16` |
-| Adapter LoRA | $r = 16$, $\alpha = 32$, dropout $0{,}05$, đủ 7 lớp chiếu (`q/k/v/o_proj`, `gate/up/down_proj`), bias `none` → **40.370.176 tham số** (0,53% tổng tham số) |
-| Bộ tối ưu & lịch LR | `adamw_torch` ($\beta_1=0{,}9, \beta_2=0{,}999, \varepsilon=10^{-8}$), LR đỉnh $10^{-4}$, cosine nửa chu kỳ về 0, warmup 3% (31 update), weight decay 0,01, clip chuẩn gradient L2 tại 1,0 |
-| Kích thước lô & số bước | Microbatch 1 × tích lũy gradient 16 (lô hiệu dụng 16, không bỏ mẫu dư cuối epoch); 2 epoch = **1.022 optimizer update** (511 update/epoch) |
-| Ngữ cảnh & tối ưu bộ nhớ | `max_length = 16.384`, dynamic right-padding bội 8, không packing, `gradient_checkpointing` non-reentrant, PyTorch SDPA |
-| Hàm mất mát & che nhãn | NLL chỉ tính trên phần SQL, code fence và EOS `<|im_end|>` (mask `-100` toàn bộ prompt, tiêu đề assistant, padding và newline sau EOS); chuẩn hóa theo tổng token có nhãn trên toàn cửa sổ tích lũy (466.795 token/epoch) |
-| Hạt giống & phục hồi | `seed = 42`, `data_seed = 42`; lưu checkpoint đầy đủ (adapter, optimizer, scheduler, RNG, con trỏ dữ liệu) mỗi 50 update và ghim cuối mỗi epoch trên GPU NVIDIA A100 80 GB (Modal) |
-
-Trước khi chạy huấn luyện chính thức, hệ thống qua ba cổng kiểm định bắt buộc: kiểm toán tiền tố/EOS/mask trên CPU cho đủ 8.162 + 551 mẫu (0 lỗi), chạy thử nghiệm (smoke) 160 mẫu (20 update, chứa mẫu dài nhất 13.440 token) trên A100 80 GB kèm kiểm tra phục hồi checkpoint giữa các tiến trình độc lập, rồi mới khởi chạy huấn luyện chính thức từ adapter khởi tạo mới.
-
-### 3.6.3. Chọn checkpoint và tách biệt điều kiện đánh giá (Điều kiện A và Điều kiện B)
-
-Checkpoint được chọn hoàn toàn dựa trên **EX trên tập `tune` (551 câu)** sau mỗi epoch (step 511 và step 1022), không chọn theo eval loss thuần vì teacher-forcing loss không phản ánh trọn vẹn lỗi thực thi khi tự sinh, và tuyệt đối không dùng tập dev để chọn.
-
-Để bảo đảm tính trung thực thực nghiệm khi trình bày ở Chương 4, báo cáo phân tách rạch ròi hai điều kiện đo trên ViBIRD dev (1.534 câu):
-
-- **Điều kiện A (nhóm mô hình gốc):** `Qwen2.5-Coder-7B-Instruct` và `Gemma 4 E4B-it` chạy trên vLLM 0.34.0 `bf16` (1 × NVIDIA L4 24 GB), prompt không kèm mô tả cột, giới hạn chạy SQL 30 giây. Các so sánh giữa zero-shot, few-shot, thang L0–L4, ablation gợi ý và đối chứng Anh–Việt đều nằm trong Điều kiện A.
-- **Điều kiện B (nhóm SFT và đối chứng trước/sau SFT):** `Qwen2.5-Coder-7B-Instruct` gốc (tắt adapter) và bản SFT checkpoint 1022 (bật adapter SHA-256 `66ca5fea…aab4`) chạy trên Transformers 4.57.6 + PEFT 0.17.1 NF4/fp16 (GPU NVIDIA T4 trên Kaggle), prompt có toàn bộ mô tả cột (`metadata.jsonl`), giải mã tham lam (`repetition_penalty = 1.0`, tối đa 1.024 token mới), không giới hạn thời gian chạy SQL (`--timeout none`). Mọi phép đánh giá tác dụng riêng của SFT (Base L0 so với SFT L0) và tác dụng cộng dồn của phản hồi thực thi trên mô hình SFT (SFT L0 so với SFT L1–L4) đều được đo trong cùng Điều kiện B (1.534/1.534 prompt và lần sinh đầu trùng khớp hoàn toàn). Không so chéo trực tiếp con số EX giữa Điều kiện A và Điều kiện B vì hai điều kiện khác đồng thời mô tả cột, lượng tử hóa và chính sách timeout.
+Checkpoint được chọn theo EX trên tune sau mỗi epoch, không theo loss, vì loss khi mô hình được mớm đáp án (teacher forcing) không phản ánh lỗi lúc tự sinh SQL; dev không được dùng để chọn. Mô hình gốc và mô hình SFT được so sánh trong cùng Điều kiện B: cùng prompt có mô tả cột, cùng Transformers + PEFT ở NF4 trên GPU T4 và không giới hạn thời gian chạy SQL. Thang L1–L4 trên mô hình SFT cũng chạy ở điều kiện này. Các thí nghiệm trên mô hình gốc ở Điều kiện A (vLLM bf16, không mô tả cột, giới hạn 30 giây) không được so trực tiếp với Điều kiện B (Bảng 4.2).

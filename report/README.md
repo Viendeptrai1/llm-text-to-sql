@@ -2,31 +2,35 @@
 
 **Đề tài:** Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi.
 
-Thư mục này chứa bộ báo cáo hoàn chỉnh trên bộ dữ liệu **ViBIRD** (`hoadm/vibird`), bao gồm các chương rời viết bằng Markdown, các hình vẽ 300 DPI, bản Markdown tổng hợp và bản Microsoft Word `.docx`.
-
-**Bản chính là `bao-cao-hoan-chinh.docx`.** Ngày 28/11/2026, bản Word được rút gọn và sửa trực tiếp (khoảng 36.000 → 19.500 từ, 62 trang); các tệp Markdown trong thư mục này là bản nháp cũ dài hơn và không còn khớp với bản Word.
+**Bản chính là [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)** (Mẫu 5 Khoa CNTT HCMUTE, khoảng 19.500 từ, 62 trang, 23 bảng, 14 hình). Ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.000 từ. Các tệp Markdown trong thư mục này được sinh lại ngày 29/11/2026 từ cùng nguồn nội dung với bản Word, nên chữ, số liệu, số bảng và số hình khớp với bản Word tại thời điểm đó. Nếu bản Word được sửa tiếp, các tệp Markdown cần được sinh lại cho khớp.
 
 ## Danh mục tệp
 
 | Tệp / Thư mục | Nội dung |
 |---|---|
-| [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md) | Bản báo cáo tổng hợp hoàn chỉnh (từ Mở đầu đến hết Phụ lục D) |
-| [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx) | Bản xuất Word hoàn chỉnh chuẩn Mẫu 5 Khoa CNTT HCMUTE (bìa chính/phụ kèm logo, phiếu nhận xét GVHD/GVPB, Lời cảm ơn, Tóm tắt, mục lục tự động, Times New Roman 13 pt giãn dòng 1,5, lề 2–2–3–2 cm, 23 bảng và 14 hình vẽ) |
-| [chuong/00a-phan-dau.md](chuong/00a-phan-dau.md) | Lời cảm ơn, Tóm tắt và Danh mục ký hiệu – chữ viết tắt (A–Z) |
-| [muc-luc.md](muc-luc.md) | Mục lục chi tiết toàn bộ báo cáo |
-| [thuat-ngu.md](thuat-ngu.md) | Bảng thuật ngữ và từ viết tắt thống nhất |
-| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | Danh mục 22 tài liệu tham khảo đã đối chiếu |
-| [chuong/](chuong/) | Từng chương rời (`00-mo-dau.md` đến `06-ket-luan.md` và `phu-luc.md`) |
-| [hinh/](hinh/) | Sơ đồ chương 3 (vẽ bằng `ve_so_do.py`) và ảnh chụp ViSQL chương 5 (`hinh-5-*`). Biểu đồ chương 4 lấy từ `notebooks/benchmark/figures/report/` (notebook 14, mục "Hình cho báo cáo"); các tệp `hinh-4-*` là hình của bản cũ, không còn dùng |
+| [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx) | Bản Word hoàn chỉnh: bìa, phiếu nhận xét, Lời cảm ơn, Tóm tắt, mục lục tự động, Times New Roman 13 pt, giãn dòng 1,5, lề 2–2–3–2 cm |
+| [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md) | Bản Markdown ghép đủ, từ Lời cảm ơn đến hết Phụ lục D |
+| [muc-luc.md](muc-luc.md) | Mục lục, danh mục bảng và danh mục hình |
+| [chuong/](chuong/) | Từng phần rời: `00a-phan-dau.md` (Lời cảm ơn, Tóm tắt, Danh mục ký hiệu), `00-mo-dau.md` đến `06-ket-luan.md`, `phu-luc.md` |
+| [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | 22 tài liệu tham khảo |
+| [thuat-ngu.md](thuat-ngu.md) | Quy ước dịch thuật ngữ dùng khi viết |
+| [nhap-muc-4-6-thao-luan.md](nhap-muc-4-6-thao-luan.md) | Nháp mục 4.6 Thảo luận, chưa đưa vào bản Word |
+| [hinh/](hinh/) | Hình của báo cáo (xem dưới) |
+| [scripts/](scripts/) | Nội dung từng chương dùng để dựng bản Word (`*_content.py`), script sinh Markdown `build_markdown.py` (chạy `python3 report/scripts/build_markdown.py` từ gốc repo, cần pandoc) và `discussion_stats.py` tính số liệu cho nháp mục 4.6 |
+
+## Hình
+
+- `hinh-3-*`: sơ đồ Chương 3, vẽ bằng [hinh/ve_so_do.py](hinh/ve_so_do.py).
+- `hinh-4-*`: biểu đồ Chương 4. Hình 4.1–4.4 và 4.6–4.9 do notebook [14_tong_hop_benchmark](../notebooks/benchmark/14_tong_hop_benchmark.ipynb) vẽ (mục "Hình cho báo cáo", xuất vào `notebooks/benchmark/figures/report/`, thư mục không đưa vào git) rồi chép sang đây. Hình 4.5 (loss SFT) lấy từ notebook [11_ket_qua_fine_tuning](../notebooks/results/11_ket_qua_fine_tuning.ipynb).
+- `hinh-5-*`: ảnh chụp ứng dụng ViSQL ở Chương 5.
 
 ## Quy ước phương pháp và số liệu
 
-- Mọi con số thực nghiệm được trích xuất trực tiếp từ các tệp kết quả JSON/JSONL đã khóa trong `outputs/`, `splits/vibird_train.json`, và các kết quả SFT trên nhánh `research/huy-final-v01`.
-- Phân tách rạch ròi vai trò các tập dữ liệu trên ViBIRD:
-  - tập `tune` (551 câu / 7 cơ sở dữ liệu) chỉ dùng cho chọn mô hình, thí nghiệm ablation và chọn checkpoint SFT;
-  - tập `fit` (8.270 câu / 62 cơ sở dữ liệu, sàng lọc còn 8.162 mẫu cho SFT) dùng cho đối chứng few-shot và huấn luyện QLoRA;
-  - tập `dev` (1.534 câu / 11 cơ sở dữ liệu) giữ nguyên vẹn 100%, chỉ chạy đúng một lần cho mỗi cấu hình báo cáo chính.
-- Tách biệt rõ hai điều kiện thực nghiệm trong toàn báo cáo:
-  - **Điều kiện A:** vLLM 0.34.0 (bf16) trên 1 × NVIDIA L4 24 GB, không chèn mô tả cột, giới hạn thực thi SQL 30 giây.
-  - **Điều kiện B:** Transformers + PEFT (NF4/fp16 trên Kaggle T4 khi đánh giá; A100-SXM4-80GB khi huấn luyện), prompt có đầy đủ mô tả cột từ `metadata.jsonl`, không giới hạn thời gian SQL.
-- Thống nhất thuật ngữ theo [thuat-ngu.md](thuat-ngu.md).
+- Mọi con số thực nghiệm lấy từ các tệp kết quả trong `outputs/`, `splits/vibird_train.json` và kết quả SFT ở `D:/vits-training-archive/` (xem [docs/ket-qua.md](../docs/ket-qua.md)).
+- Vai trò các tập ViBIRD:
+  - `tune` (551 câu, 7 cơ sở dữ liệu): chọn mô hình, thiết kế phản hồi, chọn few-shot và checkpoint SFT;
+  - `fit` (8.270 câu, 62 cơ sở dữ liệu; 8.162 mẫu cho SFT): huấn luyện QLoRA và kho ví dụ few-shot;
+  - `dev` (1.534 câu, 11 cơ sở dữ liệu): chỉ dùng để báo cáo, mỗi cấu hình chốt chạy một lần, không lọc câu nào.
+- Hai điều kiện đo, chỉ so sánh trong cùng một điều kiện:
+  - **Điều kiện A:** vLLM 0.34.0 (bf16) trên 1 × NVIDIA L4 24 GB, prompt không có mô tả cột, giới hạn chạy SQL 30 giây.
+  - **Điều kiện B:** Transformers + PEFT (NF4/fp16) trên NVIDIA T4, prompt có toàn bộ mô tả cột, không giới hạn thời gian chạy SQL. Huấn luyện chạy trên A100 80 GB.

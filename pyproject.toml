@@ -83,6 +83,10 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# Thesis prose and WordprocessingML templates: long string literals by design.
+"report/scripts/*" = ["E501"]
+
 [tool.ruff.format]
 # These exact source bytes are bound by the active Vietnamese data manifest.
 exclude = [
