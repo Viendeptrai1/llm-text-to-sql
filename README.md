@@ -7,6 +7,20 @@ Mã nguồn, dữ liệu kết quả và báo cáo của tiểu luận chuyên n
 - **Phản hồi thực thi lúc suy luận:** chạy thử câu SQL của mô hình ở chế độ chỉ đọc; nếu câu lỗi, quá hạn, trả về rỗng hoặc toàn NULL, gửi lại cho mô hình thông báo lỗi kèm gợi ý giá trị và gợi ý lược đồ lấy từ chính cơ sở dữ liệu. Vòng sửa không dùng SQL chuẩn.
 - **Tinh chỉnh có giám sát bằng QLoRA:** tinh chỉnh Qwen2.5-Coder-7B-Instruct trên 8.162 mẫu tiếng Việt đã sàng lọc.
 
+Ví dụ dưới đây lấy từ ứng dụng minh họa ViSQL. Với câu hỏi "Liệt kê mã các đoàn tàu chạy theo hướng đông.", mô hình viết điều kiện lọc bằng tiếng Việt (`direction = 'đông'`) nên truy vấn trả về 0 dòng. Phản hồi thực thi báo cho mô hình rằng cột này chỉ lưu `'east'` và `'west'`, và ở lượt sửa, mô hình viết lại đúng giá trị:
+
+![So sánh câu SQL lần sinh đầu và câu SQL sau vòng sửa trong ViSQL](report/hinh/hinh-5-2-so-sanh-sql.png)
+
+## Hệ thống
+
+Hai hướng cải thiện dùng chung một quy trình: dựng prompt từ câu hỏi tiếng Việt và lược đồ SQLite tiếng Anh, gọi mô hình, chạy câu SQL ở chế độ chỉ đọc, rồi chấm EX. Mô hình đã tinh chỉnh được dùng bằng cách nạp adapter QLoRA vào mô hình gốc; mọi bước còn lại giữ nguyên.
+
+![Kiến trúc hệ thống với hai hướng cải thiện](report/hinh/hinh-3-1-kien-truc-he-thong.png)
+
+Vòng phản hồi chỉ được kích hoạt khi câu SQL lỗi, quá hạn, trả về rỗng hoặc toàn NULL, và chạy tối đa 2 vòng. Vòng lặp dừng sớm nếu mô hình trả lại câu cũ hoặc lặp một câu đã thử; nếu lần sửa cuối bị lỗi, hệ thống nộp lần chạy được gần nhất.
+
+![Vòng lặp phản hồi thực thi](report/hinh/hinh-3-2-vong-lap-phan-hoi.png)
+
 ## Kết quả chính
 
 Độ chính xác thực thi (EX, %) trên toàn bộ 1.534 câu ViBIRD dev, câu hỏi tiếng Việt:
@@ -18,6 +32,10 @@ Mã nguồn, dữ liệu kết quả và báo cáo của tiểu luận chuyên n
 | Qwen2.5-Coder-7B sau QLoRA † | 52,61 | **56,13** | 1,21 |
 
 † Hàng này đo ở điều kiện khác hai hàng trên: prompt có mô tả cột, Transformers + PEFT NF4 trên T4, không giới hạn thời gian chạy SQL. Hai hàng trên đo bằng vLLM bf16 trên L4, prompt không có mô tả cột, giới hạn 30 giây. Trong cùng điều kiện với hàng †, Qwen2.5-Coder-7B gốc đạt 47,13%. Mọi so sánh chỉ hợp lệ trong cùng một điều kiện đo.
+
+Để biết mức tăng đến từ đâu, đề tài dùng một thang đối chứng năm mức trên cùng vòng lặp: L0 là zero-shot; L1 cho mô hình tự xem lại mọi câu mà không có thông tin thực thi; L2 chỉ cho tự xem lại những câu lỗi hoặc rỗng; L3 chỉ báo rằng kết quả có dấu hiệu sai; L4 gửi phản hồi đầy đủ. Thanh sai số là khoảng tin cậy Wilson 95%.
+
+![EX trên ViBIRD dev theo thang thông tin L0–L4](report/hinh/hinh-4-3-thang-thong-tin-dev.png)
 
 Các phát hiện chính:
 
@@ -83,6 +101,8 @@ uv run python -m demo      # mở http://127.0.0.1:8765
 ```
 
 Mặc định ứng dụng chạy Qwen2.5-Coder-3B-Instruct qua MLX trên máy Mac dùng chip Apple; đặt `VISQL_MODEL_URL` để dùng một endpoint tương thích OpenAI khác. Demo cần cơ sở dữ liệu train của BIRD (`--bird-train`).
+
+![Giao diện chính của ViSQL](report/hinh/hinh-5-1-giao-dien-visql.png)
 
 ## Cấu trúc thư mục
 
