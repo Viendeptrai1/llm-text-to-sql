@@ -150,11 +150,35 @@ Cả 12 mô hình được ghim phiên bản trọng số, chạy bằng vLLM 0.
 | olmo-3-7b | allenai/Olmo-3-7B-Instruct | 6e5971d9eb | 16.384 | Mặc định | Thay thế Llama 3.1 8B (repo gated); ghi nhận 3 câu bị cắt ở 1.024 token |
 | phi-4-mini | microsoft/Phi-4-mini-instruct | cfbefacb99 | 16.384 | Mặc định | Mô hình nhỏ nhất (3,8B), tốc độ sinh cao nhất trên L4 |
 
-## PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
+## PHỤ LỤC C. KẾT QUẢ Ở ĐIỀU KIỆN A VÀ KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
 
-Các bảng dưới đây phân rã EX (%) trên 1.534 câu của tập kiểm tra. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en), thuộc Điều kiện A; cột “SFT” là Qwen-SFT với L4, thuộc Điều kiện B. Ở các bảng này, L0 là lượt chạy zero-shot riêng, nên số liệu theo độ khó có thể lệch nhẹ so với Hình 4.8, nơi L0 là lần thử đầu trong chính lượt chạy L4.
+Trước khi có đầu vào D, hai mô hình gốc được đánh giá trên tập kiểm tra ở Điều kiện A (prompt không có mô tả cột, vLLM bf16 trên L4, giới hạn 30 giây) theo thang thông tin L0–L4: L0 là zero-shot; L1 gọi lại mọi câu với lời nhắc tự xem lại; L2 gọi lại chỉ những câu lỗi, rỗng hoặc toàn NULL với cùng lời nhắc; L3 báo cho mô hình biết câu đó có vấn đề mà không nêu chi tiết; L4 là PHTT cơ bản (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ). Qwen-SFT được đo cùng thang ở Điều kiện B. Bảng C.1 giữ lại các kết quả này; Bảng C.2 tóm tắt các kết quả phụ khác ở Điều kiện A. Các kết luận rút ra từ chúng trùng với kết quả chính ở mục 4.4: phần quyết định là nội dung thông điệp, few-shot không giúp, và câu hỏi tiếng Việt thấp hơn tiếng Anh.
 
-**Bảng C.1.** EX (%) theo loại câu SQL trên tập kiểm tra
+**Bảng C.1.** EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A và B)
+
+| Mô hình (điều kiện) | L0 | L1 | L2 | L3 | L4 | L4 − L0 | Gọi/câu (L4) |
+|:---|:---:|:---:|:---:|:---:|:---:|---:|:---:|
+| Qwen2.5-Coder-7B (A) | 47,59 | 46,61<br>(18/34) | 48,50<br>(13/0) | 49,15<br>(23/0) | 51,56<br>(59/0) | +3,97 | 1,30 |
+| Gemma 4 E4B (A) | 51,37 | 53,46<br>(58/24) | 53,26<br>(31/0) | 54,63<br>(50/0) | 56,58<br>(84/0) | +5,21 | 1,24 |
+| Qwen2.5-Coder-7B SFT (B) | 52,61 | 51,76<br>(8/21) | 52,80<br>(3/0) | 52,80<br>(3/0) | 56,13<br>(54/0) | +3,52 | 1,21 |
+
+*Trong ngoặc: số câu sửa đúng / số câu làm sai so với lần thử đầu trong cùng lượt chạy. Ở Điều kiện A, L0 là một lượt chạy zero-shot riêng. L1 tốn 2,10–2,28 lần gọi mỗi câu; L2–L4 tốn 1,19–1,30.*
+
+**Bảng C.2.** Các kết quả phụ trên tập kiểm tra ở Điều kiện A, EX (%)
+
+| So sánh | Qwen2.5-Coder-7B | Gemma 4 E4B |
+|:---|:---:|:---:|
+| Few-shot (3 ví dụ ngẫu nhiên) / L0 | 44,78 / 47,59 (p = 0,005) | 48,57 / 51,37 (p = 0,004) |
+| Few-shot + L4 / L4 | 50,72 / 51,56 (p = 0,39) | 55,80 / 56,58 (p = 0,43) |
+| Tiếng Anh / tiếng Việt, L0 | 52,80 / 47,59 | 54,56 / 51,37 |
+| Tiếng Anh / tiếng Việt, L4 | 57,30 / 51,56 | 59,52 / 56,58 |
+| L4 chỉ báo lỗi/rỗng, so với L0 (cùng phiên) | +2,74 điểm | +3,85 điểm |
+| Thêm gợi ý giá trị (cùng phiên) | +1,04 điểm (p = 0,002) | +1,17 điểm (p = 0,003) |
+| Thêm gợi ý lược đồ (cùng phiên) | khoảng +0,5 điểm (p = 0,077) | khoảng +0,5 điểm (p = 0,057) |
+
+Các bảng C.3–C.5 phân rã EX (%) trên 1.534 câu của tập kiểm tra ở Điều kiện A. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en); cột “SFT” là Qwen-SFT với L4, thuộc Điều kiện B. Ở các bảng này, L0 là lượt chạy zero-shot riêng. Phân rã theo độ khó và theo loại câu SQL với đầu vào D ở mục 4.5.2 và 4.6.1.
+
+**Bảng C.3.** EX (%) theo loại câu SQL trên tập kiểm tra (Điều kiện A, B)
 
 | Loại câu SQL | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -169,7 +193,7 @@ Các bảng dưới đây phân rã EX (%) trên 1.534 câu của tập kiểm t
 | SET_OP | 3 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 0,00 |
 | **Tổng** | **1.534** | **47,59** | **51,56** | **52,80** | **57,30** | **51,37** | **56,58** | **54,56** | **59,52** | **56,13** |
 
-**Bảng C.2.** EX (%) theo cơ sở dữ liệu trên tập kiểm tra
+**Bảng C.4.** EX (%) theo cơ sở dữ liệu trên tập kiểm tra (Điều kiện A, B)
 
 | Cơ sở dữ liệu (db_id) | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -185,7 +209,7 @@ Các bảng dưới đây phân rã EX (%) trên 1.534 câu của tập kiểm t
 | thrombosis_prediction | 163 | 34,36 | 38,65 | 42,94 | 47,85 | 47,85 | 52,15 | 57,67 | 60,12 | 53,37 |
 | toxicology | 145 | 35,86 | 37,24 | 40,69 | 44,83 | 42,76 | 45,52 | 42,07 | 46,90 | 38,62 |
 
-**Bảng C.3.** EX (%) theo độ khó trên tập kiểm tra
+**Bảng C.5.** EX (%) theo độ khó trên tập kiểm tra (Điều kiện A, B)
 
 | Mức độ khó | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|

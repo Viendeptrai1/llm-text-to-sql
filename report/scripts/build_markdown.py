@@ -32,6 +32,7 @@ EQUATIONS = {
         r" \log P_{\theta_0,\varphi}\left(y_{i,t} \mid x_i, y_{i,<t}\right)",
         r"\mathrm{EX}(\hat{y}, y, D) = \mathbb{1}\left[\mathrm{exec}(\hat{y}, D)\ \text{chạy được} \wedge"
         r" \mathrm{set}(\mathrm{exec}(\hat{y}, D)) = \mathrm{set}(\mathrm{exec}(y, D))\right]",
+        r"\text{Soft F1} = \frac{2PR}{P + R}",
         r"\frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}",
         r"p = \min\left(1;\ 2\sum_{i=0}^{\min(b,c)} \binom{b+c}{i}\, 0{,}5^{\,b+c}\right)",
     ],
@@ -43,12 +44,12 @@ EQUATIONS = {
 FIGURE_NAMES = {
     "model_selection_tune.png": "hinh-4-1-chon-mo-hinh-tune.png",
     "feedback_design_tune.png": "hinh-4-2-thiet-ke-phan-hoi-tune.png",
-    "ex_all_levels.png": "hinh-4-3-thang-thong-tin-dev.png",
-    "fewshot_dev.png": "hinh-4-4-fewshot-dev.png",
-    "repairs_by_status.png": "hinh-4-6-sua-theo-trang-thai.png",
-    "hint_ablation_dev.png": "hinh-4-7-bo-thanh-phan-goi-y.png",
-    "difficulty_l0_l4.png": "hinh-4-8-do-kho.png",
-    "language_gap.png": "hinh-4-9-viet-anh.png",
+    "final_table_d_h.png": "hinh-4-3-bang-cuoi-dev.png",
+    "fewshot_d.png": "hinh-4-4-fewshot-dev.png",
+    "repairs_by_status_d.png": "hinh-4-6-sua-theo-trang-thai.png",
+    "difficulty_d_h.png": "hinh-4-7-do-kho.png",
+    "language_gap_d.png": "hinh-4-8-viet-anh.png",
+    "cost_d.png": "hinh-4-9-chi-phi.png",
 }
 
 

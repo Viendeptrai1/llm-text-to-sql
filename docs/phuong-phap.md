@@ -15,9 +15,11 @@ Prompt gồm schema của toàn database (tên giữ tiếng Anh), toàn bộ m�
 
 **EX**: dự đoán đúng khi chạy được và trả về **cùng tập dòng** với SQL đáp án (định nghĩa chính thức của BIRD). Không xét thứ tự dòng và dòng trùng, có xét thứ tự cột. Mẫu số là mọi câu thuộc lần chạy; câu thiếu dự đoán bị tính là sai. Khoảng tin cậy dùng Wilson, so sánh từng câu giữa hai cấu hình dùng McNemar (`statistics.py`).
 
+**Soft F1** (độ đo phụ, `evaluation.soft_f1`): cài lại đúng mã chấm của BIRD Mini-Dev. Sau khi bỏ dòng trùng, dòng thứ i của kết quả dự đoán so với dòng thứ i của kết quả chuẩn theo thứ tự SQLite trả về; trong mỗi cặp, đếm giá trị khớp không xét thứ tự cột. Câu lỗi hoặc quá hạn được 0, hai bên cùng rỗng được 1. `metrics.json` ghi trung bình × 100 cạnh EX.
+
 ## 1. Phản hồi thực thi
 
-Code gồm hai phần: [`feedback.py`](../src/vitext2sql/feedback.py) không gọi mô hình, chỉ phân loại kết quả, tìm gợi ý và soạn thông điệp; hàm `exec_feedback` trong [`methods/__init__.py`](../src/vitext2sql/methods/__init__.py) chạy vòng lặp sửa. Phản hồi chỉ được tạo từ database và từ câu SQL của mô hình, không bao giờ dùng SQL đáp án.
+Code gồm ba phần: [`feedback.py`](../src/vitext2sql/feedback.py) không gọi mô hình, chỉ phân loại kết quả, tìm gợi ý và soạn thông điệp; [`diagnostics.py`](../src/vitext2sql/diagnostics.py) chẩn đoán nguyên nhân và kiểm tra kết quả đáng ngờ; hàm `exec_feedback` trong [`methods/__init__.py`](../src/vitext2sql/methods/__init__.py) chạy vòng lặp sửa. Phản hồi chỉ được tạo từ database và từ câu SQL của mô hình, không bao giờ dùng SQL đáp án.
 
 ### Phân loại kết quả
 
@@ -39,18 +41,22 @@ Code gồm hai phần: [`feedback.py`](../src/vitext2sql/feedback.py) không g�
 | Số dòng kết quả cho mô hình xem | `--fb-rows` | 0, 1, … (`always` cần > 0) | 0 |
 | Số vòng sửa tối đa | `--fb-rounds` | 0, 1, … (0 = zero-shot) | 2 |
 | Nội dung phản hồi | `--fb-content` | `full`, `signal`, `none` | `full` |
+| Chẩn đoán nguyên nhân | `--fb-diagnostics` / `--no-…` | bật, tắt | tắt |
+| Kiểm tra kết quả đáng ngờ | `--fb-suspect` | danh sách trong `zero_result`, `vi_literal`, `int_division` (chỉ đi với `empty`) | không |
 
-Tên cấu hình được dùng làm tag cho thư mục kết quả. Ví dụ cấu hình chính có tên `exec_feedback-empty-hints-schema-rows0-r2`.
+Tên cấu hình được dùng làm tag cho thư mục kết quả. **PHTT** (cấu hình cuối, phiên bản 3) là `--fb-diagnostics --fb-suspect zero_result,vi_literal`, tag `exec_feedback-empty-hints-schema-diag-sus-zero+vi-rows0-r2`. Giá trị mặc định giữ nguyên phiên bản 2 (**PHTT cơ bản**, tag `exec_feedback-empty-hints-schema-rows0-r2`) để các lượt chạy cũ tái lập được.
 
 - `error` chỉ phản hồi khi trạng thái là `error` hoặc `timeout`; `empty` phản hồi thêm khi là `empty` hoặc `null`; `always` phản hồi cả khi `ok`, cho mô hình xem vài dòng kết quả và hỏi kết quả đó đã trả lời đúng câu hỏi chưa.
 - **Gợi ý giá trị** (khi kết quả `empty` hoặc `null`): tìm các phép so sánh dạng `cột = 'chuỗi'`, xác định cột thuộc bảng nào (có xử lý bí danh), rồi kiểm tra chuỗi có thật sự xuất hiện trong cột không. Nếu không có, đưa ra lần lượt: giá trị trùng khi bỏ qua hoa thường và khoảng trắng → giá trị chứa chuỗi đó → giá trị gần giống về ký tự → vài giá trị mẫu của cột → báo bảng rỗng. Phần nhận diện dùng regex, nên trường hợp nào không nhận ra thì chỉ bỏ qua gợi ý, không gây lỗi.
 - **Gợi ý schema** (khi gặp lỗi tên): với `no such column: T2.x`, cho biết bảng của `T2` không có `x`, những bảng nào có `x`, và liệt kê cột của bảng đó; với `x` không có tiền tố, nhắc JOIN bảng chứa `x`; không bảng nào có `x` thì đưa các tên cột gần giống; `no such table` thì đưa các tên bảng gần giống; `ambiguous column` thì nhắc ghi rõ tiền tố bảng.
 - `--fb-content signal` chỉ báo "kết quả cho thấy câu SQL chưa đúng"; `none` chỉ yêu cầu "xem lại câu SQL". Hai mức này là đối chứng.
+- **Kiểm tra kết quả đáng ngờ** (`--fb-suspect`, khi trạng thái `ok`): `zero_result` khi kết quả chỉ là một số 0, `vi_literal` khi câu SQL lọc theo chuỗi tiếng Việt mà cột không lưu, `int_division` khi phép chia hai số nguyên làm tròn kết quả. Câu bị gắn cờ được xử lý như trạng thái thất bại: thông điệp nêu dấu hiệu, điều kiện gây ra số 0 và gợi ý giá trị, và vẫn cho phép giữ câu cũ. Trên `tune`, `int_division` không gắn cờ câu nào nên không dùng.
+- **Chẩn đoán nguyên nhân** (`--fb-diagnostics`): dựa trên cây cú pháp sqlglot và truy vấn thăm dò chỉ đọc (mỗi truy vấn tối đa 5 giây) để chỉ ra vì sao thất bại, gửi dưới mục "What the database shows". Mỗi nguyên nhân có một mã trong `diagnostics.CODES`, ghi vào `trace` (`diagnosis`, `suspect`, `evidence`): `error` (hàm không có trong SQLite kèm dạng tương đương, tên có khoảng trắng chưa quote, cú pháp của hệ khác, hàm gộp trong WHERE), `timeout` (nối thiếu điều kiện, truy vấn con tương quan, quét bảng lớn lồng nhau), `empty` (điều kiện lọc hoặc phép nối nào làm mất hết dòng, kèm khoảng giá trị của cột hoặc khóa ngoại đúng), `null` (gộp trên 0 dòng, chia cho 0, cột để trống). Chẩn đoán chỉ đưa bằng chứng, không viết sẵn SQL đúng.
 
 ### Vòng lặp
 
-1. Sinh SQL như zero-shot, chạy câu SQL và phân loại kết quả.
-2. Nếu trạng thái không thuộc điều kiện kích hoạt thì dừng (`accepted`); nếu đã hết số vòng thì dừng (`max_rounds`).
+1. Sinh SQL như zero-shot, chạy câu SQL và phân loại kết quả; nếu trạng thái là `ok`, chạy các kiểm tra đáng ngờ đã bật.
+2. Nếu trạng thái không thuộc điều kiện kích hoạt và không có dấu hiệu đáng ngờ thì dừng (`accepted`); nếu đã hết số vòng thì dừng (`max_rounds`). Nếu bật chẩn đoán, tính bằng chứng cho trạng thái thất bại.
 3. Gửi thông điệp phản hồi vào cùng cuộc hội thoại và lấy câu SQL mới. Nếu câu mới giống hệt câu cũ thì dừng (`unchanged`); nếu trùng một câu đã thử trước đó thì dừng (`repeated`).
 4. Quay lại bước 1 với câu SQL mới.
 
@@ -62,6 +68,7 @@ Mỗi câu trong `predictions.jsonl` ghi `sql_initial`, `stop`, `answer_attempt`
 
 - **Phiên bản 1 (17/11/2026):** mức `error` có lợi và không làm hỏng câu nào; mức `always` tốn hơn 2 lần gọi mỗi câu mà không tốt hơn; 2 vòng là đủ. Phần lớn các câu mà gợi ý giá trị "làm hỏng" thật ra là câu có gold rỗng sai lý do. Sau đó các câu này bị loại khỏi `tune`/`fit`, nên `tune` còn 551 câu.
 - **Phiên bản 2 (17–18/11):** thêm gợi ý schema. Qwen2.5-Coder sửa thêm 9 câu, không hỏng câu nào (p = 0,004); Gemma 4 không đổi. Cấu hình chính được chốt: `empty` + gợi ý giá trị + gợi ý schema, 2 vòng, khoảng 1,1–1,2 lần gọi mỗi câu.
+- **Phiên bản 3 (29/11, đầu vào D):** thêm kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân, chọn trên `tune`: kiểm tra đáng ngờ tăng EX +1,63 (Qwen, p = 0,022) và +2,72 điểm (Gemma, p = 0,001); chẩn đoán không đổi EX có ý nghĩa nhưng được giữ vì gần như không tốn thêm (khoảng 15 token mỗi thông điệp) và cho mã nguyên nhân để phân tích lỗi. `scripts/analyze_diagnostics.py` đo trước, không cần mô hình, mỗi dấu hiệu gắn cờ bao nhiêu câu sai và câu đúng.
 - **Đối chứng (19/11):** thang thông tin từ L0 đến L4, gồm L0 zero-shot, L1 tự xem lại mọi câu, L2 tự xem lại các câu lỗi hoặc rỗng, L3 chỉ báo tín hiệu, L4 phản hồi đầy đủ. Mục đích là tách phần cải thiện do có thông tin thực thi khỏi phần chỉ do được gọi thêm một lần. Kết quả ở [ket-qua.md](ket-qua.md).
 
 Số liệu chi tiết của từng vòng nằm trong [nhật ký lịch sử](ket-qua-dev-test.md) và [chọn mô hình](chon-mo-hinh.md).

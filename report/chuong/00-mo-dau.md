@@ -21,22 +21,22 @@ Mục tiêu của đề tài là thiết kế, cài đặt và đánh giá có k
 
 - **Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được đánh giá đầy đủ là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it; Qwen2.5-Coder-7B được tinh chỉnh QLoRA. Để gọn, báo cáo gọi hai mô hình này là **Qwen** và **Gemma**, và gọi mô hình Qwen sau tinh chỉnh là **Qwen-SFT**.
 - **Dữ liệu:** ViBIRD, gồm tập train (9.428 câu trên 69 cơ sở dữ liệu) và tập dev (1.534 câu trên 11 cơ sở dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: tập train, gọi là tập nguồn ViBIRD-train, được tách theo cơ sở dữ liệu thành **tập kiểm định** (551 câu) để phát triển phương pháp và **tập huấn luyện** (8.270 câu) để huấn luyện; tập dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo.
-- **Phần cứng:** suy luận trên một GPU NVIDIA L4 hoặc T4, huấn luyện trên một GPU NVIDIA A100.
+- **Phần cứng:** suy luận trên một GPU NVIDIA L4, L40S hoặc T4, huấn luyện trên một GPU NVIDIA A100.
 - **Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt.
 
 ## 4. PHƯƠNG PHÁP NGHIÊN CỨU
 
 - **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tập kiểm định. Tập kiểm tra chỉ chạy sau khi đã chốt cấu hình.
 - **Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập; mỗi tỷ lệ kèm khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác.
-- **Tách nguyên nhân bằng đối chứng.** Thang thông tin L0–L4 tách tác dụng của việc gọi thêm một lượt, của việc chọn đúng câu cần sửa, của một tín hiệu báo sai và của nội dung phản hồi; thí nghiệm bỏ từng thành phần đo riêng gợi ý giá trị và gợi ý lược đồ.
+- **Tách nguyên nhân bằng đối chứng.** Thang ablation cộng dần từng thành phần của phản hồi (báo lỗi/rỗng, gợi ý giá trị, gợi ý lược đồ, kết quả đáng ngờ, chẩn đoán nguyên nhân), kèm đối chứng tự xem lại không có thông tin thực thi, để đo riêng đóng góp của từng thành phần và của việc gọi thêm một lượt.
 - **Phân tích theo loại lỗi.** Mỗi câu được xếp theo trạng thái của lần thử đầu (lỗi, rỗng, chạy ra dữ liệu nhưng sai), để biết mỗi hướng cải thiện tác động lên nhóm câu nào.
 - **Kiểm tra dữ liệu.** SQL chuẩn được chạy lại tự động để loại các câu không chấm được, và bản dịch được kiểm tra hình thức tự động trước khi diễn giải kết quả.
 
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
-- Thang đối chứng L0–L4 và đối chứng few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các mô hình.
-- Phân tích theo loại lỗi cho thấy phản hồi thực thi và tinh chỉnh QLoRA cùng sửa lỗi neo vào cơ sở dữ liệu (sai tên cột, sai dạng giá trị); khoảng 30% câu của tập kiểm tra chạy ra dữ liệu nhưng sai nghĩa nằm ngoài tầm của cả hai hướng, đặt trần khoảng 70% cho mọi phương pháp chỉ kích hoạt theo kết quả thực thi.
-- Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, kèm gợi ý giá trị và gợi ý lược đồ, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc và trên mô hình đã tinh chỉnh (56,13% khi kết hợp với QLoRA).
+- Một vòng lặp phản hồi thực thi tất định, chỉ đọc và không dùng SQL chuẩn, gồm gợi ý giá trị, gợi ý lược đồ, kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân, tăng EX có ý nghĩa thống kê trên cả hai mô hình gốc (+6,00 và +7,30 điểm) mà không làm sai câu nào, và trên mô hình đã tinh chỉnh (56,13% khi kết hợp với QLoRA).
+- Thang ablation và đối chứng tự xem lại, few-shot trên ViBIRD, cho thấy phần quyết định là nội dung phản hồi chứ không phải việc gọi thêm mô hình, và khả năng tự sửa khi không có thông tin thực thi khác nhau giữa các mô hình.
+- Phân tích câu sai theo trạng thái thực thi và hình dạng kết quả (kèm Soft F1): khoảng 26% câu của tập kiểm tra chạy ra dữ liệu nhưng sai mà không có dấu hiệu nào, đặt trần khoảng 73–74% cho mọi phương pháp kích hoạt theo tín hiệu thực thi.
 - Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
 
 ## 6. BỐ CỤC BÁO CÁO

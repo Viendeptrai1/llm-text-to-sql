@@ -20,7 +20,7 @@ def build(media):
     P("ViSQL gồm một máy chủ Python chạy trên địa chỉ nội bộ 127.0.0.1 và một giao diện viết bằng HTML, CSS và "
       "JavaScript thuần. Máy chủ không viết lại logic mà gọi trực tiếp các thành phần của hệ thống thực nghiệm: "
       "prompt, hai phương pháp zero-shot và phản hồi thực thi, và hàm thực thi SQL. Vì vậy thông điệp phản hồi, "
-      "gợi ý giá trị và gợi ý lược đồ trong ứng dụng giống hệt cấu hình L4 đã đánh giá ở Chương 4.")
+      "gợi ý giá trị và gợi ý lược đồ trong ứng dụng giống hệt cấu hình PHTT cơ bản đã đánh giá ở Chương 4.")
     P("Mặc định, ứng dụng tự khởi chạy Qwen2.5-Coder-3B-Instruct (BF16) qua MLX trên máy Mac dùng chip Apple. Khi "
       "đặt biến môi trường trỏ tới một endpoint tương thích OpenAI, ứng dụng có thể dùng mô hình 7B hoặc mô hình "
       "đã tinh chỉnh đang được phục vụ ở nơi khác. Câu SQL do mô hình sinh ra phải qua hai lớp kiểm tra trước khi "
@@ -29,7 +29,7 @@ def build(media):
       ["Thành phần", "Giá trị mặc định"],
       [["Mô hình cục bộ", "Qwen2.5-Coder-3B-Instruct, BF16, qua MLX"],
        ["Giải mã", "Tham lam (temperature = 0), tối đa 512 token"],
-       ["Phản hồi thực thi", "Cấu hình L4: kích hoạt khi lỗi, quá hạn, rỗng hoặc toàn NULL; tối đa 2 vòng"],
+       ["Phản hồi thực thi", "PHTT cơ bản: kích hoạt khi lỗi, quá hạn, rỗng hoặc toàn NULL; tối đa 2 vòng"],
        ["Thực thi SQL", "Chỉ SELECT/WITH, chỉ đọc, tối đa 5 giây và 100 dòng"],
        ["Câu hỏi", "Tối đa 1.500 ký tự; xử lý lần lượt từng câu"]],
       [2600, 6471], "ll")
