@@ -92,4 +92,14 @@ Recipe hiện tại là [`configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml`](../con
 | Chọn checkpoint | theo EX zero-shot trên `tune`, phục vụ bằng vLLM bf16 như hai mô hình gốc; mọi checkpoint (mỗi 50 update) đều được backup nên chấm được sau khi train ([`scripts/select_sft_checkpoint.py`](../scripts/select_sft_checkpoint.py)); không dùng dev |
 | Sinh khi đánh giá | greedy, tối đa 1.024 token mới, không giới hạn thời gian chạy SQL |
 
+**Gemma 4 E4B** dùng cùng recipe ([`configs/sft_gemma4_e4b_vi_lora_bf16.yaml`](../configs/sft_gemma4_e4b_vi_lora_bf16.yaml), chỉ khác `model_key`) và cùng gói dữ liệu. Những gì riêng của từng mô hình nằm ở `SFT_MODELS` trong `vitext2sql.training.config`:
+
+- **Thư viện:** Gemma 4 cần transformers 5, nên huấn luyện bằng nhóm phụ thuộc `train-gemma` (`preflight-gemma` cho bước kiểm tra trên CPU); Qwen vẫn dùng `train`.
+- **Nhãn kết thúc:** template của Gemma đóng lượt trả lời bằng `<turn|>` chứ không phải `<eos>`, nên token có nhãn cuối cùng là `<turn|>`.
+- **Vị trí LoRA:** Gemma 4 là mô hình đa phương thức; tháp ảnh và âm thanh cũng có các module tên `q_proj`…, nên LoRA chỉ gắn vào 42 lớp của bộ giải mã văn bản (258 module, 34,9 triệu tham số; Qwen: 40,4 triệu).
+- **Attention:** tháp văn bản dùng SDPA như recipe; tháp âm thanh không hỗ trợ SDPA nên dùng eager (tháp này không chạy khi huấn luyện).
+- **Độ dài:** đếm theo tokenizer của Gemma (`token_audit_gemma.json`), mẫu dài nhất 14.590 token, vẫn trong 16.384.
+
+Smoke (20 update trên 160 mẫu, A100 80 GB, 30/11/2026) chạy được cho cả hai mô hình: bộ nhớ đỉnh khoảng 24,5 GiB với mẫu dài nhất; loss trên tune giảm 0,167 → 0,104 (Qwen) và 0,615 → 0,208 (Gemma); vLLM nạp được adapter của cả hai.
+
 Trainer viết trực tiếp bằng PyTorch + PEFT, không dùng TRL. Logits chỉ được tính tại các vị trí có nhãn, để tiết kiệm bộ nhớ với schema dài khoảng 13k token. Mỗi checkpoint lưu cả trạng thái optimizer/scheduler, RNG và con trỏ dữ liệu, nên resume ra đúng từng bit như khi chạy liên tục. Cách chạy ở [vận hành](van-hanh.md); kế hoạch và các bước kiểm tra gốc ở [notebooks/training/](../notebooks/training/ke-hoach-fine-tuning.md).

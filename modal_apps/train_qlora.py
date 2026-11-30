@@ -1,6 +1,8 @@
 """Deployable CPU preflight + serialized A100 training functions; import starts no job.
 
-Use scripts/modal_train_job.py for clean-source deploy and explicit dispatch.
+Use scripts/modal_train_job.py for clean-source deploy and explicit dispatch. One app per
+base model: VITS_SFT_MODEL (set by `modal_train_job.py --model`) picks the dependency
+group, app name and recipe from modal_training.MODELS; Qwen is the default.
 This app never serves vLLM and never runs dev evaluation.
 """
 
@@ -23,12 +25,23 @@ def _digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _models(path):
+    """modal_training.MODELS from the committed file (stdlib-only module)."""
+    spec = importlib.util.spec_from_file_location("_vits_modal_models", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 if modal.is_local():
     root = Path(__file__).resolve().parents[1]
     for name, expected in json.loads(os.environ.get("VITS_MODAL_DEPLOY_INPUTS", "{}")).items():
         if _digest(root / name) != expected:
             raise ValueError("Deploy input changed after the clean committed snapshot")
     settings = json.loads((root / "configs/modal_train.json").read_text(encoding="utf-8"))
+    runtime_models = _models(root / "src/vitext2sql/modal_training.py")
+    model = os.environ.get("VITS_SFT_MODEL", runtime_models.DEFAULT_MODEL)
+    spec = runtime_models.model_spec(model)
     exported = subprocess.run(
         [
             "uv",
@@ -36,7 +49,7 @@ if modal.is_local():
             "--frozen",
             "--no-default-groups",
             "--group",
-            "train",
+            spec["group"],
             "--group",
             "modal",
             "--no-emit-project",
@@ -57,6 +70,8 @@ if modal.is_local():
     ]
     environment = {
         "VITS_MODAL_SETTINGS": json.dumps(settings, sort_keys=True),
+        "VITS_SFT_MODEL": model,
+        "VITS_APP": settings["app"] + spec["app_suffix"],
         "VITS_MODAL_REQUIREMENTS": base64.b64encode(json.dumps(requirements).encode()).decode(),
         "VITS_IMAGE_LOCK_SHA256": _digest(root / "uv.lock"),
         "VITS_IMAGE_PYPROJECT_SHA256": _digest(root / "pyproject.toml"),
@@ -72,6 +87,8 @@ else:
         key: os.environ[key]
         for key in (
             "VITS_MODAL_SETTINGS",
+            "VITS_SFT_MODEL",
+            "VITS_APP",
             "VITS_MODAL_REQUIREMENTS",
             "VITS_IMAGE_LOCK_SHA256",
             "VITS_IMAGE_PYPROJECT_SHA256",
@@ -95,7 +112,7 @@ if modal.is_local():
         copy=True,
     )
 
-app = modal.App(settings["app"])
+app = modal.App(environment["VITS_APP"])
 data_volume = modal.Volume.from_name(
     settings["volumes"]["data"], environment_name=settings["environment"], version=2
 )
@@ -153,6 +170,7 @@ def preflight(source_tar: bytes, commit: str, source_sha256: str, snapshot_id: s
             source_sha256,
             snapshot_id,
             output_commit=output_volume.commit,
+            model=os.environ["VITS_SFT_MODEL"],
             **_image_binding(),
         )
     finally:
@@ -192,5 +210,6 @@ def train_job(
         output_commit=output_volume.commit,
         backup_commit=backup_volume.commit,
         cache_commit=cache_volume.commit,
+        model=os.environ["VITS_SFT_MODEL"],
         **_image_binding(),
     )

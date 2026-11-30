@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shlex
 from pathlib import Path
 
@@ -21,7 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL = "qwen2.5-coder-7b"
 ADAPTER_FILES = ("adapter_config.json", "adapter_model.safetensors")
 TAG = "sft-bf16-{step}"
-DESCRIPTIONS = "data/processed/vibird_sft_vi/metadata.jsonl"
+# The data directory may live outside the checkout (VITS_DATA_DIR), as in vitext2sql.data.
+DATA_DIR = Path(os.environ.get("VITS_DATA_DIR", ROOT / "data"))
+DESCRIPTIONS = DATA_DIR / "processed/vibird_sft_vi/metadata.jsonl"
 
 
 def served_name(step: int) -> str:
@@ -56,7 +59,7 @@ def plan(run_id: str, steps: list[int], backups: str, adapters: str) -> str:
         lines.append(
             f"uv run vits-run --dataset vibird --split train --subset tune --lang vi "
             f"--model {MODEL} --served-model {served_name(step)} --method zero_shot "
-            f"--workers 64 --timeout 30 --column-descriptions {DESCRIPTIONS} "
+            f"--workers 64 --timeout 30 --column-descriptions {q(str(DESCRIPTIONS))} "
             f"--tag {TAG.format(step=step)}"
         )
     lines += [

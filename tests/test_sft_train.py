@@ -107,8 +107,8 @@ def test_full_training_starts_before_base_sql_evaluation(monkeypatch, tmp_path):
         sft_train,
         "prepare_training",
         lambda args: (
-            {"training": {"max_length": 16}},
-            object(),
+            {"model_key": "qwen2.5-coder-7b", "training": {"max_length": 16}},
+            SimpleNamespace(eos_token_id=2),
             [{}],
             [{}],
             [],

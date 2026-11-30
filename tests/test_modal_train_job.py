@@ -183,7 +183,7 @@ def _mock_dispatch(monkeypatch, expected, blob, receipt):
         Function=SimpleNamespace(from_name=lambda *args, **kwargs: SimpleNamespace(spawn=spawn)),
     )
     monkeypatch.setattr(job, "_client", lambda settings: modal)
-    monkeypatch.setattr(job, "_expected_binding", lambda payload, snapshot: expected)
+    monkeypatch.setattr(job, "_expected_binding", lambda payload, snapshot, model: expected)
     settings = {
         "volumes": {"outputs": "authenticated-outputs"},
         "environment": "experiment",
@@ -232,3 +232,25 @@ def test_changing_gpu_or_adding_fallback_requires_an_explicit_recipe_change(tmp_
     path.write_text(json.dumps(settings), encoding="utf-8")
     with pytest.raises(ValueError, match="experiment GPU"):
         _settings(tmp_path)
+
+
+def test_gemma_uses_its_own_app_recipe_and_receipts():
+    import scripts.modal_train_job as job
+
+    settings = {"app": "vits-sft-vi"}
+    assert job.app_name(settings, "qwen2.5-coder-7b") == "vits-sft-vi"
+    assert job.app_name(settings, "gemma-4-e4b") == "vits-sft-vi-gemma"
+    expected = {"model": "gemma-4-e4b", "commit": "a" * 40, "dataset_manifest_sha256": "b" * 64}
+    receipt = {
+        "version": 2,
+        "status": "completed",
+        "binding": expected,
+        "audited_run": f"modal-preflight/{'a' * 40}/{'b' * 64}/audits/"
+        "20261130T000000000000Z-" + "c" * 32,
+    }
+    with pytest.raises(ValueError, match="audited run path"):
+        job._audited_run_path(receipt, expected)  # Qwen's receipts never serve Gemma
+    receipt["audited_run"] = receipt["audited_run"].replace(
+        "modal-preflight/", "modal-preflight-gemma-4-e4b/", 1
+    )
+    assert job._audited_run_path(receipt, expected) == receipt["audited_run"]

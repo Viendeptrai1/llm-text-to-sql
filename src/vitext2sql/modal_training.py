@@ -22,9 +22,39 @@ from pathlib import Path, PurePosixPath
 
 SHARED_ROOT = Path("/opt/vits")
 BACKUP_ROOT = Path("/vits-backups")
-RECIPE = "configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml"
+# One deployed app per base model (scripts/modal_train_job.py --model). Each names its
+# SFT recipe, the uv dependency group its image installs, the suffix of its token audit
+# files in the package, and its app-name suffix. Qwen keeps the original names and paths.
+DEFAULT_MODEL = "qwen2.5-coder-7b"
+MODELS = {
+    DEFAULT_MODEL: {
+        "recipe": "configs/sft_qwen25_coder_7b_vi_lora_bf16.yaml",
+        "group": "train",
+        "tokens": "qwen",
+        "app_suffix": "",
+    },
+    "gemma-4-e4b": {
+        "recipe": "configs/sft_gemma4_e4b_vi_lora_bf16.yaml",
+        "group": "train-gemma",
+        "tokens": "gemma",
+        "app_suffix": "-gemma",
+    },
+}
+RECIPE = MODELS[DEFAULT_MODEL]["recipe"]
 BOOTSTRAP = "src/vitext2sql/modal_training.py"
 PACKAGE = "processed/vibird_sft_vi"
+
+
+def token_files(tokens: str) -> tuple[str, str, str]:
+    """A tokenizer's audit files in the package (preparation/token_audit_vi.py)."""
+    return (
+        f"train_token_lengths_{tokens}.jsonl",
+        f"tune_token_lengths_{tokens}.jsonl",
+        f"token_audit_{tokens}.json",
+    )
+
+
+# Required in every snapshot; other models' token files are optional, complete sets.
 PACKAGE_FILES = (
     "train.jsonl",
     "train_index.jsonl",
@@ -37,9 +67,7 @@ PACKAGE_FILES = (
     "fit_exclusions.jsonl",
     "fit_exclusions_summary.json",
     "clean_outside_fit.jsonl",
-    "train_token_lengths_qwen.jsonl",
-    "tune_token_lengths_qwen.jsonl",
-    "token_audit_qwen.json",
+    *token_files(MODELS[DEFAULT_MODEL]["tokens"]),
 )
 OUTPUT_FILES = frozenset(PACKAGE_FILES[:6])
 DATA_SOURCES = (
@@ -56,6 +84,18 @@ MAX_SOURCE_EXPANDED_BYTES = 128 * 1024 * 1024
 
 class ModalTrainingError(ValueError):
     """Source, data, or durable preflight evidence is not safe to train on."""
+
+
+def model_spec(model: str) -> dict:
+    if not isinstance(model, str) or model not in MODELS:
+        raise ModalTrainingError(f"SFT model must be one of: {', '.join(MODELS)}")
+    return MODELS[model]
+
+
+def preflight_directory(model: str) -> str:
+    """Volume directory of a model's CPU preflight receipts (Qwen keeps the original)."""
+    model_spec(model)
+    return "modal-preflight" if model == DEFAULT_MODEL else f"modal-preflight-{model}"
 
 
 def _canonical(value) -> bytes:
@@ -187,9 +227,14 @@ def _relative(value: str) -> str:
     return value
 
 
-def validate_snapshot(data_mount: Path, snapshot_id: str) -> Path:
-    """Hash actual snapshot bytes and require the exact Vietnamese SFT inventory."""
+def validate_snapshot(data_mount: Path, snapshot_id: str, model: str = DEFAULT_MODEL) -> Path:
+    """Hash actual snapshot bytes and require the exact Vietnamese SFT inventory.
+
+    The model's token audit files are required; another model's are allowed only
+    as a complete set.
+    """
     snapshot_id = _sha(snapshot_id)
+    required_tokens = model_spec(model)["tokens"]
     snapshot = _real_path(Path(data_mount) / "snapshots" / snapshot_id, directory=True)
     ready = _json(snapshot / "READY.json")
     upload = _json(snapshot / "upload_manifest.json")
@@ -248,6 +293,17 @@ def validate_snapshot(data_mount: Path, snapshot_id: str) -> Path:
     ):
         raise ModalTrainingError("Invalid Vietnamese v3 package manifest")
     expected = {f"data/{PACKAGE}/{name}": f"package/{name}" for name in PACKAGE_FILES}
+    for spec in MODELS.values():
+        names = [f"data/{PACKAGE}/{name}" for name in token_files(spec["tokens"])]
+        present = sum(name in entries for name in names)
+        if spec["tokens"] == required_tokens and present != len(names):
+            raise ModalTrainingError(
+                f"Snapshot lacks the {spec['tokens']} token audit; upload a snapshot with it"
+            )
+        if present not in (0, len(names)):
+            raise ModalTrainingError(f"Incomplete {spec['tokens']} token audit in snapshot")
+        if present:
+            expected.update({name: f"package/{name.rsplit('/', 1)[1]}" for name in names})
     expected.update({f"data/{name}": f"data/{name}" for name in DATA_SOURCES})
     databases = manifest.get("database_sha256")
     if not isinstance(databases, dict) or not databases:
@@ -327,7 +383,9 @@ def _binding(
     data_dir,
     expected_lock_sha256,
     expected_pyproject_sha256,
+    model=DEFAULT_MODEL,
 ):
+    recipe = model_spec(model)["recipe"]
     for name, expected in (
         ("uv.lock", expected_lock_sha256),
         ("pyproject.toml", expected_pyproject_sha256),
@@ -341,7 +399,8 @@ def _binding(
         "source_sha256": _sha(source_sha256),
         "lock_sha256": expected_lock_sha256,
         "pyproject_sha256": expected_pyproject_sha256,
-        "recipe_sha256": _file_sha(release / RECIPE),
+        "model": model,
+        "recipe_sha256": _file_sha(release / recipe),
         "models_sha256": _file_sha(release / "configs/models.yaml"),
         "dataset_manifest_sha256": snapshot_id,
         "upload_manifest_sha256": _file_sha(data_dir.parent / "upload_manifest.json"),
@@ -350,8 +409,8 @@ def _binding(
     }
 
 
-def _receipt_path(output_mount, commit, snapshot_id):
-    return output_mount / "modal-preflight" / commit / snapshot_id / "receipt.json"
+def _receipt_path(output_mount, commit, snapshot_id, model=DEFAULT_MODEL):
+    return output_mount / preflight_directory(model) / commit / snapshot_id / "receipt.json"
 
 
 def _verify_receipt(path, binding, metadata, output_mount):
@@ -366,7 +425,10 @@ def _verify_receipt(path, binding, metadata, output_mount):
     ):
         raise ModalTrainingError("A matching successful CPU preflight receipt is required")
     output_mount = _real_path(output_mount, directory=True)
-    if path != _receipt_path(output_mount, binding["commit"], binding["dataset_manifest_sha256"]):
+    model = binding["model"]
+    if path != _receipt_path(
+        output_mount, binding["commit"], binding["dataset_manifest_sha256"], model
+    ):
         raise ModalTrainingError("Preflight receipt is outside the canonical output mount")
     relative = receipt["audited_run"]
     parts = relative.split("/") if isinstance(relative, str) else []
@@ -374,7 +436,7 @@ def _verify_receipt(path, binding, metadata, output_mount):
         len(parts) != 5
         or parts[:4]
         != [
-            "modal-preflight",
+            preflight_directory(model),
             binding["commit"],
             binding["dataset_manifest_sha256"],
             "audits",
@@ -408,7 +470,8 @@ def _verify_receipt(path, binding, metadata, output_mount):
         raise ModalTrainingError("CPU preflight resolved recipe does not match its receipt")
     prepare = importlib.import_module("vitext2sql.training.config")
     expected_config = prepare.resolve_config(
-        Path(binding["source_root"]) / RECIPE, root=Path(binding["source_root"])
+        Path(binding["source_root"]) / model_spec(model)["recipe"],
+        root=Path(binding["source_root"]),
     )
     expected_config["schedule"] = prepare.resolve_schedule(
         expected_config, run["data"]["counts"]["train"]
@@ -443,9 +506,9 @@ def _callbacks(*callbacks):
         raise TypeError("Provider volume commits must be callable")
 
 
-def _receipt_directory(output_mount, commit, snapshot_id):
+def _receipt_directory(output_mount, commit, snapshot_id, model=DEFAULT_MODEL):
     directory = _real_path(output_mount, directory=True)
-    for component in ("modal-preflight", commit, snapshot_id):
+    for component in (preflight_directory(model), commit, snapshot_id):
         directory = directory / component
         if not directory.exists() and not directory.is_symlink():
             directory.mkdir()
@@ -463,15 +526,17 @@ def run_preflight(
     expected_lock_sha256: str,
     expected_pyproject_sha256: str,
     shared_root: Path = SHARED_ROOT,
+    model: str = DEFAULT_MODEL,
 ) -> dict:
     """Run the real tokenizer/mask/SQLite-byte CPU audit; load no model weights."""
     _callbacks(output_commit)
+    recipe = model_spec(model)["recipe"]
     receipt_path = None
     created_receipt = False
     try:
         release = install_release(source_tar, commit, source_sha256, shared_root)
         shared_directories = _shared_directories(shared_root)
-        data_dir = validate_snapshot(shared_directories["data"], snapshot_id)
+        data_dir = validate_snapshot(shared_directories["data"], snapshot_id, model)
         output_mount = shared_directories["outputs"]
         binding = _binding(
             release,
@@ -481,16 +546,17 @@ def run_preflight(
             data_dir,
             expected_lock_sha256,
             expected_pyproject_sha256,
+            model,
         )
-        receipt_path = _receipt_path(output_mount, commit, snapshot_id)
+        receipt_path = _receipt_path(output_mount, commit, snapshot_id, model)
         with _release_imports(release):
             metadata = importlib.import_module("vitext2sql.training.metadata")
             prepare = importlib.import_module("vitext2sql.training.config")
             if receipt_path.exists() or receipt_path.is_symlink():
                 return _verify_receipt(receipt_path, binding, metadata, output_mount)
-            _receipt_directory(output_mount, commit, snapshot_id)
+            _receipt_directory(output_mount, commit, snapshot_id, model)
             attempt = prepare.prepare(
-                release / RECIPE,
+                release / recipe,
                 data_dir,
                 receipt_path.parent / "audits",
                 inspection=False,
@@ -544,9 +610,11 @@ def run_training(
     expected_lock_sha256: str,
     expected_pyproject_sha256: str,
     shared_root: Path = SHARED_ROOT,
+    model: str = DEFAULT_MODEL,
 ) -> dict:
     """Require bound CPU evidence, then call the unchanged strict trainer interface."""
     _callbacks(output_commit, backup_commit, cache_commit)
+    recipe = model_spec(model)["recipe"]
     try:
         if mode not in {"smoke", "full", "evaluate"} or type(smoke) is not bool:
             raise ModalTrainingError("Training mode must be smoke, full, or evaluate")
@@ -562,7 +630,7 @@ def run_training(
             raise ModalTrainingError("Checkpoint step must be a nonnegative integer")
         release = install_release(source_tar, commit, source_sha256, shared_root)
         shared_directories = _shared_directories(shared_root)
-        data_dir = validate_snapshot(shared_directories["data"], snapshot_id)
+        data_dir = validate_snapshot(shared_directories["data"], snapshot_id, model)
         output_mount = shared_directories["outputs"]
         binding = _binding(
             release,
@@ -572,13 +640,17 @@ def run_training(
             data_dir,
             expected_lock_sha256,
             expected_pyproject_sha256,
+            model,
         )
         with _release_imports(release):
             metadata = importlib.import_module("vitext2sql.training.metadata")
             _verify_receipt(
-                _receipt_path(output_mount, commit, snapshot_id), binding, metadata, output_mount
+                _receipt_path(output_mount, commit, snapshot_id, model),
+                binding,
+                metadata,
+                output_mount,
             )
-            output_root = output_mount / "training/vibird-vi/qwen2.5-coder-7b"
+            output_root = output_mount / "training/vibird-vi" / model
             is_smoke = mode == "smoke" or mode == "evaluate" and smoke
             run_dir = checkpoint = None
             if run_id is not None:
@@ -598,7 +670,7 @@ def run_training(
                 metadata._verify_checkpoint(run_dir, checkpoint, run)
             args = Namespace(
                 command="evaluate" if mode == "evaluate" else "train",
-                config=release / RECIPE,
+                config=release / recipe,
                 data_dir=data_dir,
                 out=output_root,
                 backup_dir=_mount_directory(BACKUP_ROOT),

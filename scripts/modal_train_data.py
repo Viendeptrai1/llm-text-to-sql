@@ -59,6 +59,19 @@ CODE_SOURCES = {
         for name in ("data", "prompts", "column_descriptions", "schema", "executor")
     },
 }
+# Other base models' token audits (preparation/token_audit_vi.py --tokens <name>): uploaded
+# when the package holds the complete set, so that model can train on this snapshot.
+OPTIONAL_TOKENS = ("gemma",)
+
+
+def token_files(tokens):
+    return (
+        f"train_token_lengths_{tokens}.jsonl",
+        f"tune_token_lengths_{tokens}.jsonl",
+        f"token_audit_{tokens}.json",
+    )
+
+
 UPLOAD_VERIFICATION = "local-sha256-upload-completed; remote-bytes-not-attested"
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 DATABASE = re.compile(r"[A-Za-z0-9_-]+\Z")
@@ -109,6 +122,8 @@ def build_data_plan(repo: Path, data_dir: Path) -> dict:
         "files": files,
         "verified_sources": verified,
         "errors": errors,
+        "token_sets": ["qwen"],
+        "code_drift": [],
         "bytes": {"total": 0, "by_group": {}},
         "remote_verification": "not-performed",
     }
@@ -185,10 +200,18 @@ def build_data_plan(repo: Path, data_dir: Path) -> dict:
         [*(f"root/{name}" for name in ROOT_SOURCES), *(f"data/{name}" for name in DATA_SOURCES)],
     )
     code = inventory("code_sha256", CODE_SOURCES)
+    # Producer code may change after the package is frozen: training reads the frozen
+    # prompts, and the CPU preflight then regenerates every prompt with the current code
+    # and refuses any difference (training/audit.py). Record the drift; do not block.
     for label, relative in CODE_SOURCES.items():
         if label not in code:
             issue(f"Missing declared code provenance: {label}")
-        check(repo / relative, f"code/{label}", code.get(label))
+        declared = code.get(label)
+        if not isinstance(declared, str) or not SHA256.fullmatch(declared):
+            issue(f"Invalid declared SHA256: code/{label}")
+        digest = check(repo / relative, f"code/{label}")
+        if digest is not None and digest != declared:
+            plan["code_drift"].append(label)
     for relative in ROOT_SOURCES:
         label = f"root/{relative}"
         if label not in sources:
@@ -243,29 +266,46 @@ def build_data_plan(repo: Path, data_dir: Path) -> dict:
         ):
             issue(f"English QA output provenance mismatch: {name}")
 
-    token_audit = load(out / "token_audit_qwen.json", "Token audit")
-    if token_audit.get("dataset_manifest_sha256") != manifest_sha or not manifest_sha:
-        issue("Token audit dataset manifest binding mismatch")
-    splits = token_audit.get("splits", {})
-    if not isinstance(splits, dict):
-        splits = {}
-    for split in ("train", "tune"):
-        cached = splits.get(split, {})
-        if not isinstance(cached, dict):
-            cached = {}
-        for key, name in (
-            ("source_sha256", f"{split}.jsonl"),
-            ("index_sha256", f"{split}_index.jsonl"),
-        ):
-            if cached.get(key) != outputs.get(name) or name not in outputs:
-                issue(f"Token audit source/index binding mismatch: {split}/{key}")
-        check(
-            out / f"{split}_token_lengths_qwen.jsonl",
-            f"token-lengths/{split}",
-            cached.get("lengths_sha256"),
-        )
-        if not isinstance(cached.get("lengths_sha256"), str):
-            issue(f"Missing token length provenance: {split}")
+    def token_set(tokens, label_prefix):
+        token_audit = load(out / f"token_audit_{tokens}.json", f"Token audit ({tokens})")
+        if token_audit.get("dataset_manifest_sha256") != manifest_sha or not manifest_sha:
+            issue(f"Token audit dataset manifest binding mismatch ({tokens})")
+        splits = token_audit.get("splits", {})
+        if not isinstance(splits, dict):
+            splits = {}
+        for split in ("train", "tune"):
+            cached = splits.get(split, {})
+            if not isinstance(cached, dict):
+                cached = {}
+            for key, name in (
+                ("source_sha256", f"{split}.jsonl"),
+                ("index_sha256", f"{split}_index.jsonl"),
+            ):
+                if cached.get(key) != outputs.get(name) or name not in outputs:
+                    issue(f"Token audit source/index binding mismatch ({tokens}): {split}/{key}")
+            check(
+                out / f"{split}_token_lengths_{tokens}.jsonl",
+                f"{label_prefix}{split}",
+                cached.get("lengths_sha256"),
+            )
+            if not isinstance(cached.get("lengths_sha256"), str):
+                issue(f"Missing token length provenance ({tokens}): {split}")
+
+    token_set("qwen", "token-lengths/")
+    for tokens in OPTIONAL_TOKENS:
+        names = token_files(tokens)
+        present = [(out / name).exists() for name in names]
+        if not any(present):
+            continue
+        if not all(present):
+            issue(f"Incomplete {tokens} token audit; regenerate all of {', '.join(names)}")
+            continue
+        for name in names:
+            check(
+                out / name, f"package/{name}", remote=f"data/{PACKAGE_DIR}/{name}", group="package"
+            )
+        token_set(tokens, f"token-lengths-{tokens}/")
+        plan["token_sets"].append(tokens)
     exclusions = load(out / "fit_exclusions_summary.json", "Fit exclusion summary")
     if exclusions.get("dataset_manifest_sha256") != manifest_sha or not manifest_sha:
         issue("Fit exclusion dataset manifest binding mismatch")
@@ -298,7 +338,7 @@ def build_data_plan(repo: Path, data_dir: Path) -> dict:
     files.sort(key=lambda item: item["remote_path"])
     # Ancillary checks are not source files; expose root/code provenance separately.
     verified[:] = [record for record in verified if record["label"].startswith(("root/", "code/"))]
-    if not errors and len(files) == 88:
+    if not errors and len(files) == 88 + 3 * (len(plan["token_sets"]) - 1):
         plan["status"] = "READY"
     return plan
 

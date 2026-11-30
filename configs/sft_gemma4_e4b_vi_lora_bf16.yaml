@@ -1,0 +1,82 @@
+# LoRA on the bf16 Gemma 4 E4B base: the same recipe as sft_qwen25_coder_7b_vi_lora_bf16.yaml,
+# only model_key differs. Model-specific handling lives in training.config.SFT_MODELS:
+# the adapters attach to the text decoder only (the vision/audio towers reuse the projection
+# names), the target ends at the chat template's <turn|> token, the tokens come from
+# token_audit_gemma.json, and training runs the train-gemma dependency group (transformers 5).
+# This file does not launch or prove GPU training.
+schema_version: 1
+model_key: gemma-4-e4b
+dataset: vibird
+language: vi
+descriptions_policy: all
+
+quantization: null  # bf16 base, no bitsandbytes
+
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  bias: none
+  task_type: CAUSAL_LM
+
+training:
+  optim: adamw_torch
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 0.00000001
+  learning_rate: 0.0001
+  lr_scheduler_type: cosine
+  cosine_num_cycles: 0.5
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  num_train_epochs: 2
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16
+  world_size: 1
+  max_length: 16384
+  pad_to_multiple_of: 8
+  padding_side: right
+  dynamic_padding: true
+  group_by_length: false
+  packing: false
+  padding_free: false
+  gradient_checkpointing: true
+  gradient_checkpointing_use_reentrant: false
+  use_cache: false
+  attn_implementation: sdpa
+  bf16: true
+  fp16: false
+  loss_type: nll
+  loss_masking: prefix
+  label_ignore_index: -100
+  label_smoothing_factor: 0.0
+  mask_post_eos_whitespace: true
+  dataloader_drop_last: false
+  flush_accumulation_at_epoch_end: true
+
+evaluation:
+  sql_timeout_s: null
+  do_sample: false
+  num_beams: 1
+  max_new_tokens: 1024
+  repetition_penalty: 1.0
+  sample_rows: 0
+
+logging:
+  jsonl_steps: 1
+  tensorboard_steps: 10
+  logging_first_step: true
+  logging_nan_inf_filter: false
+  eval_steps: 100
+  save_steps: 50
+  eval_at_epoch_end: true
+  pin_epoch_checkpoints: true
+  save_only_model: false
+  keep_recent_resume_checkpoints: 2
+
+seeds:
+  seed: 42
+  data_seed: 42

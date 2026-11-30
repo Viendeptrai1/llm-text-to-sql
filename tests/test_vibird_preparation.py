@@ -285,6 +285,7 @@ def test_semantic_review_rejects_changed_source_sample(tmp_path):
 
 def test_evidence_review_tracks_source_supplement_and_quarantine():
     pytest.importorskip("sqlglot")
+    pytest.importorskip("pandas")  # evidence_review imports the EDA analysis module
     from vitext2sql.preparation.evidence_review import review_records
 
     train = [{"id": str(i), "db_id": "school", "question": f"Question {i}"} for i in range(3)]
