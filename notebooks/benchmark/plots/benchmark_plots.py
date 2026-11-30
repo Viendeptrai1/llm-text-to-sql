@@ -1629,9 +1629,7 @@ def plot_final_table_h(table, *, figure_dir, figsize=(14, 4.8), name="final_tabl
         rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình").reindex(configs)
         values = rows["EX (%)"].to_numpy(dtype=float)
         errors = np.vstack([values - rows["CI thấp"], rows["CI cao"] - values])
-        colors = [
-            PALETTE["blue_main"] if c == "PHTT" else PALETTE["neutral"] for c in configs
-        ]
+        colors = [PALETTE["blue_main"] if c == "PHTT" else PALETTE["neutral"] for c in configs]
         texts = [
             f"{v:.2f}" if c == "Zero-shot" else f"{v:.2f}  (+{int(f)}/−{int(b)})"
             for c, v, f, b in zip(configs, values, rows["Sửa đúng"], rows["Làm sai"], strict=True)
@@ -1672,4 +1670,83 @@ def plot_difficulty_h(table, *, figure_dir, figsize=(14, 4.2), name="difficulty_
         ax.set_title(model, fontsize=13)
         ax.set_xlabel("EX trên tập kiểm tra (%)")
     np.atleast_1d(axes)[0].legend(loc="lower right", fontsize=11)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+# Error budget: every test question falls in exactly one part, from the left.
+BUDGET_PARTS = (
+    ("Đúng ngay lần đầu", PALETTE["blue_main"], "white"),
+    ("PHTT sửa đúng", PALETTE["green"], "black"),
+    ("PHTT kích hoạt, sửa trượt", "#E9A6A1", "black"),
+    ("Lỗi im lặng", PALETTE["red"], "white"),
+)
+
+
+def load_error_budget(outputs_dir, runs=None):
+    """Split each model's test questions by what execution feedback could do for them.
+
+    Read from the final PHTT run: its first attempt is the zero-shot answer, and the
+    feedback fired on a question when that answer failed, came back empty or NULL, or
+    looked suspicious. A wrong first answer that fired nothing is a silent error. Only the
+    first two parts are correct after PHTT; the first three are the most it could reach.
+    ``runs`` maps a display name to a run directory (default: the final run of D_MODELS).
+    """
+    if runs is None:
+        runs = {model: d_run_dir(outputs_dir, model, D_FULL) for model in D_MODELS}
+    rows = []
+    for model, run in runs.items():
+        run = Path(run)
+        if not (run / "attempts.jsonl").is_file():
+            continue
+        attempts = read_jsonl(run / "attempts.jsonl")
+        first = {a["id"]: a["correct"] for a in attempts if a["attempt"] == 0}
+        final = {r["id"]: r["correct"] for r in read_jsonl(run / "results.jsonl")}
+        counts = dict.fromkeys((name for name, _, _ in BUDGET_PARTS), 0)
+        for pred in read_jsonl(run / "predictions.jsonl"):
+            qid = pred["id"]
+            if first[qid]:
+                if not final[qid]:
+                    raise ValueError(f"{model}: PHTT broke {qid}; the budget assumes it never does")
+                part = "Đúng ngay lần đầu"
+            elif not pred["trace"][0].get("feedback"):
+                part = "Lỗi im lặng"
+            elif final[qid]:
+                part = "PHTT sửa đúng"
+            else:
+                part = "PHTT kích hoạt, sửa trượt"
+            counts[part] += 1
+        n = sum(counts.values())
+        row = {"Mô hình": model, "Số câu": n}
+        for name, count in counts.items():
+            row[name] = count
+            row[f"{name} (%)"] = round(100 * count / n, 2)
+        row["Trần PHTT (%)"] = round(100 * (n - counts["Lỗi im lặng"]) / n, 2)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def plot_error_budget(table, *, figure_dir, name="error_budget_d", figsize=(11, 3.4)):
+    """One horizontal bar per model, split into the BUDGET_PARTS."""
+    fig, ax = plt.subplots(figsize=figsize)
+    models = list(table["Mô hình"])
+    y = np.arange(len(models))[::-1]
+    left = np.zeros(len(models))
+    for part, color, text in BUDGET_PARTS:
+        widths = table[f"{part} (%)"].to_numpy(dtype=float)
+        bars = ax.barh(y, widths, left=left, height=0.6, color=color, edgecolor="white",
+                       linewidth=1.5, label=part)  # fmt: skip
+        ax.bar_label(
+            bars,
+            labels=[f"{w:.1f}" if w >= 4 else "" for w in widths],
+            label_type="center",
+            fontsize=12,
+            color=text,
+        )
+        left += widths
+    ax.set_yticks(y, models)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Câu hỏi (%)")
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=4, fontsize=12)
     finalize_figure(fig, name, figure_dir=figure_dir)
