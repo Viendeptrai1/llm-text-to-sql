@@ -2,7 +2,23 @@
 
 Mọi con số trong file này là EX (%) trên **ViBIRD dev, câu hỏi tiếng Việt, đủ 1.534 câu**. Dev chỉ được chạy sau khi đã chốt cấu hình; không dùng dev để chọn mô hình, prompt hay checkpoint.
 
-## Bảng benchmark
+## Bảng cuối (đầu vào D)
+
+Prompt có toàn bộ mô tả cột, vLLM 0.34 bf16 trên L40S, SQL giới hạn 30 giây (29/11/2026). EX / Soft F1; trong ngoặc là số câu sửa đúng / làm sai so với lần thử đầu của cùng lượt chạy.
+
+| Cấu hình | Qwen2.5-Coder-7B | Gemma 4 E4B | Lần gọi / câu |
+|---|---:|---:|---:|
+| Zero-shot (lần thử đầu của lượt PHTT) | 46,22 / 49,32 | 54,17 / 56,80 | 1,00 |
+| + Báo lỗi/rỗng | 48,63 / 52,17 (34/0) | 57,82 / 60,94 (56/0) | 1,23–1,29 |
+| + Gợi ý giá trị | 49,80 / 53,66 (57/0) | 59,26 / 62,60 (79/0) | 1,21–1,30 |
+| + Gợi ý lược đồ (PHTT cơ bản) | 50,52 / 54,51 (71/0) | 58,87 / 62,25 (73/0) | 1,21–1,30 |
+| + Kết quả đáng ngờ | 52,09 / 56,02 (89/0) | 61,28 / 64,75 (104/0) | 1,26–1,36 |
+| **PHTT** (+ Chẩn đoán) | **52,22 / 56,13 (92/0)** | **61,47 / 65,01 (112/0)** | 1,27–1,36 |
+| Tự xem lại | 45,31 / 48,34 (16/29) | 55,74 / 58,29 (45/21) | 2,22–2,25 |
+
+Few-shot (3 ví dụ ngẫu nhiên): Qwen 46,61, Gemma 51,30; few-shot + PHTT cơ bản (Qwen) 52,28. Câu hỏi tiếng Anh với PHTT cơ bản: Qwen 57,69, Gemma 61,15. Phân rã câu sai còn lại: `outputs/error_breakdown/final_dev.json`. Số liệu gốc ở `outputs/vibird-dev-{vi,en}/*/…-with-descriptions/`.
+
+## Bảng cũ (Điều kiện A, thang L0–L4)
 
 | Mô hình | L0 zero-shot | L1 tự xem lại mọi câu | L2 tự xem lại có chọn lọc | L3 chỉ tín hiệu | L4 phản hồi đầy đủ |
 |---|---:|---:|---:|---:|---:|
@@ -14,7 +30,8 @@ Mọi con số trong file này là EX (%) trên **ViBIRD dev, câu hỏi tiếng
 
 ## Phản hồi thực thi
 
-- L4 hơn mọi đối chứng một cách có ý nghĩa (McNemar, p < 0,001) ở cả hai mô hình: Qwen +3,97 và Gemma +5,21 điểm so với zero-shot.
+- Với đầu vào D, PHTT tăng +6,00 (Qwen) và +7,30 điểm (Gemma) so với zero-shot, không làm sai câu nào (p < 10⁻²⁷). Báo lỗi/rỗng và kiểm tra kết quả đáng ngờ đóng góp nhiều nhất; chẩn đoán gần như không đổi EX; tự xem lại không giúp.
+- Ở Điều kiện A: L4 hơn mọi đối chứng một cách có ý nghĩa (McNemar, p < 0,001) ở cả hai mô hình: Qwen +3,97 và Gemma +5,21 điểm so với zero-shot.
 - Riêng nội dung phản hồi (từ L3 lên L4) đóng góp +2,4 điểm (Qwen) và +2,0 điểm (Gemma). Tự xem lại mà không có thông tin (L1) thì tùy mô hình: Qwen giảm, Gemma tăng nhưng tốn gấp đôi số lần gọi.
 - Đối chứng câu hỏi tiếng Anh (cùng database và gold) nằm trong [nhật ký lịch sử](ket-qua-dev-test.md). Số liệu gốc ở `outputs/vibird-dev-{vi,en}/` và `outputs/final/report.json`, `outputs/controls/report.json`.
 
