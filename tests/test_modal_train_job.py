@@ -2,12 +2,63 @@
 
 import copy
 import hashlib
+import io
 import json
+import shutil
+import tarfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from scripts.modal_train_job import _canonical, validate_request, verify_preflight_receipt
+
+
+def test_deploy_uses_archive_bytes_instead_of_crlf_checkout(tmp_path, monkeypatch):
+    import scripts.modal_train_job as job
+
+    helper = tmp_path / "scripts/sync_code.py"
+    helper.parent.mkdir()
+    shutil.copyfile(job.ROOT / "scripts/sync_code.py", helper)
+    settings = job._settings()
+    contents = {
+        "pyproject.toml": b"project = 'fixture'\n",
+        "uv.lock": b"locked = true\n",
+        "notebooks/sft/configs/modal_training_runtime.json": json.dumps(settings).encode(),
+        "src/vitext2sql/modal_training.py": b"worker = True\n",
+        "notebooks/sft/modal_apps/train_sft.py": b"app = True\n",
+    }
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as archive:
+        for name, data in contents.items():
+            entry = tarfile.TarInfo(name)
+            entry.size = len(data)
+            archive.addfile(entry, io.BytesIO(data))
+    checkout_lock = tmp_path / "uv.lock"
+    checkout_lock.write_bytes(b"locked = true\r\n")
+    observed = []
+
+    def deploy(arguments, *, cwd, env, check):
+        cwd = Path(cwd)
+        assert cwd != tmp_path
+        assert (cwd / "uv.lock").read_bytes() == b"locked = true\n"
+        assert str(cwd / "notebooks/sft/modal_apps/train_sft.py") in arguments
+        expected = json.loads(env["VITS_MODAL_DEPLOY_INPUTS"])
+        assert expected["uv.lock"] == hashlib.sha256(contents["uv.lock"]).hexdigest()
+        assert env["VITS_SFT_MODEL"] == "gemma-4-e4b"
+        observed.append(cwd)
+
+    monkeypatch.setattr(job, "_client", lambda value: None)
+    monkeypatch.setattr(job.subprocess, "run", deploy)
+    result = job.deploy(
+        settings,
+        {"source_tar": buffer.getvalue(), "commit": "a" * 40},
+        root=tmp_path,
+        model="gemma-4-e4b",
+    )
+    assert result["app"] == "vits-sft-vi-gemma"
+    assert len(observed) == 1 and not observed[0].exists()
+    assert checkout_lock.read_bytes() == b"locked = true\r\n"
 
 
 @pytest.fixture

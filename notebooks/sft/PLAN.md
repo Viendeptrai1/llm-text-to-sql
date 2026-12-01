@@ -98,6 +98,8 @@ Script chọn checkpoint đã in lệnh có `SFT_COMPARISON=1`. Nếu deploy th�
 
 App inference dùng image chính thức v0.34.0 với digest `sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484`. Metadata image phát hành ghi CUDA 13.0.2. Việc cố định digest giữ cùng bộ dependency cho các lượt chấm base/adapter của cả hai mô hình. Image train vẫn dùng dependency đã khóa riêng trong `uv.lock`. [Metadata image phát hành](https://hub.docker.com/v2/repositories/vllm/vllm-openai/tags/v0.34.0)
 
+Đã đối chiếu tài liệu Modal hiện hành về host driver và tương thích CUDA 12.x/13.x. CUDA 13.0.2 của image inference nằm trong dải được hỗ trợ. Driver/GPU quan sát thực tế vẫn được ghi khi container chạy. [Tài liệu CUDA của Modal](https://modal.com/docs/guide/cuda)
+
 Khi container inference khởi động, app ghi phiên bản vLLM/Torch/Transformers/Tokenizers cùng lệnh server vào log và `/adapters/.runtime/<app_name>.json`. Thu artifact này và GPU/driver thực tế khi đánh giá để bổ sung báo cáo. Cache Hugging Face dùng lại volume `vits-sft-hf-cache` từ bước train. Seed inference được đặt rõ 42, mode so sánh chặn các override có thể làm lệch flag registry hoặc rank LoRA.
 
 Trên tune, chấm checkpoint 511/1.022. EX base trên tune là tùy chọn để đối chiếu. Chọn checkpoint sau SFT có EX cao nhất, hòa thì chọn bước sớm hơn. Train BF16 theo dõi tune loss và lưu checkpoint. EX dùng luồng vLLM sau train.
@@ -137,12 +139,13 @@ Các việc còn chờ trước full train và đánh giá chính thức gồm c
 - `prepare` chuẩn bị đủ audit của cả Qwen/Gemma cho snapshot dùng chung, kiểm tra revision, phiên bản tokenizer và hash file độ dài trước upload.
 - Session gắn với profile, environment, snapshot, commit và nguồn recipe. `train` từ chối cấu hình/source thay đổi sau prepare. Khóa session và cờ gửi job ngăn submit trùng khi terminal bị ngắt. Có thể khôi phục bằng `result --call-id`.
 - Hash recipe/registry/lock lấy từ blob Git sẽ được deploy, tránh lệch LF/CRLF trên Windows. `.gitattributes` giữ nguyên byte của split/review JSON đã được manifest đóng băng, để source archive trên Linux khớp đầu vào dữ liệu.
+- Publisher xuất archive với EOL xác định. Deploy xây image từ bản archive giải nén vào thư mục tạm, nên hash của lock/config/bootstrap khớp source được gửi tới Modal, kể cả khi checkout local là CRLF.
 - Kết quả hoàn tất phải thuộc đúng model/run và có 1.022 cập nhật. Trước inference, kiểm tra adapter đúng base revision, rank/alpha/dropout và phạm vi module, ghi hash adapter vào session.
 - Trước chấm tune, đọc model cards để xác nhận đúng base, context 16.384 và đường dẫn checkpoint của run hiện tại. Đọc model cards là kiểm tra metadata phục vụ, không sinh SQL smoke.
 - Sau chọn checkpoint thành công, dừng app inference với `--yes`. Action `stop` hoạt động cả khi dữ liệu local hoặc session không còn.
 
 Dataset plan local hiện đạt READY, snapshot `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2`, khoảng 32,53 GB. Bộ audit Qwen đang có, bộ Gemma sẽ được `prepare` tạo trên CPU. Toàn bộ 8.713 prompt train/tune đã được dựng lại bằng code hiện tại và khớp nguyên nội dung đã đóng băng.
 
-Kiểm tra mô phỏng đi qua prepare/full/result/serve/select của Gemma và reuse snapshot cho Qwen. Lệnh CMD preview của cả hai đã chạy local thành công. Chưa gọi Modal API, deploy, GPU smoke, full train hoặc chấm tune thực tế trong lượt rà soát này.
+Kiểm tra mô phỏng đi qua prepare/full/result/serve/select của Gemma và reuse snapshot cho Qwen. Lệnh CMD preview của cả hai đã chạy local thành công. Đọc metadata Modal đã xác nhận profile/workspace `ayaka-cursor4`, environment `main`, chưa có app đang triển khai trong environment này tại thời điểm kiểm tra. Chưa deploy, chạy GPU smoke, full train hoặc chấm tune thực tế trong lượt rà soát này.
 
 Hiện mới có kiểm tra local. GPU smoke, deploy, full train và chấm EX của thí nghiệm mới đều đang chờ. Khi hoàn tất mỗi mục, cập nhật checklist bằng đường dẫn artifact hoặc kết quả quan sát tương ứng.

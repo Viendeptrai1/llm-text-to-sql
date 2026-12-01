@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +160,7 @@ def status(settings):
 def deploy(settings, payload, root=ROOT, model="qwen2.5-coder-7b"):
     _client(settings)
     expected = {}
+    _source_helper(root).validate_archive(io.BytesIO(payload["source_tar"]))
     with tarfile.open(fileobj=io.BytesIO(payload["source_tar"]), mode="r:") as archive:
         for name in (
             "pyproject.toml",
@@ -173,22 +175,35 @@ def deploy(settings, payload, root=ROOT, model="qwen2.5-coder-7b"):
     env = os.environ.copy()
     env["VITS_MODAL_DEPLOY_INPUTS"] = json.dumps(expected)
     env["VITS_SFT_MODEL"] = model
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "modal",
-            "deploy",
-            str(root / "notebooks/sft/modal_apps/train_sft.py"),
-            "--env",
-            settings["environment"],
-            "--profile",
-            settings["profile"],
-        ],
-        cwd=root,
-        env=env,
-        check=True,
-    )
+    # Modal builds the image from the exact archive bytes. A Windows checkout may
+    # expose CRLF files even though the committed lock/recipe blobs contain LF.
+    with tempfile.TemporaryDirectory(prefix="vits-modal-release-") as folder:
+        release = Path(folder).resolve()
+        with tarfile.open(fileobj=io.BytesIO(payload["source_tar"]), mode="r:") as archive:
+            for member in archive.getmembers():
+                target = (release / member.name).resolve()
+                if not target.is_relative_to(release):
+                    raise ValueError("Source archive entry escapes the deploy directory")
+                if member.isfile():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.extractfile(member) as stream:
+                        target.write_bytes(stream.read())
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "modal",
+                "deploy",
+                str(release / "notebooks/sft/modal_apps/train_sft.py"),
+                "--env",
+                settings["environment"],
+                "--profile",
+                settings["profile"],
+            ],
+            cwd=release,
+            env=env,
+            check=True,
+        )
     return {"status": "deployed", "app": app_name(settings, model), "commit": payload["commit"]}
 
 

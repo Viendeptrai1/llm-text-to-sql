@@ -184,6 +184,10 @@ def snapshot(repo: Path, *, require_clean: bool = True):
             [
                 "git",
                 "--no-optional-locks",
+                "-c",
+                "core.autocrlf=false",
+                "-c",
+                "core.eol=lf",
                 "-C",
                 str(repo),
                 "archive",

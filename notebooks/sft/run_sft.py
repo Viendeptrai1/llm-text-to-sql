@@ -90,6 +90,20 @@ def main(argv=None):
         )
         return
     config = resolve_config(CONFIG_PATH, root=REPO, model_key=args.model)
+    request = load_model_config(args.model)["request"]
+    if (
+        request.get("temperature") != 0.0
+        or request.get("max_tokens") != config["evaluation"]["max_new_tokens"]
+        or request.get("extra_body", {}).get("repetition_penalty")
+        != config["evaluation"]["repetition_penalty"]
+    ):
+        raise ValueError("Inference request differs from the shared greedy evaluation recipe")
+    if (
+        args.model == "gemma-4-e4b"
+        and request.get("extra_body", {}).get("chat_template_kwargs", {}).get("enable_thinking")
+        is not False
+    ):
+        raise ValueError("Gemma SFT evaluation requires enable_thinking=false")
     schedule = resolve_schedule(config, 8162)
     if (
         schedule["optimizer_updates_per_epoch"] != 511
@@ -124,7 +138,7 @@ def main(argv=None):
                 "lora": config["lora"],
                 "training": config["training"],
                 "evaluation": config["evaluation"],
-                "inference_request": load_model_config(args.model)["request"],
+                "inference_request": request,
                 "session": state,
             },
             ensure_ascii=False,

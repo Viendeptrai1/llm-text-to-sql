@@ -51,6 +51,8 @@ def test_prepared_source_hashes_match_git_archive_on_crlf_checkout(tmp_path):
     with snapshot(tmp_path) as (_, payload), tarfile.open(fileobj=payload) as archive:
         assert archive.extractfile("splits/vibird_train.json").read() == frozen
         assert archive.extractfile(".gitattributes") is not None
+        for key, name in files.items():
+            assert hashlib.sha256(archive.extractfile(name).read()).hexdigest() == hashes[key]
 
 
 @pytest.fixture
@@ -278,3 +280,21 @@ def test_preview_does_not_run_commands_or_create_session(pipeline):
     run, state, calls, _ = pipeline
     run("preview")
     assert state() == {} and calls == []
+
+
+def test_request_drift_is_rejected_before_remote_operations(pipeline, monkeypatch):
+    run, _, calls, _ = pipeline
+    monkeypatch.setattr(
+        driver,
+        "load_model_config",
+        lambda model: {
+            "request": {
+                "temperature": 0.5,
+                "max_tokens": 1024,
+                "extra_body": {"repetition_penalty": 1.0},
+            },
+        },
+    )
+    with pytest.raises(ValueError, match="Inference request differs"):
+        run("prepare")
+    assert calls == []

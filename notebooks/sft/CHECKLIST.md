@@ -21,7 +21,7 @@ Người dùng chốt chạy Gemma full SFT trực tiếp rồi chọn checkpoin
 - [x] Kiểm tra định dạng và cú pháp các notebook bằng đọc JSON/AST local.
 - [ ] Chạy các cell mặc định của notebook sau khi người dùng xem.
 - [x] Kiểm tra local/mô phỏng script và cấu hình workspace mới, chạy CMD preview cho cả hai mô hình.
-- [ ] Xác nhận độc lập profile thực sự trỏ tới workspace `ayaka-cursor4`, environment `main` khi bắt đầu thao tác remote.
+- [x] Đọc metadata xác nhận profile thực sự trỏ tới workspace `ayaka-cursor4`, environment `main`. Script tiếp tục kiểm tra lại khi chạy action remote.
 
 Lượt setup này chỉ chỉnh file theo yêu cầu. Notebook, audit, test và lệnh Modal chưa được chạy. Kết quả test cũ trong phần bằng chứng bên dưới thuộc những lượt trước.
 
@@ -98,4 +98,6 @@ Lượt setup này chỉ chỉnh file theo yêu cầu. Notebook, audit, test và
 - Sau kiểm tra tham số train/inference, 75 test recipe, mô hình và điều phối/chọn checkpoint đạt, Ruff đạt. Đã xác nhận lịch 511 bước/epoch, tổng 1.022, warmup 31 và request inference đồng nhất về temperature, max tokens, repetition penalty.
 - Lượt rà soát script mới đạt 586 test local, skip 121 theo điều kiện môi trường. Các test mới mô phỏng prepare/full/result/serve/select, từ chối submit trùng, khôi phục call ID, kiểm tra adapter và endpoint, xác nhận luồng CMD không gọi smoke/dev. Chưa chạy job Modal/GPU.
 - Lượt kiểm tra cuối sau sửa LF/CRLF và tối giản chấm tune đạt 590 test local, skip 121. Ruff, lock, cú pháp notebook, trạng thái chưa thực thi và liên kết tài liệu SFT đều đạt. CMD chọn checkpoint mặc định chấm 511/1.022, EX baseline trên tune là tùy chọn.
+- Lượt kiểm tra sau sửa publisher/deploy từ archive đạt 592 test local, skip 121. Test Git thật xác nhận cấu hình LF và JSON đóng băng CRLF cùng được xuất đúng byte. Test deploy mô phỏng xác nhận image dùng source archive thay cho byte checkout local.
+- Đã xác nhận metadata workspace/environment thật, app list trống. Chưa tạo volume SFT, deploy hoặc gửi job trong lượt rà soát.
 - Dataset plan local đạt READY, khoảng 32,53 GB, audit trên đĩa hiện có Qwen. Dựng lại đủ 8.713 prompt train/tune bằng code hiện tại khớp dữ liệu đã đóng băng. Hai CMD preview chạy local thành công.
