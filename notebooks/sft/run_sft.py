@@ -352,6 +352,7 @@ def main(argv=None):
         state["submission_pending"] = False
         state["run_id"] = result["run_id"]
         state["training_status"] = result["status"]
+        save_session(state_path.parent / "training_result.json", result, execute=True)
         persist()
 
     elif args.action == "serve":

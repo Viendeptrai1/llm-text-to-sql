@@ -149,3 +149,7 @@ Dataset plan local hiện đạt READY, snapshot `867e5303a18397c9a3eb239a111e48
 Kiểm tra mô phỏng đi qua prepare/full/result/serve/select của Gemma và reuse snapshot cho Qwen. Lệnh CMD preview của cả hai đã chạy local thành công. Đọc metadata Modal đã xác nhận profile/workspace `ayaka-cursor4`, environment `main`, chưa có app đang triển khai trong environment này tại thời điểm kiểm tra. Chưa deploy, chạy GPU smoke, full train hoặc chấm tune thực tế trong lượt rà soát này.
 
 Hiện mới có kiểm tra local. GPU smoke, deploy, full train và chấm EX của thí nghiệm mới đều đang chờ. Khi hoàn tất mỗi mục, cập nhật checklist bằng đường dẫn artifact hoặc kết quả quan sát tương ứng.
+
+## Lưu số liệu quá trình SFT
+
+Hai mô hình dùng cùng cơ chế logging: JSONL mỗi optimizer update, tune loss trước train/mỗi 100 update/cuối epoch, TensorBoard, cấu hình và môi trường thực tế, checkpoint đầy đủ trạng thái resume cùng backup riêng. Mỗi attempt được xuất thêm CSV và summary theo token khi đóng. `result` lưu bản trả về training local; `select` lưu EX tune và checkpoint được chọn riêng. Danh mục file, tần suất commit và lệnh tải được chốt trong [LOGGING.md](LOGGING.md).

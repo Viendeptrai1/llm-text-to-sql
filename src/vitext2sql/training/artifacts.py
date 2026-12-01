@@ -582,7 +582,13 @@ class TrainingArtifacts:
         if not self._closed:
             try:
                 self.event("attempt_closed")
-                self._backup_metadata()
+                from .reporting import export_attempt_metrics
+
+                try:
+                    export_attempt_metrics(self.attempt_dir)
+                finally:
+                    # Raw logs must still reach the backup if a derived report fails.
+                    self._backup_metadata()
             finally:
                 self._writer.close()
                 self._closed = True

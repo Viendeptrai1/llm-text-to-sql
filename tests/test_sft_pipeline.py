@@ -156,6 +156,13 @@ def test_complete_gemma_pipeline_never_dispatches_smoke_or_dev(pipeline):
     assert state()["train_call_id"] == "fc-simulated"
     assert state()["run_id"] == RUN_ID
     assert state()["selected_step"] == 511
+    saved_result = json.loads(
+        (
+            driver.REPO / "outputs/training/notebook_sessions/gemma-4-e4b/training_result.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert saved_result["global_step"] == 1022
+    assert saved_result["run_id"] == RUN_ID
     assert sum("full" in call for call in calls) == 1
     assert not any("smoke" in call or "dev" in call for call in calls)
     scoring = [call for call in calls if "vits-run" in call]

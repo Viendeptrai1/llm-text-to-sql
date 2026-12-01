@@ -98,3 +98,7 @@ Mỗi dòng là một action để chạy lần lượt sau khi bước trước
 | Backup checkpoint | `vits-sft-backups/<run_id>/checkpoints/` |
 
 Session lưu snapshot, call ID, run ID, endpoint và bước được chọn. Các thư mục output được giữ riêng theo model và run ID để đọc lại vào ngày hôm sau.
+
+## Log và tham số trong quá trình train
+
+Train tự lưu loss từng update, tune loss, learning rate, gradient norm, token/padding, tốc độ, RAM/VRAM, cấu hình/phiên bản môi trường và trạng thái resume. Khi đóng attempt, xuất thêm `train_metrics.csv`, `tune_loss.csv`, `summary.json` rồi backup. `result` lưu nguyên kết quả training vào `training_result.json` cạnh session. Xem [LOGGING.md](LOGGING.md) để tra toàn bộ artifact và tải log từ volume về máy.

@@ -6,6 +6,8 @@ Thư mục quản lý cấu hình và tiến trình chạy lại SFT cho `Qwen/Q
 
 Để chạy lần lượt Gemma và Qwen bằng CMD, xem [hướng dẫn train và chọn checkpoint](RUN_TRAIN_AND_SELECT.md). Script này chạy full SFT rồi chọn checkpoint bằng EX tune theo phạm vi mới đã chốt.
 
+Xem [log và artifact SFT](LOGGING.md) để biết các loss/tham số được lưu tự động, vị trí backup, CSV cho báo cáo và lệnh tải về máy.
+
 ## Notebook theo mô hình
 
 | Thứ tự | Notebook | Kế hoạch riêng |

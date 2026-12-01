@@ -350,6 +350,11 @@ def test_attempt_logs_have_real_tensorboard_scalars_and_no_raw_exception_text(st
             raise RuntimeError("https://user:secret@example.invalid?token=private")
     artifacts.event("exception", error=ValueError("secret"), api_key="private")
     artifacts.close()
+    for name in ("train_metrics.csv", "tune_loss.csv", "summary.json"):
+        source = artifacts.attempt_dir / name
+        backup = artifacts._backup.parent / "attempts" / artifacts.attempt_id / name
+        assert source.is_file()
+        assert backup.read_bytes() == source.read_bytes()
     steps = [
         json.loads(line)
         for line in (artifacts.attempt_dir / "steps.jsonl").read_text().splitlines()
@@ -377,6 +382,25 @@ def test_nonfinite_trainer_state_is_rejected_without_publishing_checkpoint(stack
     with pytest.raises(metadata.MetadataError, match="finite"):
         artifacts.save_checkpoint(model, optimizer, scheduler, state(1, epoch=float("nan")))
     assert not (artifacts.run_dir / "checkpoints" / "checkpoint-1").exists()
+
+
+def test_report_failure_still_backs_up_raw_logs_and_closes_writer(stack, monkeypatch):
+    from vitext2sql.training import reporting
+
+    artifacts, _, _, _ = stack
+    artifacts.event("marker_before_close")
+
+    def fail_report(path):
+        raise OSError("report failed")
+
+    monkeypatch.setattr(reporting, "export_attempt_metrics", fail_report)
+    with pytest.raises(OSError, match="report failed"):
+        artifacts.close()
+    assert artifacts._closed is True
+    backup = artifacts._backup.parent / "attempts" / artifacts.attempt_id / "events.jsonl"
+    rows = [json.loads(line) for line in backup.read_text().splitlines()]
+    assert any(row["event"] == "marker_before_close" for row in rows)
+    assert rows[-1]["event"] == "attempt_closed"
 
 
 class UnsafeOptimizerPayload:

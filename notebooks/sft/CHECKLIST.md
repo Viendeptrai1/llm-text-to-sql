@@ -2,6 +2,10 @@
 
 Cập nhật ngày 02/12/2026. Đánh dấu hoàn tất khi có artifact hoặc kết quả kiểm tra tương ứng. Cấu hình thí nghiệm nằm trong [PLAN.md](PLAN.md).
 
+- [x] Chốt [danh mục log SFT](LOGGING.md), CSV/summary theo attempt, backup và lưu `training_result.json` khi lấy kết quả.
+- [x] Kiểm tra sau bổ sung logging: 597 test đạt, 121 skip; Ruff và lock đạt. Có test loss tổng hợp theo token, resume tách attempt và backup log gốc khi xuất báo cáo lỗi.
+- [ ] Sau train: tải log/metadata của đúng run về máy, kiểm tra đủ step/epoch và bản backup trước khi tổng hợp báo cáo.
+
 ## Phạm vi lần chạy sắp tới
 
 Người dùng chốt chạy Gemma full SFT trực tiếp rồi chọn checkpoint theo EX tune. Bỏ qua GPU smoke, thử adapter trước train và các lượt test trước train. Dev để đợt sau. Các mục smoke bên dưới được giữ làm lựa chọn, không chặn lệnh `full`. Chuẩn bị audit token, snapshot, source đã commit và receipt CPU preflight vẫn là đầu vào của pipeline hiện có.
