@@ -37,6 +37,51 @@ def _producer_module():
     return module
 
 
+def _prompt_inputs(out, data_dir):
+    """Raw ViBIRD train examples by ID and the package's column descriptions."""
+    from vitext2sql import schema
+    from vitext2sql.column_descriptions import load_column_descriptions
+    from vitext2sql.data import load_examples
+
+    schema.schema_text.cache_clear()
+    examples = load_examples("vibird", "train", "vi", data_dir)
+    return {example.id: example for example in examples}, load_column_descriptions(
+        out / "metadata.jsonl"
+    )
+
+
+def _expected_prompt(example, descriptions):
+    """The producer's prompt: zero-shot messages of the example without its gold SQL."""
+    from dataclasses import replace
+
+    from vitext2sql.prompts import zero_shot_messages
+
+    return zero_shot_messages(replace(example, gold_sql=""), descriptions=descriptions)
+
+
+def _regenerate_prompts(out, data_dir):
+    """Require the current code to rebuild every frozen train/tune prompt byte for byte.
+
+    Used when producer code changed after the package was frozen: training reads the
+    frozen prompts, but inference (vits-run) builds them with the current code, so the
+    two must still agree exactly. Returns the number of prompts checked.
+    """
+    examples, descriptions = _prompt_inputs(out, data_dir)
+    checked = 0
+    for name in ("train", "tune"):
+        for sample, entry in zip_longest(
+            _rows(out / f"{name}.jsonl"), _rows(out / f"{name}_index.jsonl")
+        ):
+            if sample is None or entry is None or entry.get("id") not in examples:
+                raise ValueError(f"Prompt regeneration: misaligned {name} rows")
+            if sample["messages"][:2] != _expected_prompt(examples[entry["id"]], descriptions):
+                raise ValueError(
+                    f"Current code no longer reproduces the frozen {name} prompt: {entry['id']}"
+                )
+            checked += 1
+    return checked
+
+
 def _canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(
         "utf-8"
@@ -67,8 +112,12 @@ def _decode(tokenizer, ids):
     return tokenizer.decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False)
 
 
-def encode_messages(messages, tokenizer, max_length):
-    """Encode one complete conversation without truncating or pre-shifting labels."""
+def encode_messages(messages, tokenizer, max_length, end_id=None):
+    """Encode one complete conversation without truncating or pre-shifting labels.
+
+    ``end_id`` is the token that closes the assistant turn (Gemma's ``<turn|>``); it is
+    the last supervised token. Default: the tokenizer's EOS, which Qwen's template emits.
+    """
     _positive(max_length, "max_length")
     if (
         not isinstance(messages, list)
@@ -83,12 +132,20 @@ def encode_messages(messages, tokenizer, max_length):
         raise ValueError("Expected nonempty system, user, assistant messages")
     prompt = list(
         tokenizer.apply_chat_template(
-            messages[:2], tokenize=True, add_generation_prompt=True, truncation=False
+            messages[:2],
+            tokenize=True,
+            add_generation_prompt=True,
+            truncation=False,
+            return_dict=False,
         )
     )
     full = list(
         tokenizer.apply_chat_template(
-            messages, tokenize=True, add_generation_prompt=False, truncation=False
+            messages,
+            tokenize=True,
+            add_generation_prompt=False,
+            truncation=False,
+            return_dict=False,
         )
     )
     if not prompt or full[: len(prompt)] != prompt:
@@ -97,9 +154,9 @@ def encode_messages(messages, tokenizer, max_length):
         raise ValueError("Invalid token IDs")
     if len(full) > max_length:
         raise ValueError("Input exceeds context; truncation is forbidden")
-    eos = tokenizer.eos_token_id
+    eos = tokenizer.eos_token_id if end_id is None else end_id
     if type(eos) is not int or eos < 0:
-        raise ValueError("Tokenizer must expose an EOS token ID")
+        raise ValueError("Tokenizer must expose an EOS (turn-end) token ID")
     completion = full[len(prompt) :]
     positions = [i for i, token in enumerate(completion) if token == eos]
     if len(positions) != 1 or positions[0] == 0:
@@ -191,17 +248,23 @@ def audit_dataset(
     seed=42,
     audit_count=20,
     verify_sqlite=False,
+    tokens="qwen",
+    end_id=None,
 ):
     """Verify package bytes and every token/mask; never execute SQL or write data.
 
-    This verifies producer provenance, not a regeneration of prompts from raw data.
-    SQLite contents are byte-verified only when explicitly requested.
+    Producer code must match the manifest; if it changed after the package was frozen,
+    every train/tune prompt is regenerated with the current code and must match byte
+    for byte (the drift is recorded). SQLite contents are byte-verified only when
+    explicitly requested.
     """
     producer = _producer_module()
     from vitext2sql.data import db_path
 
     _positive(max_length, "max_length")
     _positive(pad_to_multiple_of, "pad_to_multiple_of")
+    if not isinstance(tokens, str) or not re.fullmatch(r"[a-z]+", tokens):
+        raise ValueError("Token audit suffix must be a lowercase name")
     if type(audit_count) is not int or not 0 <= audit_count <= 20:
         raise ValueError("audit_count must be between 0 and 20")
     root, data_dir = Path(root), Path(data_dir)
@@ -220,13 +283,24 @@ def audit_dataset(
     manifest_sha = verify(out / "manifest.json", "manifest.json")
     manifest = producer.peek_vietnamese_sft_manifest(data_dir)
     code_hashes = producer._code_hashes()
-    if len(code_hashes) != 6 or manifest.get("code_sha256") != code_hashes:
+    declared_code = manifest.get("code_sha256")
+    if (
+        len(code_hashes) != 6
+        or not isinstance(declared_code, dict)
+        or set(declared_code) != set(code_hashes)
+    ):
         raise ValueError("Producer code provenance changed")
+    code_drift = {
+        name: {"manifest": declared_code[name], "current": digest}
+        for name, digest in sorted(code_hashes.items())
+        if declared_code[name] != digest
+    }
     outputs = manifest.get("output_sha256")
     if not isinstance(outputs, dict) or set(outputs) != set(producer.OUTPUT_FILES):
         raise ValueError("Invalid manifest output inventory")
     for name in producer.OUTPUT_FILES:
         verify(out / name, name, outputs[name])
+    regenerated = _regenerate_prompts(out, data_dir) if code_drift else 0
     sources = manifest.get("source_sha256")
     expected_sources = {
         **{f"root/{name}": root / name for name in producer.ROOT_SOURCES.values()},
@@ -253,8 +327,9 @@ def audit_dataset(
         "tune_official"
     ) != len(tune):
         raise ValueError("Official subset counts mismatch")
-    verify(out / "token_audit_qwen.json", "token_audit_qwen.json")
-    token_audit = json.loads((out / "token_audit_qwen.json").read_bytes())
+    audit_name = f"token_audit_{tokens}.json"
+    verify(out / audit_name, audit_name)
+    token_audit = json.loads((out / audit_name).read_bytes())
     template_hash = hashlib.sha256(
         json.dumps(tokenizer.chat_template, ensure_ascii=False, sort_keys=True).encode("utf-8")
     ).hexdigest()
@@ -270,6 +345,7 @@ def audit_dataset(
         "revision": token_audit["revision"],
         "chat_template_sha256": template_hash,
         "eos_token_id": tokenizer.eos_token_id,
+        "target_end_token_id": tokenizer.eos_token_id if end_id is None else end_id,
         "pad_token_id": tokenizer.pad_token_id,
     }
     if type(tokenizer.pad_token_id) is not int or tokenizer.pad_token_id < 0:
@@ -298,7 +374,7 @@ def audit_dataset(
             or cached.get("index_sha256") != outputs[f"{name}_index.jsonl"]
         ):
             raise ValueError(f"Token audit source/index mismatch: {name}")
-        length_path = out / f"{name}_token_lengths_qwen.jsonl"
+        length_path = out / f"{name}_token_lengths_{tokens}.jsonl"
         verify(length_path, length_path.name, cached["lengths_sha256"])
         seen[name], databases[name] = set(), set()
         values = {
@@ -323,7 +399,7 @@ def audit_dataset(
             if length.get("id") != qid or length.get("db_id") != database:
                 raise ValueError(f"Cached row identity mismatch: {name}/{qid}")
             messages = record["messages"]
-            feature = encode_messages(messages, tokenizer, max_length)
+            feature = encode_messages(messages, tokenizer, max_length, end_id)
             if _digest(messages[:2]) != entry.get("prompt_sha256"):
                 raise ValueError(f"Prompt digest mismatch: {name}/{qid}")
             plen = next(i for i, label in enumerate(feature["labels"]) if label != -100)
@@ -379,7 +455,7 @@ def audit_dataset(
                 ),
                 "prompt_masked": all(label == -100 for label in feature["labels"][:plen]),
                 "padding_masked": all(label == -100 for label in batch["labels"][0][total:]),
-                "eos_supervised": target[-1] == tokenizer.eos_token_id,
+                "eos_supervised": target[-1] == tokenizer_info["target_end_token_id"],
             }
             if name == "train":
                 if (
@@ -468,11 +544,12 @@ def audit_dataset(
             "declared_sha256": declared_db,
             "verified_sha256": sqlite_hashes,
         },
+        "producer_code_drift": code_drift,
         "verification_scope": {
-            "producer_code": "verified",
+            "producer_code": "changed_prompts_regenerated" if code_drift else "verified",
             "source_bytes": "verified",
             "package_and_all_token_masks": "verified",
-            "prompts_regenerated": False,
+            "prompts_regenerated": regenerated,
             "sql_executed": False,
             "sqlite_bytes": "verified" if verify_sqlite else "not_requested",
         },

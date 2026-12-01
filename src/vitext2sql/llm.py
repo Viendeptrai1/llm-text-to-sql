@@ -13,7 +13,7 @@ from openai import OpenAI
 
 from .data import ROOT
 
-MODELS_YAML = ROOT / "configs" / "models.yaml"
+MODELS_YAML = ROOT / "notebooks/sft/configs" / "model_registry.yaml"
 
 
 def load_model_config(model: str, path: Path = MODELS_YAML) -> dict:

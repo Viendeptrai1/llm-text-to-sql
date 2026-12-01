@@ -32,7 +32,7 @@ Các cờ hay dùng:
 - `--shuffle SEED --limit N`: chạy thử trên mẫu nhỏ.
 - `--base-url` / `--served-model`: trỏ tới endpoint khác. Ollama mặc định chỉ có context 4.096 token và cắt prompt dài mà không báo, nên chỉ dùng để thử nhanh.
 
-**Phục vụ mô hình gốc bằng vLLM.** `configs/models.yaml` khai báo 12 mô hình ứng viên. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
+**Phục vụ mô hình gốc bằng vLLM.** `notebooks/sft/configs/model_registry.yaml` khai báo 12 mô hình ứng viên. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
 
 - **Colab L4 (cách đang dùng):**
   1. Tạo phiên: `colab new -s vits --gpu L4`.
@@ -41,7 +41,7 @@ Các cờ hay dùng:
   4. Khi xong việc: `colab stop -s vits`.
 - **Modal:**
   1. Tạo secret: `modal secret create vits-vllm VLLM_API_KEY=...`.
-  2. Deploy: `MODEL=qwen2.5-coder-7b uv run --group serve modal deploy modal_apps/serve_vllm.py`.
+  2. Deploy: `MODEL=qwen2.5-coder-7b uv run --group serve modal deploy notebooks/sft/modal_apps/serve_inference.py`.
   3. Điền `LLM_BASE_URL` và `LLM_API_KEY` vào `.env`.
 
   Server tự tắt sau 5 phút không có request.
@@ -96,7 +96,7 @@ Checkpoint lưu adapter, optimizer, scheduler, RNG và con trỏ dữ liệu. H�
 
 **Trên Modal (cách đã dùng cho full run):**
 
-- **App:** [`modal_apps/train_qlora.py`](../modal_apps/train_qlora.py), cấu hình trong [`configs/modal_train.json`](../configs/modal_train.json).
+- **App:** [`notebooks/sft/modal_apps/train_sft.py`](../notebooks/sft/modal_apps/train_sft.py), cấu hình trong [`notebooks/sft/configs/modal_training_runtime.json`](../notebooks/sft/configs/modal_training_runtime.json).
 - **GPU:** `A100-80GB`, không dùng A100 40 GB và không tự chuyển sang L4.
 - **Bốn Volume:** `vits-sft-data` (chỉ đọc), `vits-sft-runs`, `vits-sft-backups`, `vits-sft-hf-cache`.
 
@@ -115,7 +115,7 @@ Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release
 
 ## 3. Phục vụ base và SFT trên máy SSH
 
-Máy SSH phục vụ hai endpoint độc lập (cấu hình [`configs/cloud_models.json`](../configs/cloud_models.json), server [`scripts/serve_cloud_model.py`](../scripts/serve_cloud_model.py)):
+Máy SSH phục vụ hai endpoint độc lập (cấu hình triển khai riêng của máy SSH, server [`scripts/serve_cloud_model.py`](../scripts/serve_cloud_model.py)):
 
 | Mô hình | GPU | API (localhost của máy SSH) | `--served-model` | Service |
 |---|---|---|---|---|
@@ -141,11 +141,11 @@ Thư mục triển khai là `/data/huynq/data/vits-serving/`. Muốn đổi chec
 
 ## 4. Đồng bộ code lên SSH
 
-Code chỉ được sửa ở local. Máy SSH chỉ nhận **bản đã commit**, xuất ra từ git; `data/`, `outputs/` và secret không bao giờ được gửi lên. Thông tin truy cập nằm trong `.env` (`ACCOUNT_CLOUD`, `PASS`); fingerprint của máy chủ nằm trong `configs/sync.json`.
+Code chỉ được sửa ở local. Máy SSH chỉ nhận **bản đã commit**, xuất ra từ git; `data/`, `outputs/` và secret không bao giờ được gửi lên. Thông tin truy cập nằm trong `.env` (`ACCOUNT_CLOUD`, `PASS`); fingerprint của máy chủ được cung cấp trong file JSON bên ngoài repository qua `scripts/sync_code.py --config PATH`.
 
 ```bash
-uv run --group sync python scripts/sync_code.py check   # chỉ đọc: so commit local với commit trên SSH
-uv run --group sync python scripts/sync_code.py push    # từ chối nếu working tree chưa sạch
+uv run --group sync python scripts/sync_code.py check --config PATH
+uv run --group sync python scripts/sync_code.py push --config PATH
 # trên SSH:
 . /data/huynq/data/vibird-prep.TW5eQvNT/.code-sync/env.sh
 ```

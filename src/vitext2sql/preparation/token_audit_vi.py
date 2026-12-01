@@ -14,6 +14,9 @@ from vitext2sql.data import DATA_DIR
 
 MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
 REVISION = "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+# Output suffix per tokenizer: token_audit_<suffix>.json, <split>_token_lengths_<suffix>.jsonl
+# (the training recipe's base model picks its suffix; see training.config.SFT_MODELS).
+TOKENS = "qwen"
 LIMITS = (4096, 8192, 16384)
 
 
@@ -27,7 +30,9 @@ def _quantiles(values):
     return {str(p): ordered[math.ceil(len(ordered) * p / 100) - 1] for p in (50, 95, 99, 100)}
 
 
-def audit(data_dir, model=MODEL, revision=REVISION):
+def audit(data_dir, model=MODEL, revision=REVISION, tokens=TOKENS):
+    if not tokens.isalpha() or not tokens.islower():
+        raise ValueError("Token audit suffix must be a lowercase name")
     out = Path(data_dir) / "processed/vibird_sft_vi"
     manifest_path = out / "manifest.json"
     manifest = json.loads(manifest_path.read_bytes())
@@ -38,7 +43,7 @@ def audit(data_dir, model=MODEL, revision=REVISION):
     tokenizer = AutoTokenizer.from_pretrained(model, revision=revision, trust_remote_code=False)
     results = {}
     for split in ("train", "tune"):
-        name = f"{split}_token_lengths_qwen.jsonl"
+        name = f"{split}_token_lengths_{tokens}.jsonl"
         path = out / name
         temp = path.with_suffix(".jsonl.tmp")
         prompts, completions, totals = [], [], []
@@ -56,11 +61,23 @@ def audit(data_dir, model=MODEL, revision=REVISION):
                     index = json.loads(index_line)
                     if [message["role"] for message in messages] != ["system", "user", "assistant"]:
                         raise ValueError(f"Unexpected messages for {index['id']}")
-                    prompt = tokenizer.apply_chat_template(
-                        messages[:2], tokenize=True, add_generation_prompt=True, truncation=False
+                    prompt = list(
+                        tokenizer.apply_chat_template(
+                            messages[:2],
+                            tokenize=True,
+                            add_generation_prompt=True,
+                            truncation=False,
+                            return_dict=False,
+                        )
                     )
-                    full = tokenizer.apply_chat_template(
-                        messages, tokenize=True, add_generation_prompt=False, truncation=False
+                    full = list(
+                        tokenizer.apply_chat_template(
+                            messages,
+                            tokenize=True,
+                            add_generation_prompt=False,
+                            truncation=False,
+                            return_dict=False,
+                        )
                     )
                     if full[: len(prompt)] != prompt:
                         raise ValueError(f"Chat prompt is not a token prefix for {index['id']}")
@@ -115,7 +132,7 @@ def audit(data_dir, model=MODEL, revision=REVISION):
         "dataset_manifest_sha256": _sha256(manifest_path),
         "splits": results,
     }
-    path = out / "token_audit_qwen.json"
+    path = out / f"token_audit_{tokens}.json"
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temp.replace(path)
@@ -128,8 +145,10 @@ def main():
     parser.add_argument("--data-dir", type=Path, default=data_dir)
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--revision", default=REVISION)
+    parser.add_argument("--tokens", default=TOKENS, help="output suffix, e.g. gemma")
     args = parser.parse_args()
-    print(json.dumps(audit(args.data_dir, args.model, args.revision), ensure_ascii=False, indent=2))
+    summary = audit(args.data_dir, args.model, args.revision, args.tokens)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

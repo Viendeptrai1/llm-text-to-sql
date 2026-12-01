@@ -3,7 +3,7 @@
     uv run python scripts/vllm_cmd.py qwen2.5-coder-7b --gpu l4
 
 The model, revision, context length and model-specific flags come from
-configs/models.yaml, exactly as in modal_apps/serve_vllm.py, so every machine
+notebooks/sft/configs/model_registry.yaml, as in the Modal app serve_inference.py, so every machine
 serves the same weights under the same name. Only the hardware flags differ:
 
     l4     one 24 GB GPU with bf16 (Colab L4): the checkpoint's own dtype

@@ -33,6 +33,7 @@ ROOTS = frozenset(
 )
 ROOT_FILES = frozenset(
     {
+        ".gitattributes",
         ".gitignore",
         ".python-version",
         ".env.example",

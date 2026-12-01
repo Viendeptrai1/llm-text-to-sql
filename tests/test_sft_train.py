@@ -72,7 +72,7 @@ def test_smoke_rejects_duplicate_ids():
         select_smoke(rows)
 
 
-def test_full_training_starts_before_base_sql_evaluation(monkeypatch, tmp_path):
+def test_bf16_training_leaves_sql_evaluation_to_vllm(monkeypatch, tmp_path):
     events = []
 
     class FakeArtifacts:
@@ -107,15 +107,21 @@ def test_full_training_starts_before_base_sql_evaluation(monkeypatch, tmp_path):
         sft_train,
         "prepare_training",
         lambda args: (
-            {"training": {"max_length": 16}},
-            object(),
+            {
+                "model_key": "qwen2.5-coder-7b",
+                "quantization": None,
+                "training": {"max_length": 16},
+                "model": {"key": "qwen2.5-coder-7b"},
+                "sources": {},
+            },
+            SimpleNamespace(eos_token_id=2),
             [{}],
             [{}],
             [],
             attempt,
         ),
     )
-    monkeypatch.setattr(sft_train, "load_qlora", lambda *args: object())
+    monkeypatch.setattr(sft_train, "load_model", lambda *args: object())
     monkeypatch.setattr(sft_train, "record_model_metadata", lambda *args: None)
     monkeypatch.setattr(sft_train, "environment_snapshot", lambda *args: {})
     monkeypatch.setattr(training_artifacts, "TrainingArtifacts", FakeArtifacts)
@@ -132,6 +138,6 @@ def test_full_training_starts_before_base_sql_evaluation(monkeypatch, tmp_path):
         )
     )
 
-    assert events == ["training", "base_evaluation"]
+    assert events == ["training"]
     assert result["status"] == "completed"
-    assert result["base_evaluation"]["status"] == "completed"
+    assert "base_evaluation" not in result

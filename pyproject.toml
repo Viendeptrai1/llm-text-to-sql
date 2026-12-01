@@ -30,7 +30,7 @@ data = [
     "huggingface-hub>=0.25",
     "requests>=2.32",
 ]
-# Only needed to deploy modal_apps/serve_vllm.py
+# Only needed to deploy notebooks/sft/modal_apps/serve_inference.py
 serve = [
     "modal>=1.5",
 ]
@@ -55,6 +55,21 @@ train = [
     "bitsandbytes==0.48.2; sys_platform == 'linux'",
     "tensorboard==2.20.0",
 ]
+# Gemma 4 needs transformers 5, so its SFT runs in separate groups (same roles as
+# preflight/train above, no bitsandbytes: Gemma is trained on the bf16 base only).
+preflight-gemma = [
+    "transformers==5.24.1",
+    "tokenizers==0.23.3",
+    "jinja2>=3.1",
+    "psutil>=7.0",
+]
+train-gemma = [
+    {include-group = "preflight-gemma"},
+    "torch==2.9.1",
+    "peft==0.22.0",
+    "accelerate==1.16.0",
+    "tensorboard==2.20.0",
+]
 # Modal control plane and training app definition; no GPU starts on import.
 modal = [
     "modal==1.6.4",
@@ -70,6 +85,13 @@ eda = [
 
 [tool.uv]
 default-groups = ["dev", "data"]
+# Qwen (transformers 4) and Gemma (transformers 5) training stacks never share an env.
+conflicts = [
+    [{ group = "preflight" }, { group = "preflight-gemma" }],
+    [{ group = "preflight" }, { group = "train-gemma" }],
+    [{ group = "train" }, { group = "preflight-gemma" }],
+    [{ group = "train" }, { group = "train-gemma" }],
+]
 
 [build-system]
 requires = ["hatchling"]

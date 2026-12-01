@@ -1,0 +1,6 @@
+# Exact bytes of these inputs are bound by the frozen ViBIRD SFT manifest.
+splits/vibird_train.json -text
+notebooks/data_preparation/curated_repairs.json -text
+notebooks/data_preparation/semantic_review.json -text
+notebooks/data_preparation/verified_evidence_rules.json -text
+notebooks/data_preparation/verified_column_notes.json -text

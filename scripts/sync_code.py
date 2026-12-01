@@ -33,6 +33,7 @@ ROOTS = (
     "modal_apps",
 )
 ROOT_FILES = (
+    ".gitattributes",
     ".gitignore",
     ".python-version",
     ".env.example",
@@ -418,7 +419,9 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("check", "push"))
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--config", type=Path)
+    parser.add_argument(
+        "--config", type=Path, required=True, help="External SSH sync settings JSON"
+    )
     parser.add_argument("--env-file", type=Path)
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
@@ -426,7 +429,7 @@ def main(argv=None) -> int:
         result, code = run(
             args.command,
             repo,
-            args.config or repo / "configs" / "sync.json",
+            args.config,
             args.env_file or repo / ".env",
         )
     except (SyncError, OSError, tarfile.TarError) as exc:

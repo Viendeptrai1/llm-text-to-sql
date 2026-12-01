@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dataset](https://img.shields.io/badge/Dataset-ViBIRD-orange)](https://huggingface.co/datasets/hoadm/vibird)
 [![Model](https://img.shields.io/badge/Model-Qwen2.5--Coder--7B-0F4D92)](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct)
-[![Fine-tuning](https://img.shields.io/badge/QLoRA-r%3D16-8BCF8B)](configs/sft_qwen25_coder_7b_vi.yaml)
+[![Fine-tuning](https://img.shields.io/badge/LoRA_BF16-r%3D16-8BCF8B)](notebooks/sft/configs/shared_sft_lora_bf16.yaml)
 [![Code license](https://img.shields.io/badge/Code-MIT-blue)](LICENSE)
 [![Data license](https://img.shields.io/badge/ViBIRD-CC_BY--SA_4.0-lightgrey)](https://creativecommons.org/licenses/by-sa/4.0/)
 
@@ -187,7 +187,7 @@ Lệnh `gold` nộp chính SQL chuẩn làm dự đoán, không gọi mô hình,
 
 ## Chạy thực nghiệm
 
-Các lượt chạy gọi mô hình qua một endpoint tương thích OpenAI. Cách đơn giản nhất là phục vụ mô hình bằng [vLLM](https://docs.vllm.ai/) trên máy có GPU; lệnh `vllm serve` cho từng mô hình (trọng số, revision, độ dài ngữ cảnh) được sinh từ [configs/models.yaml](configs/models.yaml):
+Các lượt chạy gọi mô hình qua một endpoint tương thích OpenAI. Cách đơn giản nhất là phục vụ mô hình bằng [vLLM](https://docs.vllm.ai/) trên máy có GPU; lệnh `vllm serve` cho từng mô hình (trọng số, revision, độ dài ngữ cảnh) được sinh từ [notebooks/sft/configs/model_registry.yaml](notebooks/sft/configs/model_registry.yaml):
 
 ```bash
 uv run python scripts/vllm_cmd.py qwen2.5-coder-7b --gpu l4     # in lệnh vllm serve
@@ -259,7 +259,7 @@ src/vitext2sql/   gói chính
 notebooks/        notebook 01–14 theo giai đoạn, mỗi giai đoạn có plots/*.py
 outputs/          dự đoán và kết quả chấm của các lượt chạy trong báo cáo
 splits/           danh sách câu của tập kiểm định, tập huấn luyện và các câu bị loại
-configs/          cấu hình 12 mô hình, công thức huấn luyện QLoRA
+notebooks/sft/configs/          cấu hình 12 mô hình, công thức huấn luyện QLoRA
 scripts/          tải dữ liệu, chia tập, phục vụ mô hình, báo cáo
 demo/             ứng dụng ViSQL
 report/           báo cáo tiểu luận (Word và Markdown) và script dựng báo cáo

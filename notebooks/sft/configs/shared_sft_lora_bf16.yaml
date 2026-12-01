@@ -1,15 +1,12 @@
-# Declared baseline recipe; this file does not launch or prove GPU training.
+# Shared recipe for Qwen and Gemma. Select the base with --model.
 schema_version: 1
+# Default only. --model gemma-4-e4b selects Gemma with the same parameters below.
 model_key: qwen2.5-coder-7b
 dataset: vibird
 language: vi
 descriptions_policy: all
 
-quantization:
-  load_in_4bit: true
-  bnb_4bit_quant_type: nf4
-  bnb_4bit_use_double_quant: true
-  bnb_4bit_compute_dtype: bfloat16
+quantization: null  # bf16 base, no bitsandbytes
 
 lora:
   r: 16
@@ -57,7 +54,7 @@ training:
   flush_accumulation_at_epoch_end: true
 
 evaluation:
-  sql_timeout_s: null
+  sql_timeout_s: 30
   do_sample: false
   num_beams: 1
   max_new_tokens: 1024

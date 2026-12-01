@@ -49,7 +49,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument("--lang", default="vi", choices=("vi", "en"), help="question language (vi)")
     ap.add_argument("--method", default="zero_shot", choices=sorted(METHODS))
-    ap.add_argument("--model", help="key in configs/models.yaml (not needed for --method gold)")
+    ap.add_argument(
+        "--model",
+        help="key in notebooks/sft/configs/model_registry.yaml (not needed for --method gold)",
+    )
     ap.add_argument("--base-url", help="OpenAI-compatible endpoint; default: $LLM_BASE_URL")
     ap.add_argument(
         "--served-model", help="model name on the endpoint if it differs from --model (Ollama)"

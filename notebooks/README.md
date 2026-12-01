@@ -61,5 +61,6 @@ Bước 11–12 đọc archive kết quả tại `../vits-training-archive/` (đ
 | `*/plots/` | Mỗi giai đoạn một file `.py` chứa toàn bộ code vẽ; notebook chỉ gọi hàm. |
 | `data_preparation/` | Bốn file JSON rà soát. `manifest.json` của gói SFT ghi đường dẫn của chúng: không di chuyển, đổi tên hay format lại. |
 | `training/` | Kế hoạch fine-tuning và checklist QLoRA. |
+| [`sft/`](sft/README.md) | Cấu hình huấn luyện, cấu hình mô hình và app Modal. |
 
 Hình sinh ra không đưa vào git. Chi tiết ở [docs/du-lieu.md](../docs/du-lieu.md) và [docs/ket-qua.md](../docs/ket-qua.md).

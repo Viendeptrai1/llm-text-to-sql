@@ -17,9 +17,106 @@ from ..llm import load_model_config
 from .audit import audit_dataset
 from .metadata import code_snapshot, create_attempt, environment_snapshot
 
-CONFIG_PATH = ROOT / "configs" / "sft_qwen25_coder_7b_vi.yaml"
+CONFIG_PATH = ROOT / "notebooks/sft/configs" / "shared_sft_lora_bf16.yaml"
 MODEL_KEY = "qwen2.5-coder-7b"
 MODEL_ID = "Qwen/Qwen2.5-Coder-7B-Instruct"
+# Base models a recipe may name (model_key). Everything else in the recipe is shared.
+#   model_type  checked on the loaded model
+#   tokens      suffix of the package's token audit files for this tokenizer
+#               (token_audit_<tokens>.json, <split>_token_lengths_<tokens>.jsonl)
+#   turn_end    token closing an assistant turn in the chat template: the last
+#               supervised token (None: the tokenizer's EOS, which Qwen's template emits)
+#   stack       uv dependency group the GPU job runs (Gemma 4 needs transformers 5)
+#   context     served context the recipe must fit, when it differs from model_registry.yaml
+#               (Gemma was served at 16384 for the prompts with column descriptions)
+#   lora_scope  regex the LoRA target modules must also match: Gemma 4 is multimodal
+#               and its vision/audio towers reuse the projection names
+#   attention   per-tower attn_implementation (None: the recipe's value everywhere);
+#               Gemma's audio tower has no SDPA and never runs here, so it uses eager
+SFT_MODELS = {
+    MODEL_KEY: {
+        "hf_id": MODEL_ID,
+        "model_type": "qwen2",
+        "tokens": "qwen",
+        "turn_end": None,
+        "stack": "train",
+        "context": None,
+        "lora_scope": None,
+        "attention": None,
+    },
+    "gemma-4-e4b": {
+        "hf_id": "google/gemma-4-E4B-it",
+        "model_type": "gemma4",
+        "tokens": "gemma",
+        "turn_end": "<turn|>",
+        "stack": "train-gemma",
+        "context": 16384,
+        "lora_scope": r"model\.language_model\.layers\.\d+\.(self_attn|mlp)",
+        "attention": {
+            "": "sdpa",
+            "text_config": "sdpa",
+            "vision_config": "sdpa",
+            "audio_config": "eager",
+        },
+    },
+}
+# Exact training packages per stack, checked on the GPU before loading weights.
+STACKS = {
+    "train": {
+        "torch": "2.9.1",
+        "transformers": "4.57.6",
+        "tokenizers": "0.22.2",
+        "peft": "0.17.1",
+        "accelerate": "1.11.0",
+        "bitsandbytes": "0.48.2",
+        "tensorboard": "2.20.0",
+    },
+    "train-gemma": {
+        "torch": "2.9.1",
+        "transformers": "5.24.1",
+        "tokenizers": "0.23.3",
+        "peft": "0.22.0",
+        "accelerate": "1.16.0",
+        "tensorboard": "2.20.0",
+    },
+}
+
+
+def default_output(config_path: Path, model_key: str | None = None) -> Path:
+    """outputs/training/vibird-vi/<model_key of the recipe>."""
+    key = model_key or yaml.safe_load(Path(config_path).read_text(encoding="utf-8")).get(
+        "model_key"
+    )
+    if key not in SFT_MODELS:
+        raise ValueError(f"The SFT base model must be one of: {', '.join(SFT_MODELS)}")
+    return ROOT / "outputs/training/vibird-vi" / key
+
+
+def sft_model(config: dict) -> dict:
+    """The registry entry of a resolved recipe's base model."""
+    return SFT_MODELS[config["model_key"]]
+
+
+def lora_targets(config: dict):
+    """PEFT target_modules: the recipe's names, limited to the text decoder if needed."""
+    names = config["lora"]["target_modules"]
+    scope = sft_model(config)["lora_scope"]
+    if scope is None:
+        return list(names)
+    return rf"{scope}\.({'|'.join(sorted(names))})"
+
+
+def target_end_id(tokenizer, config: dict) -> int:
+    """Token ID of the last supervised token of every assistant target."""
+    token = sft_model(config)["turn_end"]
+    if token is None:
+        return tokenizer.eos_token_id
+    ids = tokenizer.convert_tokens_to_ids([token])
+    if len(ids) != 1 or type(ids[0]) is not int or ids[0] == tokenizer.unk_token_id:
+        raise ValueError(f"Tokenizer does not define the turn-end token {token}")
+    return ids[0]
+
+
 SECTIONS = {
     "quantization": {
         "load_in_4bit",
@@ -105,7 +202,7 @@ def _number(value, field: str, *, minimum=0, maximum=None, integer=False, inclus
         raise ValueError(f"Configuration above supported maximum: {field}")
 
 
-def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
+def resolve_config(path: Path, *, root: Path = ROOT, model_key: str | None = None) -> dict:
     """Read a complete declared recipe, excluding endpoint settings and secrets."""
     try:
         config = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -121,18 +218,26 @@ def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
     }
     if not isinstance(config, dict) or set(config) != expected:
         raise ValueError("The SFT recipe has missing or unsupported top-level fields")
+    if model_key is not None:
+        config["model_key"] = model_key
     for name, keys in SECTIONS.items():
+        if name == "quantization" and config[name] is None:
+            continue  # LoRA on the bf16 base
         if not isinstance(config[name], dict) or set(config[name]) != keys:
             raise ValueError(f"The SFT recipe has missing or unsupported {name} fields")
     fixed = {
         "schema_version": 1,
-        "model_key": MODEL_KEY,
         "dataset": "vibird",
         "language": "vi",
         "descriptions_policy": "all",
     }
     if any(type(config[k]) is not type(v) or config[k] != v for k, v in fixed.items()):
-        raise ValueError("This preflight supports the selected Vietnamese ViBIRD Qwen SFT only")
+        raise ValueError("This preflight supports the Vietnamese ViBIRD SFT only")
+    if not isinstance(config["model_key"], str) or config["model_key"] not in SFT_MODELS:
+        raise ValueError(f"The SFT base model must be one of: {', '.join(SFT_MODELS)}")
+    entry = SFT_MODELS[config["model_key"]]
+    if config["quantization"] is not None and config["model_key"] != MODEL_KEY:
+        raise ValueError("Only the Qwen recipe may declare QLoRA quantization")
 
     q, lora, train = config["quantization"], config["lora"], config["training"]
     evaluation, logging = config["evaluation"], config["logging"]
@@ -142,8 +247,10 @@ def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
         "bnb_4bit_use_double_quant": True,
         "bnb_4bit_compute_dtype": "bfloat16",
     }
-    if any(type(q[k]) is not type(v) or q[k] != v for k, v in expected_quantization.items()):
-        raise ValueError("The declared quantization must be NF4/double-quant/bfloat16")
+    if q is not None and any(
+        type(q[k]) is not type(v) or q[k] != v for k, v in expected_quantization.items()
+    ):
+        raise ValueError("The declared quantization must be null (bf16) or NF4/double-quant")
     modules = lora["target_modules"]
     if (
         not isinstance(modules, list)
@@ -202,8 +309,11 @@ def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
     }
     if any(type(train[k]) is not type(v) or train[k] != v for k, v in supported.items()):
         raise ValueError("Unsupported precision, masking, scheduler or batching policy")
-    if evaluation["sql_timeout_s"] is not None or evaluation["do_sample"] is not False:
-        raise ValueError("SFT evaluation requires no SQL deadline and greedy decoding")
+    if (
+        evaluation["sql_timeout_s"] != (30 if q is None else None)
+        or evaluation["do_sample"] is not False
+    ):
+        raise ValueError("BF16 evaluation requires a 30-second SQL limit and greedy decoding")
     _number(evaluation["num_beams"], "evaluation.num_beams", minimum=1, integer=True)
     _number(evaluation["sample_rows"], "evaluation.sample_rows", integer=True)
     _number(evaluation["repetition_penalty"], "evaluation.repetition_penalty", inclusive=False)
@@ -234,17 +344,21 @@ def resolve_config(path: Path, *, root: Path = ROOT) -> dict:
     for field in ("seed", "data_seed"):
         _number(config["seeds"][field], f"seeds.{field}", integer=True)
 
-    models_path = root / "configs" / "models.yaml"
-    model = load_model_config(MODEL_KEY, models_path)
-    if model["hf_id"] != MODEL_ID or not isinstance(model.get("revision"), str):
-        raise ValueError("The model registry does not describe the selected Qwen model")
+    models_path = root / "notebooks/sft/configs" / "model_registry.yaml"
+    model = load_model_config(config["model_key"], models_path)
+    if model["hf_id"] != entry["hf_id"] or not isinstance(model.get("revision"), str):
+        raise ValueError("The model registry does not describe the selected base model")
     import re
 
     if not re.fullmatch(r"[0-9a-f]{40}", model["revision"]):
         raise ValueError("The selected model revision must be an immutable commit")
-    if train["max_length"] > model["max_model_len"]:
+    if train["max_length"] > (entry["context"] or model["max_model_len"]):
         raise ValueError("The recipe exceeds the selected model's configured context")
-    config["model"] = {"key": MODEL_KEY, "hf_id": model["hf_id"], "revision": model["revision"]}
+    config["model"] = {
+        "key": config["model_key"],
+        "hf_id": model["hf_id"],
+        "revision": model["revision"],
+    }
     config["sources"] = {
         "config_sha256": file_digest(path),
         "models_sha256": file_digest(models_path),
@@ -275,7 +389,8 @@ def resolve_schedule(config: dict, train_samples: int) -> dict:
 
 
 def _tokenizer(config: dict, data_dir: Path, local_files_only: bool):
-    audit = json.loads((data_dir / "processed/vibird_sft_vi/token_audit_qwen.json").read_bytes())
+    name = f"token_audit_{sft_model(config)['tokens']}.json"
+    audit = json.loads((data_dir / "processed/vibird_sft_vi" / name).read_bytes())
     for package in ("transformers", "tokenizers"):
         try:
             installed = version(package)
@@ -311,8 +426,9 @@ def prepare(
     local_files_only=False,
     run_dir=None,
     resume_from=None,
+    model_key=None,
 ) -> dict:
-    config = resolve_config(config_path)
+    config = resolve_config(config_path, model_key=model_key)
     code = code_snapshot(ROOT, inspection=inspection)
     tokenizer = _tokenizer(config, data_dir, local_files_only)
     train = config["training"]
@@ -325,6 +441,8 @@ def prepare(
         seed=config["seeds"]["seed"],
         audit_count=20,
         verify_sqlite=verify_sqlite or not inspection,
+        tokens=sft_model(config)["tokens"],
+        end_id=target_end_id(tokenizer, config),
     )
     config["schedule"] = resolve_schedule(config, data["counts"]["train"])
     if code_snapshot(ROOT, inspection=inspection)["fingerprint"] != code["fingerprint"]:
@@ -357,9 +475,10 @@ def prepare(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=tuple(SFT_MODELS))
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
-    parser.add_argument("--out", type=Path, default=ROOT / "outputs/training/vibird-vi" / MODEL_KEY)
+    parser.add_argument("--out", type=Path, help="default: outputs/training/vibird-vi/<model>")
     parser.add_argument(
         "--inspect", action="store_true", help="label dirty-source CPU audit as inspection only"
     )
@@ -384,7 +503,8 @@ def main(argv: list[str] | None = None) -> int:
         result = prepare(
             args.config.resolve(),
             args.data_dir.resolve(),
-            args.out.resolve(),
+            (args.out or default_output(args.config, args.model)).resolve(),
+            model_key=args.model,
             inspection=args.inspect,
             verify_sqlite=args.verify_sqlite,
             local_files_only=args.local_files_only,

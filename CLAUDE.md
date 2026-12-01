@@ -19,7 +19,7 @@ Never run `modal deploy`/`modal run`, Colab/Kaggle GPU jobs, or touch the SSH se
 
 ## Layout
 
-`src/vitext2sql/`: core (`data`, `schema`, `prompts`, `llm`, `executor`, `evaluation`, `statistics`, `feedback`, `methods/`, `run`), plus `preparation/` (SFT packaging), `analysis/` (EDA computations), `training/` (QLoRA trainer and CLIs). `notebooks/` holds all user-facing work by stage: `EDA/` (`01_truoc_xu_ly/` raw-data EDA and audit, `02_xu_ly/` SFT packaging, `03_sau_xu_ly/` post-processing views), `data_preparation/` (only the four frozen review JSONs), `training/`, `evaluation/`, `results/`; shared figure style and cross-stage charts in `notebooks/common/`. `scripts/` holds orchestration; `configs/models.yaml` is read by both the serving side (`scripts/vllm_cmd.py`, `modal_apps/serve_vllm.py`) and `llm.py`.
+`src/vitext2sql/`: core (`data`, `schema`, `prompts`, `llm`, `executor`, `evaluation`, `statistics`, `feedback`, `methods/`, `run`), plus `preparation/` (SFT packaging), `analysis/` (EDA computations), `training/` (QLoRA trainer and CLIs). `notebooks/` holds all user-facing work by stage: `EDA/` (`01_truoc_xu_ly/` raw-data EDA and audit, `02_xu_ly/` SFT packaging, `03_sau_xu_ly/` post-processing views), `data_preparation/` (only the four frozen review JSONs), `training/`, `evaluation/`, `results/`; shared figure style and cross-stage charts in `notebooks/common/`. `scripts/` holds orchestration; `notebooks/sft/configs/model_registry.yaml` is read by both the serving side (`scripts/vllm_cmd.py`, `notebooks/sft/modal_apps/serve_inference.py`) and `llm.py`.
 
 ## Rules that are easy to break
 

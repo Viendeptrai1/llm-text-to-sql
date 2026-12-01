@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "profile": "huynghiem",
+  "profile": "ayaka-cursor4",
   "environment": "main",
   "app": "vits-sft-vi",
   "gpu": "A100-80GB",

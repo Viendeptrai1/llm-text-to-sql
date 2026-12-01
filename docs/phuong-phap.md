@@ -77,7 +77,7 @@ Giới hạn: 70–85% số câu còn sai là câu chạy được nhưng sai ng
 
 ## 2. Fine-tuning có giám sát (QLoRA)
 
-Recipe được khai báo trong [`configs/sft_qwen25_coder_7b_vi.yaml`](../configs/sft_qwen25_coder_7b_vi.yaml); code nằm ở `vitext2sql.training`.
+Recipe cho lượt Qwen/Gemma BF16 hiện tại nằm trong [`notebooks/sft/configs/shared_sft_lora_bf16.yaml`](../notebooks/sft/configs/shared_sft_lora_bf16.yaml). Code huấn luyện nằm ở `vitext2sql.training`.
 
 | Thành phần | Giá trị |
 |---|---|

@@ -65,7 +65,7 @@ train và ngoài máy cá nhân nếu cần chống mất ổ đĩa.
 - [x] Chuyển 73 mục cũ (log, script thử nghiệm, thư mục job và hai backup gói Việt) ra ngoài thư mục dự án; không xóa các bản backup.
 - [x] Xóa cache cài đặt/kiểm thử `.uv-cache`, `.pytest_cache`, `.ruff_cache`; giữ source, notebook, outputs, SQLite, dữ liệu nguồn và gói Việt đang dùng.
 - [x] Giữ `.venv`, `.token-venv`, interpreter `.uv-python`, tokenizer cache `.hf-token-cache` và công cụ trong `bin/`; không tắt Jupyter kernel đang mở.
-- [x] Bổ sung `configs/models.yaml` và `.gitignore` còn thiếu từ bản máy cá nhân; đồng bộ hai file regression test với mặc định tiếng Việt đã sửa, lưu bản trước đồng bộ trong kho lưu.
+- [x] Bổ sung `notebooks/sft/configs/model_registry.yaml` và `.gitignore` còn thiếu từ bản máy cá nhân; đồng bộ hai file regression test với mặc định tiếng Việt đã sửa, lưu bản trước đồng bộ trong kho lưu.
 - [x] Sau dọn: **207 tests pass**, hash đầu ra/nguồn/code của gói khớp manifest; kiểm tra lại prompt Việt trên record thật.
 - [x] Tại thời điểm dọn ngày 23/11, tokenizer offline xác nhận mẫu dài nhất `bird-train-07078` có **13.345 token prompt / 13.435 token toàn record**, đúng prefix và có EOS; mask trainer được audit sau đó ở preflight/full run.
 
@@ -93,7 +93,7 @@ hoàn tất được ghi ở đầu checklist. Không đồng nghĩa GPU hay sto
 ### Metadata/preflight CPU đã triển khai
 
 Lệnh `vits-prepare-run` và recipe
-[`configs/sft_qwen25_coder_7b_vi.yaml`](../../configs/sft_qwen25_coder_7b_vi.yaml)
+recipe QLoRA của lần chạy trước (đã gỡ cấu hình khỏi repository)
 đã có. Smoke inspection ngày 23/11/2026 đã audit **8.162 train / 551 tune**:
 62/7 database, 20 target decode, 0 lỗi prefix/EOS/mask rỗng/context/truncate.
 Mẫu dài nhất 13.435 token, sau padding batch 1 là **13.440**; supervised
@@ -135,7 +135,7 @@ bf16 hoặc mẫu 13k vừa VRAM. Sau đó release sạch đã được deploy v
 
 - [x] CLI xác minh đúng profile/workspace `huynghiem`, environment `main`; không đổi active profile toàn máy hoặc chép token vào image.
 - [x] Đã tạo 4 Volume v2: `vits-sft-data`, `vits-sft-runs`, `vits-sft-backups`, `vits-sft-hf-cache`.
-- [x] Có app definition `modal_apps/train_qlora.py`, cấu hình `configs/modal_train.json`, dispatcher `scripts/modal_train_job.py` và uploader `scripts/modal_train_data.py`; tại bước kiểm tra này mới import SDK, chưa deploy/spawn.
+- [x] Có app definition `notebooks/sft/modal_apps/train_sft.py`, cấu hình `notebooks/sft/configs/modal_training_runtime.json`, dispatcher `scripts/modal_train_job.py` và uploader `scripts/modal_train_data.py`; tại bước kiểm tra này mới import SDK, chưa deploy/spawn.
 - [x] Tách CPU preflight và batch GPU A100 80 GB; gọi deployed function qua `spawn`, max 1 container/function, single-use, retries 0. Backup/output volume commit phải thành công trước retention.
 - [x] Deploy app `vits-sft-vi` từ release riêng; image build thành công. CPU preflight và GPU smoke/full được thực hiện ở các mục cập nhật sau.
 - [x] Preflight container đầu tiên phát hiện mount Volume v2 là symlink; đã sửa canonicalization chỉ tại mount anchor cố định, vẫn chặn symlink/hardlink descendants và giữ SSH strict mặc định. Receipt v2 dùng đường dẫn tương đối, không fallback v1.

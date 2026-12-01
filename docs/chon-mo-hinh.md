@@ -12,7 +12,7 @@ tất; số liệu ở [kết quả SFT](ket-qua.md), không trộn với bảng
 
 ## Thiết lập
 
-- **Mô hình:** 12 mô hình mở trọng số, tối đa ~10B tham số, mỗi hãng lấy bản nhỏ chủ lực của 2024, 2025, 2026 (danh sách và revision cố định trong `configs/models.yaml`). Meta Llama 3.1 8B nằm trong kế hoạch nhưng tài khoản không có quyền tải repo gated nên được thay bằng Olmo 3 (AI2).
+- **Mô hình:** 12 mô hình mở trọng số, tối đa ~10B tham số, mỗi hãng lấy bản nhỏ chủ lực của 2024, 2025, 2026 (danh sách và revision cố định trong `notebooks/sft/configs/model_registry.yaml`). Meta Llama 3.1 8B nằm trong kế hoạch nhưng tài khoản không có quyền tải repo gated nên được thay bằng Olmo 3 (AI2).
 - **Phương pháp:** `zero_shot`, cùng một prompt (schema + evidence nếu có + câu hỏi tiếng Việt), giải mã greedy (`temperature=0`), tối đa 1024 token trả lời. Chế độ suy nghĩ (thinking) tắt ở mọi mô hình có chế độ này.
 - **Phần cứng:** 1 × NVIDIA L4 24 GB (Google Colab), vLLM 0.34.0, bf16, `scripts/select_models.py`.
 - **Đánh giá:** EX theo tập hợp dòng, timeout 30 s, như mọi thí nghiệm khác của repo.

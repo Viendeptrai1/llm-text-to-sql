@@ -1,0 +1,148 @@
+# SFT Qwen và Gemma trên ViBIRD
+
+Kế hoạch cập nhật ngày 02/12/2026 trên nhánh `SFT-qwen-gemma`. Mục tiêu là đo mức cải thiện EX của từng mô hình sau SFT với cùng dữ liệu, siêu tham số và cách đánh giá.
+
+## Workspace và notebook vận hành
+
+Workspace đích là `ayaka-cursor4`, environment `main`, profile local cùng tên `ayaka-cursor4`. Người dùng đã thông báo hoàn tất đăng nhập. Các bước thực thi remote trong notebook xác minh workspace từ profile và environment trước thao tác.
+
+Chạy [notebook Gemma](gemma/finetune_gemma.ipynb) trước, theo [plan Gemma](gemma/PLAN.md). Sau đó chạy [notebook Qwen](qwen/finetune_qwen.ipynb) theo [plan Qwen](qwen/PLAN.md). Hai notebook dùng cùng code và recipe, mỗi bước chủ động chuyển `execute=False` sang `True` khi muốn thực thi.
+
+Lượt setup hiện tại chỉ soạn notebook/tài liệu và cập nhật cấu hình. Notebook, audit, test, deploy và job Modal chưa được thực thi trong lượt này. Kiểm tra mặc định và các bước có chi phí sẽ được người dùng xem rồi chạy sau.
+
+### Phạm vi lần chạy sắp tới đã chốt
+
+Chạy Gemma full SFT trực tiếp rồi chọn checkpoint theo EX trên tune. Bỏ qua GPU smoke, thử adapter trước train và các lượt test trước train. Dev được thực hiện ở đợt sau. Các bước smoke trong notebook là tùy chọn. Lệnh `full` hiện không yêu cầu kết quả smoke.
+
+Các bước thao tác đã được lưu trong [RUN_TRAIN_AND_SELECT.md](RUN_TRAIN_AND_SELECT.md). Dùng `gemma/run_sft.cmd` trước và `qwen/run_sft.cmd` ngày hôm sau. Script dùng chung giữ session, call ID, run ID và checkpoint được chọn riêng cho từng mô hình.
+
+Trước train vẫn cần bộ audit token trên đĩa, snapshot dữ liệu và source đã commit. Pipeline hiện kiểm tra receipt CPU preflight để gắn đúng source, recipe và dữ liệu vào run. Lượt train dùng A100-80GB. Sau train, chấm EX tune để chọn checkpoint dùng L40S, có chi phí inference riêng.
+
+## Mô hình và dữ liệu
+
+| Mô hình | Hugging Face ID | Revision cố định |
+|---|---|---|
+| Qwen2.5-Coder-7B | `Qwen/Qwen2.5-Coder-7B-Instruct` | `c03e6d358207e414f1eca0bb1891e29f1db0e242` |
+| Gemma 4 E4B | `google/gemma-4-E4B-it` | `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c` |
+
+Dùng cùng 8.162 record train, 551 record tune và 1.534 record dev. Train cập nhật trọng số adapter. Tune theo dõi loss và chọn checkpoint. Dev đánh giá checkpoint đã chọn. Các tập được giữ theo ID và không chia lại.
+
+Mỗi record SFT có ba message `system`, `user`, `assistant`. User chứa schema SQLite, mô tả cột, thông tin bổ sung và câu hỏi tiếng Việt. Assistant chứa SQL chuẩn trong khối mã. Mỗi mô hình áp dụng tokenizer và chat template riêng lên cùng record. Các file index giữ ID và cơ sở dữ liệu tương ứng.
+
+Gói train/tune và gói dev được công bố riêng trên Kaggle. SQLite để chấm EX lấy từ nguồn BIRD tương ứng. Thông tin đường dẫn được ghi trong [README](README.md).
+
+## Tham số chung
+
+Recipe duy nhất là [shared_sft_lora_bf16.yaml](configs/shared_sft_lora_bf16.yaml). Chọn mô hình bằng `--model`. Đổi mô hình không thay đổi siêu tham số.
+
+| Tham số | Giá trị |
+|---|---|
+| Train | Modal A100-80GB, một GPU, trọng số nền BF16 |
+| LoRA | Rank 16, alpha 32, dropout 0,05, bias none |
+| Module đích | q/k/v/o_proj và gate/up/down_proj trong decoder văn bản |
+| Optimizer | AdamW, LR 0,0001, betas 0,9/0,999, epsilon 1e-8 |
+| Regularization | Weight decay 0,01, gradient clipping 1,0 |
+| Scheduler | Cosine, 0,5 cycle, warmup 3% = 31 bước |
+| Epoch | 2 |
+| Batch | Microbatch 1, tích lũy 16, một tiến trình |
+| Số bước | 511 cập nhật/epoch, tổng 1.022. Nhóm cuối mỗi epoch có 2 record |
+| Thứ tự mẫu | Xáo toàn bộ train mỗi epoch, data seed 42. Cùng thứ tự ID cho hai mô hình |
+| Chuỗi | Tối đa 16.384 token, padding động bên phải, bội số 8, tắt packing |
+| Bộ nhớ | Gradient checkpointing non-reentrant, SDPA cho decoder văn bản |
+| Loss | NLL token đáp án, teacher forcing, label ignore -100, smoothing 0 |
+| Log | Train mỗi bước, TensorBoard mỗi 10 bước, tune loss mỗi 100 bước và cuối epoch |
+| Checkpoint | Lưu mỗi 50 bước, giữ riêng checkpoint 511 và 1.022, lưu optimizer/scheduler/RNG để resume |
+
+Trong một nhóm cập nhật, loss bằng tổng NLL của các token đáp án chia cho tổng số token đáp án thực tế trong nhóm. Prompt và padding có nhãn -100. Dấu khối mã và token kết thúc lượt assistant được tính loss. Token sau kết thúc lượt được loại khỏi loss.
+
+## Những điểm phụ thuộc kiến trúc
+
+Các nhóm thư viện train được khóa trong `uv.lock`. Mỗi model có môi trường và app riêng, chạy qua cùng mã điều phối và phép tính loss.
+
+| Thành phần train | Qwen | Gemma |
+|---|---|---|
+| Nhóm dependency | `train` | `train-gemma` |
+| Python image Modal | 3.11 | 3.11 |
+| Torch | 2.9.1 | 2.9.1 |
+| Transformers | 4.57.6 | 5.24.1 |
+| Tokenizers | 0.22.2 | 0.23.3 |
+| PEFT | 0.17.1 | 0.22.0 |
+| Accelerate | 1.11.0 | 1.16.0 |
+
+Sự khác nhau về phiên bản thư viện cần được ghi trong báo cáo cùng siêu tham số chung. Khi có artifact GPU, ghi cả dtype của trọng số nền và adapter, số tham số trainable và lượng token đáp án thực tế.
+
+Gemma dùng token kết thúc lượt `<turn|>` và chỉ gắn LoRA vào decoder văn bản. Các tháp ảnh/âm thanh được giữ cố định. Bộ tokenizer làm số token và số tham số adapter có thể khác giữa hai kiến trúc. Cần báo cáo số token được chấm và số tham số LoRA quan sát thực tế từ artifact của từng run.
+
+File audit Qwen hiện có trong gói dữ liệu. Trước khi huấn luyện Gemma cần tạo đủ `token_audit_gemma.json`, `train_token_lengths_gemma.jsonl`, `tune_token_lengths_gemma.jsonl` với revision và chat template đã chốt. Code đã hỗ trợ kiểm tra bộ file này. Trạng thái tạo và kiểm tra được theo dõi trong checklist.
+
+Lượt kiểm tra đọc trên RAM trước setup đã tokenize đủ 8.162 train và 551 tune cho từng mô hình, kiểm tra mask, giải mã SQL và padding, không phát hiện lỗi. Độ dài lớn nhất sau padding của Qwen là 13.440 train và 3.392 tune, Gemma là 14.592 train và 3.856 tune. Các giá trị này đều dưới context 16.384. Lượt kiểm tra đó chưa xuất bộ audit Gemma chính thức.
+
+## Chọn checkpoint và đánh giá
+
+Sau khi train, dùng cùng môi trường inference cho base và adapter của cả hai mô hình.
+
+| Thành phần inference | Giá trị đã chốt |
+|---|---|
+| Nền tảng và GPU | Modal L40S |
+| Image khai báo | Image chính thức `vllm/vllm-openai:v0.34.0`, cố định theo digest linux/amd64 |
+| Engine | vLLM 0.34.0, BF16 |
+| Chế độ so sánh | `SFT_COMPARISON=1`, context 16.384 |
+| Request | Temperature 0, tối đa 1.024 token sinh, repetition penalty 1.0 |
+| Prompt | Cùng nội dung câu hỏi/schema/mô tả cột, sample_rows 0 |
+| Gemma thinking | `enable_thinking=false` |
+| Chấm thực thi | Cùng SQLite, timeout SQL 30 giây |
+
+Script chọn checkpoint đã in lệnh có `SFT_COMPARISON=1`. Nếu deploy thủ công thiếu cờ này, Gemma lấy context 8.192 từ registry. Kiểm tra lệnh server thực tế trước khi chấm tune/dev để xác nhận context 16.384 và BF16 cho cả hai.
+
+Đã đặt rõ `extra_body.repetition_penalty=1.0` trong request Qwen và Gemma. Trước lần rà soát này, request chưa truyền giá trị đó, trong khi generation config nguồn Qwen đặt 1.1. Baseline của lần thí nghiệm mới được chấm lại với cấu hình request đã thống nhất. [Generation config tại revision Qwen đã chốt](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct/blob/c03e6d358207e414f1eca0bb1891e29f1db0e242/generation_config.json)
+
+App inference dùng image chính thức v0.34.0 với digest `sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484`. Metadata image phát hành ghi CUDA 13.0.2. Việc cố định digest giữ cùng bộ dependency cho các lượt chấm base/adapter của cả hai mô hình. Image train vẫn dùng dependency đã khóa riêng trong `uv.lock`. [Metadata image phát hành](https://hub.docker.com/v2/repositories/vllm/vllm-openai/tags/v0.34.0)
+
+Khi container inference khởi động, app ghi phiên bản vLLM/Torch/Transformers/Tokenizers cùng lệnh server vào log và `/adapters/.runtime/<app_name>.json`. Thu artifact này và GPU/driver thực tế khi đánh giá để bổ sung báo cáo. Cache Hugging Face dùng lại volume `vits-sft-hf-cache` từ bước train. Seed inference được đặt rõ 42, mode so sánh chặn các override có thể làm lệch flag registry hoặc rank LoRA.
+
+Trên tune, chấm checkpoint 511/1.022. EX base trên tune là tùy chọn để đối chiếu. Chọn checkpoint sau SFT có EX cao nhất, hòa thì chọn bước sớm hơn. Train BF16 theo dõi tune loss và lưu checkpoint. EX dùng luồng vLLM sau train.
+
+Trên dev, chấm Qwen base, Qwen sau SFT, Gemma base và Gemma sau SFT. Mỗi lượt phải có đủ 1.534 ID. Kết quả gồm số câu đúng, EX và chênh lệch điểm phần trăm so với base của cùng mô hình. Mốc 45,89% và 54,11% được lưu trong lịch sử, baseline của thí nghiệm này sẽ được chấm lại.
+
+Script `scripts/select_sft_checkpoint.py` in lệnh theo model/run ID và tổng hợp kết quả tune. Tổng hợp yêu cầu đủ hai checkpoint, mỗi lượt đủ 551 ID, cùng prompt và timeout. Tag chứa run ID để tránh trộn kết quả giữa các lần train. Thêm `--selected-step` vào lệnh `plan` để in lệnh chấm base và checkpoint đã chọn trên dev.
+
+## Trình tự triển khai
+
+1. Hoàn tất code, config, kiểm tra local và rà soát thay đổi.
+2. Tạo audit Gemma, xác minh cùng ID train/tune và giới hạn token của cả hai tokenizer. Chuẩn bị snapshot dữ liệu có SQLite và đủ audit.
+3. Khi bắt đầu giai đoạn Modal, hoàn tất CPU preflight. GPU smoke và kiểm tra adapter trước full là tùy chọn, đã bỏ qua trong lần chạy sắp tới.
+4. Chuẩn bị inference L40S cho lượt chọn checkpoint sau train.
+5. Chạy đủ hai epoch cho từng mô hình, chấm tune và chọn checkpoint theo quy tắc chung.
+6. Chấm dev và ghi bảng kết quả, artifact, config cùng phiên bản thư viện.
+
+Tiến trình và bằng chứng xác nhận nằm trong [CHECKLIST](CHECKLIST.md).
+
+## Kết quả rà soát trước SFT ngày 02/12/2026
+
+Siêu tham số train của hai mô hình khớp nhau sau khi resolve cùng recipe. Lịch tính được là 511 bước/epoch, 1.022 bước tổng, warmup 31. Request inference đã khớp temperature, ngân sách token và repetition penalty. Lượt test liên quan gần nhất đạt 75 test, Ruff đạt.
+
+Các việc còn chờ trước full train và đánh giá chính thức gồm các mục sau.
+
+- Tạo đủ ba file audit Gemma, kiểm tra cùng ID train/tune, đúng revision và chat template. Xác nhận prompt được mask, token kết thúc lượt được tính loss và chuỗi không bị cắt.
+- Kiểm tra độ dài token cho train/tune và ngân sách prompt cộng 1.024 token sinh khi chấm. Audit Qwen hiện có ghi mẫu train dài nhất 13.435 token. Kiểm tra thêm độ dài prompt dev bằng tokenizer từng mô hình trước lượt chấm dev.
+- GPU smoke trên A100 và thử adapter trước full là tùy chọn, đã bỏ qua trong lần chạy sắp tới. Khi train thật, lấy peak VRAM, loss, tham số LoRA và checkpoint từ artifact của run.
+- Khi chấm tune sau train, kiểm tra model revision, adapter hash, context, dtype và request trên vLLM L40S.
+- Image inference đã cố định theo digest. Khi chạy thật, thu artifact phiên bản runtime để đối chiếu các lượt base/adapter.
+
+## Rà soát script trước lần chạy thực tế
+
+Đã sửa và kiểm chứng local các điểm sau.
+
+- Loại mục `sqlglot` bị lặp trong dependency. Lock vẫn hợp lệ.
+- `prepare` chuẩn bị đủ audit của cả Qwen/Gemma cho snapshot dùng chung, kiểm tra revision, phiên bản tokenizer và hash file độ dài trước upload.
+- Session gắn với profile, environment, snapshot, commit và nguồn recipe. `train` từ chối cấu hình/source thay đổi sau prepare. Khóa session và cờ gửi job ngăn submit trùng khi terminal bị ngắt. Có thể khôi phục bằng `result --call-id`.
+- Hash recipe/registry/lock lấy từ blob Git sẽ được deploy, tránh lệch LF/CRLF trên Windows. `.gitattributes` giữ nguyên byte của split/review JSON đã được manifest đóng băng, để source archive trên Linux khớp đầu vào dữ liệu.
+- Kết quả hoàn tất phải thuộc đúng model/run và có 1.022 cập nhật. Trước inference, kiểm tra adapter đúng base revision, rank/alpha/dropout và phạm vi module, ghi hash adapter vào session.
+- Trước chấm tune, đọc model cards để xác nhận đúng base, context 16.384 và đường dẫn checkpoint của run hiện tại. Đọc model cards là kiểm tra metadata phục vụ, không sinh SQL smoke.
+- Sau chọn checkpoint thành công, dừng app inference với `--yes`. Action `stop` hoạt động cả khi dữ liệu local hoặc session không còn.
+
+Dataset plan local hiện đạt READY, snapshot `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2`, khoảng 32,53 GB. Bộ audit Qwen đang có, bộ Gemma sẽ được `prepare` tạo trên CPU. Toàn bộ 8.713 prompt train/tune đã được dựng lại bằng code hiện tại và khớp nguyên nội dung đã đóng băng.
+
+Kiểm tra mô phỏng đi qua prepare/full/result/serve/select của Gemma và reuse snapshot cho Qwen. Lệnh CMD preview của cả hai đã chạy local thành công. Chưa gọi Modal API, deploy, GPU smoke, full train hoặc chấm tune thực tế trong lượt rà soát này.
+
+Hiện mới có kiểm tra local. GPU smoke, deploy, full train và chấm EX của thí nghiệm mới đều đang chờ. Khi hoàn tất mỗi mục, cập nhật checklist bằng đường dẫn artifact hoặc kết quả quan sát tương ứng.

@@ -249,7 +249,12 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--metadata", type=Path, default=ROOT / "data/processed/vibird_sft_vi/metadata.jsonl"
     )
-    parser.add_argument("--config", type=Path, default=ROOT / "configs/sft_qwen25_coder_7b_vi.yaml")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        required=True,
+        help="Recipe from the frozen QLoRA run being evaluated; use vLLM for new BF16 runs",
+    )
     parser.add_argument("--selection", type=Path, default=ROOT / "selection.json")
     parser.add_argument(
         "--checkpoint", type=Path, help="Local selected adapter path; defaults to selection.json"
@@ -310,7 +315,7 @@ def main(argv=None) -> int:
             path.relative_to(ROOT).as_posix(): _sha256(path)
             for path in sorted((ROOT / "src/vitext2sql").rglob("*.py"))
         },
-        "models_yaml_sha256": _sha256(ROOT / "configs/models.yaml"),
+        "models_yaml_sha256": _sha256(ROOT / "notebooks/sft/configs/model_registry.yaml"),
         "pyproject_sha256": _sha256(ROOT / "pyproject.toml"),
         "uv_lock_sha256": _sha256(ROOT / "uv.lock"),
         "selection_sha256": _sha256(args.selection.resolve()),

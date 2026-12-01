@@ -2,6 +2,9 @@
 
 Default `plan` is local/read-only. `setup` creates empty volumes, not compute.
 Only deploy/preflight/smoke/full/evaluate explicitly submit billable work.
+`--model` (default qwen2.5-coder-7b; or gemma-4-e4b) selects the base model: its own
+app, image dependency group, recipe, preflight receipts and output directory, from
+modal_training.MODELS. Deploy and dispatch with the same --model.
 """
 
 from __future__ import annotations
@@ -24,12 +27,30 @@ RUN_ID = re.compile(r"[0-9]{8}T[0-9]{12}Z-[0-9a-f]{32}\Z")
 
 
 def _settings(root=ROOT):
-    settings = json.loads((root / "configs/modal_train.json").read_text(encoding="utf-8"))
+    settings = json.loads(
+        (root / "notebooks/sft/configs/modal_training_runtime.json").read_text(encoding="utf-8")
+    )
     if settings.get("schema_version") != 1 or settings.get("gpu") != "A100-80GB":
         raise ValueError("Unsupported Modal recipe; do not silently change the experiment GPU")
     if len(set(settings["volumes"].values())) != 4:
         raise ValueError("Data, output, backup and cache must use separate volumes")
     return settings
+
+
+def _runtime_models(root=ROOT):
+    """modal_training (stdlib-only) for its MODELS table, without importing the package."""
+    spec = importlib.util.spec_from_file_location(
+        "_vits_modal_models", root / "src/vitext2sql/modal_training.py"
+    )
+    if spec is None or spec.loader is None:
+        raise ValueError("Modal runtime module is unavailable")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def app_name(settings, model):
+    return settings["app"] + _runtime_models().model_spec(model)["app_suffix"]
 
 
 def _source_helper(root):
@@ -79,7 +100,14 @@ def validate_request(action, snapshot_id, run_id=None, checkpoint_step=None, smo
 
 def _client(settings):
     # Do not let unrelated exported credentials override the explicitly selected profile.
-    for key in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
+    for key in (
+        "MODAL_TOKEN_ID",
+        "MODAL_TOKEN_SECRET",
+        "MODAL_OAUTH_REFRESH_TOKEN",
+        "MODAL_OAUTH_CLIENT_ID",
+        "MODAL_OAUTH_CLIENT_SECRET",
+        "MODAL_OAUTH_JWT_KEY",
+    ):
         os.environ.pop(key, None)
     os.environ["MODAL_PROFILE"] = settings["profile"]
     os.environ["MODAL_ENVIRONMENT"] = settings["environment"]
@@ -128,14 +156,14 @@ def status(settings):
     return result
 
 
-def deploy(settings, payload, root=ROOT):
+def deploy(settings, payload, root=ROOT, model="qwen2.5-coder-7b"):
     _client(settings)
     expected = {}
     with tarfile.open(fileobj=io.BytesIO(payload["source_tar"]), mode="r:") as archive:
         for name in (
             "pyproject.toml",
             "uv.lock",
-            "configs/modal_train.json",
+            "notebooks/sft/configs/modal_training_runtime.json",
             "src/vitext2sql/modal_training.py",
         ):
             member = archive.extractfile(name)
@@ -144,13 +172,14 @@ def deploy(settings, payload, root=ROOT):
             expected[name] = hashlib.sha256(member.read()).hexdigest()
     env = os.environ.copy()
     env["VITS_MODAL_DEPLOY_INPUTS"] = json.dumps(expected)
+    env["VITS_SFT_MODEL"] = model
     subprocess.run(
         [
             sys.executable,
             "-m",
             "modal",
             "deploy",
-            str(root / "modal_apps/train_qlora.py"),
+            str(root / "notebooks/sft/modal_apps/train_sft.py"),
             "--env",
             settings["environment"],
             "--profile",
@@ -160,7 +189,7 @@ def deploy(settings, payload, root=ROOT):
         env=env,
         check=True,
     )
-    return {"status": "deployed", "app": settings["app"], "commit": payload["commit"]}
+    return {"status": "deployed", "app": app_name(settings, model), "commit": payload["commit"]}
 
 
 def _canonical(value):
@@ -171,14 +200,15 @@ def _canonical(value):
     ).hexdigest()
 
 
-def _expected_binding(payload, snapshot_id):
+def _expected_binding(payload, snapshot_id, model="qwen2.5-coder-7b"):
     files = {
         "lock_sha256": "uv.lock",
         "pyproject_sha256": "pyproject.toml",
-        "recipe_sha256": "configs/sft_qwen25_coder_7b_vi.yaml",
-        "models_sha256": "configs/models.yaml",
+        "recipe_sha256": _runtime_models().model_spec(model)["recipe"],
+        "models_sha256": "notebooks/sft/configs/model_registry.yaml",
     }
     expected = {
+        "model": model,
         "commit": payload["commit"],
         "source_sha256": payload["source_sha256"],
         "dataset_manifest_sha256": snapshot_id,
@@ -203,7 +233,8 @@ def _audited_run_path(receipt, expected):
         raise ValueError("A completed CPU preflight receipt is required")
     if any(receipt.get("binding", {}).get(key) != value for key, value in expected.items()):
         raise ValueError("CPU preflight belongs to different source/data/image inputs")
-    prefix = f"modal-preflight/{expected['commit']}/{expected['dataset_manifest_sha256']}/audits/"
+    directory = _runtime_models().preflight_directory(expected.get("model", "qwen2.5-coder-7b"))
+    prefix = f"{directory}/{expected['commit']}/{expected['dataset_manifest_sha256']}/audits/"
     audited = receipt.get("audited_run")
     if (
         not isinstance(audited, str)
@@ -253,31 +284,33 @@ def dispatch(
     checkpoint_step=None,
     smoke=False,
     wait=False,
+    model="qwen2.5-coder-7b",
 ):
     validate_request(action, snapshot_id, run_id, checkpoint_step, smoke)
+    app = app_name(settings, model)
     modal = _client(settings)
     if action != "preflight":
         volume = modal.Volume.from_name(
             settings["volumes"]["outputs"], environment_name=settings["environment"]
         )
-        path = f"/modal-preflight/{payload['commit']}/{snapshot_id}/receipt.json"
+        directory = _runtime_models().preflight_directory(model)
+        path = f"/{directory}/{payload['commit']}/{snapshot_id}/receipt.json"
         receipt = json.loads(b"".join(volume.read_file(path)))
         if not isinstance(receipt, dict):
             raise ValueError("A completed CPU preflight receipt is required")
-        expected = _expected_binding(payload, snapshot_id)
+        expected = _expected_binding(payload, snapshot_id, model)
         audited = _audited_run_path(receipt, expected)
         run_bytes = b"".join(volume.read_file("/" + audited + "/run.json"))
         verify_preflight_receipt(receipt, run_bytes, expected)
     name = "preflight" if action == "preflight" else "train_job"
-    function = modal.Function.from_name(
-        settings["app"], name, environment_name=settings["environment"]
-    )
+    function = modal.Function.from_name(app, name, environment_name=settings["environment"])
     arguments = {**payload, "snapshot_id": snapshot_id}
     if action != "preflight":
         arguments.update(mode=action, run_id=run_id, checkpoint_step=checkpoint_step, smoke=smoke)
     call = function.spawn(**arguments)
     result = {
-        "app": settings["app"],
+        "app": app,
+        "model": model,
         "function": name,
         "call_id": call.object_id,
         "commit": payload["commit"],
@@ -309,6 +342,12 @@ def main(argv=None):
             "result",
         ),
     )
+    parser.add_argument(
+        "--model",
+        default="qwen2.5-coder-7b",
+        choices=tuple(_runtime_models().MODELS),
+        help="base model; deploy and dispatch with the same value",
+    )
     parser.add_argument("--snapshot")
     parser.add_argument("--run-id")
     parser.add_argument("--checkpoint-step", type=int)
@@ -319,10 +358,19 @@ def main(argv=None):
     try:
         settings = _settings()
         if args.action == "plan":
+            from vitext2sql.training.config import resolve_config, resolve_schedule
+
             helper = _source_helper(ROOT)
             dirty = helper.is_dirty(ROOT)
+            recipe = ROOT / _runtime_models().model_spec(args.model)["recipe"]
+            config = resolve_config(recipe, root=ROOT, model_key=args.model)
             result = {
                 "settings": settings,
+                "model": args.model,
+                "app": app_name(settings, args.model),
+                "recipe": str(recipe.relative_to(ROOT)),
+                "resolved_config": config,
+                "planned_schedule_for_8162_samples": resolve_schedule(config, 8162),
                 "source_commit": helper.head_commit(ROOT),
                 "source_dirty": dirty,
                 "source_dispatch_ready": not dirty,
@@ -331,7 +379,6 @@ def main(argv=None):
                     "clean committed source",
                     "verified immutable dataset snapshot",
                     "CPU Modal preflight receipt",
-                    "160-sample GPU smoke before full",
                 ],
             }
         elif args.action == "setup":
@@ -349,7 +396,7 @@ def main(argv=None):
                 )
             payload = source_payload()
             result = (
-                deploy(settings, payload)
+                deploy(settings, payload, model=args.model)
                 if args.action == "deploy"
                 else dispatch(
                     settings,
@@ -360,6 +407,7 @@ def main(argv=None):
                     checkpoint_step=args.checkpoint_step,
                     smoke=args.smoke,
                     wait=args.wait,
+                    model=args.model,
                 )
             )
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False, default=str))

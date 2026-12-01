@@ -93,7 +93,7 @@ Audit của đúng gói Việt cho thấy mẫu dài nhất **13.435 token**, v�
 | [Producer](../../src/vitext2sql/preparation/vietnamese_sft.py), [notebook 05](../EDA/02_xu_ly/05_chuan_bi_sft_tieng_viet.ipynb) | Tạo và xác minh hội thoại tiếng Việt |
 | [prompts.py](../../src/vitext2sql/prompts.py), [data.py](../../src/vitext2sql/data.py), [run.py](../../src/vitext2sql/run.py) | Prompt, ngôn ngữ và runner dùng khi đánh giá |
 | [evaluation.py](../../src/vitext2sql/evaluation.py), [evaluate.py](../../src/vitext2sql/evaluate.py) | EX và mẫu số authoritative |
-| [Model registry](../../configs/models.yaml), [pyproject.toml](../../pyproject.toml) | Revision/context phục vụ và dependencies hiện có |
+| [Model registry](../../notebooks/sft/configs/model_registry.yaml), [pyproject.toml](../../pyproject.toml) | Revision/context phục vụ và dependencies hiện có |
 
 Máy cá nhân:
 
