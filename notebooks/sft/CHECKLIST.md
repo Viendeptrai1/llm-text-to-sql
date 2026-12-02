@@ -83,7 +83,7 @@ Lượt setup này chỉ chỉnh file theo yêu cầu. Notebook, audit, test và
 | GPU smoke, mẫu dài và loss hữu hạn | Chưa chạy | Chưa chạy | Run ID, log, memory |
 | Kiểm tra save/resume | Chưa chạy | Chưa chạy | Checkpoint, state |
 | Nạp adapter trên L40S và thử EX | Chưa chạy | Chưa chạy | Adapter hash, endpoint, kết quả |
-| Full train hai epoch | Chưa chạy | Run đầu failed ở update 50/1.022 khi lưu checkpoint | Run ID, log loss, checkpoint 511/1.022 |
+| Full train hai epoch | Chưa chạy | Run đầu failed ở 50; run thứ hai đã quan sát 300/1.022, đang train | Run ID, log loss, checkpoint 511/1.022 |
 | Tune hai checkpoint | Chưa chạy | Chưa chạy | 551 ID mỗi lượt, EX, prompt hash |
 | Chọn checkpoint | Chưa chọn | Chưa chọn | EX cao nhất, hòa chọn bước sớm |
 | Dev base và checkpoint đã chọn | Chưa chạy | Chưa chạy | 1.534 ID mỗi lượt, EX |

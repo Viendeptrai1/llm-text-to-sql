@@ -6,7 +6,7 @@ Luồng CMD đã được lưu trong [run_sft.cmd](run_sft.cmd). Làm theo [hư�
 
 ## Trạng thái
 
-Notebook chưa thực thi; quy trình CMD đã chạy trên workspace `ayaka-cursor4`, environment `main`. Snapshot và CPU preflight đã hoàn tất. Run đầu dừng tại update 50 khi validator checkpoint không hỗ trợ định dạng tokenizer Transformers 5. Log đã tải về local; không có checkpoint hợp lệ để resume. Tune EX và dev chưa chạy.
+Notebook chưa thực thi; quy trình CMD đã chạy trên workspace `ayaka-cursor4`, environment `main`. Snapshot và CPU preflight đã hoàn tất. Run đầu dừng tại update 50 khi validator checkpoint không hỗ trợ định dạng tokenizer Transformers 5. Log đã tải về local; không có checkpoint hợp lệ để resume. Run thứ hai dùng bản sửa đang train, đã quan sát update 300/1.022. Tune EX và dev chưa chạy. Dùng [watch_sft.cmd](watch_sft.cmd) để đọc trạng thái mới nhất.
 
 | Thông tin | Giá trị |
 |---|---|
@@ -15,6 +15,7 @@ Notebook chưa thực thi; quy trình CMD đã chạy trên workspace `ayaka-cur
 | Snapshot | `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2` đã upload |
 | Smoke call ID / run ID | Chưa có |
 | Full call ID / run ID đầu | `fc-01M8SS7Z6A0MZH87ZDSKQTDSX9` / `20261201T215147549191Z-c4d0b879e8194f26a8869772f8ac741e` — failed tại step 50 |
+| Full call ID / run ID hiện tại | `fc-01M8T1QJFDN6SXBG9KNCFAH24E` / `20261202T001935085687Z-1abe9041a64a42a787c13f63c2837c8c` — đang train |
 | Checkpoint đã chọn | Chưa chọn |
 | Endpoint inference | Chưa deploy |
 | Train / inference GPU | A100-80GB / L40S |

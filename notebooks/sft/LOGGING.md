@@ -45,6 +45,23 @@ Runtime inference được app ghi vào `vits-adapters/.runtime/vits-<model>-sft
 
 ## Tải log về máy
 
+### Theo dõi trong terminal khi đang train
+
+```cmd
+cd /d D:\llm-text-to-sql
+notebooks\sft\gemma\watch_sft.cmd
+```
+
+Thư mục Qwen có cùng lệnh `notebooks\sft\qwen\watch_sft.cmd`. Công cụ tự tìm run của session hiện tại theo model, commit đã prepare và snapshot; không chọn run lỗi cũ đã lưu trong lịch sử session. Khi session đã có run ID thì dùng đúng run đó. Có thể ghim bằng `--run-id RUN_ID`.
+
+Mặc định đọc lại sau mỗi 10 giây. Dùng `--interval 20` để đổi chu kỳ, `--once` để in một lần rồi thoát. `Ctrl+C` chỉ đóng monitor. Script không submit, deploy, chấm điểm, hoặc dừng job train.
+
+Màn hình ghi rõ epoch đang xử lý, số epoch đã hoàn tất, optimizer step toàn lịch, batch cập nhật trong epoch (511), microbatch đã xong trong epoch (8.162), tổng mẫu đã đi qua, train loss, LR, gradient norm, VRAM và tám update gần nhất. Với microbatch size 1, một microbatch tương ứng một record; thông thường 16 microbatch tạo một optimizer update, update cuối epoch chỉ có hai record.
+
+**Độ trễ:** job đang chạy commit log theo lịch đã chốt, thường mỗi 10 update, ngoài các lượt eval/save. Monitor hiển thị update đã hoàn tất và thời gian của bản ghi; việc refresh mỗi 10 giây không có nghĩa là GPU đẩy một bản log mới mỗi 10 giây. Log có thể trễ vài phút hoặc lâu hơn trong eval/save. Tune loss giữ nguyên lần đánh giá gần nhất và ghi rõ step của lần đó.
+
+### Tải bản lưu để làm báo cáo
+
 Thay `RUN_ID` bằng run ID được lưu trong session. Các lệnh này chỉ tải dữ liệu từ volume. Thư mục đích phải riêng cho từng model/run để giữ lịch sử; `--force` cập nhật bản tải của đúng run đó.
 
 ```cmd
