@@ -4,6 +4,8 @@
 
 Chạy `uv run --locked --group modal python notebooks/sft/rescore_unlimited.py` để áp dụng cho các artifact tune/dev đã hoàn tất. Không deploy hoặc gọi LLM/GPU. Lỗi cú pháp, tên bảng/cột hoặc kết quả khác gold vẫn tính sai; SQL chậm được chờ chạy xong thay vì tự tính sai sau 30 giây. Các mô tả 30 giây bên dưới là lịch sử của lượt đầu.
 
+`finalize_unlimited.py` có thể chạy song song để chờ đủ artifact, kiểm tra hash, tổng hợp và backup mà không thực thi lại SQL. Sau hoàn tất nó cập nhật [UNLIMITED_RESULTS.md](UNLIMITED_RESULTS.md) và `unlimited_backup_receipt.json`. Không chạy thêm một bản `rescore_unlimited.py` trong lúc bản cũ đang giữ khóa chấm.
+
 **Lượt 02/12 đã hoàn tất:** [DEV_RESULTS.md](DEV_RESULTS.md). Không chạy lại để xem điểm; đọc `dev_results.json` hoặc dùng monitor. Hai GPU đã dừng, không dùng fallback account.
 
 Người dùng đã cho phép chạy dev ngày 02/12/2026, bao gồm chuyển Gemma từ account `ayaka-cursor4` sang `huynghiem` nếu quota/dịch vụ chặn inference. Đây là giai đoạn sau chọn checkpoint; không train, không chọn lại checkpoint dựa trên dev.

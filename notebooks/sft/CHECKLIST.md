@@ -1,5 +1,7 @@
 # Tiến trình SFT Qwen và Gemma
 
+**Chính sách chấm mới:** theo yêu cầu người dùng, EX chỉ xét kết quả đúng/sai, không giới hạn thời gian SQL. Đang chạy lại các ID từng timeout trên CPU và giữ prediction gốc; xem [UNLIMITED_RESULTS.md](UNLIMITED_RESULTS.md) để lấy trạng thái/bảng cuối tự cập nhật. Các kết quả và ghi chú 30 giây bên dưới là lịch sử. Không mở GPU cho lượt chấm lại này.
+
 **Giai đoạn dev đã hoàn tất ngày 02/12/2026:** chấm đủ 1.534 câu cho base và checkpoint đã chọn của mỗi model. Qwen **47,59% → 53,59%**, Gemma **54,43% → 55,08%**. Xem [DEV_RESULTS.md](DEV_RESULTS.md), gồm xử lý hai gold SQL chậm và giới hạn output/SQL thực tế. Hai app dev đã dừng, không cần chuyển account. Các ghi chú "không chạy dev" bên dưới nói về đợt SFT/tune trước khi người dùng cho phép giai đoạn này.
 
 - [x] Audit dev CPU: 1.534 ID, 11 SQLite, đủ mô tả cột, không giao dữ liệu train; prompt tối đa Qwen 3.913, Gemma 4.403 token, không truncation.
