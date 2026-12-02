@@ -31,6 +31,8 @@ Account Qwen chưa có base Gemma trong cache lúc setup. Nếu thực sự chuy
 
 Sau khi sinh đủ base và SFT, dừng GPU ngay. Chấm SQLite trên laptop bằng một worker, timeout 30 giây như tune. Hai controller dùng khóa chung để không chấm CPU đồng thời. Nếu SQL chuẩn vẫn lỗi/timeout, kết quả mang trạng thái `completed_with_gold_errors`; không coi đó là EX đã kiểm chứng không lỗi. Không loại mẫu hoặc âm thầm tăng timeout.
 
+Lượt thực tế ngày 02/12 có hai SQL chuẩn chạy chậm (`bird-dev-00519`, `bird-dev-00702`). Sau khi cả bốn tập prediction đã đóng băng, chạy `uv run --locked --group modal python notebooks/sft/repair_dev_gold.py` để tính riêng reference của các gold timeout **không deadline trên CPU**. Cùng reference đó được dùng cho cả bốn cấu hình, model SQL vẫn có deadline 30 giây. Không thay prediction, mẫu số, dữ liệu hoặc checkpoint. `gold_reference_audit.json` ghi thay đổi chính sách gold và hash prediction; kết quả đầu giữ trong `gold_reference_recovery/`. Đây là xử lý reference đã được giải thích trong phiên chạy, không phải thay điều kiện inference. SQL chuẩn lỗi cú pháp/dữ liệu vẫn chặn công bố kết quả, không được sửa tự động.
+
 ## Artifact và trạng thái
 
 Trong `outputs/training/notebook_sessions/<model>/`:

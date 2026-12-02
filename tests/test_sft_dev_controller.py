@@ -75,3 +75,28 @@ def test_complete_predictions_allow_cpu_only_resume_with_provenance(tmp_path, mo
     (tmp_path / "1022/run_config.json").write_text('{"revision":"wrong", "step":1022}')
     with pytest.raises(ValueError):
         controller.completed_predictions()
+
+
+@pytest.mark.parametrize("reference_budget", ["prediction", None, 90])
+def test_gold_recovery_does_not_change_prediction_timeout(monkeypatch, reference_budget):
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from vitext2sql import evaluation
+    from vitext2sql.executor import ExecResult
+
+    budgets = []
+    good = ExecResult(ok=True, rows=[(1,)])
+    monkeypatch.setattr(
+        evaluation, "_gold", lambda db, sql, timeout: budgets.append(("gold", timeout)) or good
+    )
+    monkeypatch.setattr(
+        evaluation, "execute", lambda db, sql, timeout: budgets.append(("pred", timeout)) or good
+    )
+    ex = SimpleNamespace(id="example", db_path=Path("unused.sqlite"), gold_sql="SELECT 1")
+    result = evaluation.score(ex, "SELECT 1", timeout=30, gold_timeout=reference_budget)
+    assert result["correct"]
+    assert budgets == [
+        ("gold", 30 if reference_budget == "prediction" else reference_budget),
+        ("pred", 30),
+    ]

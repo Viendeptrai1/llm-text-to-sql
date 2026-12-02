@@ -16,6 +16,7 @@ import math
 from collections import defaultdict
 from functools import cache
 from pathlib import Path
+from typing import Literal
 
 from .data import Example
 from .executor import ExecResult, execute
@@ -68,8 +69,20 @@ def soft_f1(pred_rows: list[tuple] | None, gold_rows: list[tuple] | None) -> flo
     return 2 * precision * recall / (precision + recall) if precision + recall > 0 else 0.0
 
 
-def score(example: Example, pred_sql: str, timeout: float | None = TIMEOUT) -> dict:
-    gold = _gold(example.db_path, example.gold_sql, timeout)
+def score(
+    example: Example,
+    pred_sql: str,
+    timeout: float | None = TIMEOUT,
+    *,
+    gold_timeout: float | None | Literal["prediction"] = "prediction",
+) -> dict:
+    """Score a prediction; an explicit gold_timeout changes only reference execution.
+
+    The default retains historical same-budget scoring. Offline oracle recovery
+    can compute slow gold SQL without a deadline while keeping predictions bounded.
+    """
+    reference_timeout = timeout if gold_timeout == "prediction" else parse_timeout(gold_timeout)
+    gold = _gold(example.db_path, example.gold_sql, reference_timeout)
     if not pred_sql.strip():
         pred = ExecResult(ok=False, error="empty prediction")
     else:
