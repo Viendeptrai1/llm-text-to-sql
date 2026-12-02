@@ -31,6 +31,8 @@ CSV và summary được tạo khi attempt đóng bình thường hoặc qua x�
 
 ## Kết quả chọn checkpoint trên tune
 
+Theo dõi bằng `notebooks\sft\gemma\watch_ex.cmd` hoặc `notebooks\sft\qwen\watch_ex.cmd`; dùng script chung `watch_ex.py` không truyền model để xem cả hai. Mặc định đọc file local mỗi 2 giây, chỉ in khi có thay đổi. Cột SQL đã sinh đếm ID prediction duy nhất; cột đã chấm đếm `results.jsonl`. Runner hiện ghi results/metrics sau lượt thực thi nên cột đã chấm có thể cập nhật theo đợt. Chỉ hiện EX hoàn tất khi đủ 551 prediction, 551 kết quả và metrics không thiếu prediction; không hiển thị 0% chỉ vì chưa chạy. Trạng thái `serve` nghĩa là chuẩn bị adapter/image/endpoint, `select` gồm chờ endpoint và chạy đánh giá, `failed` cần đọc `orchestration.log` để khôi phục. `Ctrl+C` chỉ đóng monitor.
+
 Sau `run_sft.cmd result`, bản kết quả trả về của training được lưu thêm vào:
 
 `outputs/training/notebook_sessions/<model>/training_result.json`
