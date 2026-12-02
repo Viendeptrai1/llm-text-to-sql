@@ -1,0 +1,57 @@
+"""CPU-only guards for resumable dev inference and cross-account failover."""
+
+import json
+from urllib.error import HTTPError
+
+import pytest
+
+from notebooks.sft.run_dev import Controller, bind_run, can_fallback, read_predictions
+
+
+def test_resume_keeps_completed_ids_and_rejects_mixed_predictions(tmp_path):
+    path = tmp_path / "predictions.jsonl"
+    path.write_text('{"id":"a","sql":"SELECT 1"}\n', encoding="utf-8")
+    assert read_predictions(path, {"a", "b"}) == {"a"}
+    with pytest.raises(ValueError):
+        read_predictions(path, {"b"})
+    path.write_text('{"id":"a"}\n{"id":"a"}\n', encoding="utf-8")
+    with pytest.raises(ValueError):
+        read_predictions(path, {"a"})
+
+
+@pytest.mark.parametrize("changed", ["revision", "adapter_sha256", "request", "dev_sha256"])
+def test_resume_refuses_changed_experiment(tmp_path, changed):
+    path = tmp_path / "run_config.json"
+    expected = {
+        "revision": "r1",
+        "adapter_sha256": "a1",
+        "request": {"temperature": 0},
+        "dev_sha256": "d1",
+    }
+    path.write_text(json.dumps({**expected, "invocations": [{"profile": "ayaka-cursor4"}]}))
+    assert bind_run(path, expected)["invocations"] == [{"profile": "ayaka-cursor4"}]
+    with pytest.raises(ValueError):
+        bind_run(path, {**expected, changed: "different"})
+
+
+@pytest.mark.parametrize("status", [402, 429, 503])
+def test_quota_and_service_errors_allow_fallback(status):
+    assert can_fallback(HTTPError("https://example.test", status, "unavailable", None, None))
+
+
+@pytest.mark.parametrize("status", [400, 401, 403])
+def test_auth_and_request_errors_do_not_trigger_migration(status):
+    assert not can_fallback(HTTPError("https://example.test", status, "invalid", None, None))
+    assert not can_fallback(ValueError("wrong adapter or prompt"))
+
+
+def test_fallback_environment_is_explicit_and_does_not_change_training_routing(monkeypatch):
+    controller = Controller.__new__(Controller)
+    controller.model = "gemma-4-e4b"
+    monkeypatch.setenv("MODAL_TOKEN_SECRET", "unrelated-export")
+    primary = controller.env("ayaka-cursor4")
+    fallback = controller.env("huynghiem")
+    assert primary["MODAL_PROFILE"] == "ayaka-cursor4"
+    assert fallback["MODAL_PROFILE"] == "huynghiem"
+    assert fallback["MODAL_ENVIRONMENT"] == "main"
+    assert "MODAL_TOKEN_SECRET" not in fallback
