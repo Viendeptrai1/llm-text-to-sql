@@ -115,7 +115,14 @@ else:
     HF_CACHE_VOLUME = os.environ["HF_CACHE_VOLUME"]
 
 image = (
-    modal.Image.from_registry(INFERENCE_IMAGE)
+    modal.Image.from_registry(
+        INFERENCE_IMAGE,
+        # The release image provides python3; Modal needs an executable named
+        # python for its lifecycle hooks. Reuse that interpreter and packages.
+        setup_dockerfile_commands=[
+            "RUN ln -sf /usr/bin/python3 /usr/local/bin/python && python -m pip --version"
+        ],
+    )
     .entrypoint([])
     .env(
         {

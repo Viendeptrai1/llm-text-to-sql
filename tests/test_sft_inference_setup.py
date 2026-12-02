@@ -23,8 +23,9 @@ def test_server_uses_same_pinned_image_precision_context_and_seed(model, monkeyp
 
     class FakeImage:
         @staticmethod
-        def from_registry(image):
+        def from_registry(image, **kwargs):
             observed["image"] = image
+            observed["image_setup"] = kwargs
             return FakeImage()
 
         def entrypoint(self, value):
@@ -69,6 +70,11 @@ def test_server_uses_same_pinned_image_precision_context_and_seed(model, monkeyp
         == resolve_config(CONFIG_PATH, model_key=model)["model"]["revision"]
     )
     assert observed["gpu"] == "L40S"
+    assert observed["image_setup"] == {
+        "setup_dockerfile_commands": [
+            "RUN ln -sf /usr/bin/python3 /usr/local/bin/python && python -m pip --version"
+        ]
+    }
     assert observed["image"] == (
         "vllm/vllm-openai@sha256:cf5b2fdd087eb4f6d261736967cc5cde974bd22ff4df50365f8fa419b6b4c484"
     )
