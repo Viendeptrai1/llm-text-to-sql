@@ -153,3 +153,7 @@ Dataset plan local đạt READY, snapshot `867e5303a18397c9a3eb239a111e48f2d0e59
 ## Lưu số liệu quá trình SFT
 
 Hai mô hình dùng cùng cơ chế logging: JSONL mỗi optimizer update, tune loss trước train/mỗi 100 update/cuối epoch, TensorBoard, cấu hình và môi trường thực tế, checkpoint đầy đủ trạng thái resume cùng backup riêng. Mỗi attempt được xuất thêm CSV và summary theo token khi đóng. `result` lưu bản trả về training local; `select` lưu EX tune và checkpoint được chọn riêng. Danh mục file, tần suất commit và lệnh tải được chốt trong [LOGGING.md](LOGGING.md).
+
+## Rà soát inference sau train
+
+Xem [INFERENCE_REVIEW.md](INFERENCE_REVIEW.md) (02/12/2026): điều kiện so sánh EX, ảnh hưởng của GPU/batching, lỗi selector đã sửa và kiểm tra endpoint còn chờ.

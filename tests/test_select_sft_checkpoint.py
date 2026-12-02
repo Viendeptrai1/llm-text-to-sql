@@ -35,14 +35,14 @@ def tune_runs(tmp_path, monkeypatch):
         }
         metrics = {
             "n": 551,
-            "ex": 100 * correct / 551,
+            "ex": round(100 * correct / 551, 2),
             "missing_predictions": 0,
             "sql_timeout_s": 30,
         }
         (directory / "run_config.json").write_text(json.dumps(config))
         (directory / "metrics.json").write_text(json.dumps(metrics))
         (directory / "results.jsonl").write_text(
-            "\n".join(json.dumps({"id": str(i), "ex": i < correct}) for i in range(551))
+            "\n".join(json.dumps({"id": str(i), "correct": i < correct}) for i in range(551))
         )
     return model, run_id
 
@@ -82,6 +82,44 @@ def test_selection_refuses_duplicate_ids(tune_runs):
     path.write_text("\n".join(records))
     with pytest.raises(ValueError, match="Incomplete"):
         selector.summarize(*tune_runs)
+
+
+def test_native_rounded_metric_is_selected_using_integer_correct_counts(tune_runs):
+    result = selector.summarize(*tune_runs)
+    assert result["rows"][1] == {"step": 511, "correct": 300, "n": 551, "ex": 54.45}
+
+
+def test_legacy_ex_boolean_results_are_supported(tune_runs):
+    for step in (0, 511, 1022):
+        path = selector.run_dir(*tune_runs, step) / "results.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        for row in rows:
+            row["ex"] = row.pop("correct")
+        path.write_text("\n".join(json.dumps(row) for row in rows))
+    assert selector.summarize(*tune_runs)["selected_step"] == 511
+
+
+@pytest.mark.parametrize("damage", ["metric", "gold", "conflicting_flags"])
+def test_selector_rejects_invalid_scoring_evidence(tune_runs, damage):
+    directory = selector.run_dir(*tune_runs, 511)
+    if damage == "conflicting_flags":
+        path = directory / "results.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows[0]["ex"] = not rows[0]["correct"]
+        path.write_text("\n".join(json.dumps(row) for row in rows))
+    else:
+        path = directory / "metrics.json"
+        metrics = json.loads(path.read_text())
+        metrics["ex" if damage == "metric" else "gold_errors"] = 99.99 if damage == "metric" else 1
+        path.write_text(json.dumps(metrics))
+    with pytest.raises(ValueError):
+        selector.summarize(*tune_runs)
+
+
+def test_qwen_generated_commands_use_the_qwen_workspace():
+    commands = selector.plan("qwen2.5-coder-7b", "run-123", "backups", "adapters")
+    assert "--profile huynghiem" in commands
+    assert "ayaka-cursor4" not in commands
 
 
 def test_commands_use_model_run_context_and_selected_dev_checkpoint():

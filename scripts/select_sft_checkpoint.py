@@ -46,10 +46,13 @@ def evaluation_command(model, run_id, step, split):
 
 
 def plan(model, run_id, backups, adapters, selected_step=None):
+    from vitext2sql.modal_training import resolve_runtime_settings
+
     steps = STEPS if selected_step is None else (selected_step,)
     settings = json.loads(
         (ROOT / "notebooks/sft/configs/modal_training_runtime.json").read_text(encoding="utf-8")
     )
+    settings = resolve_runtime_settings(settings, model)
     lines = [
         "# Bash commands. Execute Modal commands explicitly when ready.",
         f"export MODAL_PROFILE={shlex.quote(settings['profile'])}",
@@ -130,8 +133,27 @@ def summarize(model, run_id):
             or metrics.get("sql_timeout_s") != 30
         ):
             raise ValueError(f"Incomplete tune evaluation for step {step}")
-        correct = sum(r["ex"] for r in results)
-        if not math.isclose(metrics["ex"], 100 * correct / 551, abs_tol=1e-8):
+        if metrics.get("gold_errors", 0):
+            raise ValueError(f"Gold SQL errors for step {step}; inspect execution before selection")
+        flags = []
+        for row in results:
+            # evaluate_file writes 'correct'; accept the older 'ex' field only
+            # when it agrees with the native field if both are present.
+            flag = row.get("correct", row.get("ex"))
+            if type(flag) is not bool or (
+                "correct" in row and "ex" in row and row["correct"] != row["ex"]
+            ):
+                raise ValueError(f"Invalid correctness flag for step {step}")
+            flags.append(flag)
+        correct = sum(flags)
+        reported = metrics["ex"]
+        if (
+            isinstance(reported, bool)
+            or not isinstance(reported, (int, float))
+            or not math.isfinite(reported)
+            # The production evaluator rounds percentages to two decimals.
+            or not math.isclose(reported, 100 * correct / 551, rel_tol=0, abs_tol=0.005000001)
+        ):
             raise ValueError(f"Inconsistent EX for step {step}")
         contract = tuple(
             run.get(k) for k in ("column_descriptions_prompt_sha256", "prompt_contract_sha256")
@@ -142,7 +164,9 @@ def summarize(model, run_id):
         rows.append({"step": step, "ex": metrics["ex"], "correct": correct, "n": 551})
     if len(set(contracts)) != 1:
         raise ValueError("Tune runs used different prompts")
-    best = max((row for row in rows if row["step"] in STEPS), key=lambda r: (r["ex"], -r["step"]))
+    best = max(
+        (row for row in rows if row["step"] in STEPS), key=lambda r: (r["correct"], -r["step"])
+    )
     return {
         "model": model,
         "run_id": run_id,

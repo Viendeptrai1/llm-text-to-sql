@@ -1,5 +1,7 @@
 # Tiến trình SFT Qwen và Gemma
 
+Rà soát inference sau train ngày 02/12: xem [INFERENCE_REVIEW.md](INFERENCE_REVIEW.md) cho cấu hình đã kiểm tra, giới hạn tái lập giữa GPU và các kiểm tra runtime còn chờ. Phần trạng thái 15:08 bên dưới là lịch sử; lần đọc điều phối khoảng 16:08 báo lỗi chuẩn bị inference ở cả hai model, chưa có EX tune hoàn chỉnh.
+
 Cập nhật từ log/volume Modal lúc **15:08 ngày 02/12/2026 (UTC+7)**. Đây là mốc quan sát, không phải trạng thái tự cập nhật. Xem tiến trình mới bằng các script monitor. Recipe nằm trong [PLAN.md](PLAN.md), thao tác trong [RUN_TRAIN_AND_SELECT.md](RUN_TRAIN_AND_SELECT.md), nơi lưu dữ liệu trong [LOGGING.md](LOGGING.md).
 
 ## Phạm vi đã chốt
