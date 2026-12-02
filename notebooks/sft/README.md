@@ -8,7 +8,7 @@ Thư mục quản lý cấu hình và tiến trình chạy lại SFT cho `Qwen/Q
 
 Xem [log và artifact SFT](LOGGING.md) để biết các loss/tham số được lưu tự động, vị trí backup, CSV cho báo cáo và lệnh tải về máy.
 
-Theo dõi tiến trình bằng [Gemma watch_sft.cmd](gemma/watch_sft.cmd) hoặc [Qwen watch_sft.cmd](qwen/watch_sft.cmd). Script đọc log trên Modal mỗi 10 giây, hiển thị epoch, batch/microbatch đã hoàn tất, optimizer step, train/tune loss và độ trễ log; không tạo job GPU. Thêm `--once` để xem một lần.
+Theo dõi tiến trình bằng [Gemma watch_sft.cmd](gemma/watch_sft.cmd) hoặc [Qwen watch_sft.cmd](qwen/watch_sft.cmd). Script kiểm tra log sau mỗi lượt đọc khoảng 1 giây, chỉ in khi có step/loss/sự kiện mới; hiển thị epoch, batch/microbatch đã hoàn tất và optimizer step. Dữ liệu phụ thuộc đồng bộ volume; monitor không tạo job GPU. Thêm `--once` để xem một lần hoặc `--dashboard` để hiện bảng đầy đủ khi dữ liệu thay đổi.
 
 ## Notebook theo mô hình
 

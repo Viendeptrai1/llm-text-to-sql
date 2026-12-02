@@ -69,3 +69,86 @@ def test_monitor_shows_loading_phase_before_first_step(tmp_path, monkeypatch, ca
     assert "Chua co update duoc ghi" in output
     assert "Khong doc duoc log" not in output
     assert "Train loss: 0" not in output
+
+
+def test_live_updates_emit_bursts_and_late_eval_once(monkeypatch):
+    monkeypatch.setattr(watch, "render", lambda data: "initial snapshot")
+    data = {
+        "run": {
+            "run_id": "run",
+            "config": {
+                "schedule": {
+                    "total_optimizer_updates": 1022,
+                    "optimizer_updates_per_epoch": 511,
+                    "microsteps_per_epoch": 8162,
+                }
+            },
+        },
+        "attempt": "first",
+        "steps": [],
+        "evaluations": [],
+        "events": [],
+    }
+    live = watch.LiveUpdates()
+    assert live.update(data)[0] == "initial snapshot"
+    assert live.update(data) == []
+    for step in (1, 2, 3):
+        data["steps"].append(
+            {
+                "global_step": step,
+                "epoch_index": 0,
+                "epoch": step / 511,
+                "utc": f"2026-12-02T01:00:0{step}Z",
+                "next_batch_index": step * 16,
+                "train_loss": 0.1,
+                "learning_rate_used": 0.0001,
+                "step_time_s": 20,
+            }
+        )
+    emitted = live.update(data)
+    assert len(emitted) == 3
+    assert all(f"STEP {step}/1022" in emitted[step - 1] for step in (1, 2, 3))
+    assert live.update(data) == []
+    data["evaluations"].append(
+        {
+            "utc": "2026-12-02T01:00:04Z",
+            "global_step": 3,
+            "eval_loss": 0.2,
+            "n": 551,
+            "reason": "periodic",
+        }
+    )
+    assert "TUNE LOSS 0.200000" in live.update(data)[0]
+    assert live.update(data) == []
+    data["attempt"] = "resumed-attempt"
+    assert live.update(data)[0] == "initial snapshot"
+
+
+def test_log_cache_checks_size_and_retries_missing_contents():
+    prefix = "/training/model/run"
+    attempt = "20261202T032616747401Z-" + "b" * 32
+    path = f"{prefix}/attempts/{attempt}/steps.jsonl"
+    contents = b'{"global_step":1}\n'
+    calls = []
+    missing = True
+
+    def entries(directory, **kwargs):
+        if directory.endswith("/attempts"):
+            return [SimpleNamespace(path=f"{prefix}/attempts/{attempt}")]
+        return [SimpleNamespace(path=path, size=len(contents), mtime=1)]
+
+    def read(name):
+        if name == path:
+            calls.append(name)
+            return None if missing else contents
+        return None
+
+    volume, cache = SimpleNamespace(iterdir=entries), {}
+    assert watch.snapshot(volume, read, {}, prefix, cache)["steps"] == []
+    missing = False
+    assert watch.snapshot(volume, read, {}, prefix, cache)["steps"] == [{"global_step": 1}]
+    watch.snapshot(volume, read, {}, prefix, cache)
+    assert len(calls) == 2  # Unchanged visible contents are not re-downloaded.
+    contents += b'{"global_step":2}\n'
+    assert len(watch.snapshot(volume, read, {}, prefix, cache)["steps"]) == 2
+    assert len(calls) == 3

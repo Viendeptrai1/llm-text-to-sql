@@ -54,13 +54,13 @@ notebooks\sft\gemma\watch_sft.cmd
 
 Thư mục Qwen có cùng lệnh `notebooks\sft\qwen\watch_sft.cmd`. Công cụ tự tìm run của session hiện tại theo model, commit đã prepare và snapshot; không chọn run lỗi cũ đã lưu trong lịch sử session. Khi session đã có run ID thì dùng đúng run đó. Có thể ghim bằng `--run-id RUN_ID`.
 
-Mặc định đọc lại sau mỗi 10 giây. Dùng `--interval 20` để đổi chu kỳ, `--once` để in một lần rồi thoát. `Ctrl+C` chỉ đóng monitor. Script không submit, deploy, chấm điểm, hoặc dừng job train.
+Mặc định kiểm tra lại sau mỗi lượt đọc khoảng 1 giây. Lần đầu in snapshot; sau đó chỉ in step, tune loss hoặc sự kiện mới. Nếu nhiều step cùng được đồng bộ, in đủ từng step mới. File không đổi được giữ trong cache theo kích thước và thời gian sửa để giảm lượng tải. Dùng `--interval 2` để đổi chu kỳ, `--once` để in một lần rồi thoát; `--dashboard` hiện snapshot đầy đủ khi dữ liệu thay đổi. `Ctrl+C` chỉ đóng monitor. Script không submit, deploy, chấm điểm, hoặc dừng job train.
 
 Khi model đang khởi tạo, file `steps.jsonl` hoặc `eval_loss.jsonl` có thể chưa tồn tại. Monitor hiển thị trạng thái chờ/load model và chưa có số liệu, thay vì báo lỗi file. Nếu cập nhật script trong khi monitor đang mở, dừng bằng `Ctrl+C` rồi mở lại để nạp bản sửa.
 
 Màn hình ghi rõ epoch đang xử lý, số epoch đã hoàn tất, optimizer step toàn lịch, batch cập nhật trong epoch (511), microbatch đã xong trong epoch (8.162), tổng mẫu đã đi qua, train loss, LR, gradient norm, VRAM và tám update gần nhất. Với microbatch size 1, một microbatch tương ứng một record; thông thường 16 microbatch tạo một optimizer update, update cuối epoch chỉ có hai record.
 
-**Độ trễ:** job đang chạy commit log theo lịch đã chốt, thường mỗi 10 update, ngoài các lượt eval/save. Monitor hiển thị update đã hoàn tất và thời gian của bản ghi; việc refresh mỗi 10 giây không có nghĩa là GPU đẩy một bản log mới mỗi 10 giây. Log có thể trễ vài phút hoặc lâu hơn trong eval/save. Tune loss giữ nguyên lần đánh giá gần nhất và ghi rõ step của lần đó.
+**Độ trễ:** job đang chạy commit log theo lịch đã chốt, thường mỗi 10 update, ngoài các lượt eval/save. Monitor hiển thị update đã hoàn tất và thời gian của bản ghi. Chu kỳ kiểm tra 1 giây là khoảng chờ giữa các lượt đọc, không phải cam kết một bản log mới mỗi giây; còn phụ thuộc thời gian API và đồng bộ volume. Log có thể trễ vài phút hoặc lâu hơn trong eval/save. Tune loss giữ nguyên lần đánh giá gần nhất và ghi rõ step của lần đó.
 
 ### Tải bản lưu để làm báo cáo
 

@@ -68,7 +68,7 @@ def discover_run(volume, read, model, session, requested=None):
     return None, None
 
 
-def snapshot(volume, read, run, prefix):
+def snapshot(volume, read, run, prefix, cache=None):
     attempts = sorted(
         (Path(entry.path).name for entry in volume.iterdir(prefix + "/attempts", recursive=False)),
         reverse=True,
@@ -80,8 +80,26 @@ def snapshot(volume, read, run, prefix):
         raise ValueError("Invalid attempt ID")
     base = f"{prefix}/attempts/{attempt}"
     names = ("steps.jsonl", "eval_loss.jsonl", "events.jsonl")
+
+    def fetch(name):
+        path = f"{base}/{name}"
+        signature = signatures.get(path)
+        if cache is not None and signature is not None and cache.get(path, (None,))[0] == signature:
+            return cache[path][1]
+        raw = read(path)
+        parsed = jsonl(raw)
+        # A listing may become visible before file contents; retry missing reads.
+        if cache is not None and signature is not None and raw is not None:
+            cache[path] = signature, parsed
+        return parsed
+
+    signatures = {}
+    if cache is not None:
+        for entry in volume.iterdir(base, recursive=False):
+            if hasattr(entry, "size") and hasattr(entry, "mtime"):
+                signatures["/" + entry.path.strip("/")] = (entry.size, entry.mtime)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        records = list(pool.map(lambda name: jsonl(read(f"{base}/{name}")), names))
+        records = list(pool.map(fetch, names))
     return dict(
         run=run, attempt=attempt, steps=records[0], evaluations=records[1], events=records[2]
     )
@@ -183,16 +201,81 @@ def render(data, now=None):
     return "\n".join(lines)
 
 
+class LiveUpdates:
+    """Print initial context, then each newly visible record exactly once."""
+
+    def __init__(self):
+        self.identity = None
+        self.counts = (0, 0, 0)
+
+    def update(self, data):
+        identity = data["run"]["run_id"], data["attempt"]
+        groups = [data[key] for key in ("steps", "evaluations", "events")]
+        counts = tuple(len(rows) for rows in groups)
+        if identity != self.identity or any(
+            a < b for a, b in zip(counts, self.counts, strict=True)
+        ):
+            self.identity, self.counts = identity, counts
+            return [render(data), "\n--- LIVE: chi in khi co du lieu moi ---"]
+        updates = []
+        schedule = data["run"]["config"]["schedule"]
+        for row in groups[0][self.counts[0] :]:
+            step, epoch = row["global_step"], row["epoch_index"]
+            updates.append(
+                (
+                    row["utc"],
+                    f"[{row['utc']}] STEP {step}/{schedule['total_optimizer_updates']} | "
+                    f"epoch {row['epoch']:.3f} | "
+                    f"batch {step - epoch * schedule['optimizer_updates_per_epoch']}/"
+                    f"{schedule['optimizer_updates_per_epoch']} | "
+                    f"microbatch {row['next_batch_index']}/{schedule['microsteps_per_epoch']} | "
+                    f"loss {row['train_loss']:.6f} | LR {row['learning_rate_used']:.3e} | "
+                    f"{row['step_time_s']:.1f}s",
+                )
+            )
+        for row in groups[1][self.counts[1] :]:
+            updates.append(
+                (
+                    row["utc"],
+                    f"[{row['utc']}] TUNE LOSS {row['eval_loss']:.6f} | "
+                    f"step {row['global_step']} | n={row['n']} | {row['reason']}",
+                )
+            )
+        visible = {
+            "phase_started",
+            "phase_finished",
+            "checkpoint_saved",
+            "training_started",
+            "training_completed",
+            "training_finished",
+            "training_failed",
+            "training_interrupted",
+            "attempt_failed",
+            "attempt_closed",
+        }
+        for row in groups[2][self.counts[2] :]:
+            if row.get("event") in visible:
+                details = " | ".join(
+                    f"{key}={row[key]}"
+                    for key in ("phase", "status", "global_step", "checkpoint", "error_type")
+                    if key in row
+                )
+                updates.append((row["utc"], f"[{row['utc']}] {row['event']} | {details}"))
+        self.counts = counts
+        return [message for _, message in sorted(updates, key=lambda item: item[0])]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, default=MODELS[0])
-    parser.add_argument("--interval", type=float, default=10)
+    parser.add_argument("--interval", type=float, default=1)
     parser.add_argument("--run-id", help="Pin one run; by default follow the current local session")
     parser.add_argument("--once", action="store_true", help="Print a snapshot and exit")
     parser.add_argument("--no-clear", action="store_true")
+    parser.add_argument("--dashboard", action="store_true", help="Show full snapshots on changes")
     args = parser.parse_args(argv)
-    if not math.isfinite(args.interval) or args.interval < 5:
-        parser.error("--interval must be at least 5 seconds")
+    if not math.isfinite(args.interval) or args.interval < 0.5:
+        parser.error("--interval must be at least 0.5 seconds")
     if args.run_id and not RUN_ID.fullmatch(args.run_id):
         parser.error("--run-id is not a valid training run ID")
     cfg = settings(REPO, args.model)
@@ -206,6 +289,8 @@ def main(argv=None):
             return None
 
     cached, prefix, call = None, None, None
+    live, log_cache = LiveUpdates(), {}
+    last_notice = None
     while True:
         try:
             path = REPO / "outputs/training/notebook_sessions" / args.model / "session.json"
@@ -219,18 +304,33 @@ def main(argv=None):
                 call = session.get("train_call_id")
             if cached is None:
                 output = "Chua tim thay run cho session hien tai; dang cho Modal ghi metadata."
+                if output != last_notice:
+                    print(output, flush=True)
+                last_notice = output
             else:
-                output = render(snapshot(volume, read, cached, prefix))
-            if sys.stdout.isatty() and not args.no_clear:
-                print("\033[2J\033[H", end="")
-            print(output, flush=True)
+                data = snapshot(
+                    volume, read, cached, prefix, cache=None if args.once else log_cache
+                )
+                messages = live.update(data)
+                if messages and (args.dashboard or args.once):
+                    if sys.stdout.isatty() and not args.no_clear and not args.once:
+                        print("\033[2J\033[H", end="")
+                    messages = [render(data)]
+                if last_notice is not None:
+                    print("Da ket noi duoc log Modal.", flush=True)
+                for message in messages:
+                    print(message, flush=True)
+                last_notice = None
         except (FileNotFoundError, modal.exception.NotFoundError):
-            print("Dang cho Modal ghi thu muc run/attempt; chua co log de hien thi.", flush=True)
+            notice = "Dang cho Modal ghi thu muc run/attempt; chua co log de hien thi."
+            if notice != last_notice:
+                print(notice, flush=True)
+            last_notice = notice
         except Exception as exc:
-            print(
-                f"Khong doc duoc log ({type(exc).__name__}); job train khong bi thay doi.",
-                flush=True,
-            )
+            notice = f"Khong doc duoc log ({type(exc).__name__}); job train khong bi thay doi."
+            if notice != last_notice:
+                print(notice, flush=True)
+            last_notice = notice
             if args.once:
                 return 1
         if args.once:
