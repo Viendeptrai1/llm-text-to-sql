@@ -72,6 +72,7 @@ def main(argv=None):
         "--call-id", help="result: recover a submitted call ID from the Modal dashboard"
     )
     args = parser.parse_args(argv)
+    os.environ["VITS_SFT_MODEL"] = args.model
     if args.reuse_snapshot and args.action != "prepare":
         parser.error("--reuse-snapshot applies to prepare")
     if args.endpoint and args.action != "select":
@@ -330,6 +331,8 @@ def main(argv=None):
             [
                 *job_script,
                 "result",
+                "--model",
+                args.model,
                 "--call-id",
                 call_id,
             ],

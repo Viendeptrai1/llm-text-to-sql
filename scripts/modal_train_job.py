@@ -27,7 +27,9 @@ SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 RUN_ID = re.compile(r"[0-9]{8}T[0-9]{12}Z-[0-9a-f]{32}\Z")
 
 
-def _settings(root=ROOT):
+def _settings(root=ROOT, model=None):
+    from vitext2sql.modal_training import resolve_runtime_settings
+
     settings = json.loads(
         (root / "notebooks/sft/configs/modal_training_runtime.json").read_text(encoding="utf-8")
     )
@@ -35,7 +37,7 @@ def _settings(root=ROOT):
         raise ValueError("Unsupported Modal recipe; do not silently change the experiment GPU")
     if len(set(settings["volumes"].values())) != 4:
         raise ValueError("Data, output, backup and cache must use separate volumes")
-    return settings
+    return resolve_runtime_settings(settings, model or os.environ.get("VITS_SFT_MODEL"))
 
 
 def _runtime_models(root=ROOT):
@@ -359,7 +361,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "--model",
-        default="qwen2.5-coder-7b",
+        default=os.environ.get("VITS_SFT_MODEL", "qwen2.5-coder-7b"),
         choices=tuple(_runtime_models().MODELS),
         help="base model; deploy and dispatch with the same value",
     )
@@ -371,7 +373,7 @@ def main(argv=None):
     parser.add_argument("--call-id")
     args = parser.parse_args(argv)
     try:
-        settings = _settings()
+        settings = _settings(model=args.model)
         if args.action == "plan":
             from vitext2sql.training.config import resolve_config, resolve_schedule
 

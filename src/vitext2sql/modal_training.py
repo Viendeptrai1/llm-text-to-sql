@@ -92,6 +92,25 @@ def model_spec(model: str) -> dict:
     return MODELS[model]
 
 
+def resolve_runtime_settings(settings: dict, model: str | None = None) -> dict:
+    """Select account routing only; the training recipe/resources stay shared."""
+    selected = json.loads(json.dumps(settings))
+    overrides = selected.pop("model_workspaces", {})
+    if model is not None:
+        model_spec(model)
+        override = overrides.get(model, {})
+        if set(override) - {"profile", "workspace", "environment"}:
+            raise ModalTrainingError("Model workspace overrides may only change account routing")
+        selected.update(override)
+    selected.setdefault("workspace", selected.get("profile"))
+    if any(
+        not isinstance(selected.get(key), str) or not selected[key].strip()
+        for key in ("profile", "workspace", "environment")
+    ):
+        raise ModalTrainingError("Explicit profile/workspace/environment are required")
+    return selected
+
+
 def preflight_directory(model: str) -> str:
     """Volume directory of a model's CPU preflight receipts (Qwen keeps the original)."""
     model_spec(model)

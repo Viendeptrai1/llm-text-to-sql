@@ -274,6 +274,9 @@ def test_changing_gpu_or_adding_fallback_requires_an_explicit_recipe_change(tmp_
     path.parent.mkdir(parents=True)
     settings = {
         "schema_version": 1,
+        "profile": "test-profile",
+        "workspace": "test-workspace",
+        "environment": "experiment",
         "gpu": "A100-80GB",
         "volumes": {"data": "data", "outputs": "runs", "backups": "backup", "hf_cache": "cache"},
     }

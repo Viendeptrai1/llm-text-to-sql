@@ -1,6 +1,6 @@
 # Chạy SFT Qwen2.5-Coder-7B
 
-Mô hình `qwen2.5-coder-7b`. Notebook thao tác là [finetune_qwen.ipynb](finetune_qwen.ipynb). Workspace `ayaka-cursor4`, environment `main`. Thứ tự thí nghiệm là Gemma trước, Qwen sau. Recipe và siêu tham số được kế thừa từ [plan chung](../PLAN.md).
+Mô hình `qwen2.5-coder-7b`. Notebook thao tác là [finetune_qwen.ipynb](finetune_qwen.ipynb). Workspace `huynghiem`, environment `main`. Thứ tự thí nghiệm là Gemma trước, Qwen sau. Recipe và siêu tham số được kế thừa từ [plan chung](../PLAN.md).
 
 Luồng CMD đã được lưu trong [run_sft.cmd](run_sft.cmd). Làm theo [hướng dẫn train và chọn checkpoint](../RUN_TRAIN_AND_SELECT.md). Sau khi Gemma đã upload snapshot chung, bắt đầu Qwen bằng `prepare --reuse-snapshot`, rồi `train`, `result`, `serve`, `select`. Session được dùng chung với notebook để truy lại tiến trình.
 
@@ -11,7 +11,7 @@ Notebook đã được soạn, chưa thực thi. Người dùng đã thông báo
 | Thông tin | Giá trị |
 |---|---|
 | Model key | `qwen2.5-coder-7b` |
-| Profile / environment | `ayaka-cursor4` / `main` |
+| Profile / environment | `huynghiem` / `main` |
 | Snapshot | Chưa upload vào workspace mới |
 | Smoke call ID / run ID | Chưa có |
 | Full call ID / run ID | Chưa có |
@@ -31,7 +31,7 @@ Dùng 8.162 train, 551 tune và 1.534 dev, cùng ID với mô hình còn lại. 
 ## Trình tự chạy
 
 - [ ] Mở notebook, đọc revision và lịch 511 cập nhật/epoch, 1.022 tổng.
-- [ ] Xác nhận profile thực sự trỏ tới workspace `ayaka-cursor4`, environment `main`.
+- [ ] Xác nhận profile thực sự trỏ tới workspace `huynghiem`, environment `main`.
 - [ ] Tạo/kiểm tra audit Qwen và Gemma bằng dependency group riêng, giữ nguyên train/tune.
 - [ ] Kiểm tra masking, padding, SHA-256 SQLite, prompt và ngân sách context.
 - [ ] Tạo volume và upload snapshot đã xác minh vào workspace mới.
@@ -60,3 +60,7 @@ Bộ audit Gemma chính thức sẽ do prepare tạo trên CPU. Đã có kiểm 
 Lần chạy sắp tới gồm full SFT và chọn checkpoint theo EX tune. GPU smoke, thử adapter trước train và test trước train được bỏ qua. Dev để đợt sau. Trong notebook, đi qua các bước chuẩn bị 1–5 rồi tới bước 8 và 9. Bước 8 không phụ thuộc smoke call ID hoặc smoke run ID. Tài nguyên/secret inference được chuẩn bị ở bước 7 khi cần chấm tune sau train.
 
 Code điều phối yêu cầu bộ audit trên đĩa, snapshot đúng, source đã commit và receipt CPU preflight. Bộ audit được tạo trên CPU, CPU preflight chạy trên Modal. Lần setup này chưa thực thi các bước đó.
+
+## Workspace ri?ng cho Qwen
+
+Profile `huynghiem` ?? ???c ki?m tra tr? ??ng workspace `huynghiem`, environment `main`. Snapshot c? marker READY cho manifest `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2` v? audit Qwen; prepare ph?i x?c minh l?i byte tr?n CPU tr??c train. Ch?a g?i job Qwen trong l??t t?ch account. D?ng `run_sft.cmd prepare --reuse-snapshot`, sau ?? `train`, `result`, `serve`, `select`; monitor b?ng `watch_sft.cmd`.

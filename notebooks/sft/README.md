@@ -95,3 +95,7 @@ uv run --locked python scripts/select_sft_checkpoint.py plan --model gemma-4-e4b
 Sau khi có đủ EX hai checkpoint trên tune, chạy `summarize` với cùng model/run ID. Dùng `plan --selected-step 511` hoặc `1022` để in lệnh chấm dev sau khi đã chọn checkpoint. Các lệnh `modal deploy` được in ra sẽ tạo tài nguyên khi người vận hành chạy chúng.
 
 Mã deploy lấy snapshot Git đã commit. Hướng dẫn vận hành nền tảng nằm tại [docs/van-hanh.md](../../docs/van-hanh.md). [Nhật ký Qwen cũ](../training/ke-hoach-fine-tuning.md) ghi lại thí nghiệm trước.
+
+## Ch?y tr?n hai account
+
+C?u h?nh `model_workspaces` trong runtime JSON ch? ??i profile/workspace/environment theo model; recipe v? t?i nguy?n hu?n luy?n gi? chung. M?i ti?n tr?nh CMD t? ch?n account t? model key, kh?ng ??i active profile tr?n m?y. Gemma ti?p t?c ? `ayaka-cursor4/main`; Qwen ? `huynghiem/main`. C?c volume c?ng t?n n?m trong hai workspace ri?ng. Workspace Qwen ?? c? snapshot c?ng manifest v?i audit Qwen, c? th? chu?n b? b?ng `notebooks\sft\qwen\run_sft.cmd prepare --reuse-snapshot`.

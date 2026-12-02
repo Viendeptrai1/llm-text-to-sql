@@ -2,6 +2,8 @@
 
 Cập nhật ngày 02/12/2026. Đánh dấu hoàn tất khi có artifact hoặc kết quả kiểm tra tương ứng. Cấu hình thí nghiệm nằm trong [PLAN.md](PLAN.md).
 
+- [x] Tách routing: Gemma `ayaka-cursor4/main`, Qwen `huynghiem/main`; xác minh profile thật và marker snapshot Qwen. Recipe/tài nguyên giữ chung. Suite đạt 606 test/121 skip; 58 test routing/pipeline/job đạt sau khi bổ sung kiểm tra lấy kết quả đúng account. Chưa gửi job Qwen trong lượt setup account.
+
 - [x] Chốt [danh mục log SFT](LOGGING.md), CSV/summary theo attempt, backup và lưu `training_result.json` khi lấy kết quả.
 - [x] Kiểm tra sau bổ sung logging: 597 test đạt, 121 skip; Ruff và lock đạt. Có test loss tổng hợp theo token, resume tách attempt và backup log gốc khi xuất báo cáo lỗi.
 - [ ] Sau train: tải log/metadata của đúng run về máy, kiểm tra đủ step/epoch và bản backup trước khi tổng hợp báo cáo.

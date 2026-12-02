@@ -424,9 +424,11 @@ def main(argv=None) -> int:
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--data-dir", type=Path, help="Default: <repo>/data (or VITS_DATA_DIR)")
     settings = _object(
-        Path(__file__).resolve().parents[1]
-        / "notebooks/sft/configs/modal_training_runtime.json"
+        Path(__file__).resolve().parents[1] / "notebooks/sft/configs/modal_training_runtime.json"
     )
+    from vitext2sql.modal_training import resolve_runtime_settings
+
+    settings = resolve_runtime_settings(settings, os.environ.get("VITS_SFT_MODEL"))
     parser.add_argument("--profile", default=settings["profile"])
     parser.add_argument("--environment", default=settings["environment"])
     parser.add_argument("--volume", default=settings["volumes"]["data"])

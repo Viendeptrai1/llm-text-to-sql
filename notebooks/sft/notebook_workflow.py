@@ -11,14 +11,17 @@ from urllib.request import Request, urlopen
 UV = ["uv", "run", "--locked", "--group", "modal"]
 
 
-def settings(repo):
-    return json.loads(
+def settings(repo, model=None):
+    from vitext2sql.modal_training import resolve_runtime_settings
+
+    value = json.loads(
         (repo / "notebooks/sft/configs/modal_training_runtime.json").read_text(encoding="utf-8")
     )
+    return resolve_runtime_settings(value, model or os.environ.get("VITS_SFT_MODEL"))
 
 
 def command_environment(repo, extra=None):
-    config = settings(repo)
+    config = settings(repo, (extra or {}).get("VITS_SFT_MODEL"))
     env = os.environ.copy()
     for key in (
         "MODAL_TOKEN_ID",
@@ -49,9 +52,9 @@ def verify_workspace(repo):
     )
     rows = json.loads(profiles.stdout)
     selected = next((row for row in rows if row["name"] == config["profile"]), None)
-    if selected is None or selected["workspace"] != "ayaka-cursor4":
+    if selected is None or selected["workspace"] != config["workspace"]:
         raise ValueError(
-            "Profile must connect to workspace ayaka-cursor4. Check modal profile list."
+            f"Profile must connect to workspace {config['workspace']}. Check modal profile list."
         )
     environments = subprocess.run(
         [*UV, "modal", "environment", "list", "--json", "--profile", config["profile"]],
@@ -114,7 +117,7 @@ def prepare_adapters(repo, model, run_id, steps, *, execute=False):
         return
     if not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z-[0-9a-f]{32}", run_id):
         raise ValueError("Use the complete run ID from the training result")
-    config = settings(repo)
+    config = settings(repo, model)
     scope = ["--profile", config["profile"], "--env", config["environment"]]
     observations = {}
     for step in steps:

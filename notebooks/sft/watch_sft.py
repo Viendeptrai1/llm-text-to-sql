@@ -189,7 +189,7 @@ def main(argv=None):
         parser.error("--interval must be at least 5 seconds")
     if args.run_id and not RUN_ID.fullmatch(args.run_id):
         parser.error("--run-id is not a valid training run ID")
-    cfg = settings(REPO)
+    cfg = settings(REPO, args.model)
     modal = _client(cfg)
     volume = modal.Volume.from_name(cfg["volumes"]["outputs"], environment_name=cfg["environment"])
 

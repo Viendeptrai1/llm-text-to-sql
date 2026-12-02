@@ -43,6 +43,7 @@ if modal.is_local():
     )
     runtime_models = _models(root / "src/vitext2sql/modal_training.py")
     model = os.environ.get("VITS_SFT_MODEL", runtime_models.DEFAULT_MODEL)
+    settings = runtime_models.resolve_runtime_settings(settings, model)
     spec = runtime_models.model_spec(model)
     exported = subprocess.run(
         [
