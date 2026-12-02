@@ -1,5 +1,9 @@
 # Tiến trình SFT Qwen và Gemma
 
+**Audit input Gemma ngày 02/12/2026:** xem [GEMMA_SFT_AUDIT.md](GEMMA_SFT_AUDIT.md). Đã đối chiếu 8.713 prompt đóng băng và tái hiện sai khác một dấu cách cuối system trên 551 prompt tune bằng CPU trong image inference. Đã sửa code phục vụ để cố định `--chat-template-content-format string`; kết quả GPU cũ và checkpoint được chọn giữ nguyên. Chưa đo ảnh hưởng bản sửa bằng lượt sinh GPU mới.
+
+- [x] Sau sửa, đối chiếu bằng vLLM renderer trong đúng image inference trên CPU: 551/551 prompt tune khớp toàn bộ token ID SFT; 27 test cấu hình/điều phối đạt.
+
 **Chính sách chấm mới:** theo yêu cầu người dùng, EX chỉ xét kết quả đúng/sai, không giới hạn thời gian SQL. Đang chạy lại các ID từng timeout trên CPU và giữ prediction gốc; xem [UNLIMITED_RESULTS.md](UNLIMITED_RESULTS.md) để lấy trạng thái/bảng cuối tự cập nhật. Các kết quả và ghi chú 30 giây bên dưới là lịch sử. Không mở GPU cho lượt chấm lại này.
 
 **Giai đoạn dev đã hoàn tất ngày 02/12/2026:** chấm đủ 1.534 câu cho base và checkpoint đã chọn của mỗi model. Qwen **47,59% → 53,59%**, Gemma **54,43% → 55,08%**. Xem [DEV_RESULTS.md](DEV_RESULTS.md), gồm xử lý hai gold SQL chậm và giới hạn output/SQL thực tế. Hai app dev đã dừng, không cần chuyển account. Các ghi chú "không chạy dev" bên dưới nói về đợt SFT/tune trước khi người dùng cho phép giai đoạn này.

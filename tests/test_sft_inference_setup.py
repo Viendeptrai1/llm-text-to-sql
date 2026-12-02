@@ -65,6 +65,7 @@ def test_server_uses_same_pinned_image_precision_context_and_seed(model, monkeyp
     assert command[command.index("--dtype") + 1] == "bfloat16"
     assert command[command.index("--max-model-len") + 1] == "16384"
     assert command[command.index("--seed") + 1] == "42"
+    assert command[command.index("--chat-template-content-format") + 1] == "string"
     assert command[command.index("--max-lora-rank") + 1] == "16"
     assert (
         command[command.index("--revision") + 1]

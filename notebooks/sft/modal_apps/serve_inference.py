@@ -97,7 +97,10 @@ if modal.is_local():
         VLLM_CMD += ["--revision", entry["revision"]]
     VLLM_CMD += entry.get("vllm_args", [])
     if os.environ.get("SFT_COMPARISON") == "1":
-        VLLM_CMD += ["--seed", "42"]
+        # Frozen SFT messages contain string content. vLLM's auto detection
+        # converts Gemma content to OpenAI lists; its template then adds a
+        # trailing space to the system turn, changing the input token IDs.
+        VLLM_CMD += ["--seed", "42", "--chat-template-content-format", "string"]
     # "<served name>=/adapters/<dir>", or several separated by spaces (checkpoint selection)
     LORA = os.environ.get("LORA", "")
     if LORA:

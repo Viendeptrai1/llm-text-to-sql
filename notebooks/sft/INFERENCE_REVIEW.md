@@ -1,5 +1,7 @@
 # Rà soát inference và chấm EX — 02/12/2026
 
+**Audit input bổ sung:** đã tìm được sai khác một dấu cách cuối system do vLLM tự chuyển Gemma content thành danh sách khối văn bản. Đã cố định `--chat-template-content-format string` cho chế độ so sánh SFT và xác minh 551/551 prompt khớp token ID bằng CPU trong image thật. Xem [GEMMA_SFT_AUDIT.md](GEMMA_SFT_AUDIT.md). Chưa sinh lại SQL trên GPU sau sửa; không coi đây là nguyên nhân EX đã được chứng minh.
+
 **Cập nhật sau thực thi:** đã hoàn tất bốn lượt EX tune và chọn checkpoint; runtime đã nạp/sinh SQL thành công. Xem [EX_TUNE_RESULTS.md](EX_TUNE_RESULTS.md). Trạng thái 16:08 dưới đây là lịch sử. SFT mới đặt `--eval-workers 1` cho SQLite, giữ 16 workers cho request inference; lượt hiện tại đã chấm lại toàn bộ prediction tuần tự để xử lý một gold SQL timeout.
 
 Rà soát code/config local; chưa xác nhận runtime inference đã nạp và sinh SQL thành công. Lần đọc trạng thái điều phối lúc khoảng 16:08 (UTC+7), cả hai model báo `failed` ở giai đoạn chuẩn bị inference. Không xem đây là kết quả EX hoặc lỗi trọng số SFT. Dev không được chạy trong đợt này.

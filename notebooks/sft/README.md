@@ -2,6 +2,8 @@
 
 Thư mục quản lý cấu hình và tiến trình chạy lại SFT cho `Qwen/Qwen2.5-Coder-7B-Instruct` và `google/gemma-4-E4B-it` trên ViBIRD.
 
+Đối chiếu input SFT/inference và phân tích mức tăng EX Gemma: [GEMMA_SFT_AUDIT.md](GEMMA_SFT_AUDIT.md). Đã phát hiện vLLM `auto` thêm dấu cách cuối system của Gemma; code phục vụ mới cố định nội dung dạng chuỗi. Kết quả GPU cũ được giữ nguyên.
+
 Theo dõi **EX tune** bằng `gemma/watch_ex.cmd`, `qwen/watch_ex.cmd`, hoặc `uv run --locked python notebooks/sft/watch_ex.py` để xem cả hai. Monitor hiển thị stage điều phối, số SQL đã sinh/chấm trên 551 câu cho checkpoint 511/1.022, EX khi đủ kết quả và checkpoint được chọn. Không tạo job, không tính lại loss và không chạy dev.
 
 Theo dõi GPU trực tiếp bằng `gemma/watch_gpu.cmd` hoặc `qwen/watch_gpu.cmd`: GPU utilization, VRAM used/total, công suất và nhiệt độ. Script chạy `nvidia-smi` trong container train đang tồn tại, không tạo GPU mới. Thêm `--once` để xem một lần.
