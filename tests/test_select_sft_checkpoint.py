@@ -37,7 +37,7 @@ def tune_runs(tmp_path, monkeypatch):
             "n": 551,
             "ex": round(100 * correct / 551, 2),
             "missing_predictions": 0,
-            "sql_timeout_s": 30,
+            "sql_timeout_s": None,
         }
         (directory / "run_config.json").write_text(json.dumps(config))
         (directory / "metrics.json").write_text(json.dumps(metrics))
@@ -87,6 +87,18 @@ def test_selection_refuses_duplicate_ids(tune_runs):
 def test_native_rounded_metric_is_selected_using_integer_correct_counts(tune_runs):
     result = selector.summarize(*tune_runs)
     assert result["rows"][1] == {"step": 511, "correct": 300, "n": 551, "ex": 54.45}
+
+
+def test_selection_rejects_deadline_limited_or_unrecorded_metrics(tune_runs):
+    path = selector.run_dir(*tune_runs, 511) / "metrics.json"
+    metrics = json.loads(path.read_text())
+    for policy in (30, "missing"):
+        changed = {**metrics, "sql_timeout_s": policy}
+        if policy == "missing":
+            changed.pop("sql_timeout_s")
+        path.write_text(json.dumps(changed))
+        with pytest.raises(ValueError):
+            selector.summarize(*tune_runs)
 
 
 def test_legacy_ex_boolean_results_are_supported(tune_runs):

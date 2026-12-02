@@ -310,10 +310,10 @@ def resolve_config(path: Path, *, root: Path = ROOT, model_key: str | None = Non
     if any(type(train[k]) is not type(v) or train[k] != v for k, v in supported.items()):
         raise ValueError("Unsupported precision, masking, scheduler or batching policy")
     if (
-        evaluation["sql_timeout_s"] != (30 if q is None else None)
+        evaluation["sql_timeout_s"] is not None
         or evaluation["do_sample"] is not False
     ):
-        raise ValueError("BF16 evaluation requires a 30-second SQL limit and greedy decoding")
+        raise ValueError("SFT evaluation requires unlimited SQL execution and greedy decoding")
     _number(evaluation["num_beams"], "evaluation.num_beams", minimum=1, integer=True)
     _number(evaluation["sample_rows"], "evaluation.sample_rows", integer=True)
     _number(evaluation["repetition_penalty"], "evaluation.repetition_penalty", inclusive=False)

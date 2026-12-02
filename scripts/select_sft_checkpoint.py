@@ -39,7 +39,7 @@ def evaluation_command(model, run_id, step, split):
     return (
         f"uv run vits-run --dataset vibird {subset} --lang vi "
         f"--model {model} --served-model {served_name(model, step)} --method zero_shot "
-        f"--workers 16 --eval-workers 1 --timeout 30 --sample-rows 0 "
+        f"--workers 16 --eval-workers 1 --timeout none --sample-rows 0 "
         f"--column-descriptions {shlex.quote(str(DESCRIPTIONS))} "
         f"--tag {tag(run_id, step)}"
     )
@@ -110,7 +110,6 @@ def summarize(model, run_id):
             "model": model,
             "method": "zero_shot",
             "sample_rows": 0,
-            "sql_timeout_s": 30,
             "served_model": served_name(model, step),
             "tag": tag(run_id, step),
         }
@@ -130,7 +129,8 @@ def summarize(model, run_id):
             or {r["id"] for r in results} != ids
             or metrics["n"] != 551
             or metrics.get("missing_predictions") != 0
-            or metrics.get("sql_timeout_s") != 30
+            or "sql_timeout_s" not in metrics
+            or metrics["sql_timeout_s"] is not None
         ):
             raise ValueError(f"Incomplete tune evaluation for step {step}")
         if metrics.get("gold_errors", 0):

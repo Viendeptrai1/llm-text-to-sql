@@ -1,5 +1,9 @@
 # Chấm dev base và checkpoint được chọn trên tune
 
+**Chính sách mới theo yêu cầu người dùng:** SQL model và SQL chuẩn đều không có deadline (`sql_timeout_s: null`). Không dùng thời gian chạy làm tiêu chí EX. Recipe chung, lệnh tune và controller dev đã đổi sang chính sách này. Prediction được giữ nguyên; khi đổi chính sách chỉ chạy lại những ID từng bị deadline (cùng ID cho mọi cấu hình), giữ các kết quả đã thực thi xong và lưu lịch sử trong `scoring_policy_history/`, audit trong `unlimited_scoring_audit.json`. `run_config.json` của lượt sinh cũ được giữ nguyên để không sửa lịch sử; chính sách chấm hiện tại nằm trong `metrics.json` và audit.
+
+Chạy `uv run --locked --group modal python notebooks/sft/rescore_unlimited.py` để áp dụng cho các artifact tune/dev đã hoàn tất. Không deploy hoặc gọi LLM/GPU. Lỗi cú pháp, tên bảng/cột hoặc kết quả khác gold vẫn tính sai; SQL chậm được chờ chạy xong thay vì tự tính sai sau 30 giây. Các mô tả 30 giây bên dưới là lịch sử của lượt đầu.
+
 **Lượt 02/12 đã hoàn tất:** [DEV_RESULTS.md](DEV_RESULTS.md). Không chạy lại để xem điểm; đọc `dev_results.json` hoặc dùng monitor. Hai GPU đã dừng, không dùng fallback account.
 
 Người dùng đã cho phép chạy dev ngày 02/12/2026, bao gồm chuyển Gemma từ account `ayaka-cursor4` sang `huynghiem` nếu quota/dịch vụ chặn inference. Đây là giai đoạn sau chọn checkpoint; không train, không chọn lại checkpoint dựa trên dev.

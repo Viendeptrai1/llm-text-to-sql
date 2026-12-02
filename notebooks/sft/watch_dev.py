@@ -31,6 +31,7 @@ def snapshot(model):
         metrics = read_json(directory / "metrics.json")
         valid = len(predictions) == len(results) == metrics.get("n") == 1534
         valid = valid and metrics.get("missing_predictions") == metrics.get("gold_errors") == 0
+        valid = valid and "sql_timeout_s" in metrics and metrics["sql_timeout_s"] is None
         label = "Base" if number == 0 else f"SFT checkpoint {number}"
         ex = f"{metrics['ex']:.2f}%" if valid else "chua co EX hop le"
         lines.append(f"  {label}: SQL {len(predictions)}/1534 | cham {len(results)}/1534 | EX {ex}")

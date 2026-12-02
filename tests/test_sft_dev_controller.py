@@ -34,6 +34,20 @@ def test_resume_refuses_changed_experiment(tmp_path, changed):
         bind_run(path, {**expected, changed: "different"})
 
 
+def test_cpu_scoring_override_preserves_generation_metadata(tmp_path):
+    path = tmp_path / "run_config.json"
+    old = {"method": "zero_shot", "sql_timeout_s": 30, "request": {"temperature": 0}}
+    path.write_text(json.dumps(old))
+    expected = {**old, "sql_timeout_s": None}
+    with pytest.raises(ValueError):
+        bind_run(path, expected)
+    rebound = bind_run(path, expected, scoring_override=True)
+    assert rebound["sql_timeout_s"] == 30
+    assert json.loads(path.read_text()) == old
+    with pytest.raises(ValueError):
+        bind_run(path, {**expected, "request": {"temperature": 1}}, scoring_override=True)
+
+
 @pytest.mark.parametrize("status", [402, 429, 503])
 def test_quota_and_service_errors_allow_fallback(status):
     assert can_fallback(HTTPError("https://example.test", status, "unavailable", None, None))

@@ -254,7 +254,7 @@ def evaluation_arguments(repo, model, run_id, step, split, data_dir):
         "--eval-workers",
         "1",
         "--timeout",
-        "30",
+        "none",
         "--sample-rows",
         "0",
         "--column-descriptions",

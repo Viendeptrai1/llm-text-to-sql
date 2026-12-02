@@ -1,5 +1,7 @@
 # Kết quả dev base và sau SFT — 02/12/2026
 
+**Đang cập nhật theo chính sách không giới hạn thời gian SQL:** người dùng yêu cầu bỏ deadline cho cả prediction và gold. Ba ID model timeout được chạy lại trên CPU cho cả bốn cấu hình, không sinh lại SQL. Các số và mô tả 30 giây bên dưới là mốc trước khi hoàn tất cập nhật; xem `dev_status.json` và `unlimited_scoring_audit.json` để biết tiến trình/chính sách thực tế.
+
 Đã sinh và chấm đủ **1.534 câu dev** cho từng cấu hình. Checkpoint được cố định theo EX tune trước khi mở dev; không chọn lại checkpoint bằng kết quả dev.
 
 | Model | Cấu hình | Đúng / 1.534 | EX |

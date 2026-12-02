@@ -70,8 +70,12 @@ def read_predictions(path, expected_ids):
     return set(ids)
 
 
-def bind_run(path, expected):
+def bind_run(path, expected, *, scoring_override=False):
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if scoring_override and old and expected.get("method") == old.get("method") == "zero_shot":
+        # SQL scoring is independent of zero-shot generation. Preserve the
+        # historical generation record; metrics/audit state the effective policy.
+        expected = {**expected, "sql_timeout_s": old.get("sql_timeout_s")}
     if old and any(old.get(key) != value for key, value in expected.items()):
         raise ValueError("Refusing to resume with changed data, prompt, weights, or decoding")
     value = {**old, **expected}
@@ -400,7 +404,7 @@ class Controller:
             "limit": None,
             "shard": None,
             "shuffle": None,
-            "sql_timeout_s": 30,
+            "sql_timeout_s": None,
             "tag": tag(self.run_id, step),
             "served_model": served_name(self.model, step),
             "column_descriptions": str(self.metadata),
@@ -422,7 +426,7 @@ class Controller:
             config_path = directory / "run_config.json"
             if not config_path.exists():
                 return False
-            bind_run(config_path, self.experiment(step))
+            bind_run(config_path, self.experiment(step), scoring_override=True)
             if read_predictions(directory / "predictions.jsonl", self.ids) != self.ids:
                 return False
         return True
@@ -434,7 +438,7 @@ class Controller:
         config_path, pred_path = directory / "run_config.json", directory / "predictions.jsonl"
         if pred_path.exists() and not config_path.exists():
             raise ValueError("Predictions have no provenance; refusing resume")
-        config = bind_run(config_path, expected)
+        config = bind_run(config_path, expected, scoring_override=True)
         done = read_predictions(pred_path, self.ids)
         todo = iter(ex for ex in self.examples if ex.id not in done)
         invocation = {
@@ -532,7 +536,7 @@ class Controller:
                 directory = run_dir(self.model, self.run_id, step, "dev")
                 self.mark("score_dev_cpu", step=step, workers=1, n=1534)
                 metrics[str(step)] = evaluate_file(
-                    directory / "predictions.jsonl", timeout=30, workers=1
+                    directory / "predictions.jsonl", timeout=None, workers=1
                 )
                 if metrics[str(step)]["n"] != 1534 or metrics[str(step)]["missing_predictions"]:
                     raise ValueError("Incomplete dev scoring")
