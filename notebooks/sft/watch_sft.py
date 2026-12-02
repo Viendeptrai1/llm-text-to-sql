@@ -120,7 +120,13 @@ def render(data, now=None):
     status = (
         terminal.get("status")
         or terminal.get("event")
-        or (f"{pending[-1]} (dang xu ly)" if pending else "Dang train / cho log moi")
+        or (
+            f"{pending[-1]} (dang xu ly)"
+            if pending
+            else "Dang train / cho log moi"
+            if steps
+            else "Dang khoi tao / cho log moi"
+        )
     )
     lines = [
         f"SFT {config['model']['key']} | {now.astimezone():%Y-%m-%d %H:%M:%S %Z}",
@@ -196,7 +202,7 @@ def main(argv=None):
     def read(path):
         try:
             return b"".join(volume.read_file(path))
-        except modal.exception.NotFoundError:
+        except (FileNotFoundError, modal.exception.NotFoundError):
             return None
 
     cached, prefix, call = None, None, None
@@ -218,6 +224,8 @@ def main(argv=None):
             if sys.stdout.isatty() and not args.no_clear:
                 print("\033[2J\033[H", end="")
             print(output, flush=True)
+        except (FileNotFoundError, modal.exception.NotFoundError):
+            print("Dang cho Modal ghi thu muc run/attempt; chua co log de hien thi.", flush=True)
         except Exception as exc:
             print(
                 f"Khong doc duoc log ({type(exc).__name__}); job train khong bi thay doi.",
