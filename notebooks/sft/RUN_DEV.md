@@ -1,5 +1,7 @@
 # Chấm dev base và checkpoint được chọn trên tune
 
+**Lượt 02/12 đã hoàn tất:** [DEV_RESULTS.md](DEV_RESULTS.md). Không chạy lại để xem điểm; đọc `dev_results.json` hoặc dùng monitor. Hai GPU đã dừng, không dùng fallback account.
+
 Người dùng đã cho phép chạy dev ngày 02/12/2026, bao gồm chuyển Gemma từ account `ayaka-cursor4` sang `huynghiem` nếu quota/dịch vụ chặn inference. Đây là giai đoạn sau chọn checkpoint; không train, không chọn lại checkpoint dựa trên dev.
 
 | Model | Base | Checkpoint sau SFT | Account ban đầu | Dự phòng |

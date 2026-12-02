@@ -1,12 +1,13 @@
 # Tiến trình SFT Qwen và Gemma
 
-**Giai đoạn dev được cho phép ngày 02/12/2026, bắt đầu khoảng 17:30 (UTC+7):** đang chạy base và checkpoint đã chọn trên đủ 1.534 câu cho mỗi model. App riêng hậu tố `-dev`, Gemma ở `ayaka-cursor4`, Qwen ở `huynghiem`; Gemma có fallback sang `huynghiem` khi quota/dịch vụ chặn. Xem [RUN_DEV.md](RUN_DEV.md), theo dõi bằng `notebooks\sft\watch_dev.cmd`. Các ghi chú "không chạy dev" bên dưới nói về đợt SFT/tune trước khi người dùng cho phép giai đoạn này.
+**Giai đoạn dev đã hoàn tất ngày 02/12/2026:** chấm đủ 1.534 câu cho base và checkpoint đã chọn của mỗi model. Qwen **47,59% → 53,59%**, Gemma **54,43% → 55,08%**. Xem [DEV_RESULTS.md](DEV_RESULTS.md), gồm xử lý hai gold SQL chậm và giới hạn output/SQL thực tế. Hai app dev đã dừng, không cần chuyển account. Các ghi chú "không chạy dev" bên dưới nói về đợt SFT/tune trước khi người dùng cho phép giai đoạn này.
 
 - [x] Audit dev CPU: 1.534 ID, 11 SQLite, đủ mô tả cột, không giao dữ liệu train; prompt tối đa Qwen 3.913, Gemma 4.403 token, không truncation.
 - [x] Cố định checkpoint theo tune: Qwen 511, Gemma 1.022; kiểm tra hash adapter và provenance khi resume.
 - [x] Deploy hai app dev, đang khởi động endpoint. Không gửi job train/GPU smoke.
-- [ ] Sinh đủ 1.534 SQL cho base và SFT của từng model; dừng GPU sau sinh.
-- [ ] Chấm SQLite tuần tự, lưu EX và số lỗi gold/timeout; backup kết quả dev.
+- [x] Sinh đủ 1.534 SQL cho base và SFT của từng model; dừng GPU sau sinh.
+- [x] Chấm SQLite tuần tự, giữ prediction timeout 30 giây; tính riêng hai gold reference chậm không deadline và lưu audit. Không dùng SQL reference viết lại.
+- [x] Lưu EX cuối, đủ prediction/score, gold_errors 0; backup cả hai gói dev trên `huynghiem/main`.
 
 **Cập nhật sau chấm EX ngày 02/12/2026:** đã hoàn tất SFT và chọn checkpoint cho cả hai model. Xem [EX_TUNE_RESULTS.md](EX_TUNE_RESULTS.md) để lấy kết quả cuối và lịch sử xử lý lỗi chấm. Các bảng/mục chờ ở mốc 15:08 bên dưới là lịch sử.
 

@@ -1,5 +1,7 @@
 # Nơi lấy minh chứng và dữ liệu vẽ SFT
 
+Đã có thêm [kết quả dev cuối](DEV_RESULTS.md): base và checkpoint đã chọn, đủ 1.534 câu/cấu hình. `dev_results.json` trong session từng model chứa EX và mức tăng; prediction/score nằm dưới `outputs/vibird-dev-vi/`. Gói dev cuối của cả hai model được backup trên account `huynghiem` (không nhầm với log train Gemma vẫn ở `ayaka-cursor4`).
+
 Đã tải về local log của **hai run hoàn tất ngày 02/12/2026**, không phải run Gemma lỗi ở step 50. Mỗi model đã kiểm tra đủ 1.022 dòng train (step 1–1.022), 13 mốc tune (0, 100, 200, 300, 400, 500, 511, 600, 700, 800, 900, 1.000, 1.022); mỗi mốc tune có 551 mẫu. JSONL là log gốc, CSV là bản xuất để phân tích/vẽ.
 
 ## Mở CSV và kết quả trực tiếp
