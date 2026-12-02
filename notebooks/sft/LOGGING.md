@@ -1,5 +1,7 @@
 # Log, checkpoint và kết quả cần giữ khi SFT
 
+**Bản đã tải về ngày 02/12/2026:** xem [ARTIFACTS.md](ARTIFACTS.md) để mở trực tiếp CSV train/tune của hai run hoàn tất, cấu hình, log gốc và kết quả EX. Mỗi model đã xác minh đủ 1.022 update và 13 mốc tune. Các gói EX cuối đã được upload riêng lên volume backup; log train gốc vẫn có sẵn trong thư mục attempts của volume đó.
+
 Áp dụng chung cho Gemma và Qwen. Các script train tự ghi thông tin dưới đây; không cần bật thêm cờ logging. Dữ liệu ghi từ lần train thực tế, không điền số giả cho các mục chưa quan sát được.
 
 ## Thông tin được lưu
@@ -102,4 +104,4 @@ Checkpoint lưu mỗi 50 update và cuối epoch. Nếu job dừng sau checkpoin
 
 Để resume thật cần adapter, tokenizer, optimizer, scheduler, RNG, trainer state, manifest, `run.json`/audit metadata, cùng dữ liệu và nguồn code/recipe/revision tương thích. Chuyển account còn cần sao chép dữ liệu và cả run vào đúng volume đích, kiểm chứng hash và binding trước khi gửi resume; chỉ đổi profile hoặc chỉ mang adapter không đủ. Chưa thực hiện migration hay resume GPU cho hai run hiện tại. Các backup đã xác minh nằm ở account sở hữu run, không phụ thuộc laptop.
 
-EX tune, prediction và `selection.json` hiện ghi local. Phần này cần sao lưu riêng sau khi chấm, chưa được tự đưa vào volume backup của training. CSV/summary của attempt được tạo khi attempt đóng; không coi chúng là đã xuất đủ trong lúc job vẫn chạy.
+EX tune, prediction và `selection.json` được ghi local, không tự backup bởi job train. Hai run ngày 02/12 đã được sao lưu riêng sau chấm tại `vits-sft-backups:/<run_id>/evaluation/ex_tune_artifacts.zip`; xem đường dẫn/hash trong [EX_TUNE_RESULTS.md](EX_TUNE_RESULTS.md). CSV/summary của attempt được tạo khi attempt đóng; các file của hai run hoàn tất đã tải về và kiểm tra đủ, không suy ra điều đó cho job vẫn đang chạy.
