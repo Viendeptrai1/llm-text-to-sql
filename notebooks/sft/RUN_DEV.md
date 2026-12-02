@@ -19,6 +19,8 @@ notebooks\sft\qwen\run_dev.cmd
 
 Mỗi model chỉ mở một controller. Script đọc `selection.json` và hash adapter của chính run đã hoàn tất, giữ nguyên account của session train. App inference riêng mang hậu tố `-dev`, không ghi đè app SFT hoặc gửi job train.
 
+Theo dõi cả hai model bằng `notebooks\sft\watch_dev.cmd` (đọc local, không tạo job). Có thể thêm `--once` hoặc `--model gemma-4-e4b`. EX chỉ hiển thị khi đủ 1.534 prediction/score và không có lỗi SQL chuẩn; khi đang chấm, file score có thể chỉ xuất hiện sau khi chấm xong cả lượt.
+
 SQL đã sinh được append/flush/fsync từng câu. Chạy lại sẽ bỏ qua ID đã lưu; không trộn dữ liệu, prompt, decoding hoặc trọng số khác. `run_config.json` và từng dòng prediction ghi account; lịch sử invocations lưu endpoint/runtime để nhận diện các lượt nối tiếp.
 
 Khi inference bị quota hoặc lỗi dịch vụ, controller ngừng gửi thêm request, dừng app account hiện tại và thử account dự phòng đã cho phép. Lỗi xác thực hoặc dữ liệu/adapter không đúng sẽ dừng để xử lý, không tự chuyển account. Chỉ còn tối đa 16 request đang xử lý; request chưa ghi thành công vào prediction sẽ được thử lại. Không có API kiểm tra số dư Billing trực tiếp trong controller: việc chuyển dựa trên lỗi thực thi, không phải theo dõi chính xác số USD còn lại.
