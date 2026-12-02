@@ -1,5 +1,7 @@
 # Chạy SFT Qwen2.5-Coder-7B
 
+**Đã hoàn tất SFT và EX tune (02/12/2026):** checkpoint 511 đạt 354/551 (64,25%); checkpoint 1.022 đạt 353/551 (64,07%), chọn **511**. App inference đã dừng; dev chưa chạy. Xem [kết quả cuối](../EX_TUNE_RESULTS.md). Các mốc bên dưới là lịch sử.
+
 Cập nhật theo quan sát **15:08 ngày 02/12/2026, UTC+7**. Recipe trong [PLAN chung](../PLAN.md); tiến trình đầy đủ trong [CHECKLIST](../CHECKLIST.md). Qwen đang chạy song song với Gemma trên account riêng.
 
 ## Định danh run

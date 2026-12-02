@@ -157,3 +157,5 @@ Hai mô hình dùng cùng cơ chế logging: JSONL mỗi optimizer update, tune 
 ## Rà soát inference sau train
 
 Xem [INFERENCE_REVIEW.md](INFERENCE_REVIEW.md) (02/12/2026): điều kiện so sánh EX, ảnh hưởng của GPU/batching, lỗi selector đã sửa và kiểm tra endpoint còn chờ.
+
+Đã hoàn tất train và EX tune: [EX_TUNE_RESULTS.md](EX_TUNE_RESULTS.md). Qwen chọn checkpoint 511 (64,25%), Gemma chọn 1.022 (58,98%). Hai app inference đã dừng, dev chưa chạy. Các lượt mới tách `--workers 16` cho sinh SQL và `--eval-workers 1` cho SQLite; khi chạy hai model đồng thời cần tránh chồng các lượt chấm CPU nặng.

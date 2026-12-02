@@ -39,7 +39,7 @@ def evaluation_command(model, run_id, step, split):
     return (
         f"uv run vits-run --dataset vibird {subset} --lang vi "
         f"--model {model} --served-model {served_name(model, step)} --method zero_shot "
-        f"--workers 16 --timeout 30 --sample-rows 0 "
+        f"--workers 16 --eval-workers 1 --timeout 30 --sample-rows 0 "
         f"--column-descriptions {shlex.quote(str(DESCRIPTIONS))} "
         f"--tag {tag(run_id, step)}"
     )

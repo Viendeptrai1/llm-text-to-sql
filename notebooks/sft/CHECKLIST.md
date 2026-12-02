@@ -1,6 +1,16 @@
 # Tiến trình SFT Qwen và Gemma
 
-Rà soát inference sau train ngày 02/12: xem [INFERENCE_REVIEW.md](INFERENCE_REVIEW.md) cho cấu hình đã kiểm tra, giới hạn tái lập giữa GPU và các kiểm tra runtime còn chờ. Phần trạng thái 15:08 bên dưới là lịch sử; lần đọc điều phối khoảng 16:08 báo lỗi chuẩn bị inference ở cả hai model, chưa có EX tune hoàn chỉnh.
+**Cập nhật sau chấm EX ngày 02/12/2026:** đã hoàn tất SFT và chọn checkpoint cho cả hai model. Xem [EX_TUNE_RESULTS.md](EX_TUNE_RESULTS.md) để lấy kết quả cuối và lịch sử xử lý lỗi chấm. Các bảng/mục chờ ở mốc 15:08 bên dưới là lịch sử.
+
+- [x] Hai run hoàn tất 1.022 update; đã lấy `training_result.json`.
+- [x] Chấm đủ 551 câu cho checkpoint 511/1.022 của cả hai model; không thiếu dự đoán, lỗi SQL chuẩn hoặc prediction timeout sau chấm lại tuần tự.
+- [x] Qwen chọn 511: EX 64,25%; checkpoint 1.022: EX 64,07%.
+- [x] Gemma chọn 1.022: EX 58,98%; checkpoint 511: EX 56,62%.
+- [x] Lưu selection/session và runtime inference, giữ kết quả chấm ban đầu cùng audit chấm lại.
+- [x] Xác nhận hai app inference đã dừng, không còn task. Không chạy dev.
+- [x] Sao lưu kết quả EX tune của từng run lên `vits-sft-backups:/<run_id>/evaluation/ex_tune_artifacts.zip` trên đúng account; đường dẫn và hash trong EX_TUNE_RESULTS.
+
+Cấu hình và giới hạn tái lập giữa GPU: [INFERENCE_REVIEW.md](INFERENCE_REVIEW.md).
 
 Cập nhật từ log/volume Modal lúc **15:08 ngày 02/12/2026 (UTC+7)**. Đây là mốc quan sát, không phải trạng thái tự cập nhật. Xem tiến trình mới bằng các script monitor. Recipe nằm trong [PLAN.md](PLAN.md), thao tác trong [RUN_TRAIN_AND_SELECT.md](RUN_TRAIN_AND_SELECT.md), nơi lưu dữ liệu trong [LOGGING.md](LOGGING.md).
 

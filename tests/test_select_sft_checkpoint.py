@@ -125,6 +125,7 @@ def test_qwen_generated_commands_use_the_qwen_workspace():
 def test_commands_use_model_run_context_and_selected_dev_checkpoint():
     commands = selector.plan("gemma-4-e4b", "run-123", "backups", "adapters", 1022)
     assert "GPU=L40S SFT_COMPARISON=1" in commands
+    assert "--workers 16 --eval-workers 1" in commands
     assert "/adapters/gemma-4-e4b/run-123/checkpoint-1022" in commands
     assert "--split dev" in commands
     assert "--served-model gemma-4-e4b-sft-1022" in commands

@@ -1,5 +1,7 @@
 # Chạy SFT Gemma 4 E4B
 
+**Đã hoàn tất SFT và EX tune (02/12/2026):** checkpoint 511 đạt 312/551 (56,62%); checkpoint 1.022 đạt 325/551 (58,98%), chọn **1.022**. App inference đã dừng; dev chưa chạy. Xem [kết quả cuối](../EX_TUNE_RESULTS.md). Các mốc bên dưới là lịch sử.
+
 Cập nhật theo quan sát **15:08 ngày 02/12/2026, UTC+7**. Recipe trong [PLAN chung](../PLAN.md); tiến trình đầy đủ trong [CHECKLIST](../CHECKLIST.md). Gemma và Qwen đang chạy song song trên hai account.
 
 ## Định danh run

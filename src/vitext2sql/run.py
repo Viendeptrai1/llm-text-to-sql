@@ -79,6 +79,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument("--workers", type=int, default=16, help="concurrent requests")
     ap.add_argument(
+        "--eval-workers",
+        type=int,
+        default=8,
+        help="concurrent SQLite scoring tasks; use 1 to avoid CPU contention during SFT selection",
+    )
+    ap.add_argument(
         "--timeout",
         type=parse_timeout,
         default=TIMEOUT,
@@ -373,7 +379,7 @@ def main() -> None:
         }
 
     t0 = time.monotonic()
-    metrics = evaluate_file(pred_path, args.timeout)
+    metrics = evaluate_file(pred_path, args.timeout, args.eval_workers)
     timing["evaluate_seconds"] = round(time.monotonic() - t0, 1)
     # Wall-clock time of this invocation, for cost and throughput estimates.
     config["invocations"][-1] |= timing
