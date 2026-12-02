@@ -6,15 +6,15 @@ Luồng CMD đã được lưu trong [run_sft.cmd](run_sft.cmd). Làm theo [hư�
 
 ## Trạng thái
 
-Notebook đã được soạn, chưa thực thi. Người dùng đã thông báo đăng nhập profile mới. Kết nối workspace sẽ được xác nhận khi chủ động chạy bước kiểm tra tài khoản trong notebook.
+Notebook chưa thực thi; quy trình CMD đã chạy trên workspace `ayaka-cursor4`, environment `main`. Snapshot và CPU preflight đã hoàn tất. Run đầu dừng tại update 50 khi validator checkpoint không hỗ trợ định dạng tokenizer Transformers 5. Log đã tải về local; không có checkpoint hợp lệ để resume. Tune EX và dev chưa chạy.
 
 | Thông tin | Giá trị |
 |---|---|
 | Model key | `gemma-4-e4b` |
 | Profile / environment | `ayaka-cursor4` / `main` |
-| Snapshot | Chưa upload vào workspace mới |
+| Snapshot | `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2` đã upload |
 | Smoke call ID / run ID | Chưa có |
-| Full call ID / run ID | Chưa có |
+| Full call ID / run ID đầu | `fc-01M8SS7Z6A0MZH87ZDSKQTDSX9` / `20261201T215147549191Z-c4d0b879e8194f26a8869772f8ac741e` — failed tại step 50 |
 | Checkpoint đã chọn | Chưa chọn |
 | Endpoint inference | Chưa deploy |
 | Train / inference GPU | A100-80GB / L40S |
@@ -53,10 +53,10 @@ Call ID được ghi sau khi submit thành công. Lệnh lấy kết quả có t
 
 ## Các mục còn chờ
 
-Bộ audit Gemma chính thức sẽ do prepare tạo trên CPU. Đã có kiểm tra local/mô phỏng script và CMD preview, chưa chạy notebook, deploy, CPU preflight trên Modal hoặc full SFT. Image inference vLLM 0.34.0 đã cố định theo digest. Runtime artifact thực tế sẽ được thu khi chạy inference. Checklist đối chiếu hai mô hình nằm tại [CHECKLIST chung](../CHECKLIST.md).
+Bộ audit Gemma chính thức đã được tạo bằng prepare trên CPU. Run đầu đi qua 800 record, loss update 50 là 0,169528, peak allocated VRAM 24,55 GiB; không OOM hoặc loss không hữu hạn. Validator đã sửa để hỗ trợ special token trong `tokenizer_config.json` và regex LoRA giới hạn decoder văn bản. Kiểm chứng CPU bằng tokenizer Gemma thật đạt; toàn bộ suite đạt 601 test, skip 121. Chạy lại dùng snapshot đã upload, giữ nguyên siêu tham số. Checklist đối chiếu hai mô hình nằm tại [CHECKLIST chung](../CHECKLIST.md).
 
 ## Phạm vi chạy trực tiếp đã chốt
 
 Lần chạy sắp tới gồm full SFT và chọn checkpoint theo EX tune. GPU smoke, thử adapter trước train và test trước train được bỏ qua. Dev để đợt sau. Trong notebook, đi qua các bước chuẩn bị 1–5 rồi tới bước 8 và 9. Bước 8 không phụ thuộc smoke call ID hoặc smoke run ID. Tài nguyên/secret inference được chuẩn bị ở bước 7 khi cần chấm tune sau train.
 
-Code điều phối yêu cầu bộ audit trên đĩa, snapshot đúng, source đã commit và receipt CPU preflight. Bộ audit được tạo trên CPU, CPU preflight chạy trên Modal. Lần setup này chưa thực thi các bước đó.
+Code điều phối yêu cầu bộ audit trên đĩa, snapshot đúng, source đã commit và receipt CPU preflight. Bản sửa cần prepare lại bằng `--reuse-snapshot` để lấy receipt cho commit mới. Run lỗi được giữ riêng trong lịch sử session; run mới phải train lại từ đầu do chưa có checkpoint hợp lệ.

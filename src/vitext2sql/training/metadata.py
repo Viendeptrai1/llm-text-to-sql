@@ -52,7 +52,6 @@ _REQUIRED_CHECKPOINT = frozenset(
         "rng_state.pth",
         "tokenizer.json",
         "tokenizer_config.json",
-        "special_tokens_map.json",
     }
 )
 _ID = re.compile(r"[0-9]{8}T[0-9]{12}Z-[0-9a-f]{32}\Z")
@@ -688,8 +687,17 @@ def _inventory(checkpoint_dir: Path) -> dict:
 
 def _checkpoint_content(checkpoint_dir: Path, inventory: dict, run: dict) -> dict:
     if not _REQUIRED_CHECKPOINT.issubset(inventory):
-        raise MetadataError("Incomplete adapter/optimizer/scheduler/RNG/tokenizer checkpoint")
+        missing = sorted(_REQUIRED_CHECKPOINT.difference(inventory))
+        raise MetadataError(
+            "Incomplete adapter/optimizer/scheduler/RNG/tokenizer checkpoint: " + ", ".join(missing)
+        )
     tokenizer = _read_json(checkpoint_dir / "tokenizer_config.json")
+    # Transformers 5 stores special tokens directly in tokenizer_config.json.
+    # The separate special_tokens_map.json is emitted by older tokenizer stacks.
+    if "special_tokens_map.json" in inventory:
+        _read_json(checkpoint_dir / "special_tokens_map.json")
+    elif any(not tokenizer.get(key) for key in ("eos_token", "pad_token")):
+        raise MetadataError("Checkpoint tokenizer special token configuration is missing")
     template = tokenizer.get("chat_template")
     if "chat_template.jinja" not in inventory and not (
         isinstance(template, (str, list, dict)) and template
@@ -707,17 +715,25 @@ def _checkpoint_content(checkpoint_dir: Path, inventory: dict, run: dict) -> dic
         for value in templates
     ):
         raise MetadataError("Checkpoint tokenizer template differs from the audited data")
-    for name in ("tokenizer.json", "special_tokens_map.json"):
-        _read_json(checkpoint_dir / name)
+    _read_json(checkpoint_dir / "tokenizer.json")
     adapter = _read_json(checkpoint_dir / "adapter_config.json")
     config = run["config"]
     targets = adapter.get("target_modules")
-    if (
-        adapter.get("peft_type") != "LORA"
-        or not isinstance(targets, list)
-        or any(not isinstance(name, str) for name in targets)
-        or set(targets) != set(config.get("lora", {}).get("target_modules", []))
-    ):
+    from .config import SFT_MODELS, lora_targets
+
+    expected_targets = (
+        lora_targets(config)
+        if config.get("model_key") in SFT_MODELS
+        else config.get("lora", {}).get("target_modules", [])
+    )
+    targets_match = (
+        targets == expected_targets
+        if isinstance(expected_targets, str)
+        else isinstance(targets, list)
+        and all(isinstance(name, str) for name in targets)
+        and set(targets) == set(expected_targets)
+    )
+    if adapter.get("peft_type") != "LORA" or not targets_match:
         raise MetadataError("Checkpoint LoRA configuration differs from the run")
     for key in ("r", "lora_alpha", "lora_dropout", "bias", "task_type"):
         if key in config.get("lora", {}) and adapter.get(key) != config["lora"][key]:

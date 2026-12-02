@@ -78,15 +78,17 @@ Lượt setup này chỉ chỉnh file theo yêu cầu. Notebook, audit, test và
 
 | Bước | Qwen | Gemma | Artifact cần ghi |
 |---|---|---|---|
-| Deploy từ commit đã chốt | Chưa chạy | Chưa chạy | Commit, app, image lock |
-| CPU preflight | Chưa chạy | Chưa chạy | Receipt, snapshot hash |
+| Deploy từ commit đã chốt | Chưa chạy | Đã chạy bản đầu; cần deploy bản sửa checkpoint | Commit, app, image lock |
+| CPU preflight | Chưa chạy | Đạt bản đầu; cần receipt cho commit sửa | Receipt, snapshot hash |
 | GPU smoke, mẫu dài và loss hữu hạn | Chưa chạy | Chưa chạy | Run ID, log, memory |
 | Kiểm tra save/resume | Chưa chạy | Chưa chạy | Checkpoint, state |
 | Nạp adapter trên L40S và thử EX | Chưa chạy | Chưa chạy | Adapter hash, endpoint, kết quả |
-| Full train hai epoch | Chưa chạy | Chưa chạy | Run ID, log loss, checkpoint 511/1.022 |
+| Full train hai epoch | Chưa chạy | Run đầu failed ở update 50/1.022 khi lưu checkpoint | Run ID, log loss, checkpoint 511/1.022 |
 | Tune hai checkpoint | Chưa chạy | Chưa chạy | 551 ID mỗi lượt, EX, prompt hash |
 | Chọn checkpoint | Chưa chọn | Chưa chọn | EX cao nhất, hòa chọn bước sớm |
 | Dev base và checkpoint đã chọn | Chưa chạy | Chưa chạy | 1.534 ID mỗi lượt, EX |
+
+Ngày 02/12: snapshot và audit của cả hai tokenizer đã upload. Gemma run `20261201T215147549191Z-c4d0b879e8194f26a8869772f8ac741e` dừng tại step 50; log tải về `outputs/training/notebook_sessions/gemma-4-e4b/<run_id>/`. Sửa validator tokenizer Transformers 5 và LoRA regex decoder; kiểm tra CPU với tokenizer Gemma thật đạt, 601 test đạt/121 skip. Không có checkpoint hợp lệ của run đầu; cần run mới, giữ siêu tham số và snapshot. GPU smoke và dev vẫn được bỏ qua theo yêu cầu.
 | Bảng kết quả và mức tăng EX | Chưa có | Chưa có | Số câu đúng, EX, chênh lệch điểm % |
 
 ## Bằng chứng kiểm tra local
