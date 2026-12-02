@@ -1,5 +1,7 @@
 # Đối chiếu input SFT và inference Gemma — 02/12/2026
 
+Điều tra sâu hơn theo từng câu, chạy lại SQLite và kiểm tra bộ nạp adapter: [GEMMA_ERROR_INVESTIGATION.md](GEMMA_ERROR_INVESTIGATION.md).
+
 ## Kết luận từ bằng chứng
 
 Nội dung đề bài khớp, nhưng lượt inference đã chạy **không giống hệt SFT ở mức token**. vLLM tự nhận định dạng nội dung chat là `openai`, chuyển chuỗi thành danh sách khối văn bản. Chat template Gemma thêm một dấu cách ở cuối system khi nhận dạng danh sách. Tái hiện trên CPU bằng đúng image inference cho thấy cả 551 prompt tune đều bị thêm token `236743` (dấu cách) tại vị trí 65, tính từ 0; không có thay đổi token khác.

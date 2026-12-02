@@ -3,6 +3,9 @@
 **Audit input Gemma ngày 02/12/2026:** xem [GEMMA_SFT_AUDIT.md](GEMMA_SFT_AUDIT.md). Đã đối chiếu 8.713 prompt đóng băng và tái hiện sai khác một dấu cách cuối system trên 551 prompt tune bằng CPU trong image inference. Đã sửa code phục vụ để cố định `--chat-template-content-format string`; kết quả GPU cũ và checkpoint được chọn giữ nguyên. Chưa đo ảnh hưởng bản sửa bằng lượt sinh GPU mới.
 
 - [x] Sau sửa, đối chiếu bằng vLLM renderer trong đúng image inference trên CPU: 551/551 prompt tune khớp toàn bộ token ID SFT; 27 test cấu hình/điều phối đạt.
+- [x] Điều tra sâu lỗi Gemma: phân loại đủ 689 câu sai đang lưu, xác minh bảy trường hợp trên SQLite chỉ đọc; kiểm tra loader vLLM trên CPU nạp 258/258 module ở cả hai checkpoint. [Bằng chứng và giới hạn](GEMMA_ERROR_INVESTIGATION.md).
+- [x] Backup bằng chứng điều tra lên `ayaka-cursor4/main`, volume `vits-sft-backups`, tại `/<run_id>/audits/gemma_error_investigation.zip`; receipt ở `outputs/training/gemma_error_investigation/backup_receipt.json`. Không khởi chạy GPU.
+- [ ] Đối chứng sinh mới để phân biệt tác động dấu cách, khác backend và chất lượng checkpoint. Chưa chạy GPU cho việc này; chưa đổi recipe hoặc chọn lại checkpoint bằng dev.
 
 **Chính sách chấm mới:** theo yêu cầu người dùng, EX chỉ xét kết quả đúng/sai, không giới hạn thời gian SQL. Đang chạy lại các ID từng timeout trên CPU và giữ prediction gốc; xem [UNLIMITED_RESULTS.md](UNLIMITED_RESULTS.md) để lấy trạng thái/bảng cuối tự cập nhật. Các kết quả và ghi chú 30 giây bên dưới là lịch sử. Không mở GPU cho lượt chấm lại này.
 
