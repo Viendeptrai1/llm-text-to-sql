@@ -6,7 +6,7 @@ Theo dõi GPU trực tiếp bằng `gemma/watch_gpu.cmd` hoặc `qwen/watch_gpu.
 
 Đọc [kế hoạch](PLAN.md) và cập nhật [checklist tiến trình](CHECKLIST.md) sau mỗi bước có bằng chứng xác nhận.
 
-Để chạy lần lượt Gemma và Qwen bằng CMD, xem [hướng dẫn train và chọn checkpoint](RUN_TRAIN_AND_SELECT.md). Script này chạy full SFT rồi chọn checkpoint bằng EX tune theo phạm vi mới đã chốt.
+Hai model đang chạy song song trên hai account. Xem [CHECKLIST](CHECKLIST.md) và PLAN riêng để biết run ID và mốc quan sát mới nhất. [Hướng dẫn CMD](RUN_TRAIN_AND_SELECT.md) gồm full SFT rồi chọn checkpoint bằng EX tune. Không chạy dev trong đợt này.
 
 Xem [log và artifact SFT](LOGGING.md) để biết các loss/tham số được lưu tự động, vị trí backup, CSV cho báo cáo và lệnh tải về máy.
 
@@ -17,9 +17,9 @@ Theo dõi tiến trình bằng [Gemma watch_sft.cmd](gemma/watch_sft.cmd) hoặc
 | Thứ tự | Notebook | Kế hoạch riêng |
 |---|---|---|
 | Chạy trước | [Gemma 4 E4B](gemma/finetune_gemma.ipynb) | [PLAN Gemma](gemma/PLAN.md) |
-| Chạy sau | [Qwen2.5-Coder-7B](qwen/finetune_qwen.ipynb) | [PLAN Qwen](qwen/PLAN.md) |
+| Chạy song song | [Qwen2.5-Coder-7B](qwen/finetune_qwen.ipynb) | [PLAN Qwen](qwen/PLAN.md) |
 
-Workspace đích là `ayaka-cursor4`, environment `main`. Mỗi bước thao tác mặc định có `execute=False` để xem lệnh, đổi riêng bước cần chạy khi đã sẵn sàng. Notebook dùng [mã điều phối chung](notebook_workflow.py), gọi lại script/app hiện có. Mỗi thao tác remote kiểm tra profile thực sự trỏ tới workspace đích trước khi thực thi.
+Gemma dùng `ayaka-cursor4/main`, Qwen dùng `huynghiem/main`; volume/cache thuộc riêng từng workspace. Notebook dùng [mã điều phối chung](notebook_workflow.py), cell có `execute=False` để xem trước. Các run thực tế đã được gửi bằng script; không cần chạy notebook hay gửi lại train khi mở laptop. Mỗi thao tác remote kiểm tra profile trỏ đúng workspace.
 
 Đăng nhập lại khi cần bằng `uv run --locked --group modal modal token new --profile ayaka-cursor4 --no-activate --verify`. Người dùng đã thông báo đăng nhập xong. Kiểm tra kết nối độc lập được để trong notebook cho lần chạy sau. Call ID, run ID và endpoint được lưu dưới `outputs/training/notebook_sessions/<model>/session.json` khi thực thi bước tương ứng.
 
@@ -98,6 +98,6 @@ Sau khi có đủ EX hai checkpoint trên tune, chạy `summarize` với cùng m
 
 Mã deploy lấy snapshot Git đã commit. Hướng dẫn vận hành nền tảng nằm tại [docs/van-hanh.md](../../docs/van-hanh.md). [Nhật ký Qwen cũ](../training/ke-hoach-fine-tuning.md) ghi lại thí nghiệm trước.
 
-## Ch?y tr?n hai account
+## Chạy trên hai account
 
-C?u h?nh `model_workspaces` trong runtime JSON ch? ??i profile/workspace/environment theo model; recipe v? t?i nguy?n hu?n luy?n gi? chung. M?i ti?n tr?nh CMD t? ch?n account t? model key, kh?ng ??i active profile tr?n m?y. Gemma ti?p t?c ? `ayaka-cursor4/main`; Qwen ? `huynghiem/main`. C?c volume c?ng t?n n?m trong hai workspace ri?ng. Workspace Qwen ?? c? snapshot c?ng manifest v?i audit Qwen, c? th? chu?n b? b?ng `notebooks\sft\qwen\run_sft.cmd prepare --reuse-snapshot`.
+Cấu hình `model_workspaces` chỉ đổi profile/workspace/environment theo model; recipe và tài nguyên huấn luyện giữ chung. Mỗi tiến trình tự chọn account theo model key, không đổi active profile toàn máy. Gemma ở `ayaka-cursor4/main`, Qwen ở `huynghiem/main`. Hai account có snapshot cùng manifest, được kiểm chứng bằng CPU preflight; snapshot Qwen cũ được dùng lại với audit Qwen.

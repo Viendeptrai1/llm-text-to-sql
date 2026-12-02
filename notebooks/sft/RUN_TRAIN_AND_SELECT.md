@@ -1,16 +1,31 @@
 # Chạy SFT và chọn checkpoint bằng CMD
 
-Gemma chạy trước, Qwen chạy sau. Dùng workspace `ayaka-cursor4`, environment `main`, một recipe chung. Quy trình này gồm chuẩn bị dữ liệu bằng CPU, full SFT trên A100-80GB và chấm EX tune trên L40S để chọn checkpoint. GPU smoke và dev được bỏ qua trong quy trình CMD này.
+Gemma chạy trên `ayaka-cursor4/main`, Qwen trên `huynghiem/main`, cùng recipe và có thể chạy song song. Quy trình gồm chuẩn bị dữ liệu bằng CPU, full SFT trên A100-80GB và chấm EX tune trên L40S để chọn checkpoint. GPU smoke và dev được bỏ qua.
 
 Các file điều khiển là [script Python chung](run_sft.py), [CMD Gemma](gemma/run_sft.cmd) và [CMD Qwen](qwen/run_sft.cmd). Để xem cấu hình và session, chạy CMD của mô hình với action `preview`, hoặc bỏ trống action.
+
+## Job đã gửi: tiếp tục sau khi mở laptop
+
+Hai run hiện tại đã có call ID và tiếp tục train trên Modal khi laptop tắt. Không dùng `prepare/train` để tiếp tục các job này. Kiểm tra [CHECKLIST](CHECKLIST.md) và session trước khi thao tác. Lấy kết quả của đúng call đã ghi bằng:
+
+```cmd
+notebooks\sft\gemma\run_sft.cmd result
+notebooks\sft\qwen\run_sft.cmd result
+```
+
+Mỗi lệnh có thể chờ training xong; dùng terminal riêng nếu cần. Sau `result` xác nhận hoàn tất, chạy `serve` và `select` theo phần bên dưới. Các controller `auto_train_and_select.py` trong `outputs/training/notebook_sessions/<model>/` đã được bật lại để chờ job cũ và tự nối các bước đó; controller hiện chỉ cho phép result/serve/select/stop. Không mở thêm controller trùng model khi một bản đang chờ.
+
+Nếu laptop tắt lần nữa, train cloud vẫn tiếp tục nhưng controller và chấm EX tune local dừng. Khi mở lại, khởi động lại phần tiếp tục; không train lại. Kết quả từng ID đã lưu hỗ trợ tiếp tục lượt chấm. Giữ laptop hoạt động để tự động chấm xong; chưa chuyển điều phối EX lên cloud.
+
+Các phần `prepare/train` phía dưới là hướng dẫn cho run mới, không phải yêu cầu chạy lại cho các run hiện tại.
 
 ## Trước lần chạy đầu
 
 1. Bản đã rà soát được lưu bằng commit local trên nhánh `SFT-qwen-gemma`. Publisher yêu cầu working tree sạch khi chuẩn bị release và gửi job train. Kiểm tra bằng `git status`. Nếu sửa thêm code/config sau đó, rà soát và commit rồi chạy lại `prepare`.
 2. Dữ liệu local cần đủ train/tune, file index/metadata, dữ liệu ViBIRD gốc và SQLite theo manifest. Gói train/tune trên Kaggle và SQLite được liên kết trong [README](README.md). Có thể đặt `VITS_DATA_DIR` nếu dữ liệu ở ngoài repository.
-3. Profile local `ayaka-cursor4` đã được người dùng đăng nhập. Script sẽ đối chiếu workspace thực tế và environment trước các action thực thi.
+3. Hai profile `ayaka-cursor4` và `huynghiem` đã được xác minh trỏ đúng workspace, environment `main`. Script chọn theo model và đối chiếu trước các action thực thi.
 
-Script đã được rà soát bằng kiểm tra local và mô phỏng điều phối, hai CMD `preview` đã chạy thành công. Các action có thao tác Modal chưa được thực thi. Kết quả kiểm tra token trước đây đã xác nhận Qwen/Gemma không vượt 16.384 token trên train/tune. File audit Gemma chính thức vẫn cần được bước `prepare` xuất trên CPU.
+Script đã được kiểm tra local/mô phỏng; audit Qwen/Gemma đã được xuất trên CPU, không vượt 16.384 token trên train/tune. Deploy, CPU preflight và gửi full train đã thực thi cho cả hai model. EX tune còn chờ training hoàn tất; theo dõi mốc xác minh tại CHECKLIST.
 
 ## Gemma hôm nay
 
@@ -70,9 +85,9 @@ notebooks\sft\gemma\run_sft.cmd stop
 
 Lượt `select` bị ngắt có thể tiếp tục theo các ID đã lưu bởi runner. Nếu đã dừng app inference, deploy lại bằng `serve` rồi chạy lại `select` với URL tương ứng. Các lệnh trong tài liệu này chỉ chấm tập tune.
 
-## Qwen ngày mai
+## Qwen trên workspace huynghiem
 
-Giữ nguyên dữ liệu và recipe. Nếu source đã được sửa từ lần chạy Gemma, rà soát và commit trước khi prepare Qwen. Dùng snapshot chung đã upload trong lần Gemma.
+Giữ nguyên dữ liệu và recipe. Với run mới, rà soát/commit source trước prepare. Workspace `huynghiem` có snapshot cùng manifest và audit Qwen; `prepare --reuse-snapshot` xác minh lại nội dung bằng CPU. Không truy cập volume Gemma ở account khác. Qwen hiện đã được gửi chạy, nên không thực thi lại khối `train` này cho run đang hoạt động.
 
 ```cmd
 cd /d D:\llm-text-to-sql

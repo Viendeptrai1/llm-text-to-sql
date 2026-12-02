@@ -84,7 +84,7 @@ uv run --locked --group modal modal volume get vits-sft-backups /RUN_ID/run.json
 uv run --locked --group modal modal volume get vits-sft-backups /RUN_ID/inventory outputs/training/notebook_sessions/gemma-4-e4b/RUN_ID/inventory --force --profile ayaka-cursor4 --env main
 ```
 
-Đối với Qwen, thay `gemma-4-e4b` trong đường dẫn local bằng `qwen2.5-coder-7b` và dùng run ID của Qwen. Muốn tải cả checkpoint để resume ở nơi khác, dùng remote path `/RUN_ID` với thư mục local riêng. Bản đầy đủ lớn hơn bản log vì có optimizer và các adapter checkpoint.
+Đối với Qwen, thay `gemma-4-e4b` trong đường dẫn local bằng `qwen2.5-coder-7b`, dùng run ID Qwen và đổi `--profile ayaka-cursor4` thành `--profile huynghiem`. Muốn tải cả checkpoint để resume ở nơi khác, dùng remote path `/RUN_ID` với thư mục local riêng. Bản đầy đủ lớn hơn bản log vì có optimizer và các adapter checkpoint.
 
 Để dựng lại CSV/summary từ một attempt đã tải về:
 
@@ -93,3 +93,11 @@ uv run --locked python -c "from pathlib import Path; from vitext2sql.training.re
 ```
 
 Các file log lọc thông tin nhạy cảm và chỉ ghi loại lỗi thay vì nguyên thông báo exception có thể chứa key/URL riêng. Giữ đầy đủ `run.json`, attempts, checkpoint manifest và `selection.json` khi chia sẻ kết quả thí nghiệm.
+
+## Resume khi hết quota hoặc cần đổi account
+
+Checkpoint lưu mỗi 50 update và cuối epoch. Nếu job dừng sau checkpoint gần nhất, resume phải quay về mốc đã lưu và chạy lại các update sau mốc đó; log loss mới hơn không thay cho trọng số đã lưu. Không tự ghi một checkpoint thành mốc mới hơn chỉ vì monitor đã thấy step đó.
+
+Để resume thật cần adapter, tokenizer, optimizer, scheduler, RNG, trainer state, manifest, `run.json`/audit metadata, cùng dữ liệu và nguồn code/recipe/revision tương thích. Chuyển account còn cần sao chép dữ liệu và cả run vào đúng volume đích, kiểm chứng hash và binding trước khi gửi resume; chỉ đổi profile hoặc chỉ mang adapter không đủ. Chưa thực hiện migration hay resume GPU cho hai run hiện tại. Các backup đã xác minh nằm ở account sở hữu run, không phụ thuộc laptop.
+
+EX tune, prediction và `selection.json` hiện ghi local. Phần này cần sao lưu riêng sau khi chấm, chưa được tự đưa vào volume backup của training. CSV/summary của attempt được tạo khi attempt đóng; không coi chúng là đã xuất đủ trong lúc job vẫn chạy.

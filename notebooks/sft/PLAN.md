@@ -4,17 +4,17 @@ Kế hoạch cập nhật ngày 02/12/2026 trên nhánh `SFT-qwen-gemma`. Mục 
 
 ## Workspace và notebook vận hành
 
-Workspace đích là `ayaka-cursor4`, environment `main`, profile local cùng tên `ayaka-cursor4`. Người dùng đã thông báo hoàn tất đăng nhập. Các bước thực thi remote trong notebook xác minh workspace từ profile và environment trước thao tác.
+Gemma chạy trên profile/workspace `ayaka-cursor4`, Qwen trên `huynghiem`, cùng environment `main`. Đã xác minh account thực tế; routing trong `model_workspaces` chỉ thay profile/workspace/environment. Các volume cùng tên thuộc hai account độc lập.
 
-Chạy [notebook Gemma](gemma/finetune_gemma.ipynb) trước, theo [plan Gemma](gemma/PLAN.md). Sau đó chạy [notebook Qwen](qwen/finetune_qwen.ipynb) theo [plan Qwen](qwen/PLAN.md). Hai notebook dùng cùng code và recipe, mỗi bước chủ động chuyển `execute=False` sang `True` khi muốn thực thi.
+Hai mô hình đã được gửi chạy song song bằng script/CMD. [Notebook Gemma](gemma/finetune_gemma.ipynb) và [notebook Qwen](qwen/finetune_qwen.ipynb) vẫn chưa thực thi, cùng code và recipe; mỗi cell thao tác có `execute=False` để xem trước. Xem [plan Gemma](gemma/PLAN.md), [plan Qwen](qwen/PLAN.md).
 
-Lượt setup hiện tại chỉ soạn notebook/tài liệu và cập nhật cấu hình. Notebook, audit, test, deploy và job Modal chưa được thực thi trong lượt này. Kiểm tra mặc định và các bước có chi phí sẽ được người dùng xem rồi chạy sau.
+Mốc kiểm tra **15:08 ngày 02/12/2026 (UTC+7)**: Gemma 937/1.022, Qwen 904/1.022; hai run đang ở epoch 2. Mỗi run có 19 checkpoint backup tới step 900. Tune loss đã được tính trong train; EX tune chưa chạy, chưa chọn checkpoint. [CHECKLIST.md](CHECKLIST.md) là nơi ghi bằng chứng và trạng thái còn chờ.
 
-### Phạm vi lần chạy sắp tới đã chốt
+### Phạm vi lần chạy hiện tại
 
-Chạy Gemma full SFT trực tiếp rồi chọn checkpoint theo EX trên tune. Bỏ qua GPU smoke, thử adapter trước train và các lượt test trước train. Dev được thực hiện ở đợt sau. Các bước smoke trong notebook là tùy chọn. Lệnh `full` hiện không yêu cầu kết quả smoke.
+Chạy cả Gemma và Qwen full SFT rồi chọn checkpoint theo EX trên tune. Bỏ qua GPU smoke, thử adapter trước train và các lượt test GPU trước train. **Không chạy dev trong đợt này.** Chỉ mở giai đoạn dev khi có yêu cầu sau; lệnh `full` không yêu cầu kết quả smoke.
 
-Các bước thao tác đã được lưu trong [RUN_TRAIN_AND_SELECT.md](RUN_TRAIN_AND_SELECT.md). Dùng `gemma/run_sft.cmd` trước và `qwen/run_sft.cmd` ngày hôm sau. Script dùng chung giữ session, call ID, run ID và checkpoint được chọn riêng cho từng mô hình.
+Các bước trong [RUN_TRAIN_AND_SELECT.md](RUN_TRAIN_AND_SELECT.md). Script giữ session, call ID, run ID và checkpoint được chọn riêng theo mô hình. Job cloud gửi bằng `.spawn()` tiếp tục khi laptop tắt. Bộ điều phối/chấm EX tune đang ở local, cần được khởi động lại khi mở laptop; không gửi lại `train` cho job đã có call ID.
 
 Trước train vẫn cần bộ audit token trên đĩa, snapshot dữ liệu và source đã commit. Pipeline hiện kiểm tra receipt CPU preflight để gắn đúng source, recipe và dữ liệu vào run. Lượt train dùng A100-80GB. Sau train, chấm EX tune để chọn checkpoint dùng L40S, có chi phí inference riêng.
 
@@ -73,9 +73,9 @@ Sự khác nhau về phiên bản thư viện cần được ghi trong báo cáo
 
 Gemma dùng token kết thúc lượt `<turn|>` và chỉ gắn LoRA vào decoder văn bản. Các tháp ảnh/âm thanh được giữ cố định. Bộ tokenizer làm số token và số tham số adapter có thể khác giữa hai kiến trúc. Cần báo cáo số token được chấm và số tham số LoRA quan sát thực tế từ artifact của từng run.
 
-File audit Qwen hiện có trong gói dữ liệu. Trước khi huấn luyện Gemma cần tạo đủ `token_audit_gemma.json`, `train_token_lengths_gemma.jsonl`, `tune_token_lengths_gemma.jsonl` với revision và chat template đã chốt. Code đã hỗ trợ kiểm tra bộ file này. Trạng thái tạo và kiểm tra được theo dõi trong checklist.
+Audit Qwen và ba file Gemma (`token_audit_gemma.json`, `train_token_lengths_gemma.jsonl`, `tune_token_lengths_gemma.jsonl`) đã được tạo/kiểm tra trên local với revision, template đã chốt. Snapshot `ayaka-cursor4` có cả hai audit; snapshot cũ `huynghiem` có audit Qwen, đã được CPU preflight xác minh cho run Qwen.
 
-Lượt kiểm tra đọc trên RAM trước setup đã tokenize đủ 8.162 train và 551 tune cho từng mô hình, kiểm tra mask, giải mã SQL và padding, không phát hiện lỗi. Độ dài lớn nhất sau padding của Qwen là 13.440 train và 3.392 tune, Gemma là 14.592 train và 3.856 tune. Các giá trị này đều dưới context 16.384. Lượt kiểm tra đó chưa xuất bộ audit Gemma chính thức.
+Đã tokenize đủ 8.162 train và 551 tune cho từng mô hình, kiểm tra mask, giải mã SQL và padding, không phát hiện lỗi. Độ dài lớn nhất sau padding: Qwen 13.440 train / 3.392 tune; Gemma 14.592 train / 3.856 tune, đều dưới context 16.384. Bộ audit Gemma chính thức đã được prepare xuất và kiểm chứng.
 
 ## Chọn checkpoint và đánh giá
 
@@ -104,7 +104,7 @@ Khi container inference khởi động, app ghi phiên bản vLLM/Torch/Transfor
 
 Trên tune, chấm checkpoint 511/1.022. EX base trên tune là tùy chọn để đối chiếu. Chọn checkpoint sau SFT có EX cao nhất, hòa thì chọn bước sớm hơn. Train BF16 theo dõi tune loss và lưu checkpoint. EX dùng luồng vLLM sau train.
 
-Trên dev, chấm Qwen base, Qwen sau SFT, Gemma base và Gemma sau SFT. Mỗi lượt phải có đủ 1.534 ID. Kết quả gồm số câu đúng, EX và chênh lệch điểm phần trăm so với base của cùng mô hình. Mốc 45,89% và 54,11% được lưu trong lịch sử, baseline của thí nghiệm này sẽ được chấm lại.
+Dev chỉ là kế hoạch cho đợt sau, hiện không chạy. Khi có yêu cầu mở giai đoạn đó, cần kiểm tra context và chấm đủ 1.534 ID cho base/adapter, ghi số câu đúng và mức tăng EX. Mốc 45,89% và 54,11% là kết quả lịch sử, không được gán thành kết quả của các run mới.
 
 Script `scripts/select_sft_checkpoint.py` in lệnh theo model/run ID và tổng hợp kết quả tune. Tổng hợp yêu cầu đủ hai checkpoint, mỗi lượt đủ 551 ID, cùng prompt và timeout. Tag chứa run ID để tránh trộn kết quả giữa các lần train. Thêm `--selected-step` vào lệnh `plan` để in lệnh chấm base và checkpoint đã chọn trên dev.
 
@@ -115,7 +115,7 @@ Script `scripts/select_sft_checkpoint.py` in lệnh theo model/run ID và tổng
 3. Khi bắt đầu giai đoạn Modal, hoàn tất CPU preflight. GPU smoke và kiểm tra adapter trước full là tùy chọn, đã bỏ qua trong lần chạy sắp tới.
 4. Chuẩn bị inference L40S cho lượt chọn checkpoint sau train.
 5. Chạy đủ hai epoch cho từng mô hình, chấm tune và chọn checkpoint theo quy tắc chung.
-6. Chấm dev và ghi bảng kết quả, artifact, config cùng phiên bản thư viện.
+6. Ghi bảng EX tune, artifact, config và phiên bản thư viện; sao lưu selection local. Dev không nằm trong chuỗi thực thi đợt này.
 
 Tiến trình và bằng chứng xác nhận nằm trong [CHECKLIST](CHECKLIST.md).
 
@@ -123,11 +123,11 @@ Tiến trình và bằng chứng xác nhận nằm trong [CHECKLIST](CHECKLIST.m
 
 Siêu tham số train của hai mô hình khớp nhau sau khi resolve cùng recipe. Lịch tính được là 511 bước/epoch, 1.022 bước tổng, warmup 31. Request inference đã khớp temperature, ngân sách token và repetition penalty. Lượt test liên quan gần nhất đạt 75 test, Ruff đạt.
 
-Các việc còn chờ trước full train và đánh giá chính thức gồm các mục sau.
+Các mục rà soát đã hoàn tất và phần còn chờ được tách như sau; bằng chứng chi tiết trong CHECKLIST.
 
-- Tạo đủ ba file audit Gemma, kiểm tra cùng ID train/tune, đúng revision và chat template. Xác nhận prompt được mask, token kết thúc lượt được tính loss và chuỗi không bị cắt.
-- Kiểm tra độ dài token cho train/tune và ngân sách prompt cộng 1.024 token sinh khi chấm. Audit Qwen hiện có ghi mẫu train dài nhất 13.435 token. Kiểm tra thêm độ dài prompt dev bằng tokenizer từng mô hình trước lượt chấm dev.
-- GPU smoke trên A100 và thử adapter trước full là tùy chọn, đã bỏ qua trong lần chạy sắp tới. Khi train thật, lấy peak VRAM, loss, tham số LoRA và checkpoint từ artifact của run.
+- Đã tạo/kiểm tra audit Gemma, cùng ID train/tune, đúng revision/template; prompt được mask, turn-end được tính loss, không cắt chuỗi.
+- Đã kiểm tra độ dài train/tune và ngân sách prompt cộng 1.024 token sinh. Audit Qwen ghi max train 13.435 token trước padding. Prompt dev chỉ cần kiểm tra khi mở giai đoạn dev ở đợt sau.
+- GPU smoke và thử adapter trước full đã được bỏ qua theo yêu cầu. Run thật đã có log VRAM, loss và backup checkpoint; chưa thử resume GPU.
 - Khi chấm tune sau train, kiểm tra model revision, adapter hash, context, dtype và request trên vLLM L40S.
 - Image inference đã cố định theo digest. Khi chạy thật, thu artifact phiên bản runtime để đối chiếu các lượt base/adapter.
 
@@ -144,11 +144,11 @@ Các việc còn chờ trước full train và đánh giá chính thức gồm c
 - Trước chấm tune, đọc model cards để xác nhận đúng base, context 16.384 và đường dẫn checkpoint của run hiện tại. Đọc model cards là kiểm tra metadata phục vụ, không sinh SQL smoke.
 - Sau chọn checkpoint thành công, dừng app inference với `--yes`. Action `stop` hoạt động cả khi dữ liệu local hoặc session không còn.
 
-Dataset plan local hiện đạt READY, snapshot `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2`, khoảng 32,53 GB. Bộ audit Qwen đang có, bộ Gemma sẽ được `prepare` tạo trên CPU. Toàn bộ 8.713 prompt train/tune đã được dựng lại bằng code hiện tại và khớp nguyên nội dung đã đóng băng.
+Dataset plan local đạt READY, snapshot `867e5303a18397c9a3eb239a111e48f2d0e59eb4dfbe711ffcb6329167e5fda2`, khoảng 32,53 GB. Audit Qwen/Gemma đã có trên local. Toàn bộ 8.713 prompt train/tune dựng lại khớp nguyên nội dung đã đóng băng. CPU preflight cho các commit đã gửi của cả hai run đều đạt.
 
-Kiểm tra mô phỏng đi qua prepare/full/result/serve/select của Gemma và reuse snapshot cho Qwen. Lệnh CMD preview của cả hai đã chạy local thành công. Đọc metadata Modal đã xác nhận profile/workspace `ayaka-cursor4`, environment `main`, chưa có app đang triển khai trong environment này tại thời điểm kiểm tra. Chưa deploy, chạy GPU smoke, full train hoặc chấm tune thực tế trong lượt rà soát này.
+Đã kiểm tra mô phỏng pipeline và CMD preview, rồi deploy/preflight/full train thật trên hai account. Trường hợp lỗi checkpoint đầu tiên của Gemma đã sửa và có run mới; không trộn run lỗi với run đang chạy. Bộ điều phối đã được bật lại sau khi laptop mở, chờ đúng call ID cũ để chấm EX tune sau train.
 
-Hiện mới có kiểm tra local. GPU smoke, deploy, full train và chấm EX của thí nghiệm mới đều đang chờ. Khi hoàn tất mỗi mục, cập nhật checklist bằng đường dẫn artifact hoặc kết quả quan sát tương ứng.
+Đã có log GPU và backup checkpoint thật. Chưa hoàn tất hai epoch/chấm EX tune/chọn checkpoint ở mốc ghi nhận trên. GPU smoke cố ý bỏ qua, dev không chạy. Đánh dấu hoàn tất từng mục theo artifact trong CHECKLIST, không suy ra kết quả EX từ tune loss.
 
 ## Lưu số liệu quá trình SFT
 
