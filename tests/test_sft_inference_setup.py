@@ -7,6 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
 
 import pytest
 
@@ -112,6 +113,68 @@ def test_endpoint_metadata_binds_requested_checkpoint(endpoint):
         )
         == endpoint
     )
+
+
+def test_endpoint_waits_for_transient_startup_503(endpoint, monkeypatch):
+    original = workflow.urlopen
+    requests = []
+    sleeps = []
+
+    def warming(request, timeout):
+        requests.append(request)
+        if len(requests) == 1:
+            raise HTTPError(request.full_url, 503, "warming up", None, None)
+        return original(request, timeout)
+
+    monkeypatch.setattr(workflow, "urlopen", warming)
+    monkeypatch.setattr(workflow.time, "sleep", sleeps.append)
+    adapters = {"511": {"remote_path": endpoint[1]["root"]}}
+    assert (
+        workflow.verify_inference_endpoint(
+            "https://example.modal.run/v1",
+            "gemma-4-e4b",
+            "google/gemma-4-E4B-it",
+            adapters,
+            "simulated-key",
+        )
+        == endpoint
+    )
+    assert len(requests) == 2 and sleeps == [5]
+
+
+def test_endpoint_auth_failure_is_not_retried(endpoint, monkeypatch):
+    def unauthorized(request, timeout):
+        raise HTTPError(request.full_url, 401, "unauthorized", None, None)
+
+    monkeypatch.setattr(workflow, "urlopen", unauthorized)
+    monkeypatch.setattr(workflow.time, "sleep", lambda _: pytest.fail("must not retry auth"))
+    with pytest.raises(HTTPError):
+        workflow.verify_inference_endpoint(
+            "https://example.modal.run/v1",
+            "gemma-4-e4b",
+            "google/gemma-4-E4B-it",
+            {"511": {"remote_path": endpoint[1]["root"]}},
+            "simulated-key",
+        )
+
+
+def test_endpoint_startup_wait_has_a_deadline(endpoint, monkeypatch):
+    clock = iter([0, 0, 1201])
+
+    def unavailable(request, timeout):
+        raise HTTPError(request.full_url, 503, "unavailable", None, None)
+
+    monkeypatch.setattr(workflow, "urlopen", unavailable)
+    monkeypatch.setattr(workflow.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(workflow.time, "sleep", lambda _: pytest.fail("deadline exceeded"))
+    with pytest.raises(HTTPError):
+        workflow.verify_inference_endpoint(
+            "https://example.modal.run/v1",
+            "gemma-4-e4b",
+            "google/gemma-4-E4B-it",
+            {"511": {"remote_path": endpoint[1]["root"]}},
+            "simulated-key",
+        )
 
 
 @pytest.mark.parametrize("wrong", ["context", "adapter"])

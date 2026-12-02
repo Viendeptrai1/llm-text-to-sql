@@ -6,6 +6,8 @@ import json
 import os
 import re
 import subprocess
+import time
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 UV = ["uv", "run", "--locked", "--group", "modal"]
@@ -201,9 +203,22 @@ def verify_inference_endpoint(endpoint, model, hf_id, adapters, api_key):
     request = Request(
         endpoint.rstrip("/") + "/models", headers={"Authorization": f"Bearer {api_key}"}
     )
-    # Match the server's 20-minute startup allowance for a cold weight cache.
-    with urlopen(request, timeout=1200) as response:
-        data = json.load(response)["data"]
+    # A deployed Modal Server can return 503 while vLLM is still importing or
+    # loading weights. Wait within its startup budget rather than stopping it.
+    deadline = time.monotonic() + 1200
+    while True:
+        try:
+            with urlopen(request, timeout=min(60, max(1, deadline - time.monotonic()))) as response:
+                data = json.load(response)["data"]
+            break
+        except (HTTPError, URLError, TimeoutError) as error:
+            if isinstance(error, HTTPError) and error.code not in {502, 503, 504}:
+                raise
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise
+            print("Inference endpoint warming up; waiting for /v1/models.", flush=True)
+            time.sleep(min(5, remaining))
     cards = {card["id"]: card for card in data}
     base = cards.get(model, {})
     if base.get("root") != hf_id or base.get("max_model_len") != 16384:
