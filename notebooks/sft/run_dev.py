@@ -388,10 +388,8 @@ class Controller:
             except RuntimeError:
                 self.mark("runtime_metadata_unavailable", profile=profile)
 
-    def generate(self, step, endpoint, cards, profile):
-        directory = run_dir(self.model, self.run_id, step, "dev")
-        directory.mkdir(parents=True, exist_ok=True)
-        expected = {
+    def experiment(self, step):
+        return {
             "dataset": "vibird",
             "split": "dev",
             "subset": None,
@@ -417,6 +415,22 @@ class Controller:
             "request": self.base["request"],
             "adapter_sha256": None if step == 0 else self.adapter["adapter_sha256"],
         }
+
+    def completed_predictions(self):
+        for step in (0, self.step):
+            directory = run_dir(self.model, self.run_id, step, "dev")
+            config_path = directory / "run_config.json"
+            if not config_path.exists():
+                return False
+            bind_run(config_path, self.experiment(step))
+            if read_predictions(directory / "predictions.jsonl", self.ids) != self.ids:
+                return False
+        return True
+
+    def generate(self, step, endpoint, cards, profile):
+        directory = run_dir(self.model, self.run_id, step, "dev")
+        directory.mkdir(parents=True, exist_ok=True)
+        expected = self.experiment(step)
         config_path, pred_path = directory / "run_config.json", directory / "predictions.jsonl"
         if pred_path.exists() and not config_path.exists():
             raise ValueError("Predictions have no provenance; refusing resume")
@@ -496,6 +510,8 @@ class Controller:
 
     def run(self):
         profiles = list(dict.fromkeys([self.primary, *([self.fallback] if self.fallback else [])]))
+        if self.completed_predictions():
+            profiles = []  # Scoring-only resume must not allocate another GPU.
         for index, profile in enumerate(profiles):
             try:
                 endpoint, cards = self.deploy(profile)

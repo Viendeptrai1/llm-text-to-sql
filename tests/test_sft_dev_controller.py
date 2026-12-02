@@ -55,3 +55,23 @@ def test_fallback_environment_is_explicit_and_does_not_change_training_routing(m
     assert fallback["MODAL_PROFILE"] == "huynghiem"
     assert fallback["MODAL_ENVIRONMENT"] == "main"
     assert "MODAL_TOKEN_SECRET" not in fallback
+
+
+def test_complete_predictions_allow_cpu_only_resume_with_provenance(tmp_path, monkeypatch):
+    controller = Controller.__new__(Controller)
+    controller.model, controller.run_id, controller.step = "gemma-4-e4b", "run", 1022
+    controller.ids = {"a", "b"}
+    controller.experiment = lambda step: {"revision": "pinned", "step": step}
+    monkeypatch.setattr(
+        "notebooks.sft.run_dev.run_dir", lambda model, run, step, split: tmp_path / str(step)
+    )
+    assert not controller.completed_predictions()
+    for step in (0, 1022):
+        directory = tmp_path / str(step)
+        directory.mkdir()
+        (directory / "run_config.json").write_text(json.dumps(controller.experiment(step)))
+        (directory / "predictions.jsonl").write_text('{"id":"a"}\n{"id":"b"}\n')
+    assert controller.completed_predictions()
+    (tmp_path / "1022/run_config.json").write_text('{"revision":"wrong", "step":1022}')
+    with pytest.raises(ValueError):
+        controller.completed_predictions()

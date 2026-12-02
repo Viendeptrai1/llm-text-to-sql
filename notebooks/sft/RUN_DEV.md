@@ -23,6 +23,8 @@ Theo dõi cả hai model bằng `notebooks\sft\watch_dev.cmd` (đọc local, kh�
 
 SQL đã sinh được append/flush/fsync từng câu. Chạy lại sẽ bỏ qua ID đã lưu; không trộn dữ liệu, prompt, decoding hoặc trọng số khác. `run_config.json` và từng dòng prediction ghi account; lịch sử invocations lưu endpoint/runtime để nhận diện các lượt nối tiếp.
 
+Nếu cả base và SFT đã đủ prediction và provenance còn khớp, chạy lại controller chỉ chấm/backup bằng CPU, không deploy hoặc mở GPU nữa.
+
 Khi inference bị quota hoặc lỗi dịch vụ, controller ngừng gửi thêm request, dừng app account hiện tại và thử account dự phòng đã cho phép. Lỗi xác thực hoặc dữ liệu/adapter không đúng sẽ dừng để xử lý, không tự chuyển account. Chỉ còn tối đa 16 request đang xử lý; request chưa ghi thành công vào prediction sẽ được thử lại. Không có API kiểm tra số dư Billing trực tiếp trong controller: việc chuyển dựa trên lỗi thực thi, không phải theo dõi chính xác số USD còn lại.
 
 Account Qwen chưa có base Gemma trong cache lúc setup. Nếu thực sự chuyển, script sẽ tải snapshot Gemma đúng revision từ volume account nguồn rồi upload sang account đích, cùng adapter đã xác minh. Bước này không cần GPU/HF token; có thể truyền khoảng 15 GB qua laptop nên không nhanh như nối tiếp cùng account. Chưa thử một lượt migration thực tế; không chuyển cache trước khi có nhu cầu.
