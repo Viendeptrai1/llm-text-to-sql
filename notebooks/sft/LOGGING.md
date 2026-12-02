@@ -45,6 +45,17 @@ Runtime inference được app ghi vào `vits-adapters/.runtime/vits-<model>-sft
 
 ## Tải log về máy
 
+### Theo dõi GPU trực tiếp
+
+```cmd
+notebooks\sft\gemma\watch_gpu.cmd
+notebooks\sft\qwen\watch_gpu.cmd
+```
+
+Mỗi model dùng một terminal riêng. Monitor đọc `nvidia-smi` trực tiếp trong container train đang tồn tại, hiển thị GPU utilization (% thời gian GPU bận), VRAM dùng/tổng và tỷ lệ, công suất W, nhiệt độ C. Đây là số đo phần cứng hiện tại, không phải log loss. Mặc định nghỉ 2 giây giữa các lần đọc, cộng thêm thời gian API; đổi bằng `--interval 5` hoặc xem một lần bằng `--once`. `Ctrl+C` chỉ dừng monitor; lệnh đo từ xa là lệnh một lần và không có vòng lặp bị bỏ lại trên GPU.
+
+Script tự lọc đúng app/workspace theo model; nếu có nhiều container trong app, cần chọn `--container-id`. Khi container kết thúc, mở lại monitor cho container mới nếu có. Không tạo container/job GPU, không redeploy hay dừng train. Bản Modal 1.6.4 trên Windows chưa chuyển stdout của non-PTY exec ra console; script dùng adapter thu PIPE output phía local của cùng exec transport. Không sửa module hay process train từ xa, và yêu cầu đúng phiên bản Modal đã pin.
+
 ### Theo dõi trong terminal khi đang train
 
 ```cmd

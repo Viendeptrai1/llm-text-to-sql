@@ -2,6 +2,8 @@
 
 Thư mục quản lý cấu hình và tiến trình chạy lại SFT cho `Qwen/Qwen2.5-Coder-7B-Instruct` và `google/gemma-4-E4B-it` trên ViBIRD.
 
+Theo dõi GPU trực tiếp bằng `gemma/watch_gpu.cmd` hoặc `qwen/watch_gpu.cmd`: GPU utilization, VRAM used/total, công suất và nhiệt độ. Script chạy `nvidia-smi` trong container train đang tồn tại, không tạo GPU mới. Thêm `--once` để xem một lần.
+
 Đọc [kế hoạch](PLAN.md) và cập nhật [checklist tiến trình](CHECKLIST.md) sau mỗi bước có bằng chứng xác nhận.
 
 Để chạy lần lượt Gemma và Qwen bằng CMD, xem [hướng dẫn train và chọn checkpoint](RUN_TRAIN_AND_SELECT.md). Script này chạy full SFT rồi chọn checkpoint bằng EX tune theo phạm vi mới đã chốt.
