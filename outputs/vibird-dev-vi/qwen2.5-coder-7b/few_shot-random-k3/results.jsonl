@@ -382,7 +382,7 @@
 {"id": "bird-dev-00382", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00383", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00384", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
-{"id": "bird-dev-00385", "correct": false, "pred_executable": false, "pred_error": "timeout", "gold_error": null}
+{"id": "bird-dev-00385", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "timeout", "gold_error": null, "pred_elapsed_s": 300.00178900000174, "gold_elapsed_s": 1.058771624986548}
 {"id": "bird-dev-00386", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00387", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00388", "correct": false, "pred_executable": false, "pred_error": "OperationalError: no such column: T2.setCode", "gold_error": null}
@@ -516,7 +516,7 @@
 {"id": "bird-dev-00516", "correct": false, "pred_executable": false, "pred_error": "OperationalError: no such column: T3.format", "gold_error": null}
 {"id": "bird-dev-00517", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00518", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
-{"id": "bird-dev-00519", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": "timeout"}
+{"id": "bird-dev-00519", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 37.77356191701256, "gold_elapsed_s": 113.50635799998417}
 {"id": "bird-dev-00520", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00521", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00522", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
@@ -591,7 +591,7 @@
 {"id": "bird-dev-00591", "correct": false, "pred_executable": false, "pred_error": "OperationalError: no such column: Views", "gold_error": null}
 {"id": "bird-dev-00592", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00593", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
-{"id": "bird-dev-00594", "correct": false, "pred_executable": false, "pred_error": "timeout", "gold_error": null}
+{"id": "bird-dev-00594", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "timeout", "gold_error": null, "pred_elapsed_s": 300.00056404195493, "gold_elapsed_s": 0.02137633296661079}
 {"id": "bird-dev-00595", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00596", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00597", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
@@ -699,7 +699,7 @@
 {"id": "bird-dev-00699", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00700", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00701", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
-{"id": "bird-dev-00702", "correct": false, "pred_executable": false, "pred_error": "OperationalError: no such column: T2.PostId", "gold_error": "timeout"}
+{"id": "bird-dev-00702", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "OperationalError: no such column: T2.PostId", "gold_error": null, "pred_elapsed_s": 0.0002336249453946948, "gold_elapsed_s": 437.22210320900194}
 {"id": "bird-dev-00703", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00704", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00705", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}

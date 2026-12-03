@@ -26,7 +26,8 @@ Kết quả được ghi vào `outputs/<dataset>-<split>-<lang>/<model>/<method>
 
 Các cờ hay dùng:
 
-- `--timeout none`: không giới hạn thời gian chạy SQL, là policy của các lượt SFT.
+- `--timeout none`: không giới hạn thời gian chạy SQL (lượt chọn checkpoint của Huy).
+- Số liệu báo cáo trên dev được chấm lại bằng `uv run python scripts/rescore_timeouts.py`: SQL mô hình tối đa 300 giây, SQL đáp án không giới hạn, chỉ chạy lại những câu đã chạm giới hạn 30 giây (`vits-eval`/`vits-analyze --gold-timeout none --reuse-finished`). Vòng PHTT không chạy lại; giới hạn 30 giây trong vòng vẫn là một phần của phương pháp.
 - `--lang en`: chạy đối chứng bằng câu hỏi tiếng Anh.
 - `--sample-rows N`: thêm N dòng dữ liệu mẫu vào prompt.
 - `--shuffle SEED --limit N`: chạy thử trên mẫu nhỏ.
@@ -46,23 +47,28 @@ Các cờ hay dùng:
 
   Server tự tắt sau 5 phút không có request.
 
-### L1–L4 với mô hình SFT (checkpoint 1022) trên endpoint SSH
+### SFT + PHTT trên Modal (03/12/2026)
 
-Prompt có mô tả cột và `--timeout none` để kết quả so được với L0 = 52,61 (đã kiểm tra: 1.534/1.534 prompt trùng từng byte với benchmark; chạy thử 5 câu cho câu SQL đầu tiên trùng benchmark). Mỗi phương pháp **phải có tag riêng**: `--tag` thay thế tên cấu hình phản hồi, nên dùng chung một tag sẽ ghi ba phương pháp vào cùng thư mục.
+Adapter lấy bản công khai của Huy trên Hugging Face (`huyicpc/vibird-qwen-cp511-alpha32`, `huyicpc/vibird-gemma-cp1022-alpha16`, đối chiếu SHA-256 của `adapter_model.safetensors` với `adapter_sha256` trong `run_config.json` của lượt dev SFT). Bản Gemma α32 chỉ khác `lora_alpha` trong `adapter_config.json`. Chép lên volume `vits-adapters` rồi phục vụ cạnh mô hình gốc; `HF_CACHE_VOLUME` dùng lại cache trọng số sẵn có của workspace:
 
 ```bash
-COMMON="--dataset vibird --lang vi --model qwen2.5-coder-7b --served-model qwen2.5-coder-7b-sft \
-  --base-url http://127.0.0.1:8002/v1 --expect-adapter 66ca5fea1ad470f066866558d03a64ce863e534006ff1311f6d0e8f2ae69aab4 \
-  --workers 2 --timeout none --column-descriptions data/processed/vibird_sft_vi/metadata.jsonl --method exec_feedback"
-uv run vits-run $COMMON --tag empty-hints-schema-rows0-r2-sft1022                             # L4
-uv run vits-run $COMMON --fb-content signal --tag empty-signal-r2-sft1022                     # L3
-uv run vits-run $COMMON --fb-trigger always --fb-content none --tag always-review-r2-sft1022  # L1 (L2 suy ra)
+modal volume put vits-adapters adapters/gemma-cp1022-a16 /gemma-cp1022-a16 --profile kotorikotorii0
+MODEL=gemma-4-e4b SFT_COMPARISON=1 APP_SUFFIX=sft HF_CACHE_VOLUME=huggingface-cache HF_CACHE_VOLUME_VERSION=1 \
+  LORA="gemma-4-e4b-sft-a32=/adapters/gemma-cp1022-a32 gemma-4-e4b-sft-a16=/adapters/gemma-cp1022-a16" \
+  uv run --group modal modal deploy --profile kotorikotorii0 notebooks/sft/modal_apps/serve_inference.py
+# chọn alpha trên tune (cả hai alpha cùng một server)
+uv run vits-run --dataset vibird --split train --subset tune --lang vi --model gemma-4-e4b --method zero_shot \
+  --column-descriptions $DESC --base-url $URL --served-model gemma-4-e4b-sft-a16 --tag sft-cp1022-a16 \
+  --workers 32 --eval-workers 1
+# SFT + PHTT trên dev, đúng cờ của PHTT cuối, giới hạn 30 giây như lượt PHTT của mô hình gốc
+uv run vits-run --dataset vibird --split dev --lang vi --model gemma-4-e4b --method exec_feedback \
+  --fb-diagnostics --fb-suspect zero_result,vi_literal --column-descriptions $DESC \
+  --base-url $URL --served-model gemma-4-e4b-sft-a16 --tag sft-cp1022-a16 --workers 64
+uv run vits-analyze outputs/vibird-dev-vi/gemma-4-e4b/exec_feedback-sft-cp1022-a16-with-descriptions/predictions.jsonl
+uv run --group modal modal app stop vits-gemma-4-e4b-sft --profile kotorikotorii0 -y
 ```
 
-- `--expect-adapter` đọc `/health` và dừng nếu endpoint không phục vụ đúng adapter (ví dụ gõ nhầm cổng 8003 của base); resume cũng bị chặn nếu đổi mô hình. Base dùng `--expect-adapter none`.
-- `--workers 2`: server vẫn xử lý từng request một nên kết quả không đổi, nhưng một câu SQL chạy lâu (không giới hạn thời gian) không chặn cả lần chạy.
-- Câu lỗi request không có dự đoán và bị tính sai: chạy lại cùng lệnh cho tới khi báo 0 câu lỗi.
-- Độ dài hội thoại nhiều vòng tối đa khoảng 6k token, dưới giới hạn 16.384 − 1.024 của endpoint (server từ chối chứ không cắt nếu vượt).
+`--tag` thay tên cấu hình phản hồi trong tên thư mục; các cờ vẫn được ghi đủ trong `run_config.json`. Tắt server ngay khi lượt chạy chuyển sang bước `evaluate` (không còn gọi mô hình). Tổng chi phí cả hai mô hình lần này khoảng 0,6 USD trên L40S.
 
 ## 2. Huấn luyện LoRA
 

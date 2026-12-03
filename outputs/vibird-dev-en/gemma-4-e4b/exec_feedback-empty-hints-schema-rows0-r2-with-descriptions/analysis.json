@@ -1,8 +1,14 @@
 {
   "n": 1534,
-  "sql_timeout_s": 30.0,
-  "timeout_rate": 0.00221606648199446,
+  "sql_timeout_s": 300.0,
+  "timeout_rate": 0.00110803324099723,
   "missing_predictions": 0,
+  "gold_timeout_s": null,
+  "rescored": {
+    "from_sql_timeout_s": 30.0,
+    "from_gold_timeout_s": 30.0,
+    "attempts_rescored": 7
+  },
   "run": {
     "fb_trigger": "empty",
     "fb_value_hints": true,
@@ -14,12 +20,12 @@
     {
       "trigger": "error",
       "rounds": 0,
-      "ex": 56.71,
+      "ex": 56.78,
       "ex_ci95": [
-        54.22,
-        59.17
+        54.29,
+        59.24
       ],
-      "ex_initial": 56.71,
+      "ex_initial": 56.78,
       "fixed": 0,
       "broken": 0,
       "p_value": 1.0,
@@ -32,12 +38,12 @@
     {
       "trigger": "error",
       "rounds": 1,
-      "ex": 58.02,
+      "ex": 58.08,
       "ex_ci95": [
-        55.53,
-        60.46
+        55.6,
+        60.53
       ],
-      "ex_initial": 56.71,
+      "ex_initial": 56.78,
       "fixed": 20,
       "broken": 0,
       "p_value": 0.0,
@@ -50,12 +56,12 @@
     {
       "trigger": "error",
       "rounds": 2,
-      "ex": 58.08,
+      "ex": 58.15,
       "ex_ci95": [
-        55.6,
-        60.53
+        55.66,
+        60.59
       ],
-      "ex_initial": 56.71,
+      "ex_initial": 56.78,
       "fixed": 21,
       "broken": 0,
       "p_value": 0.0,
@@ -68,12 +74,12 @@
     {
       "trigger": "empty",
       "rounds": 0,
-      "ex": 56.71,
+      "ex": 56.78,
       "ex_ci95": [
-        54.22,
-        59.17
+        54.29,
+        59.24
       ],
-      "ex_initial": 56.71,
+      "ex_initial": 56.78,
       "fixed": 0,
       "broken": 0,
       "p_value": 1.0,
@@ -86,12 +92,12 @@
     {
       "trigger": "empty",
       "rounds": 1,
-      "ex": 60.82,
+      "ex": 60.89,
       "ex_ci95": [
-        58.35,
-        63.23
+        58.42,
+        63.3
       ],
-      "ex_initial": 56.71,
+      "ex_initial": 56.78,
       "fixed": 63,
       "broken": 0,
       "p_value": 0.0,
@@ -104,12 +110,12 @@
     {
       "trigger": "empty",
       "rounds": 2,
-      "ex": 61.15,
+      "ex": 61.21,
       "ex_ci95": [
-        58.68,
-        63.56
+        58.75,
+        63.62
       ],
-      "ex_initial": 56.71,
+      "ex_initial": 56.78,
       "fixed": 68,
       "broken": 0,
       "p_value": 0.0,
@@ -120,7 +126,7 @@
       "tokens_per_net_fix": 58927
     }
   ],
-  "oracle_ex": 61.15,
+  "oracle_ex": 61.21,
   "transitions_by_first_status": {
     "empty": {
       "wrong>wrong": 77,
@@ -136,8 +142,8 @@
       "right>right": 1
     },
     "ok": {
-      "wrong>wrong": 441,
-      "right>right": 869
+      "wrong>wrong": 440,
+      "right>right": 870
     },
     "timeout": {
       "wrong>wrong": 4
@@ -192,8 +198,8 @@
       },
       "NESTED": {
         "n": 123,
-        "initial": 48,
-        "final": 52
+        "initial": 49,
+        "final": 53
       },
       "ORDER_LIMIT": {
         "n": 49,
@@ -214,8 +220,8 @@
     "difficulty": {
       "challenging": {
         "n": 145,
-        "initial": 65,
-        "final": 74
+        "initial": 66,
+        "final": 75
       },
       "moderate": {
         "n": 464,
@@ -231,8 +237,8 @@
     "translation_method": {
       "oss": {
         "n": 1534,
-        "initial": 870,
-        "final": 938
+        "initial": 871,
+        "final": 939
       }
     }
   }

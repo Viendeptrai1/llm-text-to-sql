@@ -6,7 +6,9 @@ One Modal app per model, named vits-<model key>:
     uv run --group serve modal deploy notebooks/sft/modal_apps/serve_inference.py
     uv run --group serve modal app stop vits-qwen2.5-coder-7b
 
-Optional: GPU=L40S (default), e.g. GPU=A100-40GB.
+Optional: GPU=L40S (default), e.g. GPU=A100-40GB. HF_CACHE_VOLUME=<volume> reuses a workspace's
+existing weight cache instead of the one in configs/modal_training_runtime.json
+(HF_CACHE_VOLUME_VERSION=1 if that volume is a v1 volume).
 Optional overrides of configs/model_registry.yaml for this deploy only (configs stay the record of
 earlier runs): MAX_MODEL_LEN=16384, VLLM_ARGS='["--language-model-only"]' (JSON list that
 replaces the model's vllm_args).
@@ -61,7 +63,9 @@ if modal.is_local():
             encoding="utf-8"
         )
     )
-    HF_CACHE_VOLUME = runtime_settings["volumes"]["hf_cache"]
+    # Another workspace may already hold the weights under another name (huggingface-cache).
+    HF_CACHE_VOLUME = os.environ.get("HF_CACHE_VOLUME") or runtime_settings["volumes"]["hf_cache"]
+    HF_CACHE_VERSION = int(os.environ.get("HF_CACHE_VOLUME_VERSION", "2"))
     cfg = yaml.safe_load(
         (Path(__file__).resolve().parents[1] / "configs" / "model_registry.yaml").read_text()
     )
@@ -116,6 +120,7 @@ else:
     LORA = os.environ.get("LORA", "")
     APP_NAME = os.environ["APP_NAME"]
     HF_CACHE_VOLUME = os.environ["HF_CACHE_VOLUME"]
+    HF_CACHE_VERSION = int(os.environ["HF_CACHE_VOLUME_VERSION"])
 
 image = (
     modal.Image.from_registry(
@@ -140,6 +145,7 @@ image = (
             "INFERENCE_IMAGE": INFERENCE_IMAGE,
             "GPU": GPU,
             "HF_CACHE_VOLUME": HF_CACHE_VOLUME,
+            "HF_CACHE_VOLUME_VERSION": str(HF_CACHE_VERSION),
         }
     )
 )
@@ -156,7 +162,7 @@ app = modal.App(APP_NAME)
     secrets=[modal.Secret.from_name("vits-vllm", required_keys=["VLLM_API_KEY"])],
     volumes={
         "/root/.cache/huggingface": modal.Volume.from_name(
-            HF_CACHE_VOLUME, create_if_missing=True, version=2
+            HF_CACHE_VOLUME, create_if_missing=True, version=HF_CACHE_VERSION
         ),
         "/root/.cache/vllm": modal.Volume.from_name("vllm-cache", create_if_missing=True),
         **(

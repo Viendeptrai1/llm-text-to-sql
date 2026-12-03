@@ -382,7 +382,7 @@
 {"id": "bird-dev-00382", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.23050891699676868, "gold_elapsed_s": 0.6559923750028247}
 {"id": "bird-dev-00383", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.3817704999964917, "gold_elapsed_s": 0.3061429999943357}
 {"id": "bird-dev-00384", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.08655466699565295, "gold_elapsed_s": 0.07421862499904819}
-{"id": "bird-dev-00385", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "timeout", "gold_error": null, "pred_elapsed_s": 30.000580000007176, "gold_elapsed_s": 4.694711832999019}
+{"id": "bird-dev-00385", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "timeout", "gold_error": null, "pred_elapsed_s": 300.0046326669981, "gold_elapsed_s": 1.058771624986548}
 {"id": "bird-dev-00386", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.22674224998627324, "gold_elapsed_s": 0.1937422499904642}
 {"id": "bird-dev-00387", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.09087812500365544, "gold_elapsed_s": 0.7132840830017813}
 {"id": "bird-dev-00388", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.0749149579933146, "gold_elapsed_s": 0.0006015840044710785}
@@ -516,7 +516,7 @@
 {"id": "bird-dev-00516", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "OperationalError: no such column: T3.format", "gold_error": null, "pred_elapsed_s": 0.007146415999159217, "gold_elapsed_s": 0.7866919170046458}
 {"id": "bird-dev-00517", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.20424879199708812, "gold_elapsed_s": 0.1660134159901645}
 {"id": "bird-dev-00518", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.8439551670016954, "gold_elapsed_s": 0.8416437919950113}
-{"id": "bird-dev-00519", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": "timeout", "pred_elapsed_s": 0.12945408299856354, "gold_elapsed_s": 30.00040741599514}
+{"id": "bird-dev-00519", "correct": false, "soft_f1": 0.009709, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 1.497596750035882, "gold_elapsed_s": 113.50635799998417}
 {"id": "bird-dev-00520", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.0063297079905169085, "gold_elapsed_s": 0.007996332991751842}
 {"id": "bird-dev-00521", "correct": false, "soft_f1": 0.5, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 1.1335999589937273, "gold_elapsed_s": 1.2242840840044664}
 {"id": "bird-dev-00522", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.3529094159894157, "gold_elapsed_s": 0.2692758750054054}
@@ -699,7 +699,7 @@
 {"id": "bird-dev-00699", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.8898296249972191, "gold_elapsed_s": 0.1368347499956144}
 {"id": "bird-dev-00700", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.011641291988780722, "gold_elapsed_s": 0.017695374990580603}
 {"id": "bird-dev-00701", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.013223000001744367, "gold_elapsed_s": 0.012642374989809468}
-{"id": "bird-dev-00702", "correct": false, "soft_f1": 0.0, "pred_executable": true, "pred_error": null, "gold_error": "timeout", "pred_elapsed_s": 0.1493110000010347, "gold_elapsed_s": 30.000226667005336}
+{"id": "bird-dev-00702", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.4647015419905074, "gold_elapsed_s": 437.22210320900194}
 {"id": "bird-dev-00703", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.16636587500397582, "gold_elapsed_s": 0.11111854200134985}
 {"id": "bird-dev-00704", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.0006906670023454353, "gold_elapsed_s": 0.0005857090000063181}
 {"id": "bird-dev-00705", "correct": true, "soft_f1": 1.0, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.0009101250034291297, "gold_elapsed_s": 0.0008746250096010044}

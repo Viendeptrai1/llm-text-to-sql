@@ -49,7 +49,8 @@ def dev_table(report):
     )
 
 
-def plot_loss(report, figure_dir):
+def plot_loss(report, figure_dir, titles=("Train", "Tune"), name="loss_sft_train_tune"):
+    """titles: panel titles; the report uses its own set names ("Dữ liệu SFT", "Tập kiểm định")."""
     apply_figure_style()
     fig, (train_ax, tune_ax) = plt.subplots(1, 2, figsize=(12, 4.3), sharex=True)
     colors = (PALETTE["blue_main"], PALETTE["red"])
@@ -62,13 +63,13 @@ def plot_loss(report, figure_dir):
         train_ax.plot(train["global_step"], loss / tokens, color=color, lw=2, label=run["model"])
         tune_ax.plot(tune["global_step"], tune["eval_loss"], "o-", color=color, lw=2, ms=4)
 
-    for ax, title in zip((train_ax, tune_ax), ("Train", "Tune"), strict=True):
+    for ax, title in zip((train_ax, tune_ax), titles, strict=True):
         ax.set(title=title, xlabel="Bước cập nhật", ylabel="NLL / token đáp án", ylim=(0, None))
         ax.set_xlim(0, 1022)
         ax.set_xticks([0, 250, 511, 750, 1022])
         ax.axvline(511, color=PALETTE["neutral"], linestyle="--", lw=1, zorder=0)
     train_ax.legend(loc="upper right", fontsize=11)
-    finalize_figure(fig, "loss_sft_train_tune", figure_dir=figure_dir)
+    finalize_figure(fig, name, figure_dir=figure_dir)
 
 
 def plot_dev_ex(report, figure_dir):

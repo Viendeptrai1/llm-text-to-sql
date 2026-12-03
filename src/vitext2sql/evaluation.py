@@ -43,6 +43,39 @@ def results_match(pred: ExecResult, gold: ExecResult) -> bool:
     return pred.ok and gold.ok and set(pred.rows) == set(gold.rows)
 
 
+def finished(row: dict) -> bool:
+    """A stored score that no longer SQL limit can change: both queries ran to the end.
+
+    A query that completes under a short limit returns the same rows under a longer
+    one, so re-scoring a run with longer limits only has to redo the other rows.
+    Old rows that kept only "correct" cannot show a timeout, so they are redone too.
+    """
+    if "pred_error" not in row or "gold_error" not in row:
+        return False
+    return row["pred_error"] != "timeout" and not row["gold_error"]
+
+
+def rescore_origin(stored: dict, **counts: int) -> dict:
+    """The policy (and EX) a re-scored file started from, kept through later re-scorings."""
+    if "rescored" in stored:
+        return stored["rescored"] | counts
+    old = stored.get("sql_timeout_s", TIMEOUT)
+    origin = {"from_sql_timeout_s": old, "from_gold_timeout_s": stored.get("gold_timeout_s", old)}
+    return origin | ({"from_ex": stored["ex"]} if "ex" in stored else {}) | counts
+
+
+def require_longer(stored: dict, timeout: float | None, gold_timeout: float | None) -> None:
+    """Refuse to reuse stored scores unless both new limits are at least the stored ones.
+
+    stored holds the old policy: sql_timeout_s, and gold_timeout_s when it differed.
+    """
+    old_pred = stored.get("sql_timeout_s", TIMEOUT)
+    old_gold = stored.get("gold_timeout_s", old_pred)
+    for what, old, new in (("prediction", old_pred, timeout), ("gold", old_gold, gold_timeout)):
+        if new is not None and (old is None or new < old):
+            raise ValueError(f"{what} SQL limit {new} is shorter than the stored {old}")
+
+
 def _row_match(pred_row: tuple, gold_row: tuple) -> tuple[float, float, float]:
     """Mini-Dev calculate_row_match: (matched, pred-only, gold-only) / gold columns."""
     n = len(gold_row)

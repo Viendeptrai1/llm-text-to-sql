@@ -8,9 +8,9 @@ Text-to-SQL là bài toán chuyển một câu hỏi ngôn ngữ tự nhiên *q*
 - **Dựng cấu trúc truy vấn:** chọn phép nối theo khóa ngoại, điều kiện lọc, gộp nhóm, truy vấn lồng và biểu thức điều kiện.
 - **Khớp giá trị lưu trữ** (value grounding): chuyển ràng buộc trong câu hỏi thành đúng chuỗi hoặc mã có trong cơ sở dữ liệu, chẳng hạn “trường học trực tuyến” ứng với `Virtual = 'F'`.
 
-Bảng 1.1 là một mẫu thật trong ViBIRD dev có đủ cả ba bước trên.
+Bảng 1.1 là một mẫu thật trong ViBIRD có đủ cả ba bước trên.
 
-**Bảng 1.1.** Một mẫu Text-to-SQL tiếng Việt trong ViBIRD dev (cơ sở dữ liệu california_schools)
+**Bảng 1.1.** Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
 
 | Thành phần | Nội dung |
 |:---|:---|
@@ -25,7 +25,7 @@ Bảng 1.1 là một mẫu thật trong ViBIRD dev có đủ cả ba bước tr�
 
 **BIRD** (Li et al., 2023) gần với dữ liệu vận hành thực tế hơn: 12.751 cặp câu hỏi–SQL trên 95 cơ sở dữ liệu lớn thuộc 37 lĩnh vực, với giá trị không chuẩn hóa, tên cột có khoảng trắng hoặc viết tắt (kèm tệp mô tả cột) và nhiều câu hỏi cần kiến thức ngoài (evidence). Tập dev của BIRD gồm 1.534 câu trên 11 cơ sở dữ liệu, chia ba mức độ khó; tập test được giữ kín.
 
-Với tiếng Việt, **ViText2SQL** (Nguyen et al., 2020) dịch thủ công Spider, kể cả tên bảng và tên cột, sang tiếng Việt. Cách này hợp với cơ sở dữ liệu thuần Việt nhưng không phản ánh tình huống phổ biến là người dùng hỏi bằng tiếng Việt trên cơ sở dữ liệu đặt tên bằng tiếng Anh. **ViBIRD** (hoadm/vibird) đi theo hướng ngược lại: giữ nguyên cơ sở dữ liệu, tên cột, giá trị và mô tả cột tiếng Anh của BIRD, chỉ dịch câu hỏi và kiến thức ngoài. Tập train được dịch bởi người, GPT và mô hình mở; tập dev được dịch hoàn toàn bằng mô hình mở. Bảng 1.2 so sánh các bộ dữ liệu này.
+Với tiếng Việt, **ViText2SQL** (Nguyen et al., 2020) dịch thủ công Spider, kể cả tên bảng và tên cột, sang tiếng Việt. Cách này hợp với cơ sở dữ liệu thuần Việt nhưng không phản ánh tình huống phổ biến là người dùng hỏi bằng tiếng Việt trên cơ sở dữ liệu đặt tên bằng tiếng Anh. **ViBIRD** (hoadm/vibird) đi theo hướng ngược lại: giữ nguyên cơ sở dữ liệu, tên cột, giá trị và mô tả cột tiếng Anh của BIRD, chỉ dịch câu hỏi và kiến thức ngoài. Phần train được dịch bởi người, GPT và mô hình mở; phần dev được dịch hoàn toàn bằng mô hình mở. Bảng 1.2 so sánh các bộ dữ liệu này.
 
 **Bảng 1.2.** So sánh các bộ dữ liệu Text-to-SQL liên quan
 
@@ -56,7 +56,7 @@ Huang et al. (2024) lưu ý rằng LLM hiện nay chưa tự sửa suy luận �
 
 Trên BIRD, các hệ thống nhiều tác tử ghép các cơ chế này với việc đọc dữ liệu thật. MAC-SQL (Wang et al., 2025) có tác tử Refiner chạy thử câu SQL và sửa khi gặp lỗi. CHESS (Talaei et al., 2024) và CodeS (Li et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu theo từ khóa của câu hỏi để đưa vào prompt trước khi sinh SQL. Các hệ thống này đo trên câu hỏi tiếng Anh và báo cáo kết quả của cả hệ thống, ít tách riêng phần đóng góp của nội dung phản hồi.
 
-Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Điểm đề tài bổ sung không nằm ở từng thành phần mà ở cách đánh giá: một thang đối chứng tách nội dung phản hồi khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt; phép đo kết hợp với tinh chỉnh QLoRA; và phân tích loại lỗi mà mỗi hướng sửa được.
+Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Điểm đề tài bổ sung không nằm ở từng thành phần mà ở cách đánh giá: một thang đối chứng tách nội dung phản hồi khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt; phép đo kết hợp với tinh chỉnh LoRA; và phân tích loại lỗi mà mỗi hướng sửa được.
 
 ## 1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU
 
@@ -64,4 +64,4 @@ Nghiên cứu Text-to-SQL tiếng Việt dùng LLM còn ít. ViText2SQL (Nguyen 
 
 - Chưa có bảng so sánh thống nhất nhiều mô hình mở cỡ nhỏ thế hệ mới trong bối cảnh câu hỏi tiếng Việt, lược đồ tiếng Anh, cùng phép đo khoảng cách Việt–Anh trên từng câu hỏi.
 - Chưa rõ phản hồi thực thi giúp được bao nhiêu trên ViBIRD so với tự xem lại và few-shot, và từng thành phần của phản hồi đóng góp bao nhiêu.
-- Chưa có thực nghiệm cho thấy sau khi tinh chỉnh QLoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang lại thêm lợi ích hay không, và hai hướng này sửa cùng hay khác loại lỗi.
+- Chưa có thực nghiệm cho thấy sau khi tinh chỉnh LoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang lại thêm lợi ích hay không, và hai hướng này sửa cùng hay khác loại lỗi.

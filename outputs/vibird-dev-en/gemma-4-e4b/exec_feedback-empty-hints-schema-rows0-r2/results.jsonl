@@ -516,7 +516,7 @@
 {"id": "bird-dev-00516", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00517", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00518", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
-{"id": "bird-dev-00519", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": "timeout"}
+{"id": "bird-dev-00519", "correct": false, "soft_f1": 0.019417, "pred_executable": true, "pred_error": null, "gold_error": null, "pred_elapsed_s": 0.19613095902604982, "gold_elapsed_s": 113.50635799998417}
 {"id": "bird-dev-00520", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00521", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00522", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
@@ -699,7 +699,7 @@
 {"id": "bird-dev-00699", "correct": false, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00700", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00701", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
-{"id": "bird-dev-00702", "correct": false, "pred_executable": false, "pred_error": "OperationalError: misuse of aggregate: SUM()", "gold_error": "timeout"}
+{"id": "bird-dev-00702", "correct": false, "soft_f1": 0.0, "pred_executable": false, "pred_error": "OperationalError: no such column: Reputation", "gold_error": null, "pred_elapsed_s": 0.0005151660297997296, "gold_elapsed_s": 437.22210320900194}
 {"id": "bird-dev-00703", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00704", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}
 {"id": "bird-dev-00705", "correct": true, "pred_executable": true, "pred_error": null, "gold_error": null}

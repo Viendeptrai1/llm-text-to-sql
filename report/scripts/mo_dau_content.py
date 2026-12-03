@@ -1,8 +1,4 @@
-"""Tóm tắt and Phần 1: Mở đầu; numbers match chapter 4.
-
-Placeholders for results not yet available are written [CHỜ SFT: ...] so they can be found
-with grep and replaced once the LoRA runs are scored.
-"""
+"""Tóm tắt and Phần 1: Mở đầu; numbers match chapter 4."""
 
 from doc import Chapter
 from wx import para
@@ -20,12 +16,15 @@ def build_abstract():
         "và các gợi ý lấy từ cơ sở dữ liệu để mô hình sửa. Cách này chỉ sửa được loại thứ nhất. Cách thứ hai là "
         "tinh chỉnh mô hình bằng LoRA trên 8.162 câu hỏi tiếng Việt có đáp án, nhằm giúp mô hình hiểu câu hỏi tốt "
         "hơn ngay từ đầu, kể cả những câu dễ mắc lỗi im lặng.",
-        "Trên tập kiểm tra (1.534 câu), PHTT tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 46,22% lên "
-        "52,22% và của Gemma 4 E4B từ 54,17% lên 61,47%, không làm sai câu nào vốn đúng. Cho mô hình tự xem lại câu "
+        "Trên tập kiểm tra (1.534 câu), PHTT tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 46,28% lên "
+        "52,28% và của Gemma 4 E4B từ 54,24% lên 61,54%, không làm sai câu nào vốn đúng. Cho mô hình tự xem lại câu "
         "SQL mà không chạy thử thì không tăng được như vậy, nên điều quyết định là thông tin lấy từ việc chạy thử. "
-        "Tuy vậy, ở cả hai mô hình có khoảng 26% câu hỏi bị lỗi im lặng, nên dù sửa hoàn hảo mọi câu có dấu hiệu "
-        "lỗi, PHTT cũng chỉ đạt tối đa khoảng 73–74%. [CHỜ SFT: EX của hai mô hình sau tinh chỉnh, tỷ lệ lỗi im lặng "
-        "trước và sau tinh chỉnh, EX khi dùng cả tinh chỉnh lẫn PHTT.]",
+        "Tinh chỉnh đưa EX lên 53,46% (Qwen) và 57,56% (Gemma), nhưng không chọn lọc như PHTT: mô hình sau tinh "
+        "chỉnh trả lời đúng thêm nhiều câu, đồng thời làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng. Dùng cả hai "
+        "cách cho kết quả cao nhất: 58,02% và 63,89%.",
+        "Ở cả hai mô hình, trước và sau tinh chỉnh, khoảng 25–26% câu hỏi là lỗi im lặng. Tinh chỉnh sửa được một "
+        "phần lỗi im lặng cũ nhưng cũng sinh ra lỗi im lặng mới, nên tỷ lệ này gần như không đổi. Vì vậy, dù sửa hoàn "
+        "hảo mọi câu có dấu hiệu lỗi, EX cũng chỉ đạt tối đa khoảng 73–75%; lỗi im lặng là giới hạn chính còn lại.",
         "Ngoài ra, cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đúng hơn 2–7 điểm, cho thấy một phần "
         "lỗi đến từ việc hiểu câu hỏi tiếng Việt. Đề tài cũng xây dựng ứng dụng minh họa ViSQL.",
     ])
@@ -74,11 +73,10 @@ def build(media):
     B("**Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được "
       "đánh giá đầy đủ và tinh chỉnh LoRA là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it. Để gọn, báo cáo gọi "
       "chúng là **Qwen** và **Gemma**, và gọi bản sau tinh chỉnh là **Qwen-SFT** và **Gemma-SFT**.",
-      "**Dữ liệu:** ViBIRD, gồm tập train (9.428 câu trên 69 cơ sở dữ liệu) và tập dev (1.534 câu trên 11 cơ sở "
-      "dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: tập train, "
-      "gọi là tập nguồn ViBIRD-train, được tách theo cơ sở dữ liệu thành **tập kiểm định** (551 câu) để phát triển "
-      "phương pháp và **tập huấn luyện** (8.270 câu) để huấn luyện; tập dev được dùng làm **tập kiểm tra**, giữ "
-      "nguyên và chỉ dùng để báo cáo.",
+      "**Dữ liệu:** ViBIRD, gồm phần train (9.428 câu, 69 cơ sở dữ liệu) và phần dev (1.534 câu, 11 cơ sở dữ liệu), "
+      "dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: **tập huấn luyện** "
+      "(8.270 câu) và **tập kiểm định** (551 câu) tách từ phần train, **tập kiểm tra** là phần dev, giữ nguyên và chỉ "
+      "dùng để báo cáo (mục 3.2).",
       "**Phần cứng:** suy luận bằng vLLM trên một GPU NVIDIA L4 hoặc L40S, huấn luyện trên một GPU NVIDIA A100 "
       "80 GB.",
       "**Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội "
@@ -102,13 +100,14 @@ def build(media):
 
     H(2, "5. CÁC ĐÓNG GÓP CHÍNH")
     B("Phân loại từng câu sai theo việc nó có dấu hiệu khi chạy hay không. Ở cả hai mô hình, khoảng 26% câu của "
-      "tập kiểm tra là lỗi im lặng, nên phản hồi thực thi tối đa chỉ đạt khoảng 73–74%. Mô hình giỏi hơn cũng "
-      "không có ít lỗi im lặng hơn.",
+      "tập kiểm tra là lỗi im lặng, nên phản hồi thực thi tối đa chỉ đạt khoảng 73–75%. Mô hình giỏi hơn, kể cả "
+      "sau tinh chỉnh, cũng không có ít lỗi im lặng hơn.",
       "Một vòng lặp phản hồi thực thi chỉ đọc cơ sở dữ liệu và không cần đáp án, gồm thông báo lỗi, gợi ý giá "
       "trị, gợi ý lược đồ, kiểm tra kết quả bất thường và chẩn đoán nguyên nhân. Vòng lặp tăng EX của hai mô hình "
       "thêm 6,00 và 7,30 điểm (có ý nghĩa thống kê) mà không làm sai câu nào vốn đúng.",
-      "Tinh chỉnh LoRA cả hai mô hình với cùng dữ liệu và cùng cấu hình, so sánh cùng điều kiện với mô hình gốc. "
-      "[CHỜ SFT: mức tăng EX, thay đổi của lỗi im lặng, kết quả khi kết hợp với PHTT.]",
+      "Tinh chỉnh LoRA cả hai mô hình với cùng dữ liệu và cùng cấu hình, đo cùng điều kiện với mô hình gốc. Tinh "
+      "chỉnh tăng EX 7,18 điểm ở Qwen và 3,32 điểm ở Gemma nhưng làm sai một phần câu vốn đúng và không giảm tỷ lệ "
+      "lỗi im lặng; kết hợp với phản hồi thực thi đạt 58,02% và 63,89%, cao nhất ở cả hai mô hình.",
       "Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng "
       "minh họa ViSQL chạy cục bộ.")
 
@@ -118,10 +117,10 @@ def build(media):
       "và khoảng trống nghiên cứu với tiếng Việt.",
       "**Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA, độ đo EX và Soft F1, và các "
       "công cụ thống kê.",
-      "**Chương 3** mô tả hệ thống, hai loại câu sai, vòng lặp phản hồi thực thi, các phương án đối chứng và "
-      "cách tinh chỉnh LoRA.",
-      "**Chương 4** trình bày dữ liệu, thiết lập thí nghiệm, các bước thiết kế trên tập kiểm định, kết quả trên "
-      "tập kiểm tra theo bốn nhóm câu, và thảo luận.",
+      "**Chương 3** mô tả hệ thống, dữ liệu và cách xử lý dữ liệu, vòng lặp phản hồi thực thi, các phương án đối "
+      "chứng và cách tinh chỉnh LoRA.",
+      "**Chương 4** trình bày thiết lập thực nghiệm, các lựa chọn trên tập kiểm định, kết quả trên tập kiểm tra, "
+      "phân tích lỗi và thảo luận.",
       "**Chương 5** giới thiệu ứng dụng minh họa ViSQL.",
       "**Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.")
     return c

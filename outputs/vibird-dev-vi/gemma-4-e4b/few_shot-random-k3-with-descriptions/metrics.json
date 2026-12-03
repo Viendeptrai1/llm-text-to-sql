@@ -1,15 +1,15 @@
 {
   "n": 1534,
-  "ex": 51.3,
-  "executable": 94.26,
-  "soft_f1": 53.88,
-  "timeouts": 2,
-  "gold_errors": 2,
+  "ex": 51.43,
+  "executable": 94.39,
+  "soft_f1": 54.03,
+  "timeouts": 0,
+  "gold_errors": 0,
   "breakdown": {
     "difficulty": {
       "challenging": {
         "n": 145,
-        "ex": 40.0
+        "ex": 40.69
       },
       "moderate": {
         "n": 464,
@@ -17,7 +17,7 @@
       },
       "simple": {
         "n": 925,
-        "ex": 58.27
+        "ex": 58.38
       }
     },
     "sql_class": {
@@ -35,7 +35,7 @@
       },
       "JOIN": {
         "n": 843,
-        "ex": 53.5
+        "ex": 53.62
       },
       "JOIN_ORDER": {
         "n": 160,
@@ -43,7 +43,7 @@
       },
       "NESTED": {
         "n": 123,
-        "ex": 37.4
+        "ex": 38.21
       },
       "ORDER_LIMIT": {
         "n": 49,
@@ -61,11 +61,18 @@
     "translation_method": {
       "oss": {
         "n": 1534,
-        "ex": 51.3
+        "ex": 51.43
       }
     }
   },
   "missing_predictions": 0,
-  "sql_timeout_s": 30.0,
-  "timeout_rate": 0.001303780964797914
+  "sql_timeout_s": 300.0,
+  "gold_timeout_s": null,
+  "rescored": {
+    "from_sql_timeout_s": 30.0,
+    "from_gold_timeout_s": 30.0,
+    "from_ex": 51.3,
+    "examples_rescored": 4
+  },
+  "timeout_rate": 0.0
 }

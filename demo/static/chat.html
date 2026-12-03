@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hỏi cơ sở dữ liệu SQLite bằng tiếng Việt.">
+  <title>ViSQL</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-label="Lịch sử chat">
+      <div class="sidebar-head">
+        <a class="brand" href="/" aria-label="ViSQL"><span aria-hidden="true">Vi</span>ViSQL</a>
+        <button id="close-sidebar" class="icon-button only-narrow" type="button" aria-label="Đóng lịch sử">×</button>
+      </div>
+      <button id="new-chat" class="new-chat" type="button"><span aria-hidden="true">+</span> Đoạn chat mới</button>
+      <nav id="history" class="history" aria-label="Các đoạn chat"></nav>
+      <a class="mode-link" href="/dev">Chế độ nhà phát triển</a>
+    </aside>
+
+    <main class="main">
+      <div id="update-banner" class="update-banner" role="status" hidden>
+        ViSQL vừa được cập nhật. Tải lại trang để dùng bản mới; lịch sử chat vẫn được giữ.
+        <button id="reload" class="primary-button" type="button">Tải lại</button>
+      </div>
+      <header class="chat-head">
+        <button id="open-sidebar" class="icon-button only-narrow" type="button" aria-label="Mở lịch sử">☰</button>
+        <div class="chat-title">
+          <h1 id="chat-title">Đoạn chat mới</h1>
+          <p id="chat-database" class="muted"></p>
+        </div>
+        <button id="schema-button" class="ghost-button" type="button" aria-controls="er-overlay" aria-expanded="false" hidden>Lược đồ</button>
+      </header>
+
+      <section id="picker" class="picker" aria-labelledby="picker-title">
+        <h2 id="picker-title">Bạn muốn hỏi về dữ liệu nào?</h2>
+        <p class="muted">Mỗi đoạn chat gắn với một cơ sở dữ liệu. Muốn hỏi dữ liệu khác, mở đoạn chat mới.</p>
+        <input id="database-search" class="search" type="search" placeholder="Tìm cơ sở dữ liệu…" autocomplete="off" aria-label="Tìm cơ sở dữ liệu">
+        <div id="database-list" class="database-list"></div>
+      </section>
+
+      <section id="conversation" class="conversation" aria-live="polite" hidden>
+        <div id="messages" class="messages"></div>
+        <div id="suggestions" class="suggestions" aria-label="Câu hỏi gợi ý"></div>
+      </section>
+
+      <form id="composer" class="composer" hidden>
+        <div id="evidence-chip" class="evidence-chip" hidden>
+          <label for="evidence-input">Kiến thức ngoài</label>
+          <input id="evidence-input" type="text" maxlength="1500" placeholder="Ví dụ: hướng đông ứng với direction = 'east'" autocomplete="off">
+          <button id="evidence-remove" class="icon-button" type="button" aria-label="Bỏ kiến thức ngoài">×</button>
+        </div>
+        <div class="bar">
+          <button id="plus-button" class="round-button" type="button" aria-label="Thêm" aria-haspopup="menu" aria-expanded="false">+</button>
+          <textarea id="question" rows="1" maxlength="1500" placeholder="Hỏi về dữ liệu, gõ / để xem lệnh…" aria-label="Câu hỏi"></textarea>
+          <button id="model-button" class="model-pick" type="button" aria-haspopup="menu" aria-expanded="false">
+            <span id="model-label">Đang tải…</span><span aria-hidden="true" class="chevron">⌄</span>
+          </button>
+          <button id="send" class="send" type="submit" aria-label="Gửi" disabled>↑</button>
+        </div>
+        <div id="plus-menu" class="menu menu-left" role="menu" hidden>
+          <button type="button" role="menuitem" data-action="connect">Kết nối mô hình qua API key…</button>
+          <button type="button" role="menuitem" data-action="evidence">Thêm kiến thức ngoài</button>
+          <button type="button" role="menuitem" data-action="schema">Xem lược đồ</button>
+        </div>
+        <div id="model-menu" class="menu menu-right" role="menu" hidden></div>
+        <div id="slash-menu" class="menu menu-left slash" role="listbox" aria-label="Lệnh" hidden></div>
+        <p id="composer-error" class="composer-error" role="alert" hidden></p>
+      </form>
+    </main>
+
+  </div>
+
+  <div id="er-overlay" class="er-overlay" role="dialog" aria-modal="true" aria-labelledby="er-title" hidden>
+    <div class="er-head">
+      <div>
+        <h2 id="er-title">Lược đồ</h2>
+        <p id="er-subtitle" class="muted small"></p>
+      </div>
+      <div class="er-tools">
+        <span class="muted small">Kéo nền để di chuyển, cuộn để phóng to, kéo từng bảng để sắp lại</span>
+        <button id="er-zoom-out" class="icon-button" type="button" aria-label="Thu nhỏ">−</button>
+        <button id="er-zoom-in" class="icon-button" type="button" aria-label="Phóng to">+</button>
+        <button id="er-fit" class="ghost-button" type="button">Vừa khung</button>
+        <button id="er-close" class="icon-button" type="button" aria-label="Đóng lược đồ">×</button>
+      </div>
+    </div>
+    <svg id="er-canvas" class="er-canvas" xmlns="http://www.w3.org/2000/svg" aria-label="Sơ đồ bảng và khóa ngoại"></svg>
+  </div>
+
+  <dialog id="api-dialog" class="dialog" aria-labelledby="api-title">
+    <form id="api-form" method="dialog">
+      <h2 id="api-title">Kết nối mô hình qua API</h2>
+      <p class="muted">Endpoint tương thích OpenAI: vLLM, Modal, OpenRouter, OpenAI…</p>
+      <label>URL<input id="api-url" type="url" placeholder="https://…/v1" autocomplete="off" required></label>
+      <label>Tên mô hình<input id="api-name" type="text" placeholder="qwen2.5-coder-7b" autocomplete="off" required></label>
+      <label>API key<input id="api-key" type="password" autocomplete="off"></label>
+      <label>Tên hiển thị<input id="api-label" type="text" placeholder="Không bắt buộc" autocomplete="off"></label>
+      <p class="muted small">API key chỉ nằm trong bộ nhớ của ViSQL trên máy này, không gửi lại trình duyệt và mất khi tắt ứng dụng.</p>
+      <p id="api-error" class="composer-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="api-cancel" class="ghost-button" type="button">Hủy</button>
+        <button id="api-apply" class="primary-button" type="submit">Kết nối</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

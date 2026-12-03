@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -31,6 +32,7 @@ from openai import (
 from .service import (
     DATABASES,
     DEFAULT_LOCAL_MODEL,
+    DEFAULT_MODE,
     LOCAL_MODELS,
     MAX_EVIDENCE,
     MAX_QUESTION,
@@ -38,19 +40,34 @@ from .service import (
     MODES,
     LocalModel,
     Model,
+    chat_reply,
     config,
     descriptions,
     metadata,
+    route,
     run_question,
+    write_answer,
 )
 
 STATIC = Path(__file__).resolve().parent / "static"
+# "/" is the user chat page; "/dev" the developer page with every feedback mode and the trace.
 ASSETS = {
-    "/": ("index.html", "text/html; charset=utf-8"),
+    "/": ("chat.html", "text/html; charset=utf-8"),
+    "/chat.css": ("chat.css", "text/css; charset=utf-8"),
+    "/chat.js": ("chat.js", "text/javascript; charset=utf-8"),
+    "/dev": ("dev.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
 }
 ADDRESS = "127.0.0.1"
+
+
+def ui_version() -> str:
+    """Hash of the page files: an open tab compares it to spot that the app changed under it."""
+    digest = hashlib.sha256()
+    for filename, _ in ASSETS.values():
+        digest.update((STATIC / filename).read_bytes())
+    return digest.hexdigest()[:12]
 
 
 def wait_for_model(process: subprocess.Popen, url: str) -> None:
@@ -210,6 +227,22 @@ def model_manager(initial: str):
         manager.close()
 
 
+def valid_history(history) -> bool:
+    """At most 12 turns of {role, text[, sql, preview]} strings of bounded length."""
+    if not isinstance(history, list) or len(history) > 12:
+        return False
+    for turn in history:
+        if not isinstance(turn, dict) or turn.get("role") not in ("user", "assistant"):
+            return False
+        for key, limit in (("text", 2_000), ("sql", 2_000), ("preview", 1_500)):
+            value = turn.get(key, "")
+            if not isinstance(value, str) or len(value) > limit:
+                return False
+        if not turn.get("text"):
+            return False
+    return True
+
+
 class Server(ThreadingHTTPServer):
     def __init__(self, port: int, models: ModelManager):
         super().__init__((ADDRESS, port), Handler)
@@ -226,6 +259,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", media_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-ViSQL-Version", ui_version())
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
@@ -252,7 +286,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host():
             return
         path = urlsplit(self.path).path
-        if path in ASSETS:
+        if path == "/favicon.ico":
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.end_headers()
+        elif path in ASSETS:
             filename, media_type = ASSETS[path]
             self.respond(HTTPStatus.OK, (STATIC / filename).read_bytes(), media_type)
         elif path == "/api/config":
@@ -273,7 +310,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.json({"error": "Không tìm thấy trang."}, HTTPStatus.NOT_FOUND)
 
-    def read_query(self) -> dict | None:
+    def read_query(self, max_length: int = 16_384) -> dict | None:
         request_origin = self.headers.get("Origin")
         allowed_origin = f"http://{self.headers['Host']}"
         if request_origin and request_origin != allowed_origin:
@@ -284,7 +321,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 16_384:
+            if not 0 < length <= max_length:
                 raise ValueError
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
@@ -338,16 +375,88 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             manager.switching.release()
 
+    def chat(self, payload: dict) -> None:
+        """User page: route a message to the SQL pipeline or answer it from the conversation."""
+        name, message = payload.get("database"), payload.get("message")
+        evidence, force, history = (
+            payload.get("evidence", ""),
+            payload.get("force"),
+            payload.get("history", []),
+        )
+        database = DATABASES.get(name) if isinstance(name, str) else None
+        if not database or not database.path.is_file():
+            self.json({"error": "Hãy chọn cơ sở dữ liệu có sẵn."}, HTTPStatus.BAD_REQUEST)
+            return
+        if not isinstance(message, str) or not 0 < len(message.strip()) <= MAX_QUESTION:
+            self.json(
+                {"error": f"Tin nhắn cần từ 1 đến {MAX_QUESTION:,} ký tự."}, HTTPStatus.BAD_REQUEST
+            )
+            return
+        if (
+            not isinstance(evidence, str)
+            or len(evidence) > MAX_EVIDENCE
+            or force
+            not in (
+                None,
+                "sql",
+                "chat",
+            )
+        ):
+            self.json({"error": "Yêu cầu không hợp lệ."}, HTTPStatus.BAD_REQUEST)
+            return
+        if not valid_history(history):
+            self.json({"error": "Lịch sử chat không hợp lệ."}, HTTPStatus.BAD_REQUEST)
+            return
+        model = self.server.models.model
+        if not model.lock.acquire(blocking=False):
+            self.json({"error": "Mô hình đang xử lý một tin nhắn khác."}, HTTPStatus.CONFLICT)
+            return
+        message, evidence = message.strip(), evidence.strip()
+        try:
+            if force == "chat":
+                decision = {"intent": "chat", "question": message}
+            else:
+                decision = route(model, database, history, message)
+                if force == "sql":
+                    decision["intent"] = "sql"
+            if decision["intent"] == "chat":
+                self.json(
+                    {"intent": "chat", "reply": chat_reply(model, database, history, message)}
+                )
+                return
+            question = decision["question"]
+            result = run_question(
+                database, question, evidence, DEFAULT_MODE, descriptions() is not None, model
+            )
+            result["answer"] = write_answer(model, question, evidence, result["final"])
+            self.json(result | {"intent": "sql", "standalone": question})
+        except APITimeoutError:
+            self.json(
+                {"error": "Mô hình phản hồi quá lâu. Hãy thử lại."}, HTTPStatus.GATEWAY_TIMEOUT
+            )
+        except APIError:
+            self.json(
+                {"error": "Không nhận được phản hồi từ mô hình. Kiểm tra endpoint rồi thử lại."},
+                HTTPStatus.BAD_GATEWAY,
+            )
+        except (OSError, RuntimeError, ValueError):
+            self.json({"error": "Không xử lý được tin nhắn này."}, HTTPStatus.INTERNAL_SERVER_ERROR)
+        finally:
+            model.lock.release()
+
     def do_POST(self) -> None:
         if not self.valid_host():
             return
         path = urlsplit(self.path).path
-        if path not in ("/api/query", "/api/model"):
+        if path not in ("/api/query", "/api/model", "/api/chat"):
             self.json({"error": "Không tìm thấy API."}, HTTPStatus.NOT_FOUND)
             return
         self.connection.settimeout(15)
-        payload = self.read_query()
+        payload = self.read_query(65_536 if path == "/api/chat" else 16_384)
         if payload is None:
+            return
+        if path == "/api/chat":
+            self.chat(payload)
             return
         if path == "/api/model":
             self.switch_model(payload)
@@ -385,6 +494,10 @@ class Handler(BaseHTTPRequestHandler):
             result = run_question(
                 database, question.strip(), evidence.strip(), mode, use_descriptions, model
             )
+            if payload.get("answer") is True:
+                result["answer"] = write_answer(
+                    model, question.strip(), evidence.strip(), result["final"]
+                )
         except APITimeoutError:
             self.json(
                 {"error": "Mô hình phản hồi quá lâu. Hãy thử lại."}, HTTPStatus.GATEWAY_TIMEOUT

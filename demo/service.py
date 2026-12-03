@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -151,7 +152,7 @@ class Database:
         }
 
 
-SPLIT_LABELS = {"train": "Tập nguồn ViBIRD-train", "dev": "Tập kiểm tra (ViBIRD dev)"}
+SPLIT_LABELS = {"train": "ViBIRD · phần train", "dev": "ViBIRD · phần dev (tập kiểm tra)"}
 SAMPLES_PER_DATABASE = 4
 CJK = re.compile(r"[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]")  # leftover translation errors
 # Hand-written labels and questions for the databases shown first.
@@ -461,6 +462,158 @@ def run_question(
         "chosen_attempt": result.get("chosen_attempt", 0),
         "seconds": round(time.monotonic() - start, 2),
     }
+
+
+ANSWER_ROWS = 30
+ANSWER_SYSTEM = (
+    "Bạn là trợ lý dữ liệu. Trả lời câu hỏi của người dùng bằng tiếng Việt tự nhiên, như một "
+    "người đang giải thích, trong 1 đến 3 câu. Chỉ dùng thông tin trong kết quả truy vấn được "
+    "cung cấp; không bịa thêm số liệu, tên hay suy đoán. Nếu kết quả có nhiều dòng, nêu số dòng và "
+    "tóm tắt vài giá trị tiêu biểu. Nếu kết quả rỗng, nói rằng không tìm thấy dữ liệu phù hợp. "
+    "Không nhắc tới SQL, bảng hay tên cột kỹ thuật trừ khi cần để hiểu câu trả lời."
+)
+
+
+def write_answer(model: Model, question: str, evidence: str, final: dict) -> str | None:
+    """User mode only: one extra call that phrases the query result as a Vietnamese answer.
+
+    It sees the question and the rows the query returned, never the database itself, so
+    the answer can only be as right as the SQL. Failures leave the table-only reply.
+    """
+    if final["status"] not in ("ok", "empty", "null"):
+        return None
+    rows = final["rows"][:ANSWER_ROWS]
+    shown = "\n".join("\t".join("NULL" if v is None else str(v) for v in row) for row in rows)
+    total = f"{len(final['rows'])}{'+' if final['truncated'] else ''}"
+    content = (
+        f"Câu hỏi: {question}\n"
+        + (f"Kiến thức ngoài: {evidence}\n" if evidence else "")
+        + f"Các cột: {', '.join(final['columns']) or '(không có)'}\n"
+        + f"Số dòng kết quả: {total}\n"
+        + (f"{len(rows)} dòng đầu (phân tách bằng tab):\n{shown}" if rows else "Kết quả rỗng.")
+    )
+    messages = [
+        {"role": "system", "content": ANSWER_SYSTEM},
+        {"role": "user", "content": content},
+    ]
+    return complete_text(model, messages, max_tokens=300)
+
+
+# Chat layer of the user page ---------------------------------------------------------------
+# It decides whether a message needs the database and, if so, rewrites it into a standalone
+# question for the unchanged SQL pipeline (PHTT); otherwise it answers from the conversation.
+# None of this is part of the experiments in the report.
+HISTORY_TURNS = 8
+ROUTER_SYSTEM = (
+    "You route messages in a Vietnamese chat about one SQLite database. Decide whether "
+    'answering the new message requires querying the database ("sql") or not ("chat": '
+    "greetings, thanks, questions about the conversation, explaining a previous SQL query or "
+    "result, or what tables and columns exist, which the schema answers). If the message asks "
+    "for any value, count, list, ranking, comparison or other fact stored in the database, "
+    'choose "sql"; when unsure, choose "sql". For "sql", rewrite the new message into one '
+    "standalone Vietnamese question that carries every condition it needs from the "
+    "conversation (resolve follow-ups such as 'còn … thì sao', 'trong đó', 'những cái đó'); "
+    "otherwise keep the user's wording and do not translate stored values. Reply with JSON "
+    'only: {"intent": "sql" or "chat", "question": "…"}.'
+)
+CHAT_SYSTEM = (
+    "Bạn là ViSQL, trợ lý hỏi đáp dữ liệu bằng tiếng Việt cho cơ sở dữ liệu “{label}”. Trả lời "
+    "ngắn gọn, thân thiện, tự nhiên. Bạn có lược đồ bên dưới và các lượt hội thoại trước, kể cả "
+    "câu SQL và vài dòng kết quả của chúng. Bạn có thể giải thích câu SQL, kết quả, lược đồ và ý "
+    "nghĩa các cột. Tuyệt đối không nêu số liệu hay giá trị dữ liệu không có trong các kết quả "
+    "trước; nếu người dùng cần dữ liệu mới, hãy nói rằng cần truy vấn và gợi ý họ hỏi trực tiếp "
+    "hoặc gõ /sql rồi đặt câu hỏi bằng lời (không phải câu SQL).\n\nLược đồ:\n{schema}"
+)
+
+
+def schema_brief(database: Database, max_columns: int = 30, max_chars: int = 4_000) -> str:
+    """table(column, column, …) lines: enough for routing and chat, cheaper than the DDL."""
+    lines = []
+    for table in metadata(database)["tables"]:
+        names = [column["name"] for column in table["columns"]]
+        more = f", … (+{len(names) - max_columns})" if len(names) > max_columns else ""
+        lines.append(f"{table['name']}({', '.join(names[:max_columns])}{more})")
+    return "\n".join(lines)[:max_chars]
+
+
+def history_text(history: list[dict]) -> str:
+    parts = []
+    for turn in history[-HISTORY_TURNS:]:
+        if turn["role"] == "user":
+            parts.append(f"Người dùng: {turn['text']}")
+        else:
+            extra = "".join(
+                f"\n  {label}: {turn[key]}"
+                for key, label in (("sql", "SQL"), ("preview", "Kết quả"))
+                if turn.get(key)
+            )
+            parts.append(f"ViSQL: {turn['text']}{extra}")
+    return "\n".join(parts) or "(chưa có)"
+
+
+def complete_text(model: Model, messages: list[dict], max_tokens: int) -> str | None:
+    """One chat call with a single retry; None if the endpoint keeps failing."""
+    for _ in range(2):
+        try:
+            response = model.client.chat.completions.create(
+                model=model.name, messages=messages, temperature=0, max_tokens=max_tokens
+            )
+        except Exception:  # noqa: BLE001 - the caller falls back to a safe default
+            continue
+        text = (response.choices[0].message.content or "").strip()
+        if text:
+            return text
+    return None
+
+
+def route(model: Model, database: Database, history: list[dict], message: str) -> dict:
+    """{"intent": "sql" | "chat", "question": standalone question}; defaults to sql."""
+    content = (
+        f"Lược đồ:\n{schema_brief(database)}\n\nHội thoại gần đây:\n{history_text(history)}"
+        f"\n\nTin nhắn mới: {message}"
+    )
+    text = complete_text(
+        model,
+        [{"role": "system", "content": ROUTER_SYSTEM}, {"role": "user", "content": content}],
+        max_tokens=200,
+    )
+    decision = {"intent": "sql", "question": message}
+    match = re.search(r"\{.*\}", text or "", re.DOTALL)
+    if match:
+        try:
+            parsed = json.loads(match.group(0))
+        except ValueError:
+            parsed = {}
+        if parsed.get("intent") in ("sql", "chat"):
+            decision["intent"] = parsed["intent"]
+        question = parsed.get("question")
+        if isinstance(question, str) and 0 < len(question.strip()) <= MAX_QUESTION:
+            decision["question"] = question.strip()
+    return decision
+
+
+def chat_reply(model: Model, database: Database, history: list[dict], message: str) -> str:
+    messages = [
+        {
+            "role": "system",
+            "content": CHAT_SYSTEM.format(label=database.label, schema=schema_brief(database)),
+        }
+    ]
+    for turn in history[-HISTORY_TURNS:]:
+        if turn["role"] == "user":
+            messages.append({"role": "user", "content": turn["text"]})
+        else:
+            extra = "".join(
+                f"\n{label}: {turn[key]}"
+                for key, label in (("sql", "SQL"), ("preview", "Kết quả"))
+                if turn.get(key)
+            )
+            messages.append({"role": "assistant", "content": turn["text"] + extra})
+    messages.append({"role": "user", "content": message})
+    return complete_text(model, messages, max_tokens=500) or (
+        "Xin lỗi, mình chưa trả lời được lúc này. Bạn thử lại, hoặc gõ /sql trước câu hỏi "
+        "để truy vấn dữ liệu."
+    )
 
 
 def config(model: Model) -> dict:

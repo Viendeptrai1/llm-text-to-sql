@@ -20,52 +20,54 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
   - 2.1. MÔ HÌNH NGÔN NGỮ LỚN VÀ MÔ HÌNH CHỈ DẪN
   - 2.2. GIẢI MÃ THAM LAM VÀ ĐỘNG CƠ PHỤC VỤ VLLM
   - 2.3. KỸ THUẬT PROMPT CHO TEXT-TO-SQL
-  - 2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ: LORA VÀ QLORA
+  - 2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ BẰNG LORA
   - 2.5. ĐỘ ĐO EXECUTION ACCURACY (EX)
   - 2.6. KIỂM ĐỊNH THỐNG KÊ
 - [CHƯƠNG 3: PHƯƠNG PHÁP](chuong/03-phuong-phap.md)
   - 3.1. TỔNG QUAN HỆ THỐNG
-  - 3.2. THỰC THI SQL AN TOÀN
-  - 3.3. BASELINE ZERO-SHOT
-  - 3.4. PHẢN HỒI THỰC THI LÚC SUY LUẬN
-    - 3.4.1. Phân loại kết quả thực thi
-    - 3.4.2. Thông điệp phản hồi và các gợi ý
-    - 3.4.3. Vòng lặp sửa và quy tắc chọn câu nộp
-    - 3.4.4. Suy ra cấu hình con từ một lượt chạy
-  - 3.5. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
-    - 3.5.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
-    - 3.5.2. Few-shot
-  - 3.6. TINH CHỈNH CÓ GIÁM SÁT BẰNG QLORA
-    - 3.6.1. Dữ liệu huấn luyện
-    - 3.6.2. Cấu hình huấn luyện
-    - 3.6.3. Chọn checkpoint và điều kiện đánh giá
+  - 3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU
+    - 3.2.1. Đặc điểm dữ liệu
+    - 3.2.2. Làm sạch và chia tập
+    - 3.2.3. Dữ liệu huấn luyện SFT
+  - 3.3. THỰC THI SQL AN TOÀN
+  - 3.4. BASELINE ZERO-SHOT
+  - 3.5. PHẢN HỒI THỰC THI LÚC SUY LUẬN
+    - 3.5.1. Phân loại kết quả thực thi
+    - 3.5.2. Thông điệp phản hồi và các gợi ý
+    - 3.5.3. Vòng lặp sửa và quy tắc chọn câu nộp
+    - 3.5.4. Suy ra cấu hình con từ một lượt chạy
+  - 3.6. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
+    - 3.6.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
+    - 3.6.2. Few-shot
+  - 3.7. TINH CHỈNH CÓ GIÁM SÁT BẰNG LORA
+    - 3.7.1. Cấu hình huấn luyện
+    - 3.7.2. Chọn checkpoint, hệ số LoRA và điều kiện đánh giá
 - [CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ](chuong/04-thuc-nghiem.md)
-  - 4.1. DỮ LIỆU VÀ THIẾT LẬP THỰC NGHIỆM
-    - 4.1.1. Dữ liệu ViBIRD và cách chia tập
-    - 4.1.2. Thiết lập đo
-  - 4.2. CHỌN MÔ HÌNH TRÊN TẬP KIỂM ĐỊNH
-  - 4.3. THIẾT KẾ PHẢN HỒI THỰC THI TRÊN TẬP KIỂM ĐỊNH
-    - 4.3.1. Điều kiện kích hoạt, gợi ý và số vòng (Điều kiện A)
-    - 4.3.2. Kết quả đáng ngờ và chẩn đoán nguyên nhân (đầu vào D)
-  - 4.4. KẾT QUẢ TRÊN TẬP KIỂM TRA
-    - 4.4.1. Bảng kết quả cuối
-    - 4.4.2. So sánh với few-shot
-    - 4.4.3. Tinh chỉnh QLoRA và kết hợp với phản hồi thực thi (Điều kiện B)
-  - 4.5. PHÂN TÍCH
-    - 4.5.1. Phản hồi thực thi sửa được những lỗi nào
-    - 4.5.2. Theo độ khó
-    - 4.5.3. Khoảng cách tiếng Việt – tiếng Anh
-    - 4.5.4. Chi phí suy luận
-  - 4.6. THẢO LUẬN
-    - 4.6.1. Phản hồi thực thi còn sai ở đâu
-    - 4.6.2. Tinh chỉnh thay đổi hành vi mô hình như thế nào
-    - 4.6.3. Phần chênh lệch tiếng Việt – tiếng Anh nằm ở đâu
-    - 4.6.4. Các quyết định trên tập kiểm định đáng tin đến mức nào
-  - 4.7. SO SÁNH VỚI CÁC CÔNG TRÌNH ĐÃ CÔNG BỐ
+  - 4.1. THIẾT LẬP THỰC NGHIỆM
+  - 4.2. CÁC LỰA CHỌN TRÊN TẬP KIỂM ĐỊNH
+    - 4.2.1. Chọn mô hình
+    - 4.2.2. Điều kiện kích hoạt, gợi ý và số vòng (Điều kiện A)
+    - 4.2.3. Kết quả đáng ngờ và chẩn đoán nguyên nhân (đầu vào D)
+    - 4.2.4. Huấn luyện và chọn checkpoint SFT
+  - 4.3. KẾT QUẢ TRÊN TẬP KIỂM TRA
+    - 4.3.1. Bảng kết quả chính
+    - 4.3.2. Đóng góp của từng thành phần phản hồi
+    - 4.3.3. Tinh chỉnh LoRA và kết hợp với phản hồi thực thi
+    - 4.3.4. So sánh với few-shot
+    - 4.3.5. Chi phí suy luận
+  - 4.4. PHÂN TÍCH LỖI
+    - 4.4.1. Phản hồi thực thi sửa được gì và còn sai ở đâu
+    - 4.4.2. Tinh chỉnh thay đổi các nhóm lỗi như thế nào
+    - 4.4.3. Theo độ khó
+    - 4.4.4. Khoảng cách tiếng Việt – tiếng Anh
+  - 4.5. THẢO LUẬN
+    - 4.5.1. Độ tin cậy của các lựa chọn trên tập kiểm định
+    - 4.5.2. So sánh với các công trình đã công bố
 - [CHƯƠNG 5: ỨNG DỤNG MINH HỌA VISQL](chuong/05-ung-dung.md)
   - 5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN
-  - 5.2. GIAO DIỆN VÀ LUỒNG SỬ DỤNG
-  - 5.3. GIỚI HẠN CỦA ỨNG DỤNG
+  - 5.2. CHẾ ĐỘ NGƯỜI DÙNG
+  - 5.3. CHẾ ĐỘ NHÀ PHÁT TRIỂN
+  - 5.4. GIỚI HẠN CỦA ỨNG DỤNG
 - [KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN](chuong/06-ket-luan.md)
   - 1\. KẾT QUẢ ĐẠT ĐƯỢC
   - 2\. HẠN CHẾ CỦA NGHIÊN CỨU
@@ -74,61 +76,68 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - [PHỤ LỤC](chuong/phu-luc.md)
   - PHỤ LỤC A. PROMPT VÀ VÍ DỤ VẾT PHẢN HỒI
     - A.1. Prompt ở Điều kiện A
-    - A.2. Prompt ở Điều kiện B
+    - A.2. Prompt đầu vào D
     - A.3. Thông điệp của các cấu hình
     - A.4. Hai vết phản hồi trên tập kiểm tra
   - PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
   - PHỤ LỤC C. KẾT QUẢ Ở ĐIỀU KIỆN A VÀ KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
-  - PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI TẬP NGUỒN VIBIRD-TRAIN VÀ DỮ LIỆU SFT
+  - PHỤ LỤC D. TÊN CÁC TẬP DỮ LIỆU VÀ CÁC CÂU BỊ LOẠI
 
 ## Danh mục bảng
 
-- Bảng 1.1. Một mẫu Text-to-SQL tiếng Việt trong ViBIRD dev (cơ sở dữ liệu california_schools)
+- Bảng 1.1. Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
 - Bảng 1.2. So sánh các bộ dữ liệu Text-to-SQL liên quan
-- Bảng 3.1. Năm trạng thái của một lần chạy SQL
-- Bảng 3.2. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
-- Bảng 3.3. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
-- Bảng 3.4. Các nguyên nhân được chẩn đoán theo trạng thái
-- Bảng 3.5. Các cấu hình được đánh giá
-- Bảng 3.6. Cấu hình huấn luyện QLoRA cho Qwen2.5-Coder-7B-Instruct
-- Bảng 4.1. Các tập dữ liệu và vai trò trong thực nghiệm
-- Bảng 4.2. Các thiết lập đo
-- Bảng 4.3. EX zero-shot của 12 mô hình ứng viên trên tập kiểm định
-- Bảng 4.4. EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
-- Bảng 4.5. Số câu bị gắn cờ theo từng dấu hiệu đáng ngờ trên tập kiểm định (lần thử đầu, Điều kiện A)
-- Bảng 4.6. Hai thành phần cuối của PHTT trên tập kiểm định (đầu vào D)
-- Bảng 4.7. EX và Soft F1 (%) trên tập kiểm tra (đầu vào D)
-- Bảng 4.8. Chọn checkpoint trên tập kiểm định (Điều kiện B)
-- Bảng 4.9. Qwen gốc và Qwen-SFT trên tập kiểm tra (Điều kiện B, zero-shot)
-- Bảng 4.10. Chi phí suy luận trung bình mỗi câu trên tập kiểm tra (đầu vào D)
-- Bảng 4.11. Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (đầu vào D)
-- Bảng 4.12. Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, đầu vào D)
-- Bảng 4.13. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
-- Bảng 4.14. Kết quả của đề tài và một số công trình trên BIRD dev / ViBIRD dev
+- Bảng 3.1. Ba tập dữ liệu và vai trò trong thực nghiệm
+- Bảng 3.2. Năm trạng thái của một lần chạy SQL
+- Bảng 3.3. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
+- Bảng 3.4. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
+- Bảng 3.5. Các nguyên nhân được chẩn đoán theo trạng thái
+- Bảng 3.6. Các cấu hình được đánh giá
+- Bảng 3.7. Cấu hình huấn luyện LoRA cho hai mô hình
+- Bảng 4.1. Các thiết lập đo
+- Bảng 4.2. EX zero-shot của 12 mô hình ứng viên trên tập kiểm định
+- Bảng 4.3. EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
+- Bảng 4.4. Số câu bị gắn cờ theo từng dấu hiệu đáng ngờ trên tập kiểm định (lần thử đầu, Điều kiện A)
+- Bảng 4.5. Hai thành phần cuối của PHTT trên tập kiểm định (đầu vào D)
+- Bảng 4.6. EX (%) trên tập kiểm định khi chọn checkpoint và hệ số α
+- Bảng 4.7. EX và Soft F1 (%) của bốn cấu hình trên tập kiểm tra
+- Bảng 4.8. So sánh từng cặp cấu hình trên cùng câu hỏi của tập kiểm tra
+- Bảng 4.9. EX và Soft F1 (%) của thang phản hồi trên tập kiểm tra (mô hình gốc)
+- Bảng 4.10. Chi phí suy luận trung bình mỗi câu trên tập kiểm tra
+- Bảng 4.11. Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (mô hình gốc)
+- Bảng 4.12. Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, mô hình gốc)
+- Bảng 4.13. Nhóm của từng câu trước và sau SFT (tập kiểm tra)
+- Bảng 4.14. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
+- Bảng 4.15. Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
 - Bảng 5.1. Các tham số vận hành mặc định của ViSQL
 - Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên
-- Bảng C.1. EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A và B)
+- Bảng C.1. EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A)
 - Bảng C.2. Các kết quả phụ trên tập kiểm tra ở Điều kiện A, EX (%)
-- Bảng C.3. EX (%) theo loại câu SQL trên tập kiểm tra (Điều kiện A, B)
-- Bảng C.4. EX (%) theo cơ sở dữ liệu trên tập kiểm tra (Điều kiện A, B)
-- Bảng C.5. EX (%) theo độ khó trên tập kiểm tra (Điều kiện A, B)
-- Bảng D.1. Các câu bị loại khi chia tập nguồn ViBIRD-train thành tập kiểm định và tập huấn luyện
-- Bảng D.2. Các câu bị loại thêm khi đóng gói dữ liệu SFT
+- Bảng C.3. EX (%) theo loại câu SQL trên tập kiểm tra (Điều kiện A)
+- Bảng C.4. EX (%) theo cơ sở dữ liệu trên tập kiểm tra (Điều kiện A)
+- Bảng C.5. EX (%) theo độ khó trên tập kiểm tra (Điều kiện A)
+- Bảng D.1. Tên các tập dữ liệu
+- Bảng D.2. Các câu bị loại khỏi phần train trước khi chia tập huấn luyện và tập kiểm định
+- Bảng D.3. Các câu bị loại thêm khi đóng gói dữ liệu SFT
 
 ## Danh mục hình
 
 - Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện
-- Hình 3.2. Vòng lặp phản hồi thực thi cơ bản
-- Hình 3.3. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)
+- Hình 3.2. Nguồn dịch, kiến thức ngoài và loại câu SQL của ba tập
+- Hình 3.3. Từ phần train của ViBIRD đến dữ liệu SFT
+- Hình 3.4. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)
 - Hình 4.1. EX zero-shot của 12 mô hình trên tập kiểm định
 - Hình 4.2. EX trên tập kiểm định theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)
-- Hình 4.3. EX trên tập kiểm tra theo thang cấu hình (đầu vào D)
-- Hình 4.4. EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản (đầu vào D)
-- Hình 4.5. Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật
-- Hình 4.6. Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu
-- Hình 4.7. EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)
-- Hình 4.8. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)
-- Hình 4.9. EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (đầu vào D)
-- Hình 5.1. Giao diện chính của ViSQL
-- Hình 5.2. Tab So sánh SQL: lần thử đầu và câu sau vòng sửa
-- Hình 5.3. Tab Nhật ký thực thi với thông điệp phản hồi đã gửi
+- Hình 4.3. Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật
+- Hình 4.4. EX trên tập kiểm tra theo thang cấu hình phản hồi (mô hình gốc)
+- Hình 4.5. EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản
+- Hình 4.6. EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (mô hình gốc)
+- Hình 4.7. Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu
+- Hình 4.8. Bốn nhóm câu trên tập kiểm tra: mô hình gốc và mô hình SFT
+- Hình 4.9. EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)
+- Hình 4.10. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)
+- Hình 5.1. Chế độ người dùng: một cuộc trò chuyện nhiều lượt
+- Hình 5.2. Ô chat: gõ “/” ở giữa câu để mở danh sách lệnh
+- Hình 5.3. Sơ đồ lược đồ của cơ sở dữ liệu Cửa hàng bán lẻ
+- Hình 5.4. Chế độ nhà phát triển: lần thử đầu và câu SQL sau vòng sửa
+- Hình 5.5. Nhật ký thực thi: gợi ý giá trị và chẩn đoán đã gửi cho mô hình
