@@ -92,4 +92,4 @@ Recipe cho lượt Qwen/Gemma BF16 hiện tại nằm trong [`notebooks/sft/conf
 | Chọn checkpoint | theo EX trên `tune` sau mỗi epoch; không dùng dev |
 | Sinh khi đánh giá | greedy, tối đa 1.024 token mới, không giới hạn thời gian chạy SQL |
 
-Trainer viết trực tiếp bằng PyTorch + PEFT, không dùng TRL. Logits chỉ được tính tại các vị trí có nhãn, để tiết kiệm bộ nhớ với schema dài khoảng 13k token. Mỗi checkpoint lưu cả trạng thái optimizer/scheduler, RNG và con trỏ dữ liệu, nên resume ra đúng từng bit như khi chạy liên tục. Cách chạy ở [vận hành](van-hanh.md); kế hoạch và các bước kiểm tra gốc ở [notebooks/training/](../notebooks/training/ke-hoach-fine-tuning.md).
+Trainer viết trực tiếp bằng PyTorch + PEFT, không dùng TRL. Logits chỉ được tính tại các vị trí có nhãn, để tiết kiệm bộ nhớ với schema dài khoảng 13k token. Mỗi checkpoint lưu cả trạng thái optimizer/scheduler, RNG và con trỏ dữ liệu, nên resume ra đúng từng bit như khi chạy liên tục. Xem [vận hành](van-hanh.md) và [kế hoạch SFT](../notebooks/sft/PLAN.md).

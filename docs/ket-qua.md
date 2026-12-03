@@ -58,7 +58,7 @@ Phản hồi thực thi trên mô hình SFT (cùng điều kiện với L0 ở t
 | L3 chỉ tín hiệu | 52,80 | 3 / 0 | 0,25 | 1,19 |
 | L4 phản hồi đầy đủ | **56,13** | 54 / 0 | 1,1 × 10⁻¹⁶ | 1,21 |
 
-Tự xem lại mọi câu (L1) làm hỏng nhiều câu đúng hơn số câu sửa được: mô hình đổi SQL ở 138 câu, trong đó 60 câu vốn đã đúng. Chỉ phản hồi đầy đủ (L4) tăng rõ, không làm hỏng câu nào. Số liệu gốc ở `outputs/vibird-dev-vi/qwen2.5-coder-7b/exec_feedback-*-sft1022-with-descriptions/`; chi phí và biểu đồ ở `notebooks/results/13_chi_phi_va_phan_tich.ipynb`.
+Tự xem lại mọi câu (L1) làm hỏng nhiều câu đúng hơn số câu sửa được: mô hình đổi SQL ở 138 câu, trong đó 60 câu vốn đã đúng. Chỉ phản hồi đầy đủ (L4) tăng rõ, không làm hỏng câu nào. Số liệu gốc ở `outputs/vibird-dev-vi/qwen2.5-coder-7b/exec_feedback-*-sft1022-with-descriptions/`; chi phí và biểu đồ ở [notebook chi phí của lượt cũ](https://github.com/Viendeptrai1/llm-text-to-sql/blob/a32a131dbf4e1d7a257833309dcfd1ab044a29b5/notebooks/results/13_chi_phi_va_phan_tich.ipynb).
 
 ## Nhận xét chung
 
@@ -72,4 +72,4 @@ Artifact lớn không đưa vào git:
 - **Benchmark dev:** `D:/vits-training-archive/vibird-dev-benchmark-2026/completed/vibird-dev-benchmark/`.
 - **Source release của run:** `D:/vits-envs/vits-sft-release/`, commit `ea560a2d…`.
 
-Notebook đọc kết quả, đều chỉ đọc archive: [đánh giá trước/sau fine-tuning trên dev](../notebooks/results/12_danh_gia_truoc_sau_finetuning.ipynb) (EX, khoảng tin cậy, McNemar, theo độ khó, loại SQL, database, loại lỗi, thời gian) và [nhật ký huấn luyện](../notebooks/results/11_ket_qua_fine_tuning.ipynb), đường dẫn đặt qua `VITS_ARTIFACTS_DIR`. Notebook benchmark Kaggle nằm ở [notebooks/evaluation/](../notebooks/evaluation/09_kaggle_benchmark_dev.ipynb).
+Notebook đọc kết quả, đều chỉ đọc archive: [đánh giá trước/sau fine-tuning trên dev](https://github.com/Viendeptrai1/llm-text-to-sql/blob/a32a131dbf4e1d7a257833309dcfd1ab044a29b5/notebooks/results/12_danh_gia_truoc_sau_finetuning.ipynb) (EX, khoảng tin cậy, McNemar, theo độ khó, loại SQL, database, loại lỗi, thời gian) và [nhật ký huấn luyện](https://github.com/Viendeptrai1/llm-text-to-sql/blob/a32a131dbf4e1d7a257833309dcfd1ab044a29b5/notebooks/results/11_ket_qua_fine_tuning.ipynb), đường dẫn đặt qua `VITS_ARTIFACTS_DIR`. Notebook benchmark Kaggle nằm ở [notebooks/evaluation/](../notebooks/evaluation/09_kaggle_benchmark_dev.ipynb).

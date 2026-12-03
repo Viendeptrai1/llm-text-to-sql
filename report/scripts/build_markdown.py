@@ -6,8 +6,7 @@ abbreviation list) is read back from the committed DOCX with pandoc; the referen
 references_content.py.
 
 Run from the repo root: `python3 report/scripts/build_markdown.py` (needs pandoc on PATH; no other dependency).
-Chapter 4 charts are copied from notebooks/benchmark/figures/report/ when that folder exists (notebook 14);
-otherwise the copies already in report/hinh/ are used.
+Chapter 4 uses the figures checked in under report/hinh/.
 """
 
 import re
@@ -38,20 +37,6 @@ EQUATIONS = {
     ],
     4: [r"d_{\mathrm{TV}}(P,Q) = \frac{1}{2}\sum_{c} \left|P(c) - Q(c)\right|"],
 }
-
-# Figure files copied into report/hinh so the Markdown is self-contained (chapter 4 charts live in a gitignored
-# notebook folder, the loss curve in the scratchpad).
-FIGURE_NAMES = {
-    "model_selection_tune.png": "hinh-4-1-chon-mo-hinh-tune.png",
-    "feedback_design_tune.png": "hinh-4-2-thiet-ke-phan-hoi-tune.png",
-    "final_table_d_h.png": "hinh-4-3-bang-cuoi-dev.png",
-    "fewshot_d.png": "hinh-4-4-fewshot-dev.png",
-    "repairs_by_status_d.png": "hinh-4-6-sua-theo-trang-thai.png",
-    "difficulty_d_h.png": "hinh-4-7-do-kho.png",
-    "language_gap_d.png": "hinh-4-8-viet-anh.png",
-    "cost_d.png": "hinh-4-9-chi-phi.png",
-}
-
 
 def inline(text):
     """Convert the DOCX builder markup to Markdown: _{sub} and ^{sup} become HTML; the rest is already Markdown."""
@@ -111,12 +96,12 @@ class Chapter:
         num = f"{self.number}.{len(self.figures) + 1}"
         self.labels[f"F:{key}"] = num
         source = Path(source)
-        name = FIGURE_NAMES.get(source.name, source.name)
+        name = source.name
         target = HINH / name
         if source.parent != HINH and source.exists():
             shutil.copyfile(source, target)
         elif not target.exists():
-            raise FileNotFoundError(f"{source} (run notebook 14 to draw the chapter 4 charts)")
+            raise FileNotFoundError(source)
         self.out.append(f"![Hình {num}. {title}](HINH/{name})\n\n*Hình {num}. {inline(title)}*")
         self.figures.append((num, title))
 

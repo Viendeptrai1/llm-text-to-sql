@@ -6,7 +6,7 @@ from doc import Chapter
 from wx import mdelim, mfrac, mr, msub, msum
 
 REPO = Path(__file__).resolve().parents[2]
-FIG = REPO / "notebooks" / "benchmark" / "figures" / "report"
+FIG = REPO / "report" / "hinh"
 
 
 def build(media):
@@ -106,7 +106,7 @@ def build(media):
       notes="Ghi chú: lúc chạy, tập kiểm định có 560 câu; EX được tính lại trên 551 câu sau khi loại 9 câu SQL chuẩn lọc sai "
             "dạng giá trị (thứ hạng ba mô hình đầu không đổi).",
       bold_rows=(0, 1))
-    F("models", FIG / "model_selection_tune.png", "EX zero-shot của 12 mô hình trên tập kiểm định", width_cm=13.5)
+    F("models", FIG / "hinh-4-1-chon-mo-hinh-tune.png", "EX zero-shot của 12 mô hình trên tập kiểm định", width_cm=13.5)
     P("Ba mô hình đầu bỏ xa phần còn lại khoảng 8 điểm. Theo kiểm định McNemar, Qwen2.5-Coder-7B hơn Gemma 4 E4B "
       "(72 câu chỉ Qwen đúng so với 46 câu chỉ Gemma đúng, p = 0,021) và hơn Qwen3.5-9B (p = 0,003); Gemma và "
       "Qwen3.5-9B không khác biệt có ý nghĩa (p = 0,53). Mô hình mới hơn chưa chắc tốt hơn: Qwen3-8B thấp hơn "
@@ -129,7 +129,7 @@ def build(media):
       [3600, 1900, 1900, 1671], "lccc",
       notes="Trong ngoặc: số câu sửa đúng / số câu làm sai so với lần thử đầu của cùng lượt chạy.",
       bold_rows=(3,))
-    F("design", FIG / "feedback_design_tune.png",
+    F("design", FIG / "hinh-4-2-thiet-ke-phan-hoi-tune.png",
       "EX trên tập kiểm định theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)")
     B("Kích hoạt khi lỗi tăng 1,6–2,0 điểm và không làm sai câu nào.",
       "Mở rộng sang kết quả rỗng hoặc toàn NULL kèm gợi ý giá trị cho EX cao nhất ở cả hai mô hình "
@@ -204,7 +204,7 @@ def build(media):
       notes="Trong ngoặc: số câu sửa đúng / làm sai so với lần thử đầu của chính lượt chạy. Zero-shot là lần thử "
             "đầu của lượt PHTT. Khoảng tin cậy Wilson 95% của PHTT: [49,71; 54,71] ở Qwen và [59,01; 63,88] ở Gemma.",
       bold_rows=(5,))
-    F("final", FIG / "final_table_d_h.png", "EX trên tập kiểm tra theo thang cấu hình (đầu vào D)")
+    F("final", FIG / "hinh-4-3-bang-cuoi-dev.png", "EX trên tập kiểm tra theo thang cấu hình (đầu vào D)")
     P("So với zero-shot, PHTT tăng EX 6,00 điểm ở Qwen2.5-Coder-7B (46,22% → 52,22%) và 7,30 điểm ở Gemma 4 E4B "
       "(54,17% → 61,47%), với khoảng 1,3 lần gọi mỗi câu. Trong cùng lượt chạy, PHTT sửa đúng 92 câu ở Qwen và 112 "
       "câu ở Gemma mà không làm sai câu nào (p < 10^{−27}). Tỷ lệ SQL chạy được tăng từ 88,20% lên 98,24% ở Qwen "
@@ -227,7 +227,7 @@ def build(media):
       "4.6.4 phân tích sự đảo chiều này.")
 
     H(3, "4.4.2. So sánh với few-shot")
-    F("fewshot", FIG / "fewshot_d.png", "EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản (đầu vào D)",
+    F("fewshot", FIG / "hinh-4-4-fewshot-dev.png", "EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản (đầu vào D)",
       width_cm=13.5)
     P("Với đầu vào D, few-shot không giúp Qwen (46,61% so với 46,22% của zero-shot, p = 0,73) và làm Gemma giảm 2,87 "
       "điểm (51,30% so với 54,17%, p = 0,001; Hình {F:fewshot}), trong khi tốn thêm 360–380 token mỗi câu. Kết "
@@ -245,7 +245,7 @@ def build(media):
        ["SFT, epoch 1 (bước 511)", "0,118", "64,07", "96,37", "20"],
        ["SFT, epoch 2 (bước 1.022)", "0,129", "64,61", "97,10", "16"]],
       [3000, 1500, 1400, 1750, 1421], "lcccc", bold_rows=(2,))
-    F("loss", REPO / "report" / "hinh" / "hinh-4-5-loss-sft.png", "Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật")
+    F("loss", FIG / "hinh-4-5-loss-sft.png", "Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật")
     P("Loss trên tập kiểm định chạm đáy rất sớm (0,115 ở bước 100) rồi tăng nhẹ, trong khi EX trên tập kiểm định vẫn tăng tới cuối "
       "epoch 2 (Hình {F:loss}, Bảng {T:ckpt}). Vì loss và EX đi ngược nhau, nhóm chọn checkpoint theo EX và cố định "
       "checkpoint 1022 trước khi chạy trên tập kiểm tra.")
@@ -277,7 +277,7 @@ def build(media):
     # 4.5 --------------------------------------------------------------
     H(2, "4.5. PHÂN TÍCH")
     H(3, "4.5.1. Phản hồi thực thi sửa được những lỗi nào")
-    F("repair", FIG / "repairs_by_status_d.png", "Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu",
+    F("repair", FIG / "hinh-4-6-sua-theo-trang-thai.png", "Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu",
       width_cm=13.5)
     P("Hình {F:repair} cho thấy tỷ lệ câu sai được PHTT sửa đúng theo trạng thái của lần thử đầu. Với câu báo lỗi, "
       "PHTT sửa được 23,9% ở Qwen và 35,4% ở Gemma; với câu trả về 0 dòng, 18,8% và 33,3%; với câu trả về toàn "
@@ -291,14 +291,14 @@ def build(media):
       "hiệu nào, được bàn ở mục 4.6.1.")
 
     H(3, "4.5.2. Theo độ khó")
-    F("difficulty", FIG / "difficulty_d_h.png", "EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)")
+    F("difficulty", FIG / "hinh-4-7-do-kho.png", "EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)")
     P("PHTT tăng EX ở cả ba nhóm độ khó (Hình {F:difficulty}). Ở Qwen, mức tăng là +5,73 điểm ở nhóm dễ, +5,82 "
       "điểm ở nhóm trung bình và +8,28 điểm ở 145 câu khó; ở Gemma là +6,59, +8,62 và +7,59 điểm. Câu trung bình "
       "và khó thường dài, nhiều phép nối và nhiều điều kiện lọc chuỗi, nên dễ sai tên cột hoặc sai dạng giá trị, "
       "đúng loại lỗi mà các gợi ý nhắm tới. Kết quả theo loại câu SQL ở mục 4.6.1 và Phụ lục C.")
 
     H(3, "4.5.3. Khoảng cách tiếng Việt – tiếng Anh")
-    F("language", FIG / "language_gap_d.png",
+    F("language", FIG / "hinh-4-8-viet-anh.png",
       "EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)", width_cm=13.5)
     P("Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu, với PHTT "
       "cơ bản (cấu hình duy nhất đã chạy bằng tiếng Anh), cho thấy câu hỏi tiếng Việt thấp hơn 6,52 điểm ở "
@@ -321,7 +321,7 @@ def build(media):
        ["", "Tự xem lại", "55,74", "2,25", "5.049"]],
       [2900, 1600, 1300, 1600, 1671], "llccc",
       notes="Token đếm theo tokenizer của từng mô hình, cộng mọi lần gọi.")
-    F("cost", FIG / "cost_d.png", "EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (đầu vào D)",
+    F("cost", FIG / "hinh-4-9-chi-phi.png", "EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (đầu vào D)",
       width_cm=13.5)
     P("So với zero-shot, PHTT tăng tổng token 40% ở Qwen và 31% ở Gemma (Bảng {T:cost}, Hình {F:cost}), vì trung "
       "bình mỗi câu chỉ cần thêm 0,27–0,36 lượt gọi. Few-shot thêm token vào mọi câu (18%) mà không tăng EX. Tự xem "

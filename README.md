@@ -210,11 +210,11 @@ uv run vits-analyze outputs/<...>/predictions.jsonl    # phân tích từng lầ
 
 Các mức đối chứng dùng `--fb-trigger always --fb-content none` (L1) và `--fb-content signal` (L3). Kết quả ghi vào `outputs/<dataset>-<split>-<lang>/<model>/<method>[-<tag>]/`; chạy lại cùng lệnh sẽ tiếp tục từ chỗ dở. Các cờ khác (`--lang en`, `--timeout none`, few-shot `--shots`) và quy trình huấn luyện QLoRA ở [docs/van-hanh.md](docs/van-hanh.md).
 
-Thư mục [outputs/](outputs/) đã có sẵn dự đoán và kết quả chấm của các lượt chạy trong báo cáo, nên có thể tính lại mọi bảng và biểu đồ mà không cần GPU bằng các notebook:
+Notebook kết quả SFT đọc bản trích log train và điểm EX đã lưu. Chạy riêng báo cáo mới từ gốc dự án:
 
 ```bash
 uv sync --group eda
-uv run --group eda python scripts/run_notebooks.py     # chỉ đọc dữ liệu, không ghi đè gói SFT
+uv run --group eda python scripts/run_notebooks.py --only 11
 ```
 
 <details>
@@ -228,10 +228,7 @@ Các notebook trong [notebooks/](notebooks/README.md) được đánh số theo 
 | 04–05 | `EDA/02_xu_ly/` | Sàng lọc nguồn, đóng gói dữ liệu SFT tiếng Việt |
 | 06–08 | `EDA/03_sau_xu_ly/` | Đánh giá sau xử lý, kiểm tra từng mẫu, biểu đồ tổng hợp |
 | 09–10 | `evaluation/` | Benchmark trên tập kiểm tra và các mức phản hồi của mô hình SFT trên Kaggle (GPU) |
-| 11 | `results/11_ket_qua_fine_tuning` | Nhật ký huấn luyện và chọn checkpoint |
-| 12 | `results/12_danh_gia_truoc_sau_finetuning` | Dev trước và sau tinh chỉnh: EX, McNemar, độ khó, loại lỗi, thời gian |
-| 13 | `results/13_chi_phi_va_phan_tich` | Chi phí huấn luyện và suy luận, phản hồi trên mô hình SFT |
-| 14 | `benchmark/14_tong_hop_benchmark` | Tổng hợp benchmark của mọi mô hình và mọi mức phản hồi, hình cho báo cáo |
+| 11 | [`11_ket_qua_sft/11_bao_cao_sft.ipynb`](notebooks/11_ket_qua_sft/11_bao_cao_sft.ipynb) | Log train, chọn checkpoint và EX dev của Qwen và Gemma |
 
 </details>
 
@@ -256,7 +253,7 @@ src/vitext2sql/   gói chính
   feedback.py, methods/                        phản hồi thực thi; zero_shot, few_shot, exec_feedback, gold
   preparation/, training/, analysis/           đóng gói dữ liệu SFT, huấn luyện QLoRA, phân tích dữ liệu
   run.py, evaluate.py, analyze.py              lệnh vits-run, vits-eval, vits-analyze
-notebooks/        notebook 01–14 theo giai đoạn, mỗi giai đoạn có plots/*.py
+notebooks/        notebook 01–11 theo giai đoạn, mỗi giai đoạn có plots/*.py
 outputs/          dự đoán và kết quả chấm của các lượt chạy trong báo cáo
 splits/           danh sách câu của tập kiểm định, tập huấn luyện và các câu bị loại
 notebooks/sft/configs/          cấu hình 12 mô hình, công thức huấn luyện QLoRA

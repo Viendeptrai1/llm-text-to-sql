@@ -5,7 +5,7 @@ với `Qwen/Qwen2.5-Coder-7B-Instruct`. Gói `data/processed/vibird_sft_vi/` đ�
 **8.162 train và 551 tune**, schema và toàn bộ mô tả cột có sẵn giữ tiếng Anh.
 Thiếu evidence ghi `Không có thông tin.`; không tự thêm facts CSV vào evidence.
 Full SFT đã chạy trên Modal A100 80 GB và benchmark dev đã hoàn tất.
-Xem [kết quả hiện tại](../../../docs/ket-qua.md), [kế hoạch lịch sử](../../training/ke-hoach-fine-tuning.md)
+Xem [kết quả hiện tại](../../11_ket_qua_sft/11_bao_cao_sft.ipynb) và [kế hoạch SFT](../../sft/PLAN.md).
 và [checklist triển khai](../../training/checklist.md).
 
 Các thống kê tiếng Anh dưới đây thuộc **snapshot kiểm tra nguồn** ở

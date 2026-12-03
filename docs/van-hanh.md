@@ -111,7 +111,7 @@ uv run --frozen --group modal python scripts/modal_train_job.py smoke|full|evalu
 uv run --frozen --group modal python scripts/modal_train_job.py result --call-id ID
 ```
 
-Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release sạch** (không deploy từ checkout còn thay đổi chưa commit) → CPU preflight → smoke GPU → full. Job GPU sẽ bị chặn nếu thiếu biên nhận preflight. Biên nhận triển khai và từng bước kiểm tra đã qua được ghi trong [checklist](../notebooks/training/checklist.md).
+Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release sạch** (không deploy từ checkout còn thay đổi chưa commit) → CPU preflight → smoke GPU → full. Job GPU sẽ bị chặn nếu thiếu biên nhận preflight. Biên nhận các lượt Qwen và Gemma gần đây được ghi trong [nhật ký SFT](../notebooks/sft/history/CHECKLIST.md).
 
 ## 3. Phục vụ base và SFT trên máy SSH
 

@@ -6,8 +6,7 @@ The front matter (covers, review sheets, Lời cảm ơn, abbreviation list) and
 full-length DOCX at commit f1f2482 (before the 28/11/2026 shortening). Every chapter body, the abstract, the
 reference list, the cached table of contents and the lists of figures and tables are replaced with what the
 content modules produce. Word refreshes the table of contents and page numbers when the file is opened.
-Chapter 4 charts are read from notebooks/benchmark/figures/report/ (notebook 14); run that notebook first on a
-fresh clone. Then run build_markdown.py so the Markdown copies match.
+Chapter 4 uses the figures checked in under report/hinh/.
 """
 
 import re

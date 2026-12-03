@@ -12,7 +12,7 @@ reviewer would, from three kinds of evidence:
 
 It also flags results that ran but look wrong ("suspect"): a single 0, or a filter on a
 Vietnamese string the column does not store. Each check was kept only if it rarely
-fires on correct answers (see notebooks/benchmark and report section 3.5).
+fires on correct answers (see report section 3.5).
 
 The rules of `feedback.py` hold here too: the only inputs are the database and the
 model's own query (never gold SQL), every probe is read-only and time-boxed, and the

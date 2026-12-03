@@ -95,7 +95,7 @@ uv run --locked python scripts/select_sft_checkpoint.py plan --model gemma-4-e4b
 
 Sau khi có đủ EX hai checkpoint trên tune, chạy `summarize` với cùng model/run ID. Dùng `plan --selected-step 511` hoặc `1022` để in lệnh chấm dev sau khi đã chọn checkpoint. Các lệnh `modal deploy` được in ra sẽ tạo tài nguyên khi người vận hành chạy chúng.
 
-Mã deploy lấy snapshot Git đã commit. Hướng dẫn vận hành nền tảng nằm tại [docs/van-hanh.md](../../docs/van-hanh.md). [Nhật ký Qwen cũ](../training/ke-hoach-fine-tuning.md) ghi lại thí nghiệm trước.
+Mã deploy lấy snapshot Git đã commit. Xem [hướng dẫn vận hành](../../docs/van-hanh.md) và [notebook kết quả SFT](../11_ket_qua_sft/11_bao_cao_sft.ipynb).
 
 ## Chạy trên hai account
 

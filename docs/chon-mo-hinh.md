@@ -3,7 +3,7 @@
 Chạy ngày 17/11/2026 để chọn mô hình chính và mô hình thứ hai kiểm chứng cho phản hồi thực thi và fine-tune. Đây là lần chọn lịch sử dựa trên `tune` của **hai bộ dữ liệu**, không phải một lần chọn chỉ dựa trên ViBIRD. Phần ViBIRD khi đó có 560 câu / 7 database; sau khi lọc gold rỗng sai lý do còn 551 câu (xem README). Dev chưa được dùng để chọn.
 
 Thí nghiệm SFT hiện tại dùng câu hỏi/evidence **tiếng Việt** và
-`Qwen/Qwen2.5-Coder-7B-Instruct`; xem [kế hoạch lịch sử](../notebooks/training/ke-hoach-fine-tuning.md).
+`Qwen/Qwen2.5-Coder-7B-Instruct`; xem [kế hoạch lịch sử](https://github.com/Viendeptrai1/llm-text-to-sql/blob/a32a131dbf4e1d7a257833309dcfd1ab044a29b5/notebooks/training/ke-hoach-fine-tuning.md).
 Gói dữ liệu đã có 8.162 train và 551 tune với toàn bộ mô tả cột có sẵn.
 Điểm 59,46% trên 560 câu tune dưới đây là kết quả lịch sử khác tập và prompt.
 Baseline matched trên 551 tune và benchmark dev cùng cấu hình với SFT đã hoàn

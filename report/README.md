@@ -25,7 +25,7 @@ Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.00
 ## Hình
 
 - `hinh-3-*`: sơ đồ Chương 3, vẽ bằng [hinh/ve_so_do.py](hinh/ve_so_do.py).
-- `hinh-4-*`: biểu đồ Chương 4. Hình 4.1–4.4 và 4.6–4.9 do notebook [14_tong_hop_benchmark](../notebooks/benchmark/14_tong_hop_benchmark.ipynb) vẽ (mục "Hình cho báo cáo", xuất vào `notebooks/benchmark/figures/report/`, thư mục không đưa vào git) rồi chép sang đây. Hình 4.5 (loss SFT) lấy từ notebook [11_ket_qua_fine_tuning](../notebooks/results/11_ket_qua_fine_tuning.ipynb).
+- `hinh-4-*`: biểu đồ đã lưu của Chương 4, được dùng khi dựng lại báo cáo này. Biểu đồ của lượt SFT Qwen và Gemma mới nằm trong [notebook kết quả SFT](../notebooks/11_ket_qua_sft/11_bao_cao_sft.ipynb).
 - `hinh-5-*`: ảnh chụp ứng dụng ViSQL ở Chương 5.
 
 ## Quy ước phương pháp và số liệu
