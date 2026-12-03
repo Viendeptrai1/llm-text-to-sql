@@ -227,7 +227,6 @@ Các notebook trong [notebooks/](notebooks/README.md) được đánh số theo 
 | 01–03 | `EDA/01_truoc_xu_ly/` | Tải ViBIRD và SQLite, đánh giá ban đầu tập train, khám phá dữ liệu gốc |
 | 04–05 | `EDA/02_xu_ly/` | Sàng lọc nguồn, đóng gói dữ liệu SFT tiếng Việt |
 | 06–08 | `EDA/03_sau_xu_ly/` | Đánh giá sau xử lý, kiểm tra từng mẫu, biểu đồ tổng hợp |
-| 09–10 | `evaluation/` | Benchmark trên tập kiểm tra và các mức phản hồi của mô hình SFT trên Kaggle (GPU) |
 | 11 | [`11_ket_qua_sft/11_bao_cao_sft.ipynb`](notebooks/11_ket_qua_sft/11_bao_cao_sft.ipynb) | Log train, chọn checkpoint và EX dev của Qwen và Gemma |
 
 </details>
