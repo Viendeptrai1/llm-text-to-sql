@@ -1,0 +1,74 @@
+{
+  "utc": "2026-12-02T09:55:39.680365+00:00",
+  "workers": 1,
+  "sql_timeout_s": 30,
+  "predictions_sha256": "acb399c493c086492bd032510f1d7bd61d1d53071c7c7001a4ff1dadfe7b7f10",
+  "original_scores": "outputs\\vibird-train.tune-vi\\gemma-4-e4b\\zero_shot-sft-bf16-20261202T001935085687Z-1abe9041a64a42a787c13f63c2837c8c-1022-with-descriptions\\scoring_attempts\\20261202T095222Z",
+  "reason": "Gold SQL timeout during concurrent CPU scoring; all 551 frozen predictions re-scored serially with the unchanged 30-second SQL budget. Prediction bytes checked before and after scoring.",
+  "metrics": {
+    "n": 551,
+    "ex": 58.98,
+    "executable": 96.91,
+    "soft_f1": 60.07,
+    "timeouts": 0,
+    "gold_errors": 0,
+    "breakdown": {
+      "sql_class": {
+        "AGG_ONLY": {
+          "n": 48,
+          "ex": 70.83
+        },
+        "GROUP_BY": {
+          "n": 45,
+          "ex": 51.11
+        },
+        "GROUP_HAVING": {
+          "n": 5,
+          "ex": 20.0
+        },
+        "JOIN": {
+          "n": 311,
+          "ex": 62.06
+        },
+        "JOIN_ORDER": {
+          "n": 51,
+          "ex": 47.06
+        },
+        "NESTED": {
+          "n": 35,
+          "ex": 34.29
+        },
+        "ORDER_LIMIT": {
+          "n": 16,
+          "ex": 75.0
+        },
+        "SELECT_WHERE": {
+          "n": 40,
+          "ex": 65.0
+        }
+      },
+      "translation_method": {
+        "gpt": {
+          "n": 216,
+          "ex": 57.41
+        },
+        "human": {
+          "n": 128,
+          "ex": 64.84
+        },
+        "oss": {
+          "n": 207,
+          "ex": 57.0
+        }
+      }
+    },
+    "missing_predictions": 0,
+    "sql_timeout_s": 30.0,
+    "timeout_rate": 0.0
+  },
+  "scoring_environment": {
+    "python": "3.11.15",
+    "sqlite": "3.53.1",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

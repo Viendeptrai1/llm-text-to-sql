@@ -8,13 +8,13 @@ Gemma chạy trên profile/workspace `ayaka-cursor4`, Qwen trên `huynghiem`, c�
 
 Hai mô hình đã được gửi chạy song song bằng script/CMD. [Notebook Gemma](gemma/finetune_gemma.ipynb) và [notebook Qwen](qwen/finetune_qwen.ipynb) vẫn chưa thực thi, cùng code và recipe; mỗi cell thao tác có `execute=False` để xem trước. Xem [plan Gemma](gemma/PLAN.md), [plan Qwen](qwen/PLAN.md).
 
-Mốc kiểm tra **15:08 ngày 02/12/2026 (UTC+7)**: Gemma 937/1.022, Qwen 904/1.022; hai run đang ở epoch 2. Mỗi run có 19 checkpoint backup tới step 900. Tune loss đã được tính trong train; EX tune chưa chạy, chưa chọn checkpoint. [CHECKLIST.md](CHECKLIST.md) là nơi ghi bằng chứng và trạng thái còn chờ.
+Hai lượt SFT đã hoàn tất. Qwen chọn checkpoint 511, Gemma chọn checkpoint 1.022 theo EX tune. Xem [nhật ký tiến trình](history/CHECKLIST.md) và [bảng EX dev](SFT_BENCHMARK_SUMMARY.md).
 
-### Phạm vi lần chạy hiện tại
+### Phạm vi lần chạy ban đầu
 
 Chạy cả Gemma và Qwen full SFT rồi chọn checkpoint theo EX trên tune. Bỏ qua GPU smoke, thử adapter trước train và các lượt test GPU trước train. **Không chạy dev trong đợt này.** Chỉ mở giai đoạn dev khi có yêu cầu sau; lệnh `full` không yêu cầu kết quả smoke.
 
-Các bước trong [RUN_TRAIN_AND_SELECT.md](RUN_TRAIN_AND_SELECT.md). Script giữ session, call ID, run ID và checkpoint được chọn riêng theo mô hình. Job cloud gửi bằng `.spawn()` tiếp tục khi laptop tắt. Bộ điều phối/chấm EX tune đang ở local, cần được khởi động lại khi mở laptop; không gửi lại `train` cho job đã có call ID.
+Các bước vận hành nằm trong [RUNBOOK.md](docs/RUNBOOK.md). Script giữ session, call ID, run ID và checkpoint được chọn riêng theo mô hình. Job cloud gửi bằng `.spawn()` tiếp tục khi laptop tắt. Phần điều phối và chấm EX tune chạy trên máy local.
 
 Trước train vẫn cần bộ audit token trên đĩa, snapshot dữ liệu và source đã commit. Pipeline hiện kiểm tra receipt CPU preflight để gắn đúng source, recipe và dữ liệu vào run. Lượt train dùng A100-80GB. Sau train, chấm EX tune để chọn checkpoint dùng L40S, có chi phí inference riêng.
 
@@ -90,7 +90,7 @@ Sau khi train, dùng cùng môi trường inference cho base và adapter của c
 | Request | Temperature 0, tối đa 1.024 token sinh, repetition penalty 1.0 |
 | Prompt | Cùng nội dung câu hỏi/schema/mô tả cột, sample_rows 0 |
 | Gemma thinking | `enable_thinking=false` |
-| Chấm thực thi | Cùng SQLite, timeout SQL 30 giây |
+| Chấm thực thi | Cùng SQLite. Recipe hiện tại dùng `sql_timeout_s: null` |
 
 Script chọn checkpoint đã in lệnh có `SFT_COMPARISON=1`. Nếu deploy thủ công thiếu cờ này, Gemma lấy context 8.192 từ registry. Kiểm tra lệnh server thực tế trước khi chấm tune/dev để xác nhận context 16.384 và BF16 cho cả hai.
 
@@ -104,7 +104,7 @@ Khi container inference khởi động, app ghi phiên bản vLLM/Torch/Transfor
 
 Trên tune, chấm checkpoint 511/1.022. EX base trên tune là tùy chọn để đối chiếu. Chọn checkpoint sau SFT có EX cao nhất, hòa thì chọn bước sớm hơn. Train BF16 theo dõi tune loss và lưu checkpoint. EX dùng luồng vLLM sau train.
 
-Dev chỉ là kế hoạch cho đợt sau, hiện không chạy. Khi có yêu cầu mở giai đoạn đó, cần kiểm tra context và chấm đủ 1.534 ID cho base/adapter, ghi số câu đúng và mức tăng EX. Mốc 45,89% và 54,11% là kết quả lịch sử, không được gán thành kết quả của các run mới.
+Dev chấm đủ 1.534 ID cho base và adapter đã chọn trên tune. Điểm, số câu đúng và giao thức từng lượt nằm trong [bảng EX dev](SFT_BENCHMARK_SUMMARY.md).
 
 Script `scripts/select_sft_checkpoint.py` in lệnh theo model/run ID và tổng hợp kết quả tune. Tổng hợp yêu cầu đủ hai checkpoint, mỗi lượt đủ 551 ID, cùng prompt và timeout. Tag chứa run ID để tránh trộn kết quả giữa các lần train. Thêm `--selected-step` vào lệnh `plan` để in lệnh chấm base và checkpoint đã chọn trên dev.
 
@@ -117,7 +117,7 @@ Script `scripts/select_sft_checkpoint.py` in lệnh theo model/run ID và tổng
 5. Chạy đủ hai epoch cho từng mô hình, chấm tune và chọn checkpoint theo quy tắc chung.
 6. Ghi bảng EX tune, artifact, config và phiên bản thư viện; sao lưu selection local. Dev không nằm trong chuỗi thực thi đợt này.
 
-Tiến trình và bằng chứng xác nhận nằm trong [CHECKLIST](CHECKLIST.md).
+Tiến trình và bằng chứng xác nhận nằm trong [CHECKLIST](history/CHECKLIST.md).
 
 ## Kết quả rà soát trước SFT ngày 02/12/2026
 
@@ -148,14 +148,14 @@ Dataset plan local đạt READY, snapshot `867e5303a18397c9a3eb239a111e48f2d0e59
 
 Đã kiểm tra mô phỏng pipeline và CMD preview, rồi deploy/preflight/full train thật trên hai account. Trường hợp lỗi checkpoint đầu tiên của Gemma đã sửa và có run mới; không trộn run lỗi với run đang chạy. Bộ điều phối đã được bật lại sau khi laptop mở, chờ đúng call ID cũ để chấm EX tune sau train.
 
-Đã có log GPU và backup checkpoint thật. Chưa hoàn tất hai epoch/chấm EX tune/chọn checkpoint ở mốc ghi nhận trên. GPU smoke cố ý bỏ qua, dev không chạy. Đánh dấu hoàn tất từng mục theo artifact trong CHECKLIST, không suy ra kết quả EX từ tune loss.
+Các mốc GPU, checkpoint và sao lưu của hai run nằm trong [nhật ký tiến trình](history/CHECKLIST.md). Điểm tune dùng để chọn checkpoint được ghi riêng trong [kết quả EX tune](history/EX_TUNE_RESULTS.md).
 
 ## Lưu số liệu quá trình SFT
 
-Hai mô hình dùng cùng cơ chế logging: JSONL mỗi optimizer update, tune loss trước train/mỗi 100 update/cuối epoch, TensorBoard, cấu hình và môi trường thực tế, checkpoint đầy đủ trạng thái resume cùng backup riêng. Mỗi attempt được xuất thêm CSV và summary theo token khi đóng. `result` lưu bản trả về training local; `select` lưu EX tune và checkpoint được chọn riêng. Danh mục file, tần suất commit và lệnh tải được chốt trong [LOGGING.md](LOGGING.md).
+Hai mô hình dùng cùng cơ chế logging: JSONL mỗi optimizer update, tune loss trước train/mỗi 100 update/cuối epoch, TensorBoard, cấu hình và môi trường thực tế, checkpoint đầy đủ trạng thái resume cùng backup riêng. Mỗi attempt được xuất thêm CSV và summary theo token khi đóng. `result` lưu bản trả về training local; `select` lưu EX tune và checkpoint được chọn riêng. Danh mục file, tần suất commit và lệnh tải được chốt trong [ARTIFACTS.md](docs/ARTIFACTS.md).
 
 ## Rà soát inference sau train
 
-Xem [INFERENCE_REVIEW.md](INFERENCE_REVIEW.md) (02/12/2026): điều kiện so sánh EX, ảnh hưởng của GPU/batching, lỗi selector đã sửa và kiểm tra endpoint còn chờ.
+Xem [nhật ký rà soát inference](history/INFERENCE_REVIEW.md) ngày 02/12/2026 để biết điều kiện so sánh EX, ảnh hưởng của GPU/batching và các lỗi selector đã sửa.
 
-Đã hoàn tất train và EX tune: [EX_TUNE_RESULTS.md](EX_TUNE_RESULTS.md). Qwen chọn checkpoint 511 (64,25%), Gemma chọn 1.022 (58,98%). Hai app inference đã dừng, dev chưa chạy. Các lượt mới tách `--workers 16` cho sinh SQL và `--eval-workers 1` cho SQLite; khi chạy hai model đồng thời cần tránh chồng các lượt chấm CPU nặng.
+Lượt EX tune chọn Qwen checkpoint 511 (64,25%) và Gemma checkpoint 1.022 (58,98%). Các lượt dùng endpoint tách `--workers 16` cho sinh SQL và `--eval-workers 1` cho SQLite. Kết quả chấm sau đó nằm trong [bảng EX dev](SFT_BENCHMARK_SUMMARY.md).

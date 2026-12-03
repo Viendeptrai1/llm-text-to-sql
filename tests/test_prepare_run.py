@@ -44,7 +44,7 @@ def recipe(tmp_path):
         {"training": {"max_length": 32768}},
         {"training": {"learning_rate": float("nan")}},
         {"training": {"gradient_accumulation_steps": 0}},
-        {"evaluation": {"sql_timeout_s": None}},
+        {"evaluation": {"sql_timeout_s": 30}},
         {"evaluation": {"do_sample": True}},
         {"logging": {"save_only_model": True}},
         {"logging": {"logging_nan_inf_filter": True}},
@@ -133,7 +133,7 @@ def test_bf16_and_explicit_external_qlora_recipes_resolve(recipe, quantized):
     assert (resolved["quantization"] is not None) == quantized
 
 
-def test_shared_recipe_uses_bf16_and_matched_sql_deadline():
+def test_shared_recipe_uses_bf16_and_unlimited_sql_execution():
     bf16 = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     assert bf16["quantization"] is None
-    assert bf16["evaluation"]["sql_timeout_s"] == 30
+    assert bf16["evaluation"]["sql_timeout_s"] is None

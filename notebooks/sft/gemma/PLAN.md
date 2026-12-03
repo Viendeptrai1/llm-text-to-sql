@@ -1,8 +1,10 @@
 # Chạy SFT Gemma 4 E4B
 
-**Đã hoàn tất SFT và EX tune (02/12/2026):** checkpoint 511 đạt 312/551 (56,62%); checkpoint 1.022 đạt 325/551 (58,98%), chọn **1.022**. App inference đã dừng; dev chưa chạy. Xem [kết quả cuối](../EX_TUNE_RESULTS.md). Các mốc bên dưới là lịch sử.
+Tài liệu riêng của Gemma gồm [audit SFT](GEMMA_SFT_AUDIT.md), [phân tích lỗi](GEMMA_ERROR_INVESTIGATION.md) và [kết quả chạy lại base trên dev](BASE_DEV_RECHECK.md).
 
-Cập nhật theo quan sát **15:08 ngày 02/12/2026, UTC+7**. Recipe trong [PLAN chung](../PLAN.md); tiến trình đầy đủ trong [CHECKLIST](../CHECKLIST.md). Gemma và Qwen đang chạy song song trên hai account.
+**Đã hoàn tất SFT và EX tune (02/12/2026):** checkpoint 511 đạt 312/551 (56,62%); checkpoint 1.022 đạt 325/551 (58,98%), chọn **1.022**. App inference đã dừng; dev chưa chạy. Xem [kết quả cuối](../history/EX_TUNE_RESULTS.md). Các mốc bên dưới là lịch sử.
+
+Cập nhật theo quan sát **15:08 ngày 02/12/2026, UTC+7**. Recipe trong [PLAN chung](../PLAN.md); tiến trình đầy đủ trong [CHECKLIST](../history/CHECKLIST.md). Gemma và Qwen đang chạy song song trên hai account.
 
 ## Định danh run
 
@@ -43,7 +45,7 @@ GPU smoke và thử adapter trước train được bỏ qua. Không chạy dev 
 
 Session local: `outputs/training/notebook_sessions/gemma-4-e4b/session.json`; controller/status/log ở cùng thư mục. Run ID trong session chỉ được cập nhật khi lấy `result` thành công; monitor có thể tìm run hiện tại từ metadata trước mốc đó.
 
-Volume chính: `vits-sft-runs/training/vibird-vi/gemma-4-e4b/<run_id>/`. Backup: `vits-sft-backups/<run_id>/`. Adapter weights nằm trong `checkpoints/checkpoint-<step>/adapter_model.safetensors`; resume còn cần optimizer/scheduler/RNG/trainer state và metadata. Xem [LOGGING.md](../LOGGING.md).
+Volume chính: `vits-sft-runs/training/vibird-vi/gemma-4-e4b/<run_id>/`. Backup: `vits-sft-backups/<run_id>/`. Adapter weights nằm trong `checkpoints/checkpoint-<step>/adapter_model.safetensors`; resume còn cần optimizer/scheduler/RNG/trainer state và metadata. Xem [ARTIFACTS.md](../docs/ARTIFACTS.md).
 
 Để tiếp tục job đã gửi, dùng `run_sft.cmd result`, sau khi hoàn tất dùng `serve` rồi `select --endpoint URL/v1`. Không chạy lại `prepare/train` cho run đang hoạt động. Controller local cần laptop hoạt động để tự nối bước chấm EX tune; SFT cloud tiếp tục khi laptop tắt.
 

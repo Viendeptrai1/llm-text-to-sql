@@ -5,7 +5,7 @@ from urllib.error import HTTPError
 
 import pytest
 
-from notebooks.sft.run_dev import Controller, bind_run, can_fallback, read_predictions
+from notebooks.sft.shared.run_dev import Controller, bind_run, can_fallback, read_predictions
 
 
 def test_resume_keeps_completed_ids_and_rejects_mixed_predictions(tmp_path):
@@ -77,7 +77,7 @@ def test_complete_predictions_allow_cpu_only_resume_with_provenance(tmp_path, mo
     controller.ids = {"a", "b"}
     controller.experiment = lambda step: {"revision": "pinned", "step": step}
     monkeypatch.setattr(
-        "notebooks.sft.run_dev.run_dir", lambda model, run, step, split: tmp_path / str(step)
+        "notebooks.sft.shared.run_dev.run_dir", lambda model, run, step, split: tmp_path / str(step)
     )
     assert not controller.completed_predictions()
     for step in (0, 1022):

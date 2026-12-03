@@ -8,7 +8,7 @@ import tarfile
 
 import pytest
 
-from notebooks.sft import run_sft as driver
+from notebooks.sft.shared import run_sft as driver
 from vitext2sql.data import ROOT
 from vitext2sql.training.config import CONFIG_PATH, SFT_MODELS, STACKS, resolve_config
 

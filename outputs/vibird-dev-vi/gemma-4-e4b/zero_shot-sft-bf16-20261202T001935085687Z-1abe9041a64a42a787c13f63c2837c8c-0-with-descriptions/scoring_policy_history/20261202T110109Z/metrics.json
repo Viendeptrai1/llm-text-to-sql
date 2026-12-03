@@ -1,0 +1,76 @@
+{
+  "n": 1534,
+  "ex": 54.43,
+  "executable": 94.59,
+  "soft_f1": 57.12,
+  "timeouts": 3,
+  "gold_errors": 0,
+  "breakdown": {
+    "difficulty": {
+      "challenging": {
+        "n": 145,
+        "ex": 42.76
+      },
+      "moderate": {
+        "n": 464,
+        "ex": 46.98
+      },
+      "simple": {
+        "n": 925,
+        "ex": 60.0
+      }
+    },
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 150,
+        "ex": 60.0
+      },
+      "GROUP_BY": {
+        "n": 76,
+        "ex": 48.68
+      },
+      "GROUP_HAVING": {
+        "n": 11,
+        "ex": 45.45
+      },
+      "JOIN": {
+        "n": 843,
+        "ex": 55.4
+      },
+      "JOIN_ORDER": {
+        "n": 160,
+        "ex": 46.88
+      },
+      "NESTED": {
+        "n": 123,
+        "ex": 42.28
+      },
+      "ORDER_LIMIT": {
+        "n": 49,
+        "ex": 59.18
+      },
+      "SELECT_WHERE": {
+        "n": 119,
+        "ex": 66.39
+      },
+      "SET_OP": {
+        "n": 3,
+        "ex": 33.33
+      }
+    },
+    "translation_method": {
+      "oss": {
+        "n": 1534,
+        "ex": 54.43
+      }
+    }
+  },
+  "missing_predictions": 0,
+  "sql_timeout_s": 30,
+  "timeout_rate": 0.001955671447196871,
+  "recovered_gold_ids": [
+    "bird-dev-00519",
+    "bird-dev-00702"
+  ],
+  "recovered_gold_sql_timeout_s": null
+}

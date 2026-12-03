@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 
 import pytest
 
-from notebooks.sft import notebook_workflow as workflow
+from notebooks.sft.shared import notebook_workflow as workflow
 from vitext2sql.data import ROOT
 from vitext2sql.training.config import CONFIG_PATH, lora_targets, resolve_config
 

@@ -1,8 +1,10 @@
 # Chạy SFT Qwen2.5-Coder-7B
 
-**Đã hoàn tất SFT và EX tune (02/12/2026):** checkpoint 511 đạt 354/551 (64,25%); checkpoint 1.022 đạt 353/551 (64,07%), chọn **511**. App inference đã dừng; dev chưa chạy. Xem [kết quả cuối](../EX_TUNE_RESULTS.md). Các mốc bên dưới là lịch sử.
+Kết quả [đối chứng LoRA alpha 32 và 16](ALPHA_COMPARISON.md) nằm cùng notebook và lệnh chạy Qwen.
 
-Cập nhật theo quan sát **15:08 ngày 02/12/2026, UTC+7**. Recipe trong [PLAN chung](../PLAN.md); tiến trình đầy đủ trong [CHECKLIST](../CHECKLIST.md). Qwen đang chạy song song với Gemma trên account riêng.
+**Đã hoàn tất SFT và EX tune (02/12/2026):** checkpoint 511 đạt 354/551 (64,25%); checkpoint 1.022 đạt 353/551 (64,07%), chọn **511**. App inference đã dừng; dev chưa chạy. Xem [kết quả cuối](../history/EX_TUNE_RESULTS.md). Các mốc bên dưới là lịch sử.
+
+Cập nhật theo quan sát **15:08 ngày 02/12/2026, UTC+7**. Recipe trong [PLAN chung](../PLAN.md); tiến trình đầy đủ trong [CHECKLIST](../history/CHECKLIST.md). Qwen đang chạy song song với Gemma trên account riêng.
 
 ## Định danh run
 
@@ -44,6 +46,6 @@ GPU smoke và thử adapter trước train được bỏ qua. Không chạy dev 
 
 Session local: `outputs/training/notebook_sessions/qwen2.5-coder-7b/session.json`; controller/status/log ở cùng thư mục. Run ID trong session chỉ được cập nhật khi lấy `result` thành công; monitor có thể tìm run hiện tại từ metadata trước mốc đó.
 
-Volume chính: `vits-sft-runs/training/vibird-vi/qwen2.5-coder-7b/<run_id>/`. Backup: `vits-sft-backups/<run_id>/`. Adapter weights nằm trong `checkpoints/checkpoint-<step>/adapter_model.safetensors`; resume còn cần optimizer/scheduler/RNG/trainer state và metadata. Xem [LOGGING.md](../LOGGING.md).
+Volume chính: `vits-sft-runs/training/vibird-vi/qwen2.5-coder-7b/<run_id>/`. Backup: `vits-sft-backups/<run_id>/`. Adapter weights nằm trong `checkpoints/checkpoint-<step>/adapter_model.safetensors`; resume còn cần optimizer/scheduler/RNG/trainer state và metadata. Xem [ARTIFACTS.md](../docs/ARTIFACTS.md).
 
 Để tiếp tục job đã gửi, dùng `run_sft.cmd result`, sau khi hoàn tất dùng `serve` rồi `select --endpoint URL/v1`. Không chạy lại `prepare/train` cho run đang hoạt động. Controller local cần laptop hoạt động để tự nối bước chấm EX tune; SFT cloud tiếp tục khi laptop tắt. Chưa thử resume GPU hoặc chuyển account của run này.

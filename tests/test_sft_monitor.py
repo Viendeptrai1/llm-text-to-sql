@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from notebooks.sft import watch_sft as watch
+from notebooks.sft.shared import watch_sft as watch
 
 
 @pytest.mark.parametrize("sdk_error", [False, True])

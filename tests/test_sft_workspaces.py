@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from notebooks.sft import notebook_workflow as workflow
+from notebooks.sft.shared import notebook_workflow as workflow
 from scripts.modal_train_job import _settings
 from vitext2sql.data import ROOT
 from vitext2sql.modal_training import ModalTrainingError, resolve_runtime_settings
