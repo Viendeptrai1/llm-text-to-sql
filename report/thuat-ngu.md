@@ -12,15 +12,15 @@ Các thuật ngữ dưới đây được sử dụng thống nhất xuyên su�
 | Noisy gold | SQL chuẩn có lỗi | |
 | Schema | lược đồ (schema) | sau lần đầu có thể viết `schema` |
 | Schema linking | liên kết lược đồ | |
-| Column descriptions | mô tả cột | dùng trong Điều kiện B (`metadata.jsonl`) |
+| Column descriptions | mô tả cột | dùng trong đầu vào D và dữ liệu SFT (`metadata.jsonl`) |
 | Evidence (BIRD) | kiến thức ngoài | |
 | Zero-shot / few-shot | zero-shot / few-shot | giữ nguyên |
 | Prompt | prompt | giữ nguyên |
 | Greedy decoding | giải mã tham lam | `temperature = 0` |
 | Fine-tuning | tinh chỉnh (fine-tune) | |
 | Supervised fine-tuning (SFT) | tinh chỉnh có giám sát (SFT) | |
-| LoRA / QLoRA | LoRA / QLoRA | Low-Rank Adaptation / Quantized LoRA |
-| NF4 (4-bit NormalFloat) | NF4 | kiểu lượng tử hóa 4-bit dùng trong QLoRA |
+| LoRA | LoRA | Low-Rank Adaptation; đề tài dùng LoRA trên trọng số gốc bf16 |
+| QLoRA | QLoRA | LoRA trên trọng số lượng tử hóa 4 bit; chỉ nhắc ở Chương 1–2, đề tài không dùng |
 | Rejection sampling | lấy mẫu có lọc | lọc câu sinh bằng thực thi |
 | Ablation | thí nghiệm loại bỏ thành phần (ablation) | |
 | Trigger | điều kiện kích hoạt | |
@@ -30,14 +30,14 @@ Các thuật ngữ dưới đây được sử dụng thống nhất xuyên su�
 | Self-review | tự xem lại (không chạy SQL) | nấc đối chứng L1 (mọi câu) và L2 (câu thất bại) |
 | Binary error signal | tín hiệu sai nhị phân | nấc đối chứng L3 |
 | Information ladder (L0–L4) | thang thông tin (L0–L4) | năm mức thông tin thực thi tăng dần |
-| ViBIRD train | tập nguồn ViBIRD-train | 9.428 câu; trong mã nguồn: `train` |
-| Training set | tập huấn luyện | 8.270 câu tách từ tập nguồn; kho ví dụ few-shot; trong mã nguồn: `fit` |
+| ViBIRD train | phần train của ViBIRD | 9.428 câu, chỉ nhắc ở mục 3.2; trong mã nguồn: `train` |
+| Training set | tập huấn luyện | 8.270 câu tách từ phần train; kho ví dụ few-shot; trong mã nguồn: `fit` |
 | SFT data | dữ liệu SFT | 8.162 mẫu lấy từ tập huấn luyện để tinh chỉnh; trong mã nguồn: gói `vibird_sft_vi` |
-| Validation set | tập kiểm định | 551 câu tách từ tập nguồn; chọn mô hình, cấu hình và checkpoint; trong mã nguồn: `tune` |
-| Test set | tập kiểm tra | tập dev của ViBIRD (1.534 câu), chỉ dùng để báo cáo; trong mã nguồn: `dev` |
+| Validation set | tập kiểm định | 551 câu tách từ phần train; chọn mô hình, cấu hình, checkpoint và hệ số α; trong mã nguồn: `tune` |
+| Test set | tập kiểm tra | phần dev của ViBIRD (1.534 câu), chỉ dùng để báo cáo; trong thân bài chỉ gọi “tập kiểm tra”; trong mã nguồn: `dev` |
 | First attempt | lần thử đầu | câu SQL đầu tiên trong một lượt chạy; không dùng "lần sinh đầu" |
-| Model short names | Qwen, Gemma, Qwen-SFT | Qwen2.5-Coder-7B-Instruct, Gemma 4 E4B-it và Qwen sau tinh chỉnh QLoRA |
-| Condition A / Condition B | Điều kiện A / Điều kiện B | tách biệt vLLM bf16 (không mô tả cột) với PEFT NF4 (có mô tả cột) |
-| Timeout | quá thời gian (timeout) | 30 s ở Điều kiện A; không giới hạn ở Điều kiện B |
+| Model short names | Qwen, Gemma, Qwen-SFT, Gemma-SFT | Qwen2.5-Coder-7B-Instruct, Gemma 4 E4B-it và hai mô hình sau tinh chỉnh LoRA |
+| Condition A / input D | Điều kiện A / đầu vào D | prompt không có mô tả cột (chỉ dùng sàng lọc) / prompt có toàn bộ mô tả cột (mọi kết quả chính) |
+| Timeout | quá thời gian (timeout) | 30 s khi chạy và trong vòng sửa; khi chấm tập kiểm tra: SQL của mô hình 300 s, SQL chuẩn không giới hạn |
 | Instruct model | mô hình chỉ dẫn | |
 | Thinking mode | chế độ suy nghĩ | tắt đồng loạt trong thực nghiệm chính |

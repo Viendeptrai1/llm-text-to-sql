@@ -30,12 +30,13 @@ Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.00
 
 ## Quy ước phương pháp và số liệu
 
-- Mọi con số thực nghiệm lấy từ các tệp kết quả trong `outputs/`, `splits/vibird_train.json` và kết quả SFT ở `D:/vits-training-archive/` (xem [docs/ket-qua.md](../docs/ket-qua.md)).
+- Mọi con số thực nghiệm lấy từ các tệp kết quả trong `outputs/`, `splits/vibird_train.json` và nhật ký huấn luyện SFT trong `notebooks/11_ket_qua_sft/` (xem [docs/ket-qua.md](../docs/ket-qua.md)).
 - Tên các tập trong báo cáo (theo vai trò) và trong mã nguồn:
-  - **tập kiểm định** (`tune`, 551 câu, 7 cơ sở dữ liệu): chọn mô hình, thiết kế phản hồi, chọn few-shot và checkpoint SFT;
+  - **tập kiểm định** (`tune`, 551 câu, 7 cơ sở dữ liệu): chọn mô hình, thiết kế phản hồi, chọn few-shot, checkpoint và hệ số α của SFT;
   - **tập huấn luyện** (`fit`, 8.270 câu, 62 cơ sở dữ liệu): kho ví dụ few-shot; **dữ liệu SFT** (8.162 mẫu) lấy từ tập này;
-  - **tập kiểm tra** (`dev`, tập dev của ViBIRD, 1.534 câu, 11 cơ sở dữ liệu): chỉ dùng để báo cáo, mỗi cấu hình chốt chạy một lần, không lọc câu nào;
-  - hai tập đầu tách từ **tập nguồn ViBIRD-train** (`train`, 9.428 câu). Bảng thuật ngữ đầy đủ ở [thuat-ngu.md](thuat-ngu.md).
-- Hai điều kiện đo, chỉ so sánh trong cùng một điều kiện:
-  - **Điều kiện A:** vLLM 0.34.0 (bf16) trên 1 × NVIDIA L4 24 GB, prompt không có mô tả cột, giới hạn chạy SQL 30 giây.
-  - **Điều kiện B:** Transformers + PEFT (NF4/fp16) trên NVIDIA T4, prompt có toàn bộ mô tả cột, không giới hạn thời gian chạy SQL. Huấn luyện chạy trên A100 80 GB.
+  - **tập kiểm tra** (`dev`, phần dev của ViBIRD, 1.534 câu, 11 cơ sở dữ liệu): chỉ dùng để báo cáo, mỗi cấu hình chốt chạy một lần, không lọc câu nào;
+  - hai tập đầu tách từ phần train của ViBIRD (`train`, 9.428 câu). Ba tên này được định nghĩa một lần ở mục 3.2; bảng đối chiếu ở Phụ lục D, thuật ngữ đầy đủ ở [thuat-ngu.md](thuat-ngu.md).
+- Hai thiết lập đo, chỉ so sánh trong cùng một thiết lập:
+  - **Điều kiện A** (sàng lọc): vLLM 0.34.0 (bf16) trên 1 × NVIDIA L4 24 GB, prompt không có mô tả cột.
+  - **Đầu vào D** (mọi kết quả chính, kể cả hai mô hình SFT): vLLM 0.34.0 (bf16) trên NVIDIA L40S, prompt có toàn bộ mô tả cột; adapter LoRA nạp cạnh mô hình gốc. Huấn luyện LoRA chạy trên A100 80 GB.
+  - Lúc chạy, SQL giới hạn 30 giây; khi chấm tập kiểm tra, SQL của mô hình được 300 giây và SQL chuẩn không giới hạn (`scripts/rescore_timeouts.py`).

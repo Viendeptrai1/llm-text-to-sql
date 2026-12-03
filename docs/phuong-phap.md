@@ -81,9 +81,9 @@ Recipe dùng chung cho Qwen và Gemma nằm trong [`notebooks/sft/configs/shared
 
 | Thành phần | Giá trị |
 |---|---|
-| Mô hình gốc | `Qwen/Qwen2.5-Coder-7B-Instruct`, revision `c03e6d35…` |
+| Mô hình gốc | `Qwen/Qwen2.5-Coder-7B-Instruct` (revision `c03e6d35…`) và `google/gemma-4-E4B-it` (revision `4ecc2ba6…`) |
 | Dữ liệu | 8.162 mẫu train của gói SFT tiếng Việt; 551 mẫu tune dùng để chọn checkpoint |
-| Lượng tử hóa | không (mô hình gốc bf16); lần chạy đầu: NF4 4-bit, double quantization |
+| Lượng tử hóa | không (mô hình gốc bf16). Adapter QLoRA NF4 của lần chạy đầu đã bỏ, không dùng trong báo cáo |
 | LoRA | r = 16, α = 32, dropout 0,05, đủ 7 projection của attention và MLP |
 | Tối ưu | AdamW, LR 1e-4 theo cosine, warmup 3%, weight decay 0,01, clip 1,0 |
 | Batch | 1 × gradient accumulation 16; 2 epoch = 1.022 update |
