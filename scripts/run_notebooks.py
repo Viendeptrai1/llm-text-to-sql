@@ -34,6 +34,7 @@ STEPS = [
     (7, "EDA/03_sau_xu_ly/07_thong_ke_record_sft.ipynb", "Thống kê record SFT"),
     (8, "EDA/03_sau_xu_ly/08_eda_sau_xu_ly.ipynb", "EDA sau xử lý"),
     (11, "11_ket_qua_sft/11_bao_cao_sft.ipynb", "Log huấn luyện SFT và benchmark EX dev"),
+    (14, "benchmark/14_tong_hop_benchmark.ipynb", "Tổng hợp benchmark và hình chương 4"),
 ]
 
 

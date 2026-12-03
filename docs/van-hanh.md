@@ -64,9 +64,20 @@ uv run vits-run $COMMON --fb-trigger always --fb-content none --tag always-revie
 - Câu lỗi request không có dự đoán và bị tính sai: chạy lại cùng lệnh cho tới khi báo 0 câu lỗi.
 - Độ dài hội thoại nhiều vòng tối đa khoảng 6k token, dưới giới hạn 16.384 − 1.024 của endpoint (server từ chối chứ không cắt nếu vượt).
 
-## 2. Huấn luyện QLoRA
+## 2. Huấn luyện LoRA
 
-Full run và benchmark dev **đã hoàn tất** ([kết quả](ket-qua.md)). Không gửi lại job GPU chỉ để kiểm tra cấu trúc dự án.
+Recipe là LoRA trên mô hình bf16, dùng chung cho Qwen và Gemma 4 E4B ([`notebooks/sft/configs/shared_sft_lora_bf16.yaml`](../notebooks/sft/configs/shared_sft_lora_bf16.yaml), chọn mô hình bằng `--model`). Cả hai đã huấn luyện đủ 1.022 bước ngày 02/12/2026 và đã chọn checkpoint trên tune (Qwen 511, Gemma 1.022); quy trình và kết quả ở [notebooks/sft/](../notebooks/sft/README.md). Không gửi job GPU chỉ để kiểm tra cấu trúc dự án.
+
+**Gemma dùng nhóm thư viện riêng** (`preflight-gemma`, `train-gemma`: transformers 5); thay `--group preflight`/`--group train` trong các lệnh dưới đây. Gói dữ liệu cần thêm token audit của Gemma (tạo một lần, vài giây):
+
+```bash
+uv run --group preflight-gemma python -m vitext2sql.preparation.token_audit_vi --data-dir "$VITS_DATA_DIR" \
+  --model google/gemma-4-E4B-it --revision 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c --tokens gemma
+```
+
+**Code sinh dữ liệu đã đổi sau khi đóng gói** (`data.py`, `prompts.py`…): bước kiểm tra sẽ dựng lại toàn bộ prompt train/tune bằng code hiện tại và chỉ cho qua nếu giống từng byte với gói; các file đã đổi được ghi vào `producer_code_drift`.
+
+**Chọn checkpoint bằng vLLM:** `uv run python scripts/select_sft_checkpoint.py plan --model MODEL --run-id RUN` in lệnh chép adapter của hai checkpoint cuối epoch (511, 1.022) từ volume backup sang `vits-adapters`, deploy [`serve_inference.py`](../notebooks/sft/modal_apps/serve_inference.py) với `SFT_COMPARISON=1` và chạy zero-shot trên `tune`; `summarize` chọn checkpoint có EX cao nhất (bằng nhau thì lấy checkpoint sớm hơn). `--selected-step` in lệnh chấm dev cho checkpoint đã chọn.
 
 **Chuẩn bị (CPU, không tải trọng số):** `vits-prepare-run` kiểm tra hash của nguồn, gói dữ liệu và split, rồi duyệt toàn bộ mẫu để kiểm tra template, prefix mask, EOS và padding.
 
@@ -75,7 +86,7 @@ uv run --group preflight vits-prepare-run --inspect            # khi còn thay �
 uv run --group preflight vits-prepare-run --inspect --verify-sqlite
 ```
 
-Mỗi run nằm trong `outputs/training/vibird-vi/qwen2.5-coder-7b/<run_id>/`, gồm:
+Mỗi run nằm trong `outputs/training/vibird-vi/<mô hình>/<run_id>/`, gồm:
 
 - `run.json`: config, code, dữ liệu và digest của mô hình; nội dung cố định sau khi tạo.
 - `mask_examples.json`: các mẫu mask để xem tay.
@@ -110,6 +121,8 @@ uv run --frozen --group modal python scripts/modal_train_job.py preflight --snap
 uv run --frozen --group modal python scripts/modal_train_job.py smoke|full|evaluate --snapshot "$SNAPSHOT" [--run-id ... --checkpoint-step ...]
 uv run --frozen --group modal python scripts/modal_train_job.py result --call-id ID
 ```
+
+**Gemma trên Modal:** thêm `--model gemma-4-e4b` vào *mọi* lệnh `modal_train_job.py` (deploy, preflight, smoke, full, evaluate). Gemma có app riêng (`vits-sft-vi-gemma`, image cài `train-gemma`), biên nhận preflight riêng (`modal-preflight-gemma-4-e4b/`) và thư mục kết quả riêng (`training/vibird-vi/gemma-4-e4b/`); bốn Volume dùng chung. Snapshot dữ liệu phải chứa đủ ba file token của Gemma: `modal_train_data.py` tự upload khi gói có đủ bộ. Snapshot đã upload trước đó mà thiếu bộ này thì xóa thư mục `snapshots/<id>` trên `vits-sft-data` rồi upload lại (snapshot không cho thêm file).
 
 Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release sạch** (không deploy từ checkout còn thay đổi chưa commit) → CPU preflight → smoke GPU → full. Job GPU sẽ bị chặn nếu thiếu biên nhận preflight. Biên nhận các lượt Qwen và Gemma gần đây được ghi trong [nhật ký SFT](../notebooks/sft/history/CHECKLIST.md).
 

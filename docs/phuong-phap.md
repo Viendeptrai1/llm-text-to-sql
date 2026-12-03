@@ -3,7 +3,7 @@
 Dự án so sánh hai cách cải thiện mô hình Text-to-SQL trên câu hỏi tiếng Việt, cả hai đều so với baseline zero-shot:
 
 1. **Phản hồi thực thi lúc suy luận** (`exec_feedback`): mô hình được xem kết quả chạy câu SQL của chính nó rồi sửa lại.
-2. **Fine-tuning có giám sát (SFT)**: huấn luyện QLoRA trực tiếp từ câu hỏi tiếng Việt sang SQL đáp án.
+2. **Fine-tuning có giám sát (SFT)**: huấn luyện LoRA trực tiếp từ câu hỏi tiếng Việt sang SQL đáp án.
 
 Hai hướng được giữ độc lập: SFT không huấn luyện trên trajectory của vòng phản hồi, cũng không dùng SQL tự sinh rồi lọc bằng thực thi.
 
@@ -75,21 +75,32 @@ Số liệu chi tiết của từng vòng nằm trong [nhật ký lịch sử](k
 
 Giới hạn: 70–85% số câu còn sai là câu chạy được nhưng sai nghĩa, mà cấu hình chính không phản hồi những câu đó. Tên cột trong kết quả cũng không cho biết cột đến từ lần JOIN nào.
 
-## 2. Fine-tuning có giám sát (QLoRA)
+## 2. Fine-tuning có giám sát (LoRA)
 
-Recipe cho lượt Qwen/Gemma BF16 hiện tại nằm trong [`notebooks/sft/configs/shared_sft_lora_bf16.yaml`](../notebooks/sft/configs/shared_sft_lora_bf16.yaml). Code huấn luyện nằm ở `vitext2sql.training`.
+Recipe dùng chung cho Qwen và Gemma nằm trong [`notebooks/sft/configs/shared_sft_lora_bf16.yaml`](../notebooks/sft/configs/shared_sft_lora_bf16.yaml): LoRA trên mô hình gốc bf16, đúng trọng số mà vLLM phục vụ khi đánh giá; chọn mô hình bằng `--model`. Code huấn luyện nằm ở `vitext2sql.training`.
 
 | Thành phần | Giá trị |
 |---|---|
 | Mô hình gốc | `Qwen/Qwen2.5-Coder-7B-Instruct`, revision `c03e6d35…` |
 | Dữ liệu | 8.162 mẫu train của gói SFT tiếng Việt; 551 mẫu tune dùng để chọn checkpoint |
-| Lượng tử hóa | NF4 4-bit, double quantization, tính toán bf16 |
+| Lượng tử hóa | không (mô hình gốc bf16); lần chạy đầu: NF4 4-bit, double quantization |
 | LoRA | r = 16, α = 32, dropout 0,05, đủ 7 projection của attention và MLP |
 | Tối ưu | AdamW, LR 1e-4 theo cosine, warmup 3%, weight decay 0,01, clip 1,0 |
 | Batch | 1 × gradient accumulation 16; 2 epoch = 1.022 update |
 | Context | 16.384 token; không cắt schema hay mô tả; không packing |
 | Loss | NLL chỉ trên SQL, code fence và EOS (mask phần prompt), chuẩn hóa theo tổng số token có nhãn của cả cửa sổ accumulation |
-| Chọn checkpoint | theo EX trên `tune` sau mỗi epoch; không dùng dev |
+| Chọn checkpoint | theo EX zero-shot trên `tune`, phục vụ bằng vLLM bf16 như hai mô hình gốc; mọi checkpoint (mỗi 50 update) đều được backup nên chấm được sau khi train ([`scripts/select_sft_checkpoint.py`](../scripts/select_sft_checkpoint.py)); không dùng dev |
 | Sinh khi đánh giá | greedy, tối đa 1.024 token mới, không giới hạn thời gian chạy SQL |
+
+**Gemma 4 E4B** dùng cùng recipe và cùng gói dữ liệu (`--model gemma-4-e4b`). Những gì riêng của từng mô hình nằm ở `SFT_MODELS` trong `vitext2sql.training.config`:
+
+- **Thư viện:** Gemma 4 cần transformers 5, nên huấn luyện bằng nhóm phụ thuộc `train-gemma` (`preflight-gemma` cho bước kiểm tra trên CPU); Qwen vẫn dùng `train`.
+- **Nhãn kết thúc:** template của Gemma đóng lượt trả lời bằng `<turn|>` chứ không phải `<eos>`, nên token có nhãn cuối cùng là `<turn|>`.
+- **Vị trí LoRA:** Gemma 4 là mô hình đa phương thức; tháp ảnh và âm thanh cũng có các module tên `q_proj`…, nên LoRA chỉ gắn vào 42 lớp của bộ giải mã văn bản (258 module, 34,9 triệu tham số; Qwen: 40,4 triệu).
+- **Attention:** tháp văn bản dùng SDPA như recipe; tháp âm thanh không hỗ trợ SDPA nên dùng eager (tháp này không chạy khi huấn luyện).
+- **Độ dài:** đếm theo tokenizer của Gemma (`token_audit_gemma.json`), mẫu dài nhất 14.590 token, vẫn trong 16.384.
+- **Prompt lúc phục vụ:** vLLM tự đổi nội dung tin nhắn của Gemma sang dạng danh sách, làm template chèn thêm dấu cách vào lượt system; khi chấm mô hình SFT phải bật `--chat-template-content-format string` (`SFT_COMPARISON=1` trong [`serve_inference.py`](../notebooks/sft/modal_apps/serve_inference.py)) để token đầu vào khớp lúc huấn luyện.
+
+Kết quả huấn luyện, chọn checkpoint và chấm dev của lượt 02–03/12/2026 ở [notebooks/sft/](../notebooks/sft/SFT_BENCHMARK_SUMMARY.md).
 
 Trainer viết trực tiếp bằng PyTorch + PEFT, không dùng TRL. Logits chỉ được tính tại các vị trí có nhãn, để tiết kiệm bộ nhớ với schema dài khoảng 13k token. Mỗi checkpoint lưu cả trạng thái optimizer/scheduler, RNG và con trỏ dữ liệu, nên resume ra đúng từng bit như khi chạy liên tục. Xem [vận hành](van-hanh.md) và [kế hoạch SFT](../notebooks/sft/PLAN.md).

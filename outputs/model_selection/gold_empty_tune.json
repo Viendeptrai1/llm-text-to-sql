@@ -1,0 +1,3383 @@
+{
+ "vibird": [
+  {
+   "id": "bird-train-01246",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01247",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01248",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01249",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01250",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01251",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01252",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01253",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01254",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01255",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01256",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01257",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01258",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01259",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01260",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01261",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01262",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01263",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01264",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01265",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01266",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01267",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01268",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01269",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01270",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01271",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01272",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01273",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01274",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01275",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01276",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01277",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01278",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01279",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01280",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01281",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01282",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01283",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01284",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01285",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01286",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01287",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01288",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01289",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01290",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01291",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01292",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01293",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01294",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01295",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01296",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01297",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01298",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01299",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01300",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01301",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01302",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01303",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01304",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01305",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01306",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01307",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01308",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01309",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01310",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01311",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01312",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01313",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01314",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01315",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01316",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01317",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01318",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01319",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01320",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01321",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01322",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01323",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01324",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01325",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01326",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01327",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01328",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01329",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01330",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01331",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01332",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01333",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01334",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01335",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01336",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01337",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01338",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01339",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01340",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01341",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01342",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01343",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01344",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01345",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01346",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01347",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01348",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01349",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01350",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01351",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01352",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01353",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01354",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01355",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01356",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01357",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01358",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-01359",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03683",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03684",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03685",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03686",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03687",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03688",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03689",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03690",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03691",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03692",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03693",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03694",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03695",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03696",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03697",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03698",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03699",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03700",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03701",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03702",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03703",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03704",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03705",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03706",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03707",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03708",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03709",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03710",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03711",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03712",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03713",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03714",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03715",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03716",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03717",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03718",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03719",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03720",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03721",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03722",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03723",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03724",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03725",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03726",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03727",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03728",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03729",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03730",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03731",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03732",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03733",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03734",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03735",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03736",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03737",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03738",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03739",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03740",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03741",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03742",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03743",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03744",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03745",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03746",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03747",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03748",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03749",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03750",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03751",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03752",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03753",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03754",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03755",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03756",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03757",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-03758",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04622",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04623",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04624",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04625",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04626",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04627",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04628",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04629",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04630",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04631",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04632",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04633",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04634",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04635",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04636",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04637",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04638",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04639",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04640",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04641",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04642",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04643",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04644",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04645",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04646",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04647",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04648",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04649",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04650",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04651",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04652",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04653",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04654",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04655",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04656",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04657",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04658",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04659",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04660",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04661",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04662",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04663",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04664",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04665",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04666",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04667",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04668",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04669",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04670",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04671",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04672",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04673",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04674",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04675",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04676",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04677",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04678",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04679",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04680",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04681",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04682",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- characters.movie_title has no value 'Little Mermaid'. Stored values include: 'The Little Mermaid'."
+   ]
+  },
+  {
+   "id": "bird-train-04683",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04684",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04685",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04686",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04687",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04688",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04689",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04690",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04691",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04692",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04693",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04694",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04695",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04696",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- characters.movie_title has no value 'Lion King'. Stored values include: 'The Lion King'.",
+    "- voice-actors.character has no value 'Lion King'. Stored values include: 'Ling', 'Don Karnage'."
+   ]
+  },
+  {
+   "id": "bird-train-04697",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04698",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04699",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04700",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04701",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04702",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04703",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04704",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04705",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04706",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04707",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04708",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- voice-actors.voice-actor has no value 'Scott Weinger Brad Kane'. Stored values include: 'Scott Weinger; Brad Kane'."
+   ]
+  },
+  {
+   "id": "bird-train-04709",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04710",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04711",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04712",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04713",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04714",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04715",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04716",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04717",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04718",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04719",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04720",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04721",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04722",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04723",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04724",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04725",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04726",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04727",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04728",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04729",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04730",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04731",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04732",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04733",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04734",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04735",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-04736",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05471",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05472",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05473",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05474",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05475",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05476",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05477",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05478",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05479",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05480",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05481",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05482",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05483",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05484",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05485",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05486",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05487",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05488",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05489",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05490",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05491",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05492",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05493",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05494",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05495",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05496",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05497",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05498",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05499",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05500",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05501",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05502",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05503",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05504",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05505",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05506",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05507",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05508",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- Menu.sponsor has no value 'Noviomagus'. Stored values include: 'NOVIOMAGUS'."
+   ]
+  },
+  {
+   "id": "bird-train-05509",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05510",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05511",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- Menu.sponsor has no value 'Occidental & Oriental'. Stored values include: 'OCCIDENTAL & ORIENTAL'."
+   ]
+  },
+  {
+   "id": "bird-train-05512",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05513",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05514",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05515",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05516",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05517",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05518",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05519",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05520",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05521",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05522",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05523",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05524",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05525",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05526",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05527",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05528",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05529",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05530",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05531",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05532",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05533",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05534",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05535",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05536",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05537",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05538",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05539",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05540",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05541",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05542",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05543",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05544",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05545",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05546",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05547",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05548",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05549",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05550",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05551",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05552",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05553",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05554",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- Dish.name has no value 'breaded veal cutlet with peas'. Stored values include: 'Breaded veal cutlet with peas'."
+   ]
+  },
+  {
+   "id": "bird-train-05555",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05556",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- Menu.place has no value 'GRAND PACIFIC HOTEL,CHICAGO,ILL'. Stored values include: 'GRAND PACIFIC HOTEL,CHICAGO,ILL;'."
+   ]
+  },
+  {
+   "id": "bird-train-05557",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05558",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05559",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05560",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05561",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05562",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05563",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05564",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05565",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05566",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05567",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05568",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05569",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05570",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05571",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05572",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05573",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05574",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05575",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05576",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05577",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-05578",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08774",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08775",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08776",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08777",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08778",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08779",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08780",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08781",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08782",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08783",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08784",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08785",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08786",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08787",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08788",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08789",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08790",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08791",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08792",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08793",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08794",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08795",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08796",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08797",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08798",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08799",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08800",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08801",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08802",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08803",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08804",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08805",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08806",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08807",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08808",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08809",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08810",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08811",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08812",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08813",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08814",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08815",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08816",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08817",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08818",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08819",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08820",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08822",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08823",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08824",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08825",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08826",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08827",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08828",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- businesses.name has no value 'ART''S CAFÉ'. Stored values include: 'ART''S CAFE', 'Pat''s Cafe', 'ATLAS CAFE', 'Mrs. T''s Cafe', 'ROSE''S CAFE'."
+   ]
+  },
+  {
+   "id": "bird-train-08829",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08830",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08831",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08832",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08833",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08834",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08835",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08836",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08837",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08838",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08839",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08840",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08841",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08842",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08843",
+   "gold_status": "empty",
+   "gold_literal_missing": true,
+   "hints": [
+    "- businesses.owner_name has no value 'San Francisco Madeleine, Inc.'. Stored values include: 'SAN FRANCISCO MADELEINE, INC.'."
+   ]
+  },
+  {
+   "id": "bird-train-08844",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08845",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08846",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08847",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08848",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08849",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08850",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08851",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08852",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08853",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08854",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08855",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08856",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08857",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08858",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08859",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08860",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08861",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08862",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08932",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08933",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08934",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08935",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08936",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08937",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08938",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08939",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08940",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08941",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08942",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08943",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08944",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08945",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08946",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08947",
+   "gold_status": "empty",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08948",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08949",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08950",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08951",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08952",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08953",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08954",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08955",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08956",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08957",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08958",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08959",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08960",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08961",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08962",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08963",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08964",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08965",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08966",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08967",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08968",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08969",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08970",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08971",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08972",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08973",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08974",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08975",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08976",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08977",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08978",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08979",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08980",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08981",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08982",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08983",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08984",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08985",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08986",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08987",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08988",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08989",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  },
+  {
+   "id": "bird-train-08990",
+   "gold_status": "ok",
+   "gold_literal_missing": false,
+   "hints": []
+  }
+ ]
+}

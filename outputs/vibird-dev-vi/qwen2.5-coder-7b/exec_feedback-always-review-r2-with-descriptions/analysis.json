@@ -1,0 +1,303 @@
+{
+  "n": 1534,
+  "sql_timeout_s": 30.0,
+  "timeout_rate": 0.001041124414367517,
+  "missing_predictions": 0,
+  "run": {
+    "fb_trigger": "always",
+    "fb_value_hints": true,
+    "fb_rows": 0,
+    "fb_rounds": 2,
+    "fb_content": "none"
+  },
+  "grid": [
+    {
+      "trigger": "error",
+      "rounds": 0,
+      "ex": 46.15,
+      "ex_ci95": [
+        43.67,
+        48.66
+      ],
+      "ex_initial": 46.15,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 1918.7,
+      "completion_tokens_per_example": 56.3,
+      "llm_seconds_per_example": 2.42,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "error",
+      "rounds": 1,
+      "ex": 46.48,
+      "ex_ci95": [
+        44.0,
+        48.98
+      ],
+      "ex_initial": 46.15,
+      "fixed": 5,
+      "broken": 0,
+      "p_value": 0.0625,
+      "calls_per_example": 1.118,
+      "prompt_tokens_per_example": 2157.1,
+      "completion_tokens_per_example": 72.0,
+      "llm_seconds_per_example": 3.01,
+      "tokens_per_net_fix": 683910
+    },
+    {
+      "trigger": "error",
+      "rounds": 2,
+      "ex": 46.54,
+      "ex_ci95": [
+        44.06,
+        49.05
+      ],
+      "ex_initial": 46.15,
+      "fixed": 6,
+      "broken": 0,
+      "p_value": 0.0312,
+      "calls_per_example": 1.143,
+      "prompt_tokens_per_example": 2213.8,
+      "completion_tokens_per_example": 75.6,
+      "llm_seconds_per_example": 3.15,
+      "tokens_per_net_fix": 585315
+    },
+    {
+      "trigger": "empty",
+      "rounds": 0,
+      "ex": 46.15,
+      "ex_ci95": [
+        43.67,
+        48.66
+      ],
+      "ex_initial": 46.15,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 1918.7,
+      "completion_tokens_per_example": 56.3,
+      "llm_seconds_per_example": 2.42,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "empty",
+      "rounds": 1,
+      "ex": 46.74,
+      "ex_ci95": [
+        44.25,
+        49.24
+      ],
+      "ex_initial": 46.15,
+      "fixed": 9,
+      "broken": 0,
+      "p_value": 0.0039,
+      "calls_per_example": 1.227,
+      "prompt_tokens_per_example": 2372.8,
+      "completion_tokens_per_example": 85.1,
+      "llm_seconds_per_example": 3.5,
+      "tokens_per_net_fix": 418938
+    },
+    {
+      "trigger": "empty",
+      "rounds": 2,
+      "ex": 46.87,
+      "ex_ci95": [
+        44.38,
+        49.37
+      ],
+      "ex_initial": 46.15,
+      "fixed": 11,
+      "broken": 0,
+      "p_value": 0.001,
+      "calls_per_example": 1.287,
+      "prompt_tokens_per_example": 2509.5,
+      "completion_tokens_per_example": 94.4,
+      "llm_seconds_per_example": 3.84,
+      "tokens_per_net_fix": 363134
+    },
+    {
+      "trigger": "always",
+      "rounds": 0,
+      "ex": 46.15,
+      "ex_ci95": [
+        43.67,
+        48.66
+      ],
+      "ex_initial": 46.15,
+      "fixed": 0,
+      "broken": 0,
+      "p_value": 1.0,
+      "calls_per_example": 1.0,
+      "prompt_tokens_per_example": 1918.7,
+      "completion_tokens_per_example": 56.3,
+      "llm_seconds_per_example": 2.42,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "always",
+      "rounds": 1,
+      "ex": 44.65,
+      "ex_ci95": [
+        42.18,
+        47.15
+      ],
+      "ex_initial": 46.15,
+      "fixed": 18,
+      "broken": 41,
+      "p_value": 0.0038,
+      "calls_per_example": 2.0,
+      "prompt_tokens_per_example": 3967.7,
+      "completion_tokens_per_example": 174.7,
+      "llm_seconds_per_example": 6.95,
+      "tokens_per_net_fix": null
+    },
+    {
+      "trigger": "always",
+      "rounds": 2,
+      "ex": 45.31,
+      "ex_ci95": [
+        42.83,
+        47.81
+      ],
+      "ex_initial": 46.15,
+      "fixed": 16,
+      "broken": 29,
+      "p_value": 0.0725,
+      "calls_per_example": 2.22,
+      "prompt_tokens_per_example": 4460.2,
+      "completion_tokens_per_example": 208.5,
+      "llm_seconds_per_example": 8.19,
+      "tokens_per_net_fix": null
+    }
+  ],
+  "oracle_ex": 47.46,
+  "transitions_by_first_status": {
+    "empty": {
+      "wrong>wrong": 127,
+      "wrong>right": 3
+    },
+    "error": {
+      "wrong>wrong": 176,
+      "wrong>right": 4
+    },
+    "null": {
+      "wrong>wrong": 35,
+      "wrong>right": 1,
+      "right>right": 1
+    },
+    "ok": {
+      "right>right": 678,
+      "wrong>wrong": 471,
+      "right>wrong": 29,
+      "wrong>right": 8
+    },
+    "timeout": {
+      "wrong>wrong": 1
+    }
+  },
+  "first_attempt_empty": {
+    "with_hint": {},
+    "without_hint": {
+      "final_wrong": 162,
+      "final_right": 5
+    }
+  },
+  "stop_reasons": {
+    "unchanged": 1436,
+    "max_rounds": 50,
+    "repeated": 48
+  },
+  "fallback_used": 48,
+  "replies_truncated": 0,
+  "repair_changed_sql_but_not_result": 152,
+  "max_prompt_tokens": 4791,
+  "by_metadata": {
+    "sql_class": {
+      "AGG_ONLY": {
+        "n": 150,
+        "initial": 92,
+        "final": 92
+      },
+      "GROUP_BY": {
+        "n": 76,
+        "initial": 28,
+        "final": 29
+      },
+      "GROUP_HAVING": {
+        "n": 11,
+        "initial": 4,
+        "final": 4
+      },
+      "JOIN": {
+        "n": 843,
+        "initial": 400,
+        "final": 395
+      },
+      "JOIN_ORDER": {
+        "n": 160,
+        "initial": 59,
+        "final": 50
+      },
+      "NESTED": {
+        "n": 123,
+        "initial": 43,
+        "final": 42
+      },
+      "ORDER_LIMIT": {
+        "n": 49,
+        "initial": 20,
+        "final": 20
+      },
+      "SELECT_WHERE": {
+        "n": 119,
+        "initial": 62,
+        "final": 63
+      },
+      "SET_OP": {
+        "n": 3,
+        "initial": 0,
+        "final": 0
+      }
+    },
+    "difficulty": {
+      "challenging": {
+        "n": 145,
+        "initial": 49,
+        "final": 50
+      },
+      "moderate": {
+        "n": 464,
+        "initial": 166,
+        "final": 161
+      },
+      "simple": {
+        "n": 925,
+        "initial": 493,
+        "final": 484
+      }
+    },
+    "translation_method": {
+      "oss": {
+        "n": 1534,
+        "initial": 708,
+        "final": 695
+      }
+    },
+    "evidence_source": {
+      "missing": {
+        "n": 148,
+        "initial": 64,
+        "final": 63
+      },
+      "vi": {
+        "n": 1386,
+        "initial": 644,
+        "final": 632
+      }
+    }
+  }
+}

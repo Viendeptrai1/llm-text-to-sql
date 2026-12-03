@@ -1,0 +1,48 @@
+{
+  "dataset": "vispider",
+  "split": "test",
+  "subset": null,
+  "lang": "vi",
+  "method": "exec_feedback",
+  "model": "gemma-4-e4b",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "served_model": null,
+  "sample_rows": 0,
+  "limit": null,
+  "shuffle": null,
+  "workers": 64,
+  "timeout": 30.0,
+  "tag": "empty-hints-schema-rows0-r2-rerun",
+  "out": "/content/TLCN2/outputs",
+  "shots": 0,
+  "shot_select": "similar",
+  "fb_trigger": "empty",
+  "fb_value_hints": true,
+  "fb_schema_hints": true,
+  "fb_rows": 0,
+  "fb_rounds": 2,
+  "fb_content": "full",
+  "invocations": [
+    {
+      "started_at": "2026-11-20T04:24:09+00:00",
+      "git_commit": "cdca6d8c2678d4e3f4e7a1c766907ee74f761ec1",
+      "git_dirty": false,
+      "base_url": "http://127.0.0.1:8000/v1",
+      "served_model": "gemma-4-e4b",
+      "hf_id": "google/gemma-4-E4B-it",
+      "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "request": {
+        "temperature": 0.0,
+        "max_tokens": 1024,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          }
+        }
+      },
+      "generated": 2147,
+      "generate_seconds": 152.0,
+      "evaluate_seconds": 9.6
+    }
+  ]
+}
