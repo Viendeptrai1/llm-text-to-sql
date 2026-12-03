@@ -161,7 +161,7 @@ def build(media):
     P("Mọi kết quả trong mục này được đo trên đủ 1.534 câu của tập kiểm tra, không thiếu dự đoán nào, với đầu vào D "
       "và cách chấm ở mục 3.3.")
     H(3, "4.3.1. Bảng kết quả chính")
-    P("Bảng {T:main} so sánh bốn cấu hình trên hai mô hình: zero-shot, PHTT, SFT và SFT + PHTT. Mỗi mô hình chỉ "
+    P("Bảng {T:main} và Hình {F:methods} so sánh bốn cấu hình trên hai mô hình: zero-shot, PHTT, SFT và SFT + PHTT. Mỗi mô hình chỉ "
       "cần hai lượt chạy: lần thử đầu của lượt PHTT là câu trả lời zero-shot, lần thử đầu của lượt SFT + PHTT là "
       "câu trả lời của mô hình SFT (mục 3.7.2). Bảng {T:pairs} so từng cặp cấu hình trên cùng câu hỏi.")
     T("main", "EX và Soft F1 (%) của bốn cấu hình trên tập kiểm tra",
@@ -174,6 +174,7 @@ def build(media):
       notes="Khoảng tin cậy Wilson 95% của EX: zero-shot [43,80; 48,79] và [51,74; 56,72]; SFT + PHTT "
             "[55,53; 60,46] và [61,45; 66,25] (Qwen và Gemma).",
       bold_rows=(3,))
+    F("methods", FIG / "hinh-4-3a-so-sanh-bon-cau-hinh.png", "EX trên tập kiểm tra của bốn cấu hình", width_cm=14)
     T("pairs", "So sánh từng cặp cấu hình trên cùng câu hỏi của tập kiểm tra",
       ["So sánh", "Qwen: chênh EX", "Qwen: sửa đúng / làm sai", "Gemma: chênh EX", "Gemma: sửa đúng / làm sai"],
       [["PHTT so với zero-shot", "+6,00", "92 / 0", "+7,30", "112 / 0"],

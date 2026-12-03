@@ -49,6 +49,8 @@ Vòng phản hồi chỉ được kích hoạt khi câu SQL lỗi, quá hạn, t
 | SFT (LoRA) | 53,46 | 56,12 | 57,56 | 59,85 | 1,00 |
 | **SFT + PHTT** | **58,02** | **61,28** | **63,89** | **66,77** | 1,22–1,25 |
 
+![EX trên tập kiểm tra của bốn cấu hình](report/hinh/hinh-4-3a-so-sanh-bon-cau-hinh.png)
+
 ![Bốn nhóm câu trên tập kiểm tra trước và sau SFT](report/hinh/hinh-4-10-nhom-loi.png)
 
 Các phát hiện chính:

@@ -129,13 +129,14 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Hình 4.1. EX zero-shot của 12 mô hình trên tập kiểm định
 - Hình 4.2. EX trên tập kiểm định theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)
 - Hình 4.3. Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật
-- Hình 4.4. EX trên tập kiểm tra theo thang cấu hình phản hồi (mô hình gốc)
-- Hình 4.5. EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản
-- Hình 4.6. EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (mô hình gốc)
-- Hình 4.7. Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu
-- Hình 4.8. Bốn nhóm câu trên tập kiểm tra: mô hình gốc và mô hình SFT
-- Hình 4.9. EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)
-- Hình 4.10. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)
+- Hình 4.4. EX trên tập kiểm tra của bốn cấu hình
+- Hình 4.5. EX trên tập kiểm tra theo thang cấu hình phản hồi (mô hình gốc)
+- Hình 4.6. EX trên tập kiểm tra của few-shot (3 ví dụ ngẫu nhiên) và PHTT cơ bản
+- Hình 4.7. EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (mô hình gốc)
+- Hình 4.8. Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu
+- Hình 4.9. Bốn nhóm câu trên tập kiểm tra: mô hình gốc và mô hình SFT
+- Hình 4.10. EX trước và sau PHTT theo độ khó trên tập kiểm tra (đầu vào D)
+- Hình 4.11. EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)
 - Hình 5.1. Chế độ người dùng: một cuộc trò chuyện nhiều lượt
 - Hình 5.2. Ô chat: gõ “/” ở giữa câu để mở danh sách lệnh
 - Hình 5.3. Sơ đồ lược đồ của cơ sở dữ liệu Cửa hàng bán lẻ
