@@ -2,10 +2,10 @@
 
     uv run --group eda python report/hinh/ve_so_do.py
 
-Writes hinh-3-1-kien-truc-he-thong.png, hinh-3-2-vong-lap-phan-hoi.png and
-hinh-3-3-chan-doan-phan-hoi.png (300 DPI) next to this file.
+Writes hinh-3-1-kien-truc-he-thong.png and hinh-3-2-vong-lap-phan-hoi.png (300 DPI) next
+to this file.
 
-All three share one visual language: black outlines on white, square boxes for steps,
+Both share one visual language: black outlines on white, square boxes for steps,
 diamonds for decisions, rounded boxes for start and end, dashed boxes for annotations,
 light gray only for the steps that call the model. Text uses the report's terms
 (Bảng 3.1 state names, đầu vào D, gợi ý giá trị, gợi ý lược đồ).
@@ -242,7 +242,7 @@ def architecture():
     _line(ax, [cx, cx], [8.25, 7.875])
     _rect(ax, cx, 7.6, w, 0.55, "Tách câu SQL từ câu trả lời")
     _line(ax, [cx, cx], [7.325, 6.975])
-    _rect(ax, cx, 6.6, w, 0.75, "Thực thi trên SQLite\n(chỉ đọc, giới hạn 30 s)")
+    _rect(ax, cx, 6.6, w, 0.75, "Thực thi trên SQLite\n(chỉ đọc, 30 s mỗi lần thử)")
     _line(ax, [cx, cx], [6.225, 5.225])
     _rect(
         ax,
@@ -290,7 +290,7 @@ def architecture():
         8.55,
         sw,
         1.3,
-        "Huấn luyện QLoRA\nNF4, hạng LoRA 16,\n2 epoch; chọn checkpoint\n"
+        "Huấn luyện LoRA (bf16)\nr = 16, α = 32, 2 epoch;\nchọn checkpoint và α\n"
         "theo EX trên tập kiểm định",
         fill=SHADE,
         size=10.5,
@@ -316,7 +316,7 @@ def architecture():
         3.6,
         w,
         0.8,
-        "Chấm EX: so tập dòng của SQL dự đoán\nvà SQL chuẩn (cùng hàm thực thi)",
+        "Chấm EX: so tập dòng của SQL dự đoán\n(≤ 300 s) và SQL chuẩn (không giới hạn)",
         size=10.5,
     )
     _line(ax, [cx, cx], [3.2, 2.88])
@@ -334,81 +334,8 @@ def architecture():
     save(fig, "hinh-3-1-kien-truc-he-thong")
 
 
-def feedback_loop():
-    """Hình 3.2: the repair loop of Thuật toán 3.1."""
-    fig, ax = canvas(10, 9.6)
-    cx, w = 3.0, 3.6
-    loop_x, bus_x = 0.55, 9.0
-
-    _rect(ax, cx, 9.15, w, 0.7, INPUT, rounded=True)
-    _line(ax, [cx, cx], [8.8, 8.38])
-    _rect(ax, cx, 8.1, w, 0.55, "Mô hình sinh câu SQL", fill=SHADE)
-    _line(ax, [cx, cx], [7.82, 7.43])
-    _rect(ax, cx, 7.15, w, 0.55, "Thực thi trên SQLite (chỉ đọc, 30 s)")
-    _line(ax, [cx, cx], [6.87, 6.42])
-
-    _diamond(ax, cx, 5.8, 1.45, 0.62, "Trạng thái\nthực thi?")
-    _line(ax, [cx + 1.45, bus_x, bus_x], [5.8, 5.8, 1.375])
-    _label(ax, cx + 1.6, 5.95, "ok", size=9.5)
-    _label(ax, cx - 0.12, 4.95, "error, timeout,\nempty, null", ha="right", size=9.5)
-    d3y = 4.3
-    _line(ax, [cx, cx], [5.18, d3y + 0.47])
-    _diamond(ax, cx, d3y, 1.0, 0.47, "$r < R$ ?", size=11.5)
-    _line(ax, [cx + 1.0, bus_x], [d3y, d3y], head=False)
-    ax.plot([bus_x], [d3y], marker="o", markersize=3.2, color=INK)
-    _label(ax, cx + 1.12, d3y + 0.15, "không", size=9.5)
-
-    _line(ax, [cx, cx], [d3y - 0.47, 3.53])
-    _label(ax, cx + 0.1, 3.67, "có", size=9.5)
-    _rect(
-        ax,
-        cx,
-        3.15,
-        w,
-        0.75,
-        "Tạo thông điệp phản hồi (kết quả,\ngợi ý giá trị và lược đồ)",
-        size=10.5,
-    )
-    _line(ax, [cx, cx], [2.77, 2.38])
-    _rect(ax, cx, 2.1, w, 0.55, "Mô hình sửa câu SQL", fill=SHADE)
-    _line(ax, [cx, cx], [1.82, 1.42])
-    _diamond(ax, cx, 0.9, 1.35, 0.52, "SQL mới,\nchưa từng thử?", size=10.5)
-    _line(ax, [cx - 1.35, loop_x, loop_x, cx - w / 2], [0.9, 0.9, 7.15, 7.15])
-    _label(ax, cx - 1.47, 1.05, "có", ha="right", size=9.5)
-    _label(ax, loop_x + 0.1, d3y, "$r \\leftarrow r + 1$", size=11)
-    _line(ax, [cx + 1.35, 7.1], [0.9, 0.9])
-    _label(ax, cx + 1.47, 1.05, "không", size=9.5)
-    _rect(
-        ax,
-        8.2,
-        0.9,
-        2.2,
-        0.95,
-        "Nộp câu SQL\n(lần chạy được gần nhất\nnếu lần cuối lỗi)",
-        size=10.5,
-        rounded=True,
-    )
-
-    _line(ax, [cx + w / 2, 4.95], [3.15, 3.15], head=False, dotted=True)
-    _note(
-        ax,
-        4.95,
-        3.95,
-        3.95,
-        1.72,
-        "Nội dung thông điệp:",
-        [
-            ("error", "lỗi SQLite nguyên văn, gợi ý lược đồ"),
-            ("timeout", "báo vượt giới hạn thời gian"),
-            ("empty", "báo 0 dòng, gợi ý giá trị"),
-            ("null", "báo toàn NULL, gợi ý giá trị"),
-        ],
-    )
-    save(fig, "hinh-3-2-vong-lap-phan-hoi")
-
-
 def diagnostic_loop():
-    """Hình 3.3: execution feedback with cause diagnosis and suspect-result checks."""
+    """Hình 3.2: execution feedback with cause diagnosis and suspect-result checks."""
     fig, ax = canvas(10, 11.2)
     cx, w = 3.0, 3.6  # main column
     loop_x, bus_x = 0.55, 9.0
@@ -509,11 +436,10 @@ def diagnostic_loop():
             ("null", "hàm gộp trên 0 dòng, chia cho 0"),
         ],
     )
-    save(fig, "hinh-3-3-chan-doan-phan-hoi")
+    save(fig, "hinh-3-2-vong-lap-phan-hoi")
 
 
 if __name__ == "__main__":
     plt.rcParams["mathtext.fontset"] = "stix"  # Times-like italic r, R
     architecture()
-    feedback_loop()
     diagnostic_loop()

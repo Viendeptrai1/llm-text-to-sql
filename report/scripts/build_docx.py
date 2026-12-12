@@ -6,8 +6,7 @@ The front matter (covers, review sheets, Lời cảm ơn, abbreviation list) and
 full-length DOCX at commit f1f2482 (before the 28/11/2026 shortening). Every chapter body, the abstract, the
 reference list, the cached table of contents and the lists of figures and tables are replaced with what the
 content modules produce. Word refreshes the table of contents and page numbers when the file is opened.
-Chapter 4 charts are read from notebooks/benchmark/figures/report/ (notebook 14); run that notebook first on a
-fresh clone. Then run build_markdown.py so the Markdown copies match.
+Chapter 4 uses the figures checked in under report/hinh/.
 """
 
 import re
@@ -46,6 +45,38 @@ original.write_bytes(subprocess.run(
 zipfile.ZipFile(original).extractall(UN)
 W = UN / "word"
 x = (W / "document.xml").read_text(encoding="utf8")
+
+# Front-matter wording fixed after the base was frozen: the university's current name
+# and the lecturer titles.
+RENAMES = {
+    "SƯ PHẠM KỸ THUẬT": "CÔNG NGHỆ KỸ THUẬT",
+    "Sư phạm Kỹ thuật": "Công nghệ Kỹ thuật",
+    "GIÁO VIÊN": "GIẢNG VIÊN",
+    "Giáo viên": "Giảng viên",
+}
+for old, new in RENAMES.items():
+    x = x.replace(old, new)
+core = UN / "docProps" / "core.xml"
+text = core.read_text(encoding="utf8")
+for old, new in RENAMES.items():
+    text = text.replace(old, new)
+core.write_text(text, encoding="utf8")
+
+# The reviewer's name on the review sheet (the base left a dotted blank after the label).
+REVIEWER = "PGS.TS. Hoàng Văn Dũng"
+label = "Họ và tên Giảng viên phản biện: </w:t></w:r>"
+blank = re.compile(r"(<w:t xml:space=\"preserve\">)\.{10,}(</w:t>)")
+at = x.index(label) + len(label)
+x = x[:at] + blank.sub(rf"\g<1>{REVIEWER}\g<2>", x[at:], count=1)
+
+# Instructions to the reader about Word fields do not belong in the report.
+x = re.sub(r"<w:p>(?:(?!</w:p>).)*?Khi mở bằng Microsoft Word(?:(?!</w:p>).)*?</w:p>", "", x, flags=re.S)
+
+# Abbreviations no longer used once the QLoRA adapter was dropped (QLoRA itself is still cited).
+for abbr in ("NF4",):
+    hit = x.find(f">{abbr}<")
+    row_a = max(x.rfind("<w:tr ", 0, hit), x.rfind("<w:tr>", 0, hit))
+    x = x[:row_a] + x[x.find("</w:tr>", hit) + len("</w:tr>"):]
 
 media = Media()
 chapters = {

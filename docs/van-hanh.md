@@ -26,13 +26,14 @@ Kết quả được ghi vào `outputs/<dataset>-<split>-<lang>/<model>/<method>
 
 Các cờ hay dùng:
 
-- `--timeout none`: không giới hạn thời gian chạy SQL, là policy của các lượt SFT.
+- `--timeout none`: không giới hạn thời gian chạy SQL (lượt chọn checkpoint của Huy).
+- Số liệu báo cáo trên dev được chấm lại bằng `uv run python scripts/rescore_timeouts.py`: SQL mô hình tối đa 300 giây, SQL đáp án không giới hạn, chỉ chạy lại những câu đã chạm giới hạn 30 giây (`vits-eval`/`vits-analyze --gold-timeout none --reuse-finished`). Vòng PHTT không chạy lại; giới hạn 30 giây trong vòng vẫn là một phần của phương pháp.
 - `--lang en`: chạy đối chứng bằng câu hỏi tiếng Anh.
 - `--sample-rows N`: thêm N dòng dữ liệu mẫu vào prompt.
 - `--shuffle SEED --limit N`: chạy thử trên mẫu nhỏ.
 - `--base-url` / `--served-model`: trỏ tới endpoint khác. Ollama mặc định chỉ có context 4.096 token và cắt prompt dài mà không báo, nên chỉ dùng để thử nhanh.
 
-**Phục vụ mô hình gốc bằng vLLM.** `configs/models.yaml` khai báo 12 mô hình ứng viên. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
+**Phục vụ mô hình gốc bằng vLLM.** `notebooks/sft/configs/model_registry.yaml` khai báo 12 mô hình ứng viên. File này được dùng cho cả phía serve (weights, revision, context, cờ vLLM) lẫn phía `llm.py` (tham số request). Các cách phục vụ:
 
 - **Colab L4 (cách đang dùng):**
   1. Tạo phiên: `colab new -s vits --gpu L4`.
@@ -41,32 +42,48 @@ Các cờ hay dùng:
   4. Khi xong việc: `colab stop -s vits`.
 - **Modal:**
   1. Tạo secret: `modal secret create vits-vllm VLLM_API_KEY=...`.
-  2. Deploy: `MODEL=qwen2.5-coder-7b uv run --group serve modal deploy modal_apps/serve_vllm.py`.
+  2. Deploy: `MODEL=qwen2.5-coder-7b uv run --group serve modal deploy notebooks/sft/modal_apps/serve_inference.py`.
   3. Điền `LLM_BASE_URL` và `LLM_API_KEY` vào `.env`.
 
   Server tự tắt sau 5 phút không có request.
 
-### L1–L4 với mô hình SFT (checkpoint 1022) trên endpoint SSH
+### SFT + PHTT trên Modal (03/12/2026)
 
-Prompt có mô tả cột và `--timeout none` để kết quả so được với L0 = 52,61 (đã kiểm tra: 1.534/1.534 prompt trùng từng byte với benchmark; chạy thử 5 câu cho câu SQL đầu tiên trùng benchmark). Mỗi phương pháp **phải có tag riêng**: `--tag` thay thế tên cấu hình phản hồi, nên dùng chung một tag sẽ ghi ba phương pháp vào cùng thư mục.
+Adapter lấy bản công khai của Huy trên Hugging Face (`huyicpc/vibird-qwen-cp511-alpha32`, `huyicpc/vibird-gemma-cp1022-alpha16`, đối chiếu SHA-256 của `adapter_model.safetensors` với `adapter_sha256` trong `run_config.json` của lượt dev SFT). Bản Gemma α32 chỉ khác `lora_alpha` trong `adapter_config.json`. Chép lên volume `vits-adapters` rồi phục vụ cạnh mô hình gốc; `HF_CACHE_VOLUME` dùng lại cache trọng số sẵn có của workspace:
 
 ```bash
-COMMON="--dataset vibird --lang vi --model qwen2.5-coder-7b --served-model qwen2.5-coder-7b-sft \
-  --base-url http://127.0.0.1:8002/v1 --expect-adapter 66ca5fea1ad470f066866558d03a64ce863e534006ff1311f6d0e8f2ae69aab4 \
-  --workers 2 --timeout none --column-descriptions data/processed/vibird_sft_vi/metadata.jsonl --method exec_feedback"
-uv run vits-run $COMMON --tag empty-hints-schema-rows0-r2-sft1022                             # L4
-uv run vits-run $COMMON --fb-content signal --tag empty-signal-r2-sft1022                     # L3
-uv run vits-run $COMMON --fb-trigger always --fb-content none --tag always-review-r2-sft1022  # L1 (L2 suy ra)
+modal volume put vits-adapters adapters/gemma-cp1022-a16 /gemma-cp1022-a16 --profile kotorikotorii0
+MODEL=gemma-4-e4b SFT_COMPARISON=1 APP_SUFFIX=sft HF_CACHE_VOLUME=huggingface-cache HF_CACHE_VOLUME_VERSION=1 \
+  LORA="gemma-4-e4b-sft-a32=/adapters/gemma-cp1022-a32 gemma-4-e4b-sft-a16=/adapters/gemma-cp1022-a16" \
+  uv run --group modal modal deploy --profile kotorikotorii0 notebooks/sft/modal_apps/serve_inference.py
+# chọn alpha trên tune (cả hai alpha cùng một server)
+uv run vits-run --dataset vibird --split train --subset tune --lang vi --model gemma-4-e4b --method zero_shot \
+  --column-descriptions $DESC --base-url $URL --served-model gemma-4-e4b-sft-a16 --tag sft-cp1022-a16 \
+  --workers 32 --eval-workers 1
+# SFT + PHTT trên dev, đúng cờ của PHTT cuối, giới hạn 30 giây như lượt PHTT của mô hình gốc
+uv run vits-run --dataset vibird --split dev --lang vi --model gemma-4-e4b --method exec_feedback \
+  --fb-diagnostics --fb-suspect zero_result,vi_literal --column-descriptions $DESC \
+  --base-url $URL --served-model gemma-4-e4b-sft-a16 --tag sft-cp1022-a16 --workers 64
+uv run vits-analyze outputs/vibird-dev-vi/gemma-4-e4b/exec_feedback-sft-cp1022-a16-with-descriptions/predictions.jsonl
+uv run --group modal modal app stop vits-gemma-4-e4b-sft --profile kotorikotorii0 -y
 ```
 
-- `--expect-adapter` đọc `/health` và dừng nếu endpoint không phục vụ đúng adapter (ví dụ gõ nhầm cổng 8003 của base); resume cũng bị chặn nếu đổi mô hình. Base dùng `--expect-adapter none`.
-- `--workers 2`: server vẫn xử lý từng request một nên kết quả không đổi, nhưng một câu SQL chạy lâu (không giới hạn thời gian) không chặn cả lần chạy.
-- Câu lỗi request không có dự đoán và bị tính sai: chạy lại cùng lệnh cho tới khi báo 0 câu lỗi.
-- Độ dài hội thoại nhiều vòng tối đa khoảng 6k token, dưới giới hạn 16.384 − 1.024 của endpoint (server từ chối chứ không cắt nếu vượt).
+`--tag` thay tên cấu hình phản hồi trong tên thư mục; các cờ vẫn được ghi đủ trong `run_config.json`. Tắt server ngay khi lượt chạy chuyển sang bước `evaluate` (không còn gọi mô hình). Tổng chi phí cả hai mô hình lần này khoảng 0,6 USD trên L40S.
 
-## 2. Huấn luyện QLoRA
+## 2. Huấn luyện LoRA
 
-Full run và benchmark dev **đã hoàn tất** ([kết quả](ket-qua.md)). Không gửi lại job GPU chỉ để kiểm tra cấu trúc dự án.
+Recipe là LoRA trên mô hình bf16, dùng chung cho Qwen và Gemma 4 E4B ([`notebooks/sft/configs/shared_sft_lora_bf16.yaml`](../notebooks/sft/configs/shared_sft_lora_bf16.yaml), chọn mô hình bằng `--model`). Cả hai đã huấn luyện đủ 1.022 bước ngày 02/12/2026 và đã chọn checkpoint trên tune (Qwen 511, Gemma 1.022); quy trình và kết quả ở [notebooks/sft/](../notebooks/sft/README.md). Không gửi job GPU chỉ để kiểm tra cấu trúc dự án.
+
+**Gemma dùng nhóm thư viện riêng** (`preflight-gemma`, `train-gemma`: transformers 5); thay `--group preflight`/`--group train` trong các lệnh dưới đây. Gói dữ liệu cần thêm token audit của Gemma (tạo một lần, vài giây):
+
+```bash
+uv run --group preflight-gemma python -m vitext2sql.preparation.token_audit_vi --data-dir "$VITS_DATA_DIR" \
+  --model google/gemma-4-E4B-it --revision 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c --tokens gemma
+```
+
+**Code sinh dữ liệu đã đổi sau khi đóng gói** (`data.py`, `prompts.py`…): bước kiểm tra sẽ dựng lại toàn bộ prompt train/tune bằng code hiện tại và chỉ cho qua nếu giống từng byte với gói; các file đã đổi được ghi vào `producer_code_drift`.
+
+**Chọn checkpoint bằng vLLM:** `uv run python scripts/select_sft_checkpoint.py plan --model MODEL --run-id RUN` in lệnh chép adapter của hai checkpoint cuối epoch (511, 1.022) từ volume backup sang `vits-adapters`, deploy [`serve_inference.py`](../notebooks/sft/modal_apps/serve_inference.py) với `SFT_COMPARISON=1` và chạy zero-shot trên `tune`; `summarize` chọn checkpoint có EX cao nhất (bằng nhau thì lấy checkpoint sớm hơn). `--selected-step` in lệnh chấm dev cho checkpoint đã chọn.
 
 **Chuẩn bị (CPU, không tải trọng số):** `vits-prepare-run` kiểm tra hash của nguồn, gói dữ liệu và split, rồi duyệt toàn bộ mẫu để kiểm tra template, prefix mask, EOS và padding.
 
@@ -75,7 +92,7 @@ uv run --group preflight vits-prepare-run --inspect            # khi còn thay �
 uv run --group preflight vits-prepare-run --inspect --verify-sqlite
 ```
 
-Mỗi run nằm trong `outputs/training/vibird-vi/qwen2.5-coder-7b/<run_id>/`, gồm:
+Mỗi run nằm trong `outputs/training/vibird-vi/<mô hình>/<run_id>/`, gồm:
 
 - `run.json`: config, code, dữ liệu và digest của mô hình; nội dung cố định sau khi tạo.
 - `mask_examples.json`: các mẫu mask để xem tay.
@@ -96,7 +113,7 @@ Checkpoint lưu adapter, optimizer, scheduler, RNG và con trỏ dữ liệu. H�
 
 **Trên Modal (cách đã dùng cho full run):**
 
-- **App:** [`modal_apps/train_qlora.py`](../modal_apps/train_qlora.py), cấu hình trong [`configs/modal_train.json`](../configs/modal_train.json).
+- **App:** [`notebooks/sft/modal_apps/train_sft.py`](../notebooks/sft/modal_apps/train_sft.py), cấu hình trong [`notebooks/sft/configs/modal_training_runtime.json`](../notebooks/sft/configs/modal_training_runtime.json).
 - **GPU:** `A100-80GB`, không dùng A100 40 GB và không tự chuyển sang L4.
 - **Bốn Volume:** `vits-sft-data` (chỉ đọc), `vits-sft-runs`, `vits-sft-backups`, `vits-sft-hf-cache`.
 
@@ -111,11 +128,13 @@ uv run --frozen --group modal python scripts/modal_train_job.py smoke|full|evalu
 uv run --frozen --group modal python scripts/modal_train_job.py result --call-id ID
 ```
 
-Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release sạch** (không deploy từ checkout còn thay đổi chưa commit) → CPU preflight → smoke GPU → full. Job GPU sẽ bị chặn nếu thiếu biên nhận preflight. Biên nhận triển khai và từng bước kiểm tra đã qua được ghi trong [checklist](../notebooks/training/checklist.md).
+**Gemma trên Modal:** thêm `--model gemma-4-e4b` vào *mọi* lệnh `modal_train_job.py` (deploy, preflight, smoke, full, evaluate). Gemma có app riêng (`vits-sft-vi-gemma`, image cài `train-gemma`), biên nhận preflight riêng (`modal-preflight-gemma-4-e4b/`) và thư mục kết quả riêng (`training/vibird-vi/gemma-4-e4b/`); bốn Volume dùng chung. Snapshot dữ liệu phải chứa đủ ba file token của Gemma: `modal_train_data.py` tự upload khi gói có đủ bộ. Snapshot đã upload trước đó mà thiếu bộ này thì xóa thư mục `snapshots/<id>` trên `vits-sft-data` rồi upload lại (snapshot không cho thêm file).
+
+Thứ tự bắt buộc: dữ liệu đúng hash → deploy từ một **release sạch** (không deploy từ checkout còn thay đổi chưa commit) → CPU preflight → smoke GPU → full. Job GPU sẽ bị chặn nếu thiếu biên nhận preflight. Biên nhận các lượt Qwen và Gemma gần đây được ghi trong [nhật ký SFT](../notebooks/sft/history/CHECKLIST.md).
 
 ## 3. Phục vụ base và SFT trên máy SSH
 
-Máy SSH phục vụ hai endpoint độc lập (cấu hình [`configs/cloud_models.json`](../configs/cloud_models.json), server [`scripts/serve_cloud_model.py`](../scripts/serve_cloud_model.py)):
+Máy SSH phục vụ hai endpoint độc lập (cấu hình triển khai riêng của máy SSH, server [`scripts/serve_cloud_model.py`](../scripts/serve_cloud_model.py)):
 
 | Mô hình | GPU | API (localhost của máy SSH) | `--served-model` | Service |
 |---|---|---|---|---|
@@ -141,11 +160,11 @@ Thư mục triển khai là `/data/huynq/data/vits-serving/`. Muốn đổi chec
 
 ## 4. Đồng bộ code lên SSH
 
-Code chỉ được sửa ở local. Máy SSH chỉ nhận **bản đã commit**, xuất ra từ git; `data/`, `outputs/` và secret không bao giờ được gửi lên. Thông tin truy cập nằm trong `.env` (`ACCOUNT_CLOUD`, `PASS`); fingerprint của máy chủ nằm trong `configs/sync.json`.
+Code chỉ được sửa ở local. Máy SSH chỉ nhận **bản đã commit**, xuất ra từ git; `data/`, `outputs/` và secret không bao giờ được gửi lên. Thông tin truy cập nằm trong `.env` (`ACCOUNT_CLOUD`, `PASS`); fingerprint của máy chủ được cung cấp trong file JSON bên ngoài repository qua `scripts/sync_code.py --config PATH`.
 
 ```bash
-uv run --group sync python scripts/sync_code.py check   # chỉ đọc: so commit local với commit trên SSH
-uv run --group sync python scripts/sync_code.py push    # từ chối nếu working tree chưa sạch
+uv run --group sync python scripts/sync_code.py check --config PATH
+uv run --group sync python scripts/sync_code.py push --config PATH
 # trên SSH:
 . /data/huynq/data/vibird-prep.TW5eQvNT/.code-sync/env.sh
 ```

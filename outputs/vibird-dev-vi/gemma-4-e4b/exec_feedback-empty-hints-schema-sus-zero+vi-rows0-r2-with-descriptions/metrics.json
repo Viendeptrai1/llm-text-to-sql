@@ -1,15 +1,15 @@
 {
   "n": 1534,
-  "ex": 61.28,
-  "executable": 99.15,
-  "soft_f1": 64.75,
-  "timeouts": 2,
-  "gold_errors": 3,
+  "ex": 61.34,
+  "executable": 99.28,
+  "soft_f1": 64.82,
+  "timeouts": 0,
+  "gold_errors": 0,
   "breakdown": {
     "difficulty": {
       "challenging": {
         "n": 145,
-        "ex": 48.97
+        "ex": 49.66
       },
       "moderate": {
         "n": 464,
@@ -43,7 +43,7 @@
       },
       "NESTED": {
         "n": 123,
-        "ex": 43.9
+        "ex": 44.72
       },
       "ORDER_LIMIT": {
         "n": 49,
@@ -61,11 +61,18 @@
     "translation_method": {
       "oss": {
         "n": 1534,
-        "ex": 61.28
+        "ex": 61.34
       }
     }
   },
   "missing_predictions": 0,
-  "sql_timeout_s": 30.0,
-  "timeout_rate": 0.001303780964797914
+  "sql_timeout_s": 300.0,
+  "gold_timeout_s": null,
+  "rescored": {
+    "from_sql_timeout_s": 30.0,
+    "from_gold_timeout_s": 30.0,
+    "from_ex": 61.28,
+    "examples_rescored": 5
+  },
+  "timeout_rate": 0.0
 }

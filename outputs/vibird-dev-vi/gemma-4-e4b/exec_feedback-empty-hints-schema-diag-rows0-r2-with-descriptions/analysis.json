@@ -1,8 +1,14 @@
 {
   "n": 1534,
-  "sql_timeout_s": 30.0,
-  "timeout_rate": 0.0016286644951140066,
+  "sql_timeout_s": 300.0,
+  "timeout_rate": 0.0,
   "missing_predictions": 0,
+  "gold_timeout_s": null,
+  "rescored": {
+    "from_sql_timeout_s": 30.0,
+    "from_gold_timeout_s": 30.0,
+    "attempts_rescored": 5
+  },
   "run": {
     "fb_trigger": "empty",
     "fb_value_hints": true,
@@ -14,12 +20,12 @@
     {
       "trigger": "error",
       "rounds": 0,
-      "ex": 54.3,
+      "ex": 54.37,
       "ex_ci95": [
-        51.8,
-        56.78
+        51.87,
+        56.85
       ],
-      "ex_initial": 54.3,
+      "ex_initial": 54.37,
       "fixed": 0,
       "broken": 0,
       "p_value": 1.0,
@@ -32,12 +38,12 @@
     {
       "trigger": "error",
       "rounds": 1,
-      "ex": 56.0,
+      "ex": 56.06,
       "ex_ci95": [
-        53.5,
-        58.46
+        53.57,
+        58.53
       ],
-      "ex_initial": 54.3,
+      "ex_initial": 54.37,
       "fixed": 26,
       "broken": 0,
       "p_value": 0.0,
@@ -50,12 +56,12 @@
     {
       "trigger": "error",
       "rounds": 2,
-      "ex": 56.06,
+      "ex": 56.13,
       "ex_ci95": [
-        53.57,
-        58.53
+        53.63,
+        58.59
       ],
-      "ex_initial": 54.3,
+      "ex_initial": 54.37,
       "fixed": 27,
       "broken": 0,
       "p_value": 0.0,
@@ -68,12 +74,12 @@
     {
       "trigger": "empty",
       "rounds": 0,
-      "ex": 54.3,
+      "ex": 54.37,
       "ex_ci95": [
-        51.8,
-        56.78
+        51.87,
+        56.85
       ],
-      "ex_initial": 54.3,
+      "ex_initial": 54.37,
       "fixed": 0,
       "broken": 0,
       "p_value": 1.0,
@@ -86,12 +92,12 @@
     {
       "trigger": "empty",
       "rounds": 1,
-      "ex": 59.06,
+      "ex": 59.13,
       "ex_ci95": [
-        56.58,
-        61.5
+        56.65,
+        61.56
       ],
-      "ex_initial": 54.3,
+      "ex_initial": 54.37,
       "fixed": 73,
       "broken": 0,
       "p_value": 0.0,
@@ -104,12 +110,12 @@
     {
       "trigger": "empty",
       "rounds": 2,
-      "ex": 59.65,
+      "ex": 59.71,
       "ex_ci95": [
-        57.17,
-        62.08
+        57.24,
+        62.14
       ],
-      "ex_initial": 54.3,
+      "ex_initial": 54.37,
       "fixed": 82,
       "broken": 0,
       "p_value": 0.0,
@@ -120,7 +126,7 @@
       "tokens_per_net_fix": 49928
     }
   ],
-  "oracle_ex": 59.65,
+  "oracle_ex": 59.71,
   "transitions_by_first_status": {
     "empty": {
       "wrong>right": 41,
@@ -136,8 +142,8 @@
       "right>right": 1
     },
     "ok": {
-      "wrong>wrong": 463,
-      "right>right": 832
+      "wrong>wrong": 462,
+      "right>right": 833
     },
     "timeout": {
       "wrong>wrong": 3
@@ -192,8 +198,8 @@
       },
       "NESTED": {
         "n": 123,
-        "initial": 50,
-        "final": 54
+        "initial": 51,
+        "final": 55
       },
       "ORDER_LIMIT": {
         "n": 49,
@@ -214,8 +220,8 @@
     "difficulty": {
       "challenging": {
         "n": 145,
-        "initial": 61,
-        "final": 70
+        "initial": 62,
+        "final": 71
       },
       "moderate": {
         "n": 464,
@@ -231,8 +237,8 @@
     "translation_method": {
       "oss": {
         "n": 1534,
-        "initial": 833,
-        "final": 915
+        "initial": 834,
+        "final": 916
       }
     },
     "evidence_source": {
@@ -243,8 +249,8 @@
       },
       "vi": {
         "n": 1386,
-        "initial": 757,
-        "final": 830
+        "initial": 758,
+        "final": 831
       }
     }
   }

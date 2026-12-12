@@ -31,8 +31,8 @@ from tqdm import tqdm
 
 from . import statistics
 from .data import Example, select_examples
-from .evaluate import read_jsonl
-from .evaluation import TIMEOUT, parse_timeout, score
+from .evaluate import add_rescore_args, read_jsonl
+from .evaluation import TIMEOUT, finished, parse_timeout, require_longer, rescore_origin, score
 from .feedback import EMPTY, NULL, TRIGGERS, allows_fallback, pick_final, should_trigger
 
 
@@ -120,33 +120,59 @@ def variant_row(
 
 
 def analyze(
-    pred_path: Path, timeout: float | None | Literal["run"] = "run", workers: int = 8
+    pred_path: Path,
+    timeout: float | None | Literal["run"] = "run",
+    workers: int = 8,
+    *,
+    gold_timeout: float | None | Literal["prediction"] = "prediction",
+    reuse_finished: bool = False,
 ) -> dict:
     """Score attempts with the run's SQL policy unless explicitly overridden.
 
     timeout_rate is the fraction of scored attempts whose prediction timed out,
-    or None (not applicable) when SQL deadlines are disabled.
+    or None (not applicable) when SQL deadlines are disabled. gold_timeout and
+    reuse_finished work as in evaluate_file, on attempts.jsonl and analysis.json.
+    The feedback loop itself is not replayed: its 30 s limit stays part of the trace.
     """
     run = json.loads((pred_path.parent / "run_config.json").read_text(encoding="utf-8"))
     timeout = parse_timeout(
         run.get("sql_timeout_s", run.get("timeout", TIMEOUT)) if timeout == "run" else timeout
     )
+    reference = timeout if gold_timeout == "prediction" else parse_timeout(gold_timeout)
     if run["method"] != "exec_feedback":
         raise SystemExit("vits-analyze needs an exec_feedback run (it reads the attempt trace)")
     examples = select_examples(run)
     by_id = {ex.id: ex for ex in examples}
     preds = {p["id"]: p for p in read_jsonl(pred_path) if p["id"] in by_id}
 
-    # Score every attempt of every example.
+    stored, stored_policy = {}, None
+    if reuse_finished:
+        stored_policy = json.loads((pred_path.parent / "analysis.json").read_text(encoding="utf-8"))
+        require_longer(stored_policy, timeout, reference)
+        for row in read_jsonl(pred_path.parent / "attempts.jsonl"):
+            if finished(row):
+                stored[row["id"], row["attempt"]] = {
+                    k: v for k, v in row.items() if k not in ("attempt", "status")
+                }
+
+    # Score every attempt of every example (or only those a longer limit can change).
     jobs = [(i, k, s["sql"]) for i, p in preds.items() for k, s in enumerate(p["trace"])]
+    todo = [j for j in jobs if j[:2] not in stored]
     with ThreadPoolExecutor(workers) as pool:
-        scored = list(
-            tqdm(
-                pool.map(lambda j: score(by_id[j[0]], j[2], timeout), jobs),
-                total=len(jobs),
-                desc="score attempts",
+        fresh = dict(
+            zip(
+                [j[:2] for j in todo],
+                tqdm(
+                    pool.map(
+                        lambda j: score(by_id[j[0]], j[2], timeout, gold_timeout=reference), todo
+                    ),
+                    total=len(todo),
+                    desc="score attempts",
+                ),
+                strict=True,
             )
         )
+    scored = [stored[j[:2]] if j[:2] in stored else fresh[j[:2]] for j in jobs]
     correct = defaultdict(dict)
     with open(pred_path.parent / "attempts.jsonl", "w", encoding="utf-8") as f:
         for (ex_id, k, _), result in zip(jobs, scored, strict=True):
@@ -201,6 +227,12 @@ def analyze(
             else 0.0
         ),
         "missing_predictions": n - len(preds),
+        **({"gold_timeout_s": reference} if reference != timeout else {}),
+        **(
+            {"rescored": rescore_origin(stored_policy, attempts_rescored=len(todo))}
+            if stored_policy is not None
+            else {}
+        ),
         "run": {k: run[k] for k in ("fb_trigger", "fb_value_hints", "fb_rows", "fb_rounds")}
         | {"fb_content": content},
         "grid": grid,
@@ -270,8 +302,17 @@ def main() -> None:
         "(30 seconds for historical runs without metadata)",
     )
     ap.add_argument("--workers", type=int, default=8)
+    add_rescore_args(ap)
     args = ap.parse_args()
-    print_report(analyze(args.predictions, getattr(args, "timeout", "run"), args.workers))
+    print_report(
+        analyze(
+            args.predictions,
+            getattr(args, "timeout", "run"),
+            args.workers,
+            gold_timeout=getattr(args, "gold_timeout", "prediction"),
+            reuse_finished=args.reuse_finished,
+        )
+    )
 
 
 if __name__ == "__main__":

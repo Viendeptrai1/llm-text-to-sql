@@ -234,3 +234,86 @@ def test_analyze_inherits_and_overrides_policy_without_mutating_run(
     assert analyze(pred, timeout=None, workers=1)["grid"][0]["ex"] == 100.0
     assert analyze(pred, timeout=7.0, workers=1)["grid"][0]["ex"] == 0.0
     assert config.read_bytes() == original
+
+
+def test_reuse_finished_rescores_only_rows_that_hit_a_limit(tmp_path, dataset, advancing_clock):
+    pred = write_run(tmp_path, {"sql_timeout_s": 30.0})
+    assert evaluate_file(pred, workers=1)["timeouts"] == 1
+
+    metrics = evaluate_file(pred, timeout=None, workers=1, gold_timeout=None, reuse_finished=True)
+    assert metrics["ex"] == 100.0
+    assert metrics["rescored"] == {
+        "from_sql_timeout_s": 30.0,
+        "from_gold_timeout_s": 30.0,
+        "from_ex": 0.0,
+        "examples_rescored": 1,
+    }
+    # A row whose queries finished is kept as stored, not executed again.
+    results = pred.parent / "results.jsonl"
+    row = read_jsonl(results)[0] | {"correct": False}
+    results.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    again = evaluate_file(pred, timeout=None, workers=1, reuse_finished=True)
+    assert again["ex"] == 0.0 and again["rescored"]["examples_rescored"] == 0
+    with pytest.raises(ValueError, match="shorter"):
+        evaluate_file(pred, timeout=7.0, workers=1, reuse_finished=True)
+
+
+def test_analyze_reuse_finished_rescores_timed_out_attempts(tmp_path, dataset, advancing_clock):
+    pred = write_run(
+        tmp_path,
+        {"sql_timeout_s": 30.0},
+        method="exec_feedback",
+        fb_trigger="error",
+        fb_rounds=0,
+        fb_value_hints=True,
+        fb_rows=3,
+    )
+    prediction = {
+        "id": "bird-train-00000",
+        "sql": BOUNDED_SQL,
+        "trace": [{"sql": BOUNDED_SQL, "status": "ok", "result_hash": "sum"}],
+        "chosen_attempt": 0,
+        "stop": "accepted",
+        "calls": [],
+    }
+    pred.write_text(json.dumps(prediction) + "\n", encoding="utf-8")
+    assert analyze(pred, workers=1)["grid"][0]["ex"] == 0.0
+
+    report = analyze(pred, timeout=300.0, workers=1, gold_timeout=None, reuse_finished=True)
+    # The advancing clock times out every finite limit; only the gold side is unlimited.
+    assert report["grid"][0]["ex"] == 0.0
+    assert report["gold_timeout_s"] is None and report["rescored"]["attempts_rescored"] == 1
+    assert analyze(pred, timeout=None, workers=1, reuse_finished=True)["grid"][0]["ex"] == 100.0
+
+
+def test_rows_without_error_fields_are_not_reused():
+    from vitext2sql.evaluation import finished
+
+    assert finished({"correct": True, "pred_error": None, "gold_error": None})
+    assert not finished({"correct": True})  # old attempts.jsonl rows kept only "correct"
+    assert not finished({"correct": False, "pred_error": "timeout", "gold_error": None})
+    assert not finished({"correct": False, "pred_error": None, "gold_error": "timeout"})
+
+
+def test_second_rescore_keeps_the_original_policy(tmp_path, dataset, advancing_clock):
+    pred = write_run(tmp_path, {"sql_timeout_s": 30.0})
+    evaluate_file(pred, workers=1)
+    evaluate_file(pred, timeout=None, workers=1, gold_timeout=None, reuse_finished=True)
+    again = evaluate_file(pred, timeout=None, workers=1, reuse_finished=True)
+    assert again["rescored"]["from_sql_timeout_s"] == 30.0
+    assert again["rescored"]["from_ex"] == 0.0
+
+
+def test_rescore_flags_parse_when_omitted_or_given():
+    """argparse runs string defaults through `type`; an omitted --gold-timeout must still parse."""
+    import argparse
+
+    from vitext2sql.evaluate import add_rescore_args
+
+    ap = argparse.ArgumentParser()
+    add_rescore_args(ap)
+    omitted = ap.parse_args([])
+    assert getattr(omitted, "gold_timeout", "prediction") == "prediction"
+    assert not omitted.reuse_finished
+    given = ap.parse_args(["--gold-timeout", "none", "--reuse-finished"])
+    assert given.gold_timeout is None and given.reuse_finished

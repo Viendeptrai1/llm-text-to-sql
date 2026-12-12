@@ -10,7 +10,7 @@ sử bằng kết quả benchmark mới.
 
 
 - **Tập:** ViBIRD dev (1.534 câu, 11 database; BIRD không công bố test nên dev đóng vai tập kiểm tra). Không lọc câu nào.
-- **Mô hình:** Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it (revision cố định trong `configs/models.yaml`), 1 × L4, vLLM 0.34.0, bf16, greedy, tắt chế độ suy nghĩ.
+- **Mô hình:** Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it (revision cố định trong `notebooks/sft/configs/model_registry.yaml`), 1 × L4, vLLM 0.34.0, bf16, greedy, tắt chế độ suy nghĩ.
 - **Phương pháp:** zero-shot; phản hồi thực thi v2 (`exec_feedback`, kích hoạt khi lỗi hoặc rỗng, gợi ý giá trị + gợi ý schema, tối đa 2 vòng).
 - **Ngôn ngữ:** câu hỏi tiếng Việt (kết quả chính) và câu hỏi tiếng Anh gốc (đối chứng, cùng database và gold).
 - **Code:** commit `e7d08fc` (ghi trong `run_config.json` của từng lần chạy).

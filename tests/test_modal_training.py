@@ -65,7 +65,7 @@ def alias_shared_mounts(shared):
 def source():
     files = [ROOT / "scripts/sync_remote.py", ROOT / "pyproject.toml", ROOT / "uv.lock"]
     files += sorted((ROOT / "src/vitext2sql").rglob("*.py"))
-    files += [ROOT / "configs/models.yaml", ROOT / runtime.RECIPE]
+    files += [ROOT / "notebooks/sft/configs/model_registry.yaml", ROOT / runtime.RECIPE]
     stream = io.BytesIO()
     with tarfile.open(fileobj=stream, mode="w") as archive:
         for path in files:
@@ -718,3 +718,45 @@ def test_real_cpu_audit_publishes_receipt_only_after_provider_commit(
         assert run["data"]["counts"] == {"train": 2, "tune": 1}
         assert run["mode"] == "prepared"
     assert observed == ["pinned-tokenizer", "outputs-commit"]
+
+
+def _add_snapshot_files(folder, names):
+    upload = json.loads((folder / "upload_manifest.json").read_bytes())
+    for name in names:
+        path = folder / "data" / runtime.PACKAGE / name
+        put(path, (name + "\n").encode())
+        upload["files"].append(
+            {
+                "remote_path": f"data/{runtime.PACKAGE}/{name}",
+                "label": f"package/{name}",
+                "sha256": sha(path.read_bytes()),
+                "size": path.stat().st_size,
+            }
+        )
+    upload["files"].sort(key=lambda entry: entry["remote_path"])
+    json_put(folder / "upload_manifest.json", upload)
+    reseal_upload(folder)
+
+
+def test_each_model_requires_its_own_complete_token_audit(shared, snapshot):
+    folder, snapshot_id = snapshot
+    gemma = "gemma-4-e4b"
+    with pytest.raises(runtime.ModalTrainingError, match="lacks the gemma token audit"):
+        runtime.validate_snapshot(shared / "data", snapshot_id, gemma)
+    _add_snapshot_files(folder, runtime.token_files("gemma")[:1])
+    with pytest.raises(runtime.ModalTrainingError, match="gemma token audit"):
+        runtime.validate_snapshot(shared / "data", snapshot_id)  # partial set, even for Qwen
+    _add_snapshot_files(folder, runtime.token_files("gemma")[1:])
+    for model in (runtime.DEFAULT_MODEL, gemma):
+        assert runtime.validate_snapshot(shared / "data", snapshot_id, model) == folder / "data"
+
+
+def test_models_keep_separate_recipes_receipts_and_apps():
+    assert runtime.RECIPE == runtime.MODELS[runtime.DEFAULT_MODEL]["recipe"]
+    assert runtime.preflight_directory(runtime.DEFAULT_MODEL) == "modal-preflight"
+    assert runtime.preflight_directory("gemma-4-e4b") == "modal-preflight-gemma-4-e4b"
+    for spec in runtime.MODELS.values():
+        assert (ROOT / spec["recipe"]).is_file()
+    assert runtime.MODELS["gemma-4-e4b"]["group"] == "train-gemma"
+    with pytest.raises(runtime.ModalTrainingError, match="must be one of"):
+        runtime.model_spec("llama")

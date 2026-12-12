@@ -3,7 +3,7 @@
 Chạy ngày 17/11/2026 để chọn mô hình chính và mô hình thứ hai kiểm chứng cho phản hồi thực thi và fine-tune. Đây là lần chọn lịch sử dựa trên `tune` của **hai bộ dữ liệu**, không phải một lần chọn chỉ dựa trên ViBIRD. Phần ViBIRD khi đó có 560 câu / 7 database; sau khi lọc gold rỗng sai lý do còn 551 câu (xem README). Dev chưa được dùng để chọn.
 
 Thí nghiệm SFT hiện tại dùng câu hỏi/evidence **tiếng Việt** và
-`Qwen/Qwen2.5-Coder-7B-Instruct`; xem [kế hoạch lịch sử](../notebooks/training/ke-hoach-fine-tuning.md).
+`Qwen/Qwen2.5-Coder-7B-Instruct`; xem [kế hoạch lịch sử](https://github.com/Viendeptrai1/llm-text-to-sql/blob/a32a131dbf4e1d7a257833309dcfd1ab044a29b5/notebooks/training/ke-hoach-fine-tuning.md).
 Gói dữ liệu đã có 8.162 train và 551 tune với toàn bộ mô tả cột có sẵn.
 Điểm 59,46% trên 560 câu tune dưới đây là kết quả lịch sử khác tập và prompt.
 Baseline matched trên 551 tune và benchmark dev cùng cấu hình với SFT đã hoàn
@@ -12,7 +12,7 @@ tất; số liệu ở [kết quả SFT](ket-qua.md), không trộn với bảng
 
 ## Thiết lập
 
-- **Mô hình:** 12 mô hình mở trọng số, tối đa ~10B tham số, mỗi hãng lấy bản nhỏ chủ lực của 2024, 2025, 2026 (danh sách và revision cố định trong `configs/models.yaml`). Meta Llama 3.1 8B nằm trong kế hoạch nhưng tài khoản không có quyền tải repo gated nên được thay bằng Olmo 3 (AI2).
+- **Mô hình:** 12 mô hình mở trọng số, tối đa ~10B tham số, mỗi hãng lấy bản nhỏ chủ lực của 2024, 2025, 2026 (danh sách và revision cố định trong `notebooks/sft/configs/model_registry.yaml`). Meta Llama 3.1 8B nằm trong kế hoạch nhưng tài khoản không có quyền tải repo gated nên được thay bằng Olmo 3 (AI2).
 - **Phương pháp:** `zero_shot`, cùng một prompt (schema + evidence nếu có + câu hỏi tiếng Việt), giải mã greedy (`temperature=0`), tối đa 1024 token trả lời. Chế độ suy nghĩ (thinking) tắt ở mọi mô hình có chế độ này.
 - **Phần cứng:** 1 × NVIDIA L4 24 GB (Google Colab), vLLM 0.34.0, bf16, `scripts/select_models.py`.
 - **Đánh giá:** EX theo tập hợp dòng, timeout 30 s, như mọi thí nghiệm khác của repo.

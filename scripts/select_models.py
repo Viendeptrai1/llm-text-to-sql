@@ -16,7 +16,7 @@ Default (model selection): Vietnamese zero-shot, results in outputs/model_select
 This is separate from the historical runs.jsonl and English runs-en.jsonl.
 Pass --lang en for an explicit English comparison.
 
-For each model (default: every model in configs/models.yaml, in file order):
+For each model (default: every model in configs/model_registry.yaml, in file order):
 
     1. start `vllm serve` (scripts/vllm_cmd.py) and wait until it answers
     2. run `vits-run --method zero_shot --split train --subset tune` on each dataset
@@ -235,7 +235,8 @@ def main() -> None:
     args = ap.parse_args()
     variants = [(tag, shlex.split(extra)) for tag, extra in args.variant or [("", "")]]
 
-    registry = yaml.safe_load((ROOT / "configs" / "models.yaml").read_text())["models"]
+    registry_path = ROOT / "notebooks/sft/configs/model_registry.yaml"
+    registry = yaml.safe_load(registry_path.read_text())["models"]
     models = args.models or list(registry)
     logs_dir = OUT / f"logs-{args.lang}"
     logs_dir.mkdir(parents=True, exist_ok=True)

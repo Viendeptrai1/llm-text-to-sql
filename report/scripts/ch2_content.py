@@ -37,7 +37,7 @@ def build(media):
     EQ(msub(mhat(mr("x")), mr("t")) + mr("=")
        + mlimlow(t("arg max"), mr("v∈V")) + p_theta + mdelim(mr("v|") + x_lt))
     P("Cách giải mã này không có yếu tố ngẫu nhiên, nên kết quả tái lập được và cho phép suy ra cấu hình con từ cùng "
-      "một nhật ký chạy (mục 3.4.4). Để chạy hàng nghìn câu hỏi trên một GPU 24 GB, đề tài dùng vLLM (Kwon et al., "
+      "một nhật ký chạy (mục 3.5.4). Để chạy hàng nghìn câu hỏi trên một GPU 24 GB, đề tài dùng vLLM (Kwon et al., "
       "2023): bộ nhớ đệm khóa–giá trị được quản lý theo trang (PagedAttention), và phần prompt chung giữa các câu "
       "cùng cơ sở dữ liệu được tính một lần (prefix caching). Khi vLLM gom nhiều yêu cầu thành batch động, thứ tự "
       "phép cộng số thực thay đổi nhẹ giữa các lần chạy, nên ngay cả giải mã tham lam cũng không hoàn toàn tất định; "
@@ -54,15 +54,16 @@ def build(media):
       "**Zero-shot và few-shot:** zero-shot chỉ có chỉ dẫn, lược đồ, kiến thức ngoài và câu hỏi; few-shot thêm k "
       "cặp câu hỏi–SQL đã có lời giải làm ví dụ.")
 
-    H(2, "2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ: LORA VÀ QLORA")
+    H(2, "2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ BẰNG LORA")
     P("Tinh chỉnh toàn bộ một mô hình 7 tỉ tham số đòi hỏi lưu trọng số, gradient và trạng thái bộ tối ưu, vượt "
       "bộ nhớ của GPU cỡ trung. LoRA (Hu et al., 2022) giữ nguyên ma trận trọng số gốc W_{0} ∈ ℝ^{d×k} và chỉ "
       "huấn luyện một cập nhật hạng thấp:", keep_next=True)
     EQ(mr("W=") + msub(mr("W"), mr("0")) + mr("+") + mfrac(mr("α"), mr("r")) + mr("BA"))
     P("trong đó B ∈ ℝ^{d×r}, A ∈ ℝ^{r×k} với hạng r ≪ min(d, k), và α là hệ số tỉ lệ. B được khởi tạo bằng 0 nên ở "
-      "bước đầu mô hình giữ nguyên hành vi ban đầu. QLoRA (Dettmers et al., 2023) kết hợp LoRA với ba kỹ thuật tiết "
-      "kiệm bộ nhớ: lượng tử hóa trọng số gốc xuống kiểu 4-bit NF4, lượng tử hóa kép các hằng số tỉ lệ, và tính toán "
-      "ở bfloat16 trên các adapter gắn vào mọi phép chiếu tuyến tính của tầng chú ý và tầng truyền thẳng.")
+      "bước đầu mô hình giữ nguyên hành vi ban đầu. QLoRA (Dettmers et al., 2023) tiết kiệm bộ nhớ hơn nữa bằng "
+      "cách lượng tử hóa trọng số gốc xuống 4 bit trong lúc huấn luyện. Đề tài không dùng QLoRA: GPU A100 80 GB đủ "
+      "bộ nhớ để huấn luyện trên trọng số gốc bf16, và adapter học trên trọng số đã lượng tử hóa không khớp hoàn toàn "
+      "với trọng số bf16 mà vLLM dùng khi suy luận.")
     P("Trong Text-to-SQL, prompt (lược đồ, mô tả cột) dài hơn nhiều so với câu SQL cần học. Vì vậy hàm mất mát chỉ "
       "tính trên các token của câu SQL và token kết thúc; toàn bộ prompt bị che:", keep_next=True)
     sum_labels = mnary("∑", mr("i∈ℬ"), "", mdelim(msub(mr("T"), mr("i")), "|", "|"))

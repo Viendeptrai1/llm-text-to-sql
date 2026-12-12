@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from notebooks.common.figure_style import PALETTE, apply_figure_style, finalize_figure  # noqa: F401
-from vitext2sql.statistics import wilson
+from vitext2sql.statistics import mcnemar, wilson
 
 LEVELS = ["L0", "L1", "L2", "L3", "L4"]
 LEVEL_NAMES = {
@@ -1322,8 +1322,12 @@ D_CONFIGS = [  # (column of the final table, folder tag; None = first attempt of
 D_MODELS = {  # display name: (output folder, tag suffix); all served by vLLM on Modal
     "Qwen2.5-Coder-7B": ("qwen2.5-coder-7b", ""),
     "Gemma 4 E4B": ("gemma-4-e4b", ""),
-    # Qwen-SFT is left out: its QLoRA adapter was trained on an NF4 base, and served on the bf16
-    # base it scores well below its NF4 evaluation, so it is reported separately.
+}
+# SFT + PHTT (final PHTT flags) on the LoRA adapters picked on tune: checkpoint 511 alpha 32 for
+# Qwen, checkpoint 1022 alpha 16 for Gemma. Their first attempt is the SFT zero-shot answer.
+D_SFT = {  # model: (display name, run tag)
+    "Qwen2.5-Coder-7B": ("Qwen-SFT", "sft-cp511-a32"),
+    "Gemma 4 E4B": ("Gemma-SFT", "sft-cp1022-a16"),
 }
 D_FULL = "empty-hints-schema-diag-sus-zero+vi-rows0-r2"  # PHTT, the final configuration
 # PHTT without suspect checks and diagnosis ("+ Gợi ý lược đồ"): the only feedback configuration
@@ -1370,6 +1374,79 @@ def load_final_table(outputs_dir):
                 }
             )
     return pd.DataFrame(rows)
+
+
+METHODS = ("Zero-shot", "PHTT", "SFT", "SFT + PHTT")
+# (row, reference): what each comparison isolates.
+METHOD_PAIRS = (
+    ("PHTT", "Zero-shot"),  # feedback on the base model
+    ("SFT", "Zero-shot"),  # fine-tuning alone
+    ("SFT + PHTT", "SFT"),  # feedback on top of fine-tuning
+    ("SFT + PHTT", "PHTT"),  # fine-tuning on top of feedback
+)
+
+
+def _method_answers(outputs_dir, model):
+    """Per-question correctness of the four methods: two runs, first attempt and final answer."""
+    answers = {}
+    for (first, final), tag in (
+        (("Zero-shot", "PHTT"), D_FULL),
+        (("SFT", "SFT + PHTT"), D_SFT[model][1]),
+    ):
+        run = d_run_dir(outputs_dir, model, tag)
+        if not (run / "attempts.jsonl").is_file():
+            return None
+        answers[first] = {
+            a["id"]: a["correct"] for a in read_jsonl(run / "attempts.jsonl") if a["attempt"] == 0
+        }
+        answers[final] = {r["id"]: r["correct"] for r in read_jsonl(run / "results.jsonl")}
+        calls = read_json(run / "analysis.json")["grid"][-1]["calls_per_example"]
+        answers[f"{final} calls"] = calls
+    return answers
+
+
+def load_method_table(outputs_dir):
+    """EX of zero-shot, PHTT, SFT and SFT + PHTT per model, with paired McNemar tests.
+
+    Zero-shot and SFT are the first attempts of the PHTT and SFT + PHTT runs, so each
+    method's answer and its feedback-repaired answer come from one run. Returns the EX
+    table and the comparison table (fixed / broken questions, exact McNemar p).
+    """
+    ex_rows, pair_rows = [], []
+    for model in D_MODELS:
+        answers = _method_answers(outputs_dir, model)
+        if answers is None:
+            continue
+        for method in METHODS:
+            ok = answers[method]
+            k, n = sum(ok.values()), len(ok)
+            low, high = wilson(k, n)
+            calls = answers.get(f"{method} calls", 1.0)
+            ex_rows.append(
+                {
+                    "Mô hình": model,
+                    "Cấu hình": method,
+                    "EX (%)": round(100 * k / n, 2),
+                    "CI thấp": low,
+                    "CI cao": high,
+                    "Lần gọi / câu": calls,
+                }
+            )
+        for row, ref in METHOD_PAIRS:
+            new, old = answers[row], answers[ref]
+            fixed = sum(new[q] and not old[q] for q in old)
+            broken = sum(old[q] and not new[q] for q in old)
+            pair_rows.append(
+                {
+                    "Mô hình": model,
+                    "So sánh": f"{row} so với {ref}",
+                    "Chênh EX (điểm)": round(100 * (fixed - broken) / len(old), 2),
+                    "Sửa đúng": fixed,
+                    "Làm sai": broken,
+                    "p": mcnemar(fixed, broken),
+                }
+            )
+    return pd.DataFrame(ex_rows), pd.DataFrame(pair_rows)
 
 
 def plot_final_table(table, *, figure_dir, figsize=(13, 5.2), name="final_table_d"):
@@ -1629,9 +1706,7 @@ def plot_final_table_h(table, *, figure_dir, figsize=(14, 4.8), name="final_tabl
         rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình").reindex(configs)
         values = rows["EX (%)"].to_numpy(dtype=float)
         errors = np.vstack([values - rows["CI thấp"], rows["CI cao"] - values])
-        colors = [
-            PALETTE["blue_main"] if c == "PHTT" else PALETTE["neutral"] for c in configs
-        ]
+        colors = [PALETTE["blue_main"] if c == "PHTT" else PALETTE["neutral"] for c in configs]
         texts = [
             f"{v:.2f}" if c == "Zero-shot" else f"{v:.2f}  (+{int(f)}/−{int(b)})"
             for c, v, f, b in zip(configs, values, rows["Sửa đúng"], rows["Làm sai"], strict=True)
@@ -1672,4 +1747,118 @@ def plot_difficulty_h(table, *, figure_dir, figsize=(14, 4.2), name="difficulty_
         ax.set_title(model, fontsize=13)
         ax.set_xlabel("EX trên tập kiểm tra (%)")
     np.atleast_1d(axes)[0].legend(loc="lower right", fontsize=11)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+# Error budget: every test question falls in exactly one part, from the left.
+BUDGET_PARTS = (
+    ("Đúng ngay lần đầu", PALETTE["blue_main"], "white"),
+    ("PHTT sửa đúng", PALETTE["green"], "black"),
+    ("PHTT kích hoạt, sửa trượt", "#E9A6A1", "black"),
+    ("Lỗi im lặng", PALETTE["red"], "white"),
+)
+
+
+def budget_parts(run):
+    """The BUDGET_PARTS name of every question of one PHTT run (None if not analyzed)."""
+    run = Path(run)
+    if not (run / "attempts.jsonl").is_file():
+        return None
+    attempts = read_jsonl(run / "attempts.jsonl")
+    first = {a["id"]: a["correct"] for a in attempts if a["attempt"] == 0}
+    final = {r["id"]: r["correct"] for r in read_jsonl(run / "results.jsonl")}
+    parts = {}
+    for pred in read_jsonl(run / "predictions.jsonl"):
+        qid = pred["id"]
+        if first[qid]:
+            if not final[qid]:
+                raise ValueError(f"{run}: PHTT broke {qid}; the budget assumes it never does")
+            parts[qid] = "Đúng ngay lần đầu"
+        elif not pred["trace"][0].get("feedback"):
+            parts[qid] = "Lỗi im lặng"
+        elif final[qid]:
+            parts[qid] = "PHTT sửa đúng"
+        else:
+            parts[qid] = "PHTT kích hoạt, sửa trượt"
+    return parts
+
+
+def load_budget_transitions(outputs_dir):
+    """Questions per (base part, SFT part): where SFT moves each question of the error budget.
+
+    One table per model, rows = part under the base model, columns = part after SFT.
+    """
+    names = [name for name, _, _ in BUDGET_PARTS]
+    tables = {}
+    for model in D_MODELS:
+        base = budget_parts(d_run_dir(outputs_dir, model, D_FULL))
+        sft = budget_parts(d_run_dir(outputs_dir, model, D_SFT[model][1]))
+        if base is None or sft is None:
+            continue
+        table = pd.crosstab(
+            pd.Series([base[q] for q in base], name="Mô hình gốc"),
+            pd.Series([sft[q] for q in base], name=D_SFT[model][0]),
+        )
+        tables[model] = table.reindex(index=names, columns=names, fill_value=0)
+    return tables
+
+
+def load_error_budget(outputs_dir, runs=None):
+    """Split each model's test questions by what execution feedback could do for them.
+
+    Read from the final PHTT run: its first attempt is the zero-shot answer, and the
+    feedback fired on a question when that answer failed, came back empty or NULL, or
+    looked suspicious. A wrong first answer that fired nothing is a silent error. Only the
+    first two parts are correct after PHTT; the first three are the most it could reach.
+    ``runs`` maps a display name to a run directory (default: each model of D_MODELS from its
+    final PHTT run, followed by its SFT + PHTT run from D_SFT).
+    """
+    if runs is None:
+        runs = {}
+        for model in D_MODELS:
+            runs[model] = d_run_dir(outputs_dir, model, D_FULL)
+            name, tag = D_SFT[model]
+            runs[name] = d_run_dir(outputs_dir, model, tag)
+    rows = []
+    for model, run in runs.items():
+        parts = budget_parts(run)
+        if parts is None:
+            continue
+        counts = dict.fromkeys((name for name, _, _ in BUDGET_PARTS), 0)
+        for part in parts.values():
+            counts[part] += 1
+        n = sum(counts.values())
+        row = {"Mô hình": model, "Số câu": n}
+        for name, count in counts.items():
+            row[name] = count
+            row[f"{name} (%)"] = round(100 * count / n, 2)
+        row["Trần PHTT (%)"] = round(100 * (n - counts["Lỗi im lặng"]) / n, 2)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def plot_error_budget(table, *, figure_dir, name="error_budget_d", figsize=None):
+    """One horizontal bar per model, split into the BUDGET_PARTS."""
+    fig, ax = plt.subplots(figsize=figsize or (11, 1.4 + 0.8 * len(table)))
+    models = list(table["Mô hình"])
+    y = np.arange(len(models))[::-1]
+    left = np.zeros(len(models))
+    for part, color, text in BUDGET_PARTS:
+        widths = table[f"{part} (%)"].to_numpy(dtype=float)
+        bars = ax.barh(y, widths, left=left, height=0.6, color=color, edgecolor="white",
+                       linewidth=1.5, label=part)  # fmt: skip
+        ax.bar_label(
+            bars,
+            labels=[f"{w:.1f}" if w >= 4 else "" for w in widths],
+            label_type="center",
+            fontsize=12,
+            color=text,
+        )
+        left += widths
+    ax.set_yticks(y, models)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Câu hỏi (%)")
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=4, fontsize=12)
     finalize_figure(fig, name, figure_dir=figure_dir)

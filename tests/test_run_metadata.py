@@ -149,6 +149,50 @@ def resume(prepared, inputs, examples, checkpoint_dir):
     )
 
 
+def test_transformers5_tokenizer_config_can_replace_legacy_special_token_map(prepared):
+    saved = checkpoint(prepared)
+    (saved / "special_tokens_map.json").unlink()
+    write_json(
+        saved / "tokenizer_config.json",
+        {
+            "chat_template": "{{ messages }}",
+            "eos_token": "<eos>",
+            "pad_token": "<pad>",
+        },
+    )
+    metadata.write_checkpoint_manifest(Path(prepared["run_dir"]), saved)
+    assert metadata._verify_checkpoint(
+        Path(prepared["run_dir"]), saved, metadata._load_run(Path(prepared["run_dir"]))
+    )
+
+
+def test_missing_both_special_token_representations_is_rejected(prepared):
+    saved = checkpoint(prepared)
+    (saved / "special_tokens_map.json").unlink()
+    with pytest.raises(metadata.MetadataError, match="special token configuration"):
+        metadata.write_checkpoint_manifest(Path(prepared["run_dir"]), saved)
+
+
+@pytest.mark.parametrize("wrong_scope", [False, True])
+def test_gemma_checkpoint_uses_exact_text_decoder_lora_scope(
+    tmp_path, inputs, examples, wrong_scope
+):
+    from vitext2sql.training.config import lora_targets
+
+    inputs["config"]["model_key"] = "gemma-4-e4b"
+    inputs["config"]["model"]["key"] = "gemma-4-e4b"
+    prepared = metadata.create_attempt(tmp_path / "runs", inputs, examples)
+    saved = checkpoint(prepared)
+    adapter = read_json(saved / "adapter_config.json")
+    adapter["target_modules"] = ".*q_proj" if wrong_scope else lora_targets(inputs["config"])
+    write_json(saved / "adapter_config.json", adapter)
+    if wrong_scope:
+        with pytest.raises(metadata.MetadataError, match="LoRA configuration"):
+            metadata.write_checkpoint_manifest(Path(prepared["run_dir"]), saved)
+    else:
+        metadata.write_checkpoint_manifest(Path(prepared["run_dir"]), saved)
+
+
 def test_digest_is_order_stable_unicode_sensitive_and_rejects_non_json():
     assert metadata.canonical_digest({"b": 2, "a": "Việt"}) == metadata.canonical_digest(
         {"a": "Việt", "b": 2}

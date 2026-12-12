@@ -50,6 +50,8 @@ pre {
   color: var(--paper); background: var(--blue); border-radius: 4px;
   font: 700 .79rem ui-monospace, monospace;
 }
+.top-content > .mode-link { margin-left: auto; color: var(--blue); font-size: .85rem; font-weight: 650; text-decoration: none; }
+.top-content > .mode-link:hover { text-decoration: underline; }
 .model { color: var(--muted); font-size: .85rem; font-weight: 600; text-align: right; }
 .model-button {
   display: inline-flex; align-items: center; gap: .55rem; padding: .3rem .55rem;

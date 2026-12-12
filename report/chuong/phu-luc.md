@@ -42,9 +42,9 @@ External knowledge: <kiến thức ngoài hiện tại (nếu có)>
 Question: <câu hỏi hiện tại>
 ```
 
-### A.2. Prompt ở Điều kiện B
+### A.2. Prompt đầu vào D
 
-Ở Điều kiện B (Qwen-SFT và mốc so sánh), tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:
+Đầu vào D dùng cho mọi kết quả trên tập kiểm tra và cho dữ liệu SFT. So với Điều kiện A, tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:
 
 ```text
 Database schema:
@@ -152,15 +152,14 @@ Cả 12 mô hình được ghim phiên bản trọng số, chạy bằng vLLM 0.
 
 ## PHỤ LỤC C. KẾT QUẢ Ở ĐIỀU KIỆN A VÀ KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
 
-Trước khi có đầu vào D, hai mô hình gốc được đánh giá trên tập kiểm tra ở Điều kiện A (prompt không có mô tả cột, vLLM bf16 trên L4, giới hạn 30 giây) theo thang thông tin L0–L4: L0 là zero-shot; L1 gọi lại mọi câu với lời nhắc tự xem lại; L2 gọi lại chỉ những câu lỗi, rỗng hoặc toàn NULL với cùng lời nhắc; L3 báo cho mô hình biết câu đó có vấn đề mà không nêu chi tiết; L4 là PHTT cơ bản (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ). Qwen-SFT được đo cùng thang ở Điều kiện B. Bảng C.1 giữ lại các kết quả này; Bảng C.2 tóm tắt các kết quả phụ khác ở Điều kiện A. Các kết luận rút ra từ chúng trùng với kết quả chính ở mục 4.4: phần quyết định là nội dung thông điệp, few-shot không giúp, và câu hỏi tiếng Việt thấp hơn tiếng Anh.
+Trước khi có đầu vào D, hai mô hình gốc được đánh giá trên tập kiểm tra ở Điều kiện A (prompt không có mô tả cột, vLLM bf16 trên L4, giới hạn 30 giây khi chạy) theo thang thông tin L0–L4: L0 là zero-shot; L1 gọi lại mọi câu với lời nhắc tự xem lại; L2 gọi lại chỉ những câu lỗi, rỗng hoặc toàn NULL với cùng lời nhắc; L3 báo cho mô hình biết câu đó có vấn đề mà không nêu chi tiết; L4 là PHTT cơ bản (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ). Các lượt này được chấm lại như mọi kết quả trên tập kiểm tra (mục 4.1). Bảng C.1 giữ lại các kết quả này; Bảng C.2 tóm tắt các kết quả phụ khác ở Điều kiện A. Các kết luận rút ra từ chúng trùng với kết quả chính ở mục 4.3: phần quyết định là nội dung thông điệp, few-shot không giúp, và câu hỏi tiếng Việt thấp hơn tiếng Anh.
 
-**Bảng C.1.** EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A và B)
+**Bảng C.1.** EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A)
 
-| Mô hình (điều kiện) | L0 | L1 | L2 | L3 | L4 | L4 − L0 | Gọi/câu (L4) |
+| Mô hình | L0 | L1 | L2 | L3 | L4 | L4 − L0 | Gọi/câu (L4) |
 |:---|:---:|:---:|:---:|:---:|:---:|---:|:---:|
-| Qwen2.5-Coder-7B (A) | 47,59 | 46,61<br>(18/34) | 48,50<br>(13/0) | 49,15<br>(23/0) | 51,56<br>(59/0) | +3,97 | 1,30 |
-| Gemma 4 E4B (A) | 51,37 | 53,46<br>(58/24) | 53,26<br>(31/0) | 54,63<br>(50/0) | 56,58<br>(84/0) | +5,21 | 1,24 |
-| Qwen2.5-Coder-7B SFT (B) | 52,61 | 51,76<br>(8/21) | 52,80<br>(3/0) | 52,80<br>(3/0) | 56,13<br>(54/0) | +3,52 | 1,21 |
+| Qwen2.5-Coder-7B | 47,59 | 46,61<br>(18/34) | 48,50<br>(13/0) | 49,15<br>(23/0) | 51,63<br>(60/0) | +4,04 | 1,30 |
+| Gemma 4 E4B | 51,43 | 53,52<br>(58/24) | 53,32<br>(31/0) | 54,69<br>(50/0) | 56,65<br>(84/0) | +5,22 | 1,24 |
 
 *Trong ngoặc: số câu sửa đúng / số câu làm sai so với lần thử đầu trong cùng lượt chạy. Ở Điều kiện A, L0 là một lượt chạy zero-shot riêng. L1 tốn 2,10–2,28 lần gọi mỗi câu; L2–L4 tốn 1,19–1,30.*
 
@@ -168,60 +167,69 @@ Trước khi có đầu vào D, hai mô hình gốc được đánh giá trên t
 
 | So sánh | Qwen2.5-Coder-7B | Gemma 4 E4B |
 |:---|:---:|:---:|
-| Few-shot (3 ví dụ ngẫu nhiên) / L0 | 44,78 / 47,59 (p = 0,005) | 48,57 / 51,37 (p = 0,004) |
-| Few-shot + L4 / L4 | 50,72 / 51,56 (p = 0,39) | 55,80 / 56,58 (p = 0,43) |
-| Tiếng Anh / tiếng Việt, L0 | 52,80 / 47,59 | 54,56 / 51,37 |
-| Tiếng Anh / tiếng Việt, L4 | 57,30 / 51,56 | 59,52 / 56,58 |
-| L4 chỉ báo lỗi/rỗng, so với L0 (cùng phiên) | +2,74 điểm | +3,85 điểm |
+| Few-shot (3 ví dụ ngẫu nhiên) / L0 | 44,78 / 47,59 (p = 0,005) | 48,63 / 51,43 (p = 0,004) |
+| Few-shot + L4 / L4 | 50,78 / 51,63 (p = 0,39) | 55,87 / 56,65 (p = 0,43) |
+| Tiếng Anh / tiếng Việt, L0 | 52,80 / 47,59 | 54,56 / 51,43 |
+| Tiếng Anh / tiếng Việt, L4 | 57,37 / 51,63 | 59,52 / 56,65 |
+| L4 chỉ báo lỗi/rỗng, so với L0 (cùng phiên) | +2,80 điểm | +3,85 điểm |
 | Thêm gợi ý giá trị (cùng phiên) | +1,04 điểm (p = 0,002) | +1,17 điểm (p = 0,003) |
 | Thêm gợi ý lược đồ (cùng phiên) | khoảng +0,5 điểm (p = 0,077) | khoảng +0,5 điểm (p = 0,057) |
 
-Các bảng C.3–C.5 phân rã EX (%) trên 1.534 câu của tập kiểm tra ở Điều kiện A. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en); cột “SFT” là Qwen-SFT với L4, thuộc Điều kiện B. Ở các bảng này, L0 là lượt chạy zero-shot riêng. Phân rã theo độ khó và theo loại câu SQL với đầu vào D ở mục 4.5.2 và 4.6.1.
+Các bảng C.3–C.5 phân rã EX (%) trên 1.534 câu của tập kiểm tra ở Điều kiện A. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en). Ở các bảng này, L0 là lượt chạy zero-shot riêng. Phân rã theo độ khó và theo loại câu SQL với đầu vào D ở mục 4.4.3 và 4.4.1.
 
-**Bảng C.3.** EX (%) theo loại câu SQL trên tập kiểm tra (Điều kiện A, B)
+**Bảng C.3.** EX (%) theo loại câu SQL trên tập kiểm tra (Điều kiện A)
 
-| Loại câu SQL | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| JOIN | 843 | 49,11 | 53,38 | 54,80 | 60,38 | 52,19 | 57,30 | 57,89 | 63,23 | 58,36 |
-| JOIN_ORDER | 160 | 40,62 | 45,62 | 48,75 | 53,12 | 45,62 | 55,62 | 41,88 | 49,38 | 55,00 |
-| AGG_ONLY | 150 | 64,00 | 66,00 | 66,67 | 70,00 | 61,33 | 63,33 | 66,67 | 67,33 | 63,33 |
-| NESTED | 123 | 34,96 | 36,59 | 38,21 | 38,21 | 38,21 | 43,90 | 37,40 | 42,28 | 43,09 |
-| SELECT_WHERE | 119 | 51,26 | 57,14 | 53,78 | 61,34 | 59,66 | 66,39 | 62,18 | 68,91 | 61,34 |
-| GROUP_BY | 76 | 32,89 | 35,53 | 36,84 | 36,84 | 43,42 | 46,05 | 42,11 | 44,74 | 38,16 |
-| ORDER_LIMIT | 49 | 44,90 | 48,98 | 51,02 | 53,06 | 55,10 | 57,14 | 48,98 | 53,06 | 55,10 |
-| GROUP_HAVING | 11 | 27,27 | 36,36 | 45,45 | 45,45 | 36,36 | 36,36 | 45,45 | 45,45 | 36,36 |
-| SET_OP | 3 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 0,00 |
-| **Tổng** | **1.534** | **47,59** | **51,56** | **52,80** | **57,30** | **51,37** | **56,58** | **54,56** | **59,52** | **56,13** |
+| Loại câu SQL | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| JOIN | 843 | 49,11 | 53,38 | 54,80 | 60,38 | 52,19 | 57,30 | 57,89 | 63,23 |
+| JOIN_ORDER | 160 | 40,62 | 45,62 | 48,75 | 53,12 | 45,62 | 55,62 | 41,88 | 49,38 |
+| AGG_ONLY | 150 | 64,00 | 66,00 | 66,67 | 70,00 | 61,33 | 63,33 | 66,67 | 67,33 |
+| NESTED | 123 | 34,96 | 37,40 | 38,21 | 39,02 | 39,02 | 44,72 | 37,40 | 42,28 |
+| SELECT_WHERE | 119 | 51,26 | 57,14 | 53,78 | 61,34 | 59,66 | 66,39 | 62,18 | 68,91 |
+| GROUP_BY | 76 | 32,89 | 35,53 | 36,84 | 36,84 | 43,42 | 46,05 | 42,11 | 44,74 |
+| ORDER_LIMIT | 49 | 44,90 | 48,98 | 51,02 | 53,06 | 55,10 | 57,14 | 48,98 | 53,06 |
+| GROUP_HAVING | 11 | 27,27 | 36,36 | 45,45 | 45,45 | 36,36 | 36,36 | 45,45 | 45,45 |
+| SET_OP | 3 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 |
+| **Tổng** | **1.534** | **47,59** | **51,63** | **52,80** | **57,37** | **51,43** | **56,65** | **54,56** | **59,52** |
 
-**Bảng C.4.** EX (%) theo cơ sở dữ liệu trên tập kiểm tra (Điều kiện A, B)
+**Bảng C.4.** EX (%) theo cơ sở dữ liệu trên tập kiểm tra (Điều kiện A)
 
-| Cơ sở dữ liệu (db_id) | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| california_schools | 89 | 24,72 | 30,34 | 34,83 | 38,20 | 25,84 | 32,58 | 25,84 | 33,71 | 34,83 |
-| card_games | 191 | 43,46 | 47,64 | 50,26 | 56,02 | 44,50 | 50,26 | 50,26 | 57,07 | 59,16 |
-| codebase_community | 186 | 54,84 | 58,06 | 57,53 | 61,29 | 53,76 | 60,22 | 60,22 | 66,67 | 55,91 |
-| debit_card_specializing | 64 | 34,38 | 39,06 | 46,88 | 50,00 | 57,81 | 62,50 | 56,25 | 62,50 | 56,25 |
-| european_football_2 | 129 | 57,36 | 61,24 | 66,67 | 67,44 | 62,02 | 65,89 | 62,02 | 64,34 | 60,47 |
-| financial | 106 | 38,68 | 42,45 | 38,68 | 43,40 | 42,45 | 53,77 | 40,57 | 47,17 | 52,83 |
-| formula_1 | 174 | 40,80 | 45,98 | 44,25 | 50,57 | 45,40 | 48,85 | 45,98 | 50,57 | 41,95 |
-| student_club | 158 | 66,46 | 68,99 | 70,89 | 74,68 | 63,29 | 65,82 | 68,35 | 70,25 | 72,15 |
-| superhero | 129 | 79,07 | 85,27 | 78,29 | 85,27 | 76,74 | 84,50 | 80,62 | 86,82 | 87,60 |
-| thrombosis_prediction | 163 | 34,36 | 38,65 | 42,94 | 47,85 | 47,85 | 52,15 | 57,67 | 60,12 | 53,37 |
-| toxicology | 145 | 35,86 | 37,24 | 40,69 | 44,83 | 42,76 | 45,52 | 42,07 | 46,90 | 38,62 |
+| Cơ sở dữ liệu (db_id) | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| california_schools | 89 | 24,72 | 30,34 | 34,83 | 38,20 | 25,84 | 32,58 | 25,84 | 33,71 |
+| card_games | 191 | 43,46 | 47,64 | 50,26 | 56,02 | 44,50 | 50,26 | 50,26 | 57,07 |
+| codebase_community | 186 | 54,84 | 58,60 | 57,53 | 61,83 | 54,30 | 60,75 | 60,22 | 66,67 |
+| debit_card_specializing | 64 | 34,38 | 39,06 | 46,88 | 50,00 | 57,81 | 62,50 | 56,25 | 62,50 |
+| european_football_2 | 129 | 57,36 | 61,24 | 66,67 | 67,44 | 62,02 | 65,89 | 62,02 | 64,34 |
+| financial | 106 | 38,68 | 42,45 | 38,68 | 43,40 | 42,45 | 53,77 | 40,57 | 47,17 |
+| formula_1 | 174 | 40,80 | 45,98 | 44,25 | 50,57 | 45,40 | 48,85 | 45,98 | 50,57 |
+| student_club | 158 | 66,46 | 68,99 | 70,89 | 74,68 | 63,29 | 65,82 | 68,35 | 70,25 |
+| superhero | 129 | 79,07 | 85,27 | 78,29 | 85,27 | 76,74 | 84,50 | 80,62 | 86,82 |
+| thrombosis_prediction | 163 | 34,36 | 38,65 | 42,94 | 47,85 | 47,85 | 52,15 | 57,67 | 60,12 |
+| toxicology | 145 | 35,86 | 37,24 | 40,69 | 44,83 | 42,76 | 45,52 | 42,07 | 46,90 |
 
-**Bảng C.5.** EX (%) theo độ khó trên tập kiểm tra (Điều kiện A, B)
+**Bảng C.5.** EX (%) theo độ khó trên tập kiểm tra (Điều kiện A)
 
-| Mức độ khó | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 | SFT<br>vi L4 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| simple | 925 | 55,14 | 59,03 | 60,76 | 65,30 | 57,30 | 62,05 | 59,68 | 64,11 | 62,16 |
-| moderate | 464 | 37,28 | 40,52 | 42,67 | 46,34 | 44,61 | 49,78 | 46,98 | 53,02 | 50,86 |
-| challenging | 145 | 32,41 | 39,31 | 34,48 | 41,38 | 35,17 | 43,45 | 46,21 | 51,03 | 34,48 |
+| Mức độ khó | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| simple | 925 | 55,14 | 59,03 | 60,76 | 65,30 | 57,30 | 62,05 | 59,68 | 64,11 |
+| moderate | 464 | 37,28 | 40,52 | 42,67 | 46,34 | 44,61 | 49,78 | 46,98 | 53,02 |
+| challenging | 145 | 32,41 | 40,00 | 34,48 | 42,07 | 35,86 | 44,14 | 46,21 | 51,03 |
 
-## PHỤ LỤC D. CÁC CÂU BỊ LOẠI KHỎI TẬP NGUỒN VIBIRD-TRAIN VÀ DỮ LIỆU SFT
+## PHỤ LỤC D. TÊN CÁC TẬP DỮ LIỆU VÀ CÁC CÂU BỊ LOẠI
 
-Mọi bước loại câu chỉ áp dụng trên tập nguồn ViBIRD-train; tập kiểm tra giữ nguyên. Danh sách từng câu và lý do được lưu trong kho mã nguồn (splits/vibird_train.json và tệp loại trừ của dữ liệu SFT).
+Bảng D.1 đối chiếu tên các tập trong báo cáo với tên gốc của ViBIRD và tên dùng trong mã nguồn, thư mục kết quả. Mọi bước loại câu chỉ áp dụng trên phần train của ViBIRD (mục 3.2); tập kiểm tra giữ nguyên. Danh sách từng câu và lý do được lưu trong kho mã nguồn (splits/vibird_train.json và tệp loại trừ của dữ liệu SFT).
 
-**Bảng D.1.** Các câu bị loại khi chia tập nguồn ViBIRD-train thành tập kiểm định và tập huấn luyện
+**Bảng D.1.** Tên các tập dữ liệu
+
+| Tên trong báo cáo | Tên gốc trong ViBIRD | Tên trong mã nguồn | Số câu | Số CSDL |
+|:---|:---|:---|:---:|:---:|
+| Tập huấn luyện | train (một phần) | fit; dữ liệu SFT: vibird_sft_vi | 8.270 (8.162 cho SFT) | 62 |
+| Tập kiểm định | train (một phần) | tune; thư mục vibird-train.tune-* | 551 | 7 |
+| Tập kiểm tra | dev | dev; thư mục vibird-dev-* | 1.534 | 11 |
+| (bị loại, mục 3.2.2) | train (một phần) | excluded trong splits/vibird_train.json | 607 | — |
+
+**Bảng D.2.** Các câu bị loại khỏi phần train trước khi chia tập huấn luyện và tập kiểm định
 
 | Nhóm lý do loại | Số câu | Tỷ lệ trên tập nguồn (%) | Đặc điểm chính |
 |:---|:---:|:---:|:---|
@@ -232,7 +240,7 @@ Mọi bước loại câu chỉ áp dụng trên tập nguồn ViBIRD-train; t�
 | Chạy lại SQL chuẩn không ổn định (timeout lần hai) | 4 | 0,04 | Không đảm bảo kết quả tham chiếu tái lập |
 | **Tổng số câu bị loại bước chia tập** | **607** | **6,44** | **Còn lại 8.821 câu hợp lệ (551 câu kiểm định + 8.270 câu huấn luyện)** |
 
-**Bảng D.2.** Các câu bị loại thêm khi đóng gói dữ liệu SFT
+**Bảng D.3.** Các câu bị loại thêm khi đóng gói dữ liệu SFT
 
 | Giai đoạn kiểm tra | Lý do loại | Số câu |
 |:---|:---|:---:|

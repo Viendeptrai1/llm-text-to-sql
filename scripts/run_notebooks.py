@@ -6,8 +6,7 @@
 
 Notebooks only read data and write figures/tables. Data packages are rebuilt
 only with --rebuild, which archives the old package first (see
-vitext2sql.preparation.safe_output). Steps 9-10 run on Kaggle GPUs and are
-listed but never executed here.
+vitext2sql.preparation.safe_output).
 """
 
 import argparse
@@ -34,14 +33,9 @@ STEPS = [
     (6, "EDA/03_sau_xu_ly/06_danh_gia_sau_xu_ly.ipynb", "Đánh giá sau xử lý"),
     (7, "EDA/03_sau_xu_ly/07_thong_ke_record_sft.ipynb", "Thống kê record SFT"),
     (8, "EDA/03_sau_xu_ly/08_eda_sau_xu_ly.ipynb", "EDA sau xử lý"),
-    (9, "evaluation/09_kaggle_benchmark_dev.ipynb", "Benchmark dev (Kaggle GPU)"),
-    (10, "evaluation/sft_feedback/10_kaggle_sft_feedback.ipynb", "SFT + feedback (Kaggle GPU)"),
-    (11, "results/11_ket_qua_fine_tuning.ipynb", "Kết quả fine-tuning"),
-    (12, "results/12_danh_gia_truoc_sau_finetuning.ipynb", "Đánh giá trước/sau fine-tuning"),
-    (13, "results/13_chi_phi_va_phan_tich.ipynb", "Chi phí và phân tích thêm"),
-    (14, "benchmark/14_tong_hop_benchmark.ipynb", "Tổng hợp benchmark"),
+    (11, "11_ket_qua_sft/11_bao_cao_sft.ipynb", "Log huấn luyện SFT và benchmark EX dev"),
+    (14, "benchmark/14_tong_hop_benchmark.ipynb", "Tổng hợp benchmark và hình chương 4"),
 ]
-KAGGLE_ONLY = {9, 10}
 
 
 def parse_args():
@@ -86,9 +80,6 @@ def main():
     print(f"Chế độ: {'TẠO LẠI dữ liệu' if args.rebuild else 'chỉ đọc dữ liệu'}\n")
     summary = []
     for number, relative, label in chosen:
-        if number in KAGGLE_ONLY:
-            summary.append((number, label, "bỏ qua (chạy trên Kaggle)", 0.0))
-            continue
         print(f"[{number:02d}] {label} ...", flush=True)
         start = time.monotonic()
         try:

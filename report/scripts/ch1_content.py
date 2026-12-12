@@ -18,8 +18,8 @@ def build(media):
       "thức điều kiện.",
       "**Khớp giá trị lưu trữ** (value grounding): chuyển ràng buộc trong câu hỏi thành đúng chuỗi hoặc mã có trong "
       "cơ sở dữ liệu, chẳng hạn “trường học trực tuyến” ứng với `Virtual = 'F'`.")
-    P("Bảng {T:example} là một mẫu thật trong ViBIRD dev có đủ cả ba bước trên.")
-    T("example", "Một mẫu Text-to-SQL tiếng Việt trong ViBIRD dev (cơ sở dữ liệu california_schools)",
+    P("Bảng {T:example} là một mẫu thật trong ViBIRD có đủ cả ba bước trên.")
+    T("example", "Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)",
       ["Thành phần", "Nội dung"],
       [["Câu hỏi (q)", "*Có bao nhiêu trường có điểm trung bình môn Toán lớn hơn 400 trong kỳ SAT và chỉ là trường "
                        "học trực tuyến?*"],
@@ -41,7 +41,7 @@ def build(media):
       "tiếng Việt. Cách này hợp với cơ sở dữ liệu thuần Việt nhưng không phản ánh tình huống phổ biến là người dùng "
       "hỏi bằng tiếng Việt trên cơ sở dữ liệu đặt tên bằng tiếng Anh. **ViBIRD** (hoadm/vibird) đi theo hướng ngược "
       "lại: giữ nguyên cơ sở dữ liệu, tên cột, giá trị và mô tả cột tiếng Anh của BIRD, chỉ dịch câu hỏi và kiến "
-      "thức ngoài. Tập train được dịch bởi người, GPT và mô hình mở; tập dev được dịch hoàn toàn bằng mô hình mở. "
+      "thức ngoài. Phần train được dịch bởi người, GPT và mô hình mở; phần dev được dịch hoàn toàn bằng mô hình mở. "
       "Bảng {T:datasets} so sánh các bộ dữ liệu này.")
     T("datasets", "So sánh các bộ dữ liệu Text-to-SQL liên quan",
       ["Bộ dữ liệu", "Câu hỏi", "Lược đồ và giá trị", "Train / Dev", "Số CSDL", "Kiến thức ngoài"],
@@ -87,7 +87,7 @@ def build(media):
       "chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Điểm "
       "đề tài bổ sung không nằm ở từng thành phần mà ở cách đánh giá: một thang đối chứng tách nội dung phản hồi "
       "khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt; phép "
-      "đo kết hợp với tinh chỉnh QLoRA; và phân tích loại lỗi mà mỗi hướng sửa được.")
+      "đo kết hợp với tinh chỉnh LoRA; và phân tích loại lỗi mà mỗi hướng sửa được.")
 
     H(2, "1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU")
     P("Nghiên cứu Text-to-SQL tiếng Việt dùng LLM còn ít. ViText2SQL (Nguyen et al., 2020) dùng kiến trúc "
@@ -98,6 +98,6 @@ def build(media):
       "đồ tiếng Anh, cùng phép đo khoảng cách Việt–Anh trên từng câu hỏi.",
       "Chưa rõ phản hồi thực thi giúp được bao nhiêu trên ViBIRD so với tự xem lại và few-shot, và từng thành phần "
       "của phản hồi đóng góp bao nhiêu.",
-      "Chưa có thực nghiệm cho thấy sau khi tinh chỉnh QLoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang "
+      "Chưa có thực nghiệm cho thấy sau khi tinh chỉnh LoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang "
       "lại thêm lợi ích hay không, và hai hướng này sửa cùng hay khác loại lỗi.")
     return c

@@ -1,0 +1,97 @@
+{
+  "dataset": "vibird",
+  "split": "dev",
+  "subset": null,
+  "lang": "vi",
+  "model": "gemma-4-e4b",
+  "method": "zero_shot",
+  "sample_rows": 0,
+  "limit": null,
+  "shard": null,
+  "shuffle": null,
+  "sql_timeout_s": 30,
+  "tag": "sft-bf16-20261202T001935085687Z-1abe9041a64a42a787c13f63c2837c8c-0",
+  "served_model": "gemma-4-e4b",
+  "column_descriptions": "D:\\llm-text-to-sql\\data\\processed\\vibird_sft_vi\\metadata.jsonl",
+  "column_descriptions_prompt_sha256": "8564f194660098b8f7fd3dc1008d79fe5a635ef499ff6b61de8d1f98694ed731",
+  "prompt_contract_sha256": "267986351241635c01c1a2821f6f9cd96b98459fdfe60e857714992ef4a46bf7",
+  "dev_prompt_sha256": "4a2a5e736272497e73bdb44524e0d0408d955e42f9341c0905bc365d00d8c303",
+  "dev_sha256": "e2c6ff58b95a4733d1218e58c1a0c138dc2c8f8f445d5e8ea461df41e0f841de",
+  "hf_id": "google/gemma-4-E4B-it",
+  "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+  "request": {
+    "temperature": 0.0,
+    "max_tokens": 1024,
+    "extra_body": {
+      "repetition_penalty": 1.0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "adapter_sha256": null,
+  "invocations": [
+    {
+      "profile": "ayaka-cursor4",
+      "endpoint": "https://ayaka-cursor4--vits-gemma-4-e4b-dev-server.us-east.modal.direct/v1",
+      "utc": "2026-12-02T10:33:37.052660+00:00",
+      "git_commit": "a4fb8bdf1dd724c914c33e0d81cb78da1604bd16",
+      "endpoint_models": [
+        {
+          "id": "gemma-4-e4b",
+          "object": "model",
+          "created": 1796207616,
+          "owned_by": "vllm",
+          "root": "google/gemma-4-E4B-it",
+          "parent": null,
+          "max_model_len": 16384,
+          "permission": [
+            {
+              "id": "modelperm-a81693b3067c19ef",
+              "object": "model_permission",
+              "created": 1796207616,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        },
+        {
+          "id": "gemma-4-e4b-sft-1022",
+          "object": "model",
+          "created": 1796207616,
+          "owned_by": "vllm",
+          "root": "/adapters/gemma-4-e4b/20261202T001935085687Z-1abe9041a64a42a787c13f63c2837c8c/checkpoint-1022",
+          "parent": "gemma-4-e4b",
+          "max_model_len": null,
+          "permission": [
+            {
+              "id": "modelperm-9aca83ab12d04965",
+              "object": "model_permission",
+              "created": 1796207616,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ],
+      "generated_before": 0,
+      "max_retries": 1,
+      "http_timeout_s": 60,
+      "generated_after": 1534
+    }
+  ]
+}

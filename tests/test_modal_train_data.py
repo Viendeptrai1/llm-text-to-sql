@@ -171,7 +171,6 @@ def test_missing_required_file_blocks_upload(snapshot, relative, kind):
         ("data", "processed/vibird_sft_vi/train_token_lengths_qwen.jsonl"),
         ("data", "bird/train_databases/db_68/db_68.sqlite"),
         ("repo", "splits/vibird_train.json"),
-        ("repo", "src/vitext2sql/prompts.py"),
     ],
 )
 def test_tampered_bound_inputs_are_not_ready(snapshot, where, relative):
@@ -180,6 +179,52 @@ def test_tampered_bound_inputs_are_not_ready(snapshot, where, relative):
     plan = data.build_data_plan(repo, root)
     assert plan["status"] == "NOT_READY"
     assert any("SHA256 mismatch" in message for message in plan["errors"])
+
+
+def test_changed_producer_code_is_recorded_for_the_preflight_not_blocked(snapshot):
+    # The CPU preflight regenerates every prompt with the current code (training/audit.py).
+    repo, root = snapshot
+    put(repo / "src/vitext2sql/prompts.py", "changed after the package was frozen")
+    plan = data.build_data_plan(repo, root)
+    assert plan["status"] == "READY", plan["errors"]
+    assert plan["code_drift"] == ["vitext2sql/prompts.py"]
+
+
+def _gemma_token_set(root, names=None):
+    names = data.token_files("gemma") if names is None else names
+    out = root / data.PACKAGE_DIR
+    manifest_sha = data.sha256(out / "manifest.json")
+    for split in ("train", "tune"):
+        name = f"{split}_token_lengths_gemma.jsonl"
+        if name in names:
+            put(out / name, f'{{"id": "{split}-gemma"}}\n')
+    if "token_audit_gemma.json" in names:
+        qwen = json.loads((out / "token_audit_qwen.json").read_bytes())
+        qwen["dataset_manifest_sha256"] = manifest_sha
+        for split in ("train", "tune"):
+            path = out / f"{split}_token_lengths_gemma.jsonl"
+            if path.exists():
+                qwen["splits"][split]["lengths_sha256"] = data.sha256(path)
+        json_file(out / "token_audit_gemma.json", qwen)
+
+
+def test_complete_gemma_token_set_is_uploaded_with_the_snapshot(snapshot):
+    repo, root = snapshot
+    _gemma_token_set(root)
+    plan = data.build_data_plan(repo, root)
+    assert plan["status"] == "READY", plan["errors"]
+    assert plan["token_sets"] == ["qwen", "gemma"]
+    assert len(plan["files"]) == 91
+    remote = {item["remote_path"] for item in plan["files"]}
+    assert all(f"data/{data.PACKAGE_DIR}/{name}" in remote for name in data.token_files("gemma"))
+
+
+def test_partial_gemma_token_set_is_not_ready(snapshot):
+    repo, root = snapshot
+    _gemma_token_set(root, names=("train_token_lengths_gemma.jsonl",))
+    plan = data.build_data_plan(repo, root)
+    assert plan["status"] == "NOT_READY"
+    assert any("Incomplete gemma token audit" in message for message in plan["errors"])
 
 
 def test_old_qa_policy_is_explicit_blocker_even_when_manifest_rehashed(snapshot):

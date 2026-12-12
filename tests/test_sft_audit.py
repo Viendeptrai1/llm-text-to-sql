@@ -55,8 +55,10 @@ class ToyTokenizer:
     def text_ids(text):
         return [ord(character) + 10 for character in text]
 
-    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt, truncation):
-        assert tokenize is True and truncation is False
+    def apply_chat_template(
+        self, messages, *, tokenize, add_generation_prompt, truncation, return_dict=False
+    ):
+        assert tokenize is True and truncation is False and return_dict is False
         text = "".join(f"<{message['role']}>\n{message['content']}\n" for message in messages[:2])
         ids = self.text_ids(text + "<assistant>\n")
         if not add_generation_prompt:
@@ -442,3 +444,46 @@ def test_late_record_context_failure_is_not_sampled_away(package):
         audit_dataset(
             root, data, tokenizer, len(shortest["input_ids"]), audit_count=0, pad_to_multiple_of=1
         )
+
+
+def _drifted_code(monkeypatch):
+    changed = {**producer._code_hashes(), "vitext2sql/prompts.py": "0" * 64}
+    monkeypatch.setattr(producer, "_code_hashes", lambda: changed)
+
+
+def _frozen_prompts(out):
+    prompts = {}
+    for name in ("train", "tune"):
+        rows = (out / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
+        index = (out / f"{name}_index.jsonl").read_text(encoding="utf-8").splitlines()
+        for row, entry in zip(rows, index, strict=True):
+            prompts[json.loads(entry)["id"]] = json.loads(row)["messages"][:2]
+    return prompts
+
+
+def test_changed_producer_code_requires_identical_regenerated_prompts(package, monkeypatch):
+    root, data, out, tokenizer, _ = package
+    frozen = _frozen_prompts(out)
+    _drifted_code(monkeypatch)
+    monkeypatch.setattr(audit, "_prompt_inputs", lambda out, data: (frozen, None))
+    monkeypatch.setattr(audit, "_expected_prompt", lambda example, _: example)
+    result, _ = audit_dataset(root, data, tokenizer, 512)
+    assert result["verification_scope"]["producer_code"] == "changed_prompts_regenerated"
+    assert result["verification_scope"]["prompts_regenerated"] == 3
+    assert set(result["producer_code_drift"]) == {"vitext2sql/prompts.py"}
+
+    frozen["fit-long"] = [frozen["fit-long"][0], {"role": "user", "content": "changed"}]
+    with pytest.raises(ValueError, match="no longer reproduces the frozen train prompt: fit-long"):
+        audit_dataset(root, data, tokenizer, 512)
+
+
+def test_unchanged_producer_code_skips_regeneration(package, monkeypatch):
+    root, data, _, tokenizer, _ = package
+
+    def fail(*_):
+        raise AssertionError("prompts must not be regenerated without code drift")
+
+    monkeypatch.setattr(audit, "_prompt_inputs", fail)
+    result, _ = audit_dataset(root, data, tokenizer, 512)
+    assert result["producer_code_drift"] == {}
+    assert result["verification_scope"]["prompts_regenerated"] == 0

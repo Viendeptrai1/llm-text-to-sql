@@ -1,9 +1,9 @@
 {
   "n": 1534,
   "ex": 46.61,
-  "executable": 86.25,
-  "timeouts": 2,
-  "gold_errors": 3,
+  "executable": 86.31,
+  "timeouts": 1,
+  "gold_errors": 0,
   "breakdown": {
     "difficulty": {
       "challenging": {
@@ -65,6 +65,13 @@
     }
   },
   "missing_predictions": 0,
-  "sql_timeout_s": 30.0,
-  "timeout_rate": 0.001303780964797914
+  "sql_timeout_s": 300.0,
+  "gold_timeout_s": null,
+  "rescored": {
+    "from_sql_timeout_s": 30.0,
+    "from_gold_timeout_s": 30.0,
+    "from_ex": 46.61,
+    "examples_rescored": 5
+  },
+  "timeout_rate": 0.000651890482398957
 }

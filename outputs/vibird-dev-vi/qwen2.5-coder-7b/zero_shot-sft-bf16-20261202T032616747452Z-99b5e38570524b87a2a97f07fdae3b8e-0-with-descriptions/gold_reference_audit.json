@@ -1,0 +1,24 @@
+{
+  "utc": "2026-12-02T10:53:48.679409+00:00",
+  "reason": "Recover slow gold references consistently across all four configurations; keep model SQL and its deadline unchanged",
+  "affected_ids": [
+    "bird-dev-00519",
+    "bird-dev-00702"
+  ],
+  "oracle": {
+    "bird-dev-00519": {
+      "elapsed_s": 55.23400000000038,
+      "rows": 546,
+      "sql_sha256": "fbed9fae7854499219ca3c8799db0ac0c0a2069138d99e60d0f00ebdc74c2bcd"
+    },
+    "bird-dev-00702": {
+      "elapsed_s": 408.9529999999977,
+      "rows": 1,
+      "sql_sha256": "51fea273d02cd4c441cef13de0cad85b972419362caa9b1a1414dd3a787b65f3"
+    }
+  },
+  "prediction_sql_timeout_s": 30,
+  "gold_recovery_timeout_s": null,
+  "predictions_sha256": "aa6a76f7234f7dd4bd135d4f200536d081cecf8f2005e1726f604ff582811c24",
+  "original_scores": "outputs\\vibird-dev-vi\\qwen2.5-coder-7b\\zero_shot-sft-bf16-20261202T032616747452Z-99b5e38570524b87a2a97f07fdae3b8e-0-with-descriptions\\gold_reference_recovery\\20261202T104602Z"
+}

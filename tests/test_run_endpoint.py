@@ -62,7 +62,8 @@ def test_unreachable_endpoint_stops_the_run():
         check_endpoint("http://127.0.0.1:9/v1", SFT)
 
 
-def test_shards_partition_the_examples(tmp_path, monkeypatch):
+@pytest.mark.parametrize("sql_workers", [1, 3])
+def test_shards_partition_the_examples(tmp_path, monkeypatch, sql_workers):
     from vitext2sql import run
 
     ids = [f"q{i}" for i in range(7)]
@@ -72,6 +73,7 @@ def test_shards_partition_the_examples(tmp_path, monkeypatch):
             self.id, self.db_id = i, "db"
 
     seen = []
+    evaluated = []
     for k in range(2):
         argv = [
             "--dataset",
@@ -82,6 +84,10 @@ def test_shards_partition_the_examples(tmp_path, monkeypatch):
             f"{k}/2",
             "--out",
             str(tmp_path / str(k)),
+            "--workers",
+            "16",
+            "--eval-workers",
+            str(sql_workers),
         ]
         monkeypatch.setattr("sys.argv", ["vits-run", *argv])
         monkeypatch.setattr(run, "select_examples", lambda _: [Ex(i) for i in ids])
@@ -90,13 +96,14 @@ def test_shards_partition_the_examples(tmp_path, monkeypatch):
         def gold(ex, llm, cfg, captured=captured):
             return captured.setdefault(ex.id, {"sql": ""})
 
-        monkeypatch.setattr(run, "evaluate_file", lambda *_: {})
+        monkeypatch.setattr(run, "evaluate_file", lambda *args: evaluated.append(args[2]) or {})
         monkeypatch.setattr(run, "print_metrics", lambda _: None)
         monkeypatch.setattr(run, "METHODS", {"gold": gold})
         run.main()
         seen.append(set(captured))
     assert seen[0] | seen[1] == set(ids) and not seen[0] & seen[1]
     assert seen[0] == {"q0", "q2", "q4", "q6"}
+    assert evaluated == [sql_workers, sql_workers]
 
 
 def test_shard_argument_is_validated():

@@ -2,12 +2,63 @@
 
 import copy
 import hashlib
+import io
 import json
+import shutil
+import tarfile
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from scripts.modal_train_job import _canonical, validate_request, verify_preflight_receipt
+
+
+def test_deploy_uses_archive_bytes_instead_of_crlf_checkout(tmp_path, monkeypatch):
+    import scripts.modal_train_job as job
+
+    helper = tmp_path / "scripts/sync_code.py"
+    helper.parent.mkdir()
+    shutil.copyfile(job.ROOT / "scripts/sync_code.py", helper)
+    settings = job._settings()
+    contents = {
+        "pyproject.toml": b"project = 'fixture'\n",
+        "uv.lock": b"locked = true\n",
+        "notebooks/sft/configs/modal_training_runtime.json": json.dumps(settings).encode(),
+        "src/vitext2sql/modal_training.py": b"worker = True\n",
+        "notebooks/sft/modal_apps/train_sft.py": b"app = True\n",
+    }
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w") as archive:
+        for name, data in contents.items():
+            entry = tarfile.TarInfo(name)
+            entry.size = len(data)
+            archive.addfile(entry, io.BytesIO(data))
+    checkout_lock = tmp_path / "uv.lock"
+    checkout_lock.write_bytes(b"locked = true\r\n")
+    observed = []
+
+    def deploy(arguments, *, cwd, env, check):
+        cwd = Path(cwd)
+        assert cwd != tmp_path
+        assert (cwd / "uv.lock").read_bytes() == b"locked = true\n"
+        assert str(cwd / "notebooks/sft/modal_apps/train_sft.py") in arguments
+        expected = json.loads(env["VITS_MODAL_DEPLOY_INPUTS"])
+        assert expected["uv.lock"] == hashlib.sha256(contents["uv.lock"]).hexdigest()
+        assert env["VITS_SFT_MODEL"] == "gemma-4-e4b"
+        observed.append(cwd)
+
+    monkeypatch.setattr(job, "_client", lambda value: None)
+    monkeypatch.setattr(job.subprocess, "run", deploy)
+    result = job.deploy(
+        settings,
+        {"source_tar": buffer.getvalue(), "commit": "a" * 40},
+        root=tmp_path,
+        model="gemma-4-e4b",
+    )
+    assert result["app"] == "vits-sft-vi-gemma"
+    assert len(observed) == 1 and not observed[0].exists()
+    assert checkout_lock.read_bytes() == b"locked = true\r\n"
 
 
 @pytest.fixture
@@ -183,7 +234,7 @@ def _mock_dispatch(monkeypatch, expected, blob, receipt):
         Function=SimpleNamespace(from_name=lambda *args, **kwargs: SimpleNamespace(spawn=spawn)),
     )
     monkeypatch.setattr(job, "_client", lambda settings: modal)
-    monkeypatch.setattr(job, "_expected_binding", lambda payload, snapshot: expected)
+    monkeypatch.setattr(job, "_expected_binding", lambda payload, snapshot, model: expected)
     settings = {
         "volumes": {"outputs": "authenticated-outputs"},
         "environment": "experiment",
@@ -219,10 +270,13 @@ def test_invalid_resume_and_mode_are_rejected_locally(action, run, step, smoke):
 def test_changing_gpu_or_adding_fallback_requires_an_explicit_recipe_change(tmp_path, other_gpu):
     from scripts.modal_train_job import _settings
 
-    path = tmp_path / "configs/modal_train.json"
-    path.parent.mkdir()
+    path = tmp_path / "notebooks/sft/configs/modal_training_runtime.json"
+    path.parent.mkdir(parents=True)
     settings = {
         "schema_version": 1,
+        "profile": "test-profile",
+        "workspace": "test-workspace",
+        "environment": "experiment",
         "gpu": "A100-80GB",
         "volumes": {"data": "data", "outputs": "runs", "backups": "backup", "hf_cache": "cache"},
     }
@@ -232,3 +286,25 @@ def test_changing_gpu_or_adding_fallback_requires_an_explicit_recipe_change(tmp_
     path.write_text(json.dumps(settings), encoding="utf-8")
     with pytest.raises(ValueError, match="experiment GPU"):
         _settings(tmp_path)
+
+
+def test_gemma_uses_its_own_app_recipe_and_receipts():
+    import scripts.modal_train_job as job
+
+    settings = {"app": "vits-sft-vi"}
+    assert job.app_name(settings, "qwen2.5-coder-7b") == "vits-sft-vi"
+    assert job.app_name(settings, "gemma-4-e4b") == "vits-sft-vi-gemma"
+    expected = {"model": "gemma-4-e4b", "commit": "a" * 40, "dataset_manifest_sha256": "b" * 64}
+    receipt = {
+        "version": 2,
+        "status": "completed",
+        "binding": expected,
+        "audited_run": f"modal-preflight/{'a' * 40}/{'b' * 64}/audits/"
+        "20261130T000000000000Z-" + "c" * 32,
+    }
+    with pytest.raises(ValueError, match="audited run path"):
+        job._audited_run_path(receipt, expected)  # Qwen's receipts never serve Gemma
+    receipt["audited_run"] = receipt["audited_run"].replace(
+        "modal-preflight/", "modal-preflight-gemma-4-e4b/", 1
+    )
+    assert job._audited_run_path(receipt, expected) == receipt["audited_run"]
