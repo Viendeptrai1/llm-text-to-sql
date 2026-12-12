@@ -29,3 +29,6 @@ build/
 
 /third_party/figures4papers/
 /notebooks/**/figures/
+
+# Word lock files while a .docx is open
+~$*

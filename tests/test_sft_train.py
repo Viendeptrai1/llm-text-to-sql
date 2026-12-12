@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 pytest.importorskip("numpy")
+pytest.importorskip("torch")  # the training modules need the `train` dependency group
 
 import vitext2sql.training.artifacts as training_artifacts
 import vitext2sql.training.cli as sft_train
