@@ -48,16 +48,16 @@ def build(media):
       ["Thành phần", "Giá trị"],
       [["Mô hình", "MLX trên máy (Qwen2.5-Coder-3B, Qwen3.5-0.8B) hoặc endpoint tương thích OpenAI"],
        ["Giải mã", "Tham lam (temperature = 0), tối đa 512 token"],
-       ["Phản hồi thực thi", "Chế độ người dùng: PHTT bản cuối kèm mô tả cột; chế độ nhà phát triển: chọn một "
+       ["Phản hồi thực thi", "Chế độ người dùng: PHTT bản cuối kèm mô tả cột. Chế độ nhà phát triển: chọn một "
                              "trong bảy cấu hình của thang phản hồi (mục 4.3.2)"],
        ["Thực thi SQL", "Chỉ SELECT/WITH, chỉ đọc, tối đa 5 giây và 100 dòng"],
        ["Cơ sở dữ liệu", "80 cơ sở dữ liệu SQLite của ViBIRD (69 của phần train, 11 của tập kiểm tra)"],
-       ["Câu hỏi và kiến thức ngoài", "Mỗi phần tối đa 1.500 ký tự; xử lý lần lượt từng câu"]],
+       ["Câu hỏi và kiến thức ngoài", "Mỗi phần tối đa 1.500 ký tự, xử lý lần lượt từng câu"]],
       [2600, 6471], "ll")
 
     H(2, "5.2. CHẾ ĐỘ NGƯỜI DÙNG")
     P("Chế độ người dùng được thiết kế như một chatbot thông thường" + shot("chat") + ". Mỗi đoạn chat gắn với một "
-      "cơ sở dữ liệu, được chọn khi mở đoạn chat mới; đổi đoạn chat là đổi cơ sở dữ liệu. Lịch sử các đoạn chat nằm "
+      "cơ sở dữ liệu, được chọn khi mở đoạn chat mới, nên đổi đoạn chat là đổi cơ sở dữ liệu. Lịch sử các đoạn chat nằm "
       "ở cột bên trái và được lưu ngay trong trình duyệt.")
     P("Giữa người dùng và đường ống sinh SQL có một lớp hội thoại. Với mỗi tin nhắn, một lượt gọi mô hình quyết định "
       "tin nhắn có cần truy vấn dữ liệu hay không, dựa trên lược đồ rút gọn và khoảng tám lượt hội thoại gần nhất:")
@@ -73,7 +73,7 @@ def build(media):
       "phòng khi lớp hội thoại phân loại sai.")
     P("Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câu hỏi dữ liệu mà không truy vấn là cách dễ bịa số "
       "nhất. Người dùng cũng có thể ép bằng lệnh /sql hoặc /chat. Mọi lượt gọi của lớp hội thoại và lượt viết câu trả "
-      "lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4; phần sinh SQL thì giữ nguyên. Khi câu SQL "
+      "lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4, còn phần sinh SQL thì giữ nguyên. Khi câu SQL "
       "chạy được nhưng rơi vào điểm mù của phản hồi thực thi (mục 4.4.4), như phép đếm trả về 0 hay điều kiện lọc "
       "bằng chuỗi tiếng Việt, ứng dụng hiện một dòng cảnh báo.")
     P("Ô chat" + shot("composer") + " gom các thao tác phụ để giao diện gọn:")
@@ -84,8 +84,8 @@ def build(media):
       "lược đồ.",
       "**Chọn mô hình** ở bên phải ô chat, đổi giữa các mô hình chạy trên máy và endpoint đã kết nối.")
     P("Nút Lược đồ ở góc phải mở sơ đồ của cơ sở dữ liệu" + shot("schema") + ": mỗi bảng là một khối liệt kê cột, "
-      "kiểu dữ liệu, khóa chính và khóa ngoại; các khóa ngoại được vẽ thành đường nối giữa đúng hai cột. Người dùng "
-      "kéo, phóng to và sắp lại các bảng; di chuột vào một bảng thì các đường nối của bảng đó được tô đậm. Nhờ vậy "
+      "kiểu dữ liệu, khóa chính và khóa ngoại, và các khóa ngoại được vẽ thành đường nối giữa đúng hai cột. Người dùng "
+      "kéo, phóng to và sắp lại các bảng, và khi di chuột vào một bảng thì các đường nối của bảng đó được tô đậm. Nhờ vậy "
       "người dùng biết dữ liệu có gì trước khi hỏi.")
 
     H(2, "5.3. CHẾ ĐỘ NHÀ PHÁT TRIỂN")
@@ -103,9 +103,9 @@ def build(media):
     H(2, "5.4. GIỚI HẠN CỦA ỨNG DỤNG")
     B("Mô hình chạy trên máy chỉ có 0,8–3 tỉ tham số, nhỏ hơn các mô hình đã đánh giá ở Chương 4. Muốn có chất "
       "lượng tương đương phải kết nối endpoint phục vụ mô hình 7B hoặc mô hình SFT.",
-      "Ứng dụng chỉ làm việc với tệp SQLite có sẵn; chưa cho tải cơ sở dữ liệu khác hay kết nối PostgreSQL, MySQL.",
-      "Lớp hội thoại có thể phân loại sai hoặc viết lại câu hỏi sai ý; dòng “Đã hiểu là…”, nút truy vấn lại và hai "
+      "Ứng dụng chỉ làm việc với tệp SQLite có sẵn, chưa cho tải cơ sở dữ liệu khác hay kết nối PostgreSQL, MySQL.",
+      "Lớp hội thoại có thể phân loại sai hoặc viết lại câu hỏi sai ý. Dòng “Đã hiểu là…”, nút truy vấn lại và hai "
       "lệnh /sql, /chat giúp người dùng phát hiện và sửa, nhưng chất lượng của lớp này chưa được đo.",
       "Câu SQL chạy được không có nghĩa là đúng. Ứng dụng không có SQL chuẩn khi dùng thật, nên lỗi im lặng (mục "
-      "4.4) vẫn có thể lọt qua; người dùng cần đối chiếu câu SQL và kết quả.")
+      "4.4) vẫn có thể lọt qua, nên người dùng cần đối chiếu câu SQL và kết quả.")
     return c

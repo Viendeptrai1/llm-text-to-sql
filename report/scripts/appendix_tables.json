@@ -81,15 +81,15 @@
 "google/gemma-4-E4B-it",
 "4ecc2ba63b",
 "8.192",
-"--language-model-only, --max-num-seqs 64, --max-num-batched-tokens 2048, --kv-cache-memory-bytes 3221225472; enable_thinking: false",
-"Cấp cố định 3 GiB KV cache để tránh profiler giữ 5,2 GB; sửa regex extract_sql khớp ```sqlite trước ```sql"
+"--language-model-only, --max-num-seqs 64, --max-num-batched-tokens 2048, --kv-cache-memory-bytes 3221225472, enable_thinking: false",
+"Cấp cố định 3 GiB KV cache để tránh profiler giữ 5,2 GB. Sửa regex extract_sql khớp ```sqlite trước ```sql"
 ],
 [
 "qwen3.5-9b",
 "Qwen/Qwen3.5-9B",
 "c202236235",
 "16.384",
-"--reasoning-parser qwen3, --language-model-only, --max-num-seqs 64; enable_thinking: false",
+"--reasoning-parser qwen3, --language-model-only, --max-num-seqs 64, enable_thinking: false",
 "Kiến trúc lai linear-attention giới hạn số chuỗi đồng thời trên 24 GB"
 ],
 [
@@ -113,8 +113,8 @@
 "google/gemma-2-9b-it",
 "11c9b309ab",
 "3.072",
-"gpu_memory_utilization: 0.97, --max-num-seqs 64, --max-num-batched-tokens 2048; merge_system: true",
-"9,2B bf16 còn ít VRAM cho KV cache; template không nhận vai system nên ghép vào đầu user"
+"gpu_memory_utilization: 0.97, --max-num-seqs 64, --max-num-batched-tokens 2048, merge_system: true",
+"9,2B bf16 còn ít VRAM cho KV cache. Template không nhận vai system nên ghép vào đầu user"
 ],
 [
 "ministral-3-8b",
@@ -129,7 +129,7 @@
 "ibm-granite/granite-4.2-8b",
 "a704214412",
 "16.384",
-"gpu_memory_utilization: 0.95; enable_thinking: false",
+"gpu_memory_utilization: 0.95, enable_thinking: false",
 "Tăng tỷ lệ VRAM lên 0,95 để đủ 2,5 GB KV cache cho ngữ cảnh 16k"
 ],
 [
@@ -137,7 +137,7 @@
 "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
 "6533e8de2c",
 "16.384",
-"--trust-remote-code, --mamba-ssm-cache-dtype float32, --max-num-seqs 64; system_suffix: \" /no_think\"",
+"--trust-remote-code, --mamba-ssm-cache-dtype float32, --max-num-seqs 64, system_suffix: \" /no_think\"",
 "Template bỏ qua enable_thinking, cần gắn thẻ /no_think vào cuối tin nhắn hệ thống"
 ],
 [
@@ -154,7 +154,7 @@
 "6e5971d9eb",
 "16.384",
 "Mặc định",
-"Thay thế Llama 3.1 8B (repo gated); ghi nhận 3 câu bị cắt ở 1.024 token"
+"Thay thế Llama 3.1 8B (repo gated). Ghi nhận 3 câu bị cắt ở 1.024 token"
 ],
 [
 "phi-4-mini",

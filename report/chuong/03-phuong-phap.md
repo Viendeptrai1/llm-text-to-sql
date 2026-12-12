@@ -4,7 +4,7 @@ Chương này mô tả hệ thống thực nghiệm, dữ liệu và cách xử 
 
 ## 3.1. TỔNG QUAN HỆ THỐNG
 
-Mỗi lần chạy đi qua cùng một quy trình (Hình 3.1). Với mỗi câu hỏi, hệ thống dựng prompt từ câu hỏi, kiến thức ngoài và lược đồ của cơ sở dữ liệu, gọi mô hình để sinh SQL, có thể chạy thử SQL và gửi phản hồi lại cho mô hình, rồi ghi câu SQL cuối cùng cùng toàn bộ nhật ký. Sau đó, bộ chấm chạy câu SQL dự đoán và SQL chuẩn trên cùng cơ sở dữ liệu để tính EX. Mô hình đã tinh chỉnh được dùng bằng cách nạp adapter LoRA vào mô hình gốc; mọi bước còn lại giữ nguyên.
+Mỗi lần chạy đi qua cùng một quy trình (Hình 3.1). Với mỗi câu hỏi, hệ thống dựng prompt từ câu hỏi, kiến thức ngoài và lược đồ của cơ sở dữ liệu, gọi mô hình để sinh SQL, có thể chạy thử SQL và gửi phản hồi lại cho mô hình, rồi ghi câu SQL cuối cùng cùng toàn bộ nhật ký. Sau đó, bộ chấm chạy câu SQL dự đoán và SQL chuẩn trên cùng cơ sở dữ liệu để tính EX. Mô hình đã tinh chỉnh được dùng bằng cách nạp adapter LoRA vào mô hình gốc, mọi bước còn lại giữ nguyên.
 
 ![Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện](../hinh/hinh-3-1-kien-truc-he-thong.png)
 
@@ -18,11 +18,11 @@ Hệ thống tuân theo ba nguyên tắc:
 
 ## 3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU
 
-Đề tài chỉ dùng ViBIRD, bản tiếng Việt của BIRD (Li et al., 2023). ViBIRD dịch câu hỏi và kiến thức ngoài sang tiếng Việt, còn cơ sở dữ liệu SQLite, tên bảng, tên cột, giá trị và mô tả cột giữ nguyên tiếng Anh (Bảng 1.1). Bộ dữ liệu công bố hai phần: train (9.428 câu, 69 cơ sở dữ liệu) và dev (1.534 câu, 11 cơ sở dữ liệu). Vì BIRD không công bố tập test, phần dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo. Phần train được làm sạch rồi chia thành **tập huấn luyện** và **tập kiểm định**. Từ đây báo cáo chỉ dùng ba tên này; bảng đối chiếu với tên gốc và tên trong mã nguồn ở Phụ lục D.
+Đề tài chỉ dùng ViBIRD, bản tiếng Việt của BIRD (Li et al., 2023). ViBIRD dịch câu hỏi và kiến thức ngoài sang tiếng Việt, còn cơ sở dữ liệu SQLite, tên bảng, tên cột, giá trị và mô tả cột giữ nguyên tiếng Anh (Bảng 1.1). Bộ dữ liệu công bố hai phần: train (9.428 câu, 69 cơ sở dữ liệu) và dev (1.534 câu, 11 cơ sở dữ liệu). Vì BIRD không công bố tập test, phần dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo. Phần train được làm sạch rồi chia thành **tập huấn luyện** và **tập kiểm định**. Từ đây báo cáo chỉ dùng ba tên này. Bảng đối chiếu với tên gốc và tên trong mã nguồn nằm ở Phụ lục D.
 
 ### 3.2.1. Đặc điểm dữ liệu
 
-Hình 3.2 so ba tập theo nguồn dịch câu hỏi, việc có kiến thức ngoài hay không, và loại câu SQL chuẩn. Ba tập có phân bố loại câu SQL gần như nhau, nhưng khác nhau rõ về nguồn dịch: tập kiểm tra do mô hình mở dịch toàn bộ, trong khi tập kiểm định có 23% câu do người dịch.
+Hình 3.2 so ba tập theo nguồn dịch câu hỏi, việc có kiến thức ngoài hay không, và loại câu SQL chuẩn. Ba tập có phân bố loại câu SQL gần như nhau, nhưng khác nhau rõ về nguồn dịch. Tập kiểm tra do mô hình mở dịch toàn bộ, trong khi tập kiểm định có 23% câu do người dịch.
 
 ![Hình 3.2. Nguồn dịch, kiến thức ngoài và loại câu SQL của ba tập](../hinh/hinh-3-2-dac-diem-du-lieu.png)
 
@@ -33,11 +33,11 @@ Ngoài ra có bốn điểm cần lưu ý khi đọc kết quả:
 - **Thiếu kiến thức ngoài không phải do dịch.** Đối chiếu 545 câu thiếu thuộc các cơ sở dữ liệu dùng để huấn luyện với BIRD gốc cho thấy chúng cũng thiếu ngay từ bản tiếng Anh.
 - **Tên cột viết tắt.** Ở tập kiểm tra, 300 câu (19,6%) dùng ít nhất một cột có tên khó đoán (chẳng hạn A2 là tên quận) mà kiến thức ngoài không nêu. Đây là lý do prompt chính đưa toàn bộ mô tả cột vào (mục 3.4). Mô tả cột có ở 3.052/3.272 cột của các cơ sở dữ liệu huấn luyện và 652/798 cột của tập kiểm tra.
 - **Độ khó.** Chỉ tập kiểm tra có nhãn độ khó: 925 câu dễ, 464 câu trung bình, 145 câu khó.
-- **Lỗi bản dịch và đáp án.** Bộ luật kiểm tra hình thức gắn cờ 20 câu của tập kiểm tra (1,30%), như lẫn chữ Hán hoặc mất giá trị lọc; 7 câu có SQL chuẩn trả về tập dòng khác khi đổi thứ tự quét bảng.
+- **Lỗi bản dịch và đáp án.** Bộ luật kiểm tra hình thức gắn cờ 20 câu của tập kiểm tra (1,30%), như lẫn chữ Hán hoặc mất giá trị lọc. Ngoài ra, 7 câu có SQL chuẩn trả về tập dòng khác khi đổi thứ tự quét bảng.
 
 ### 3.2.2. Làm sạch và chia tập
 
-Toàn bộ SQL chuẩn của phần train được chạy lại tự động, và 607 câu bị loại vì không chấm được một cách đáng tin bằng thực thi (Hình 3.3). Lớn nhất là 350 câu SQL chuẩn báo lỗi, 330 câu trong số đó thuộc retail_world, nơi SQL gọi bảng và cột không có trong tệp SQLite. 103 câu lọc theo giá trị không khớp dữ liệu, chẳng hạn 'Little Mermaid' trong khi cơ sở dữ liệu lưu 'The Little Mermaid'; nhóm này được phát hiện khi thiết kế phản hồi thực thi (mục 4.2.2). Tập kiểm tra không bị loại câu nào; nộp chính SQL chuẩn làm dự đoán đạt 100% khi không giới hạn thời gian.
+Toàn bộ SQL chuẩn của phần train được chạy lại tự động, và 607 câu bị loại vì không chấm được một cách đáng tin bằng thực thi (Hình 3.3). Lớn nhất là 350 câu SQL chuẩn báo lỗi, 330 câu trong số đó thuộc retail_world, nơi SQL gọi bảng và cột không có trong tệp SQLite. 103 câu lọc theo giá trị không khớp dữ liệu, chẳng hạn 'Little Mermaid' trong khi cơ sở dữ liệu lưu 'The Little Mermaid'. Nhóm này được phát hiện khi thiết kế phản hồi thực thi (mục 4.2.2). Tập kiểm tra không bị loại câu nào. Nộp chính SQL chuẩn làm dự đoán đạt 100% khi không giới hạn thời gian.
 
 ![Hình 3.3. Từ phần train của ViBIRD đến dữ liệu SFT](../hinh/hinh-3-3-sang-loc-du-lieu.png)
 
@@ -49,27 +49,27 @@ $$
 d_{\mathrm{TV}}(P,Q) = \frac{1}{2}\sum_{c} \left|P(c) - Q(c)\right|
 $$
 
-Cách chia được chọn (seed 123) cho d<sub>TV</sub> = 2,19%; mọi loại câu SQL chênh không quá 1,2 điểm phần trăm.
+Cách chia được chọn (seed 123) cho d<sub>TV</sub> = 2,19%, và mọi loại câu SQL chênh không quá 1,2 điểm phần trăm.
 
 **Bảng 3.1.** Ba tập dữ liệu và vai trò trong thực nghiệm
 
 | Tập | Số câu | Số CSDL | Vai trò |
 |:---|:---:|:---:|:---|
-| Tập huấn luyện | 8.270 (8.162 cho SFT) | 62 | Huấn luyện SFT; kho ví dụ few-shot |
+| Tập huấn luyện | 8.270 (8.162 cho SFT) | 62 | Huấn luyện SFT, kho ví dụ few-shot |
 | Tập kiểm định | 551 | 7 | Mọi lựa chọn: mô hình, cấu hình phản hồi, few-shot, checkpoint |
-| Tập kiểm tra | 1.534 | 11 | Chỉ báo cáo; không lọc câu nào |
+| Tập kiểm tra | 1.534 | 11 | Chỉ báo cáo, không lọc câu nào |
 
 ### 3.2.3. Dữ liệu huấn luyện SFT
 
-Khi đóng gói dữ liệu SFT, nhóm loại thêm 108 câu của tập huấn luyện: 66 câu có nghi vấn giữa câu hỏi và SQL chuẩn, 18 câu lọc theo giá trị không có căn cứ trong câu hỏi hay kiến thức ngoài, 12 câu có kiến thức ngoài không hợp lệ, 10 câu trùng hoặc xung đột đầu vào và 2 câu không xác nhận lại được khi chạy (Phụ lục D). Dữ liệu SFT còn 8.162 mẫu; 551 mẫu của tập kiểm định dùng để theo dõi loss.
+Khi đóng gói dữ liệu SFT, nhóm loại thêm 108 câu của tập huấn luyện: 66 câu có nghi vấn giữa câu hỏi và SQL chuẩn, 18 câu lọc theo giá trị không có căn cứ trong câu hỏi hay kiến thức ngoài, 12 câu có kiến thức ngoài không hợp lệ, 10 câu trùng hoặc xung đột đầu vào và 2 câu không xác nhận lại được khi chạy (Phụ lục D). Dữ liệu SFT còn 8.162 mẫu, còn 551 mẫu của tập kiểm định dùng để theo dõi loss.
 
-Mỗi mẫu là một hội thoại ba lượt: lời dặn hệ thống, tin nhắn người dùng theo đúng prompt dùng khi đánh giá (lược đồ, toàn bộ mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt; thiếu kiến thức ngoài thì ghi “Không có thông tin.”) và lượt trả lời là SQL chuẩn. Hai mô hình dùng cùng bộ hội thoại, chỉ khác mẫu hội thoại (chat template). Mẫu dài nhất có 13.435 token (Qwen) và 14.590 token (Gemma), nên độ dài ngữ cảnh 16.384 đủ để không phải cắt lược đồ hay mô tả cột.
+Mỗi mẫu là một hội thoại ba lượt: lời dặn hệ thống, tin nhắn người dùng theo đúng prompt dùng khi đánh giá (lược đồ, toàn bộ mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt, thiếu kiến thức ngoài thì ghi “Không có thông tin.”) và lượt trả lời là SQL chuẩn. Hai mô hình dùng cùng bộ hội thoại, chỉ khác mẫu hội thoại (chat template). Mẫu dài nhất có 13.435 token (Qwen) và 14.590 token (Gemma), nên độ dài ngữ cảnh 16.384 đủ để không phải cắt lược đồ hay mô tả cột.
 
 ## 3.3. THỰC THI SQL AN TOÀN
 
-SQL do mô hình sinh ra được coi là đầu vào không đáng tin: có thể sai cú pháp, gọi nhầm tên hoặc tạo phép nối chéo chạy rất lâu. Hàm thực thi mở cơ sở dữ liệu SQLite ở chế độ chỉ đọc, nên mọi lệnh ghi hay sửa lược đồ đều bị từ chối, và chỉ chạy câu lệnh đầu tiên. Giới hạn thời gian được thực hiện bằng một hàm kiểm tra tiến trình mà SQLite gọi định kỳ; truy vấn quá hạn bị ngắt mà không phải dừng chương trình. Mọi kết quả (thành công, lỗi hay quá hạn) được trả về dưới cùng một cấu trúc gồm các dòng, tên cột và thông báo lỗi nguyên văn của SQLite, thay vì ném ngoại lệ. Khi chạy để tạo phản hồi, số dòng đọc về được giới hạn để một truy vấn thiếu điều kiện lọc không làm tràn bộ nhớ.
+SQL do mô hình sinh ra được coi là đầu vào không đáng tin, vì có thể sai cú pháp, gọi nhầm tên hoặc tạo phép nối chéo chạy rất lâu. Hàm thực thi mở cơ sở dữ liệu SQLite ở chế độ chỉ đọc, nên mọi lệnh ghi hay sửa lược đồ đều bị từ chối, và chỉ chạy câu lệnh đầu tiên. Giới hạn thời gian được thực hiện bằng một hàm kiểm tra tiến trình mà SQLite gọi định kỳ, nên truy vấn quá hạn bị ngắt mà không phải dừng chương trình. Mọi kết quả (thành công, lỗi hay quá hạn) được trả về dưới cùng một cấu trúc gồm các dòng, tên cột và thông báo lỗi nguyên văn của SQLite, thay vì ném ngoại lệ. Khi chạy để tạo phản hồi, số dòng đọc về được giới hạn để một truy vấn thiếu điều kiện lọc không làm tràn bộ nhớ.
 
-Trong vòng phản hồi, mỗi câu SQL được chạy tối đa 30 giây; quá hạn được báo lại cho mô hình như một lỗi cần sửa. Khi chấm EX, câu SQL của mô hình được chạy tối đa 300 giây, còn SQL chuẩn được chạy đến khi xong. Lý do: có câu SQL chuẩn cần tới 456 giây, nếu cắt ở 30 giây thì mọi phương pháp đều bị tính sai câu đó dù viết đúng. Nới giới hạn cho SQL của mô hình từ 30 lên 300 giây chỉ làm thêm một câu đúng, ở một lượt chạy (mục 4.1).
+Trong vòng phản hồi, mỗi câu SQL được chạy tối đa 30 giây, quá hạn thì được báo lại cho mô hình như một lỗi cần sửa. Khi chấm EX, câu SQL của mô hình được chạy tối đa 300 giây, còn SQL chuẩn được chạy đến khi xong. Lý do: có câu SQL chuẩn cần tới 456 giây, nếu cắt ở 30 giây thì mọi phương pháp đều bị tính sai câu đó dù viết đúng. Nới giới hạn cho SQL của mô hình từ 30 lên 300 giây chỉ làm thêm một câu đúng, ở một lượt chạy (mục 4.1).
 
 ## 3.4. BASELINE ZERO-SHOT
 
@@ -77,9 +77,9 @@ Baseline zero-shot gọi mô hình đúng một lần với hai tin nhắn. Tin 
 
 > You are an expert in SQLite. Given a database schema and a question, write one SQLite query that answers the question. Table names, column names and stored values are in their original language, so use them exactly as they appear in the schema. Return only the SQL query inside a ```sql code block.
 
-Tin nhắn người dùng gồm bốn phần: lược đồ dưới dạng các câu lệnh CREATE TABLE lấy trực tiếp từ tệp SQLite (giữ khóa chính, khóa ngoại và tên cột có khoảng trắng); khối mô tả cột; kiến thức ngoài tiếng Việt nếu có; và câu hỏi. Khối mô tả cột lấy từ các tệp CSV đi kèm cơ sở dữ liệu của BIRD, gồm tên đầy đủ, ý nghĩa, định dạng và cách mã hóa giá trị của từng cột; mọi cột có mô tả đều được đưa vào, không chọn lọc theo SQL chuẩn. Báo cáo gọi prompt này là **đầu vào D**. Đầu vào D dùng chung cho mọi mô hình và mọi cấu hình trong các kết quả trên tập kiểm tra, và trùng từng byte với prompt dùng khi huấn luyện hai mô hình SFT. Các bước sàng lọc mô hình và thiết kế phản hồi trên tập kiểm định (mục 4.2) được làm trước, với prompt chưa có khối mô tả cột. Mẫu prompt đầy đủ ở Phụ lục A.
+Tin nhắn người dùng gồm bốn phần: lược đồ dưới dạng các câu lệnh CREATE TABLE lấy trực tiếp từ tệp SQLite (giữ khóa chính, khóa ngoại và tên cột có khoảng trắng), khối mô tả cột, kiến thức ngoài tiếng Việt nếu có, và câu hỏi. Khối mô tả cột lấy từ các tệp CSV đi kèm cơ sở dữ liệu của BIRD, gồm tên đầy đủ, ý nghĩa, định dạng và cách mã hóa giá trị của từng cột. Mọi cột có mô tả đều được đưa vào, không chọn lọc theo SQL chuẩn. Báo cáo gọi prompt này là **đầu vào D**. Đầu vào D dùng chung cho mọi mô hình và mọi cấu hình trong các kết quả trên tập kiểm tra, và trùng từng byte với prompt dùng khi huấn luyện hai mô hình SFT. Các bước sàng lọc mô hình và thiết kế phản hồi trên tập kiểm định (mục 4.2) được làm trước, với prompt chưa có khối mô tả cột. Mẫu prompt đầy đủ ở Phụ lục A.
 
-Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo quy tắc cố định: lấy khối mã cuối cùng nếu có; nếu không, lấy đoạn bắt đầu từ WITH hoặc SELECT; sau đó giữ câu lệnh đầu tiên. Nếu không tách được, dự đoán là chuỗi rỗng và bị chấm sai.
+Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo quy tắc cố định: lấy khối mã cuối cùng nếu có, nếu không thì lấy đoạn bắt đầu từ WITH hoặc SELECT, sau đó giữ câu lệnh đầu tiên. Nếu không tách được, dự đoán là chuỗi rỗng và bị chấm sai.
 
 ## 3.5. PHẢN HỒI THỰC THI LÚC SUY LUẬN
 
@@ -103,7 +103,7 @@ Mỗi lần chạy SQL được xếp vào một trong năm trạng thái (Bản
 
 Trạng thái ok không bảo đảm câu SQL đúng nghĩa, và empty cũng không chắc là sai vì một số câu hỏi có đáp án rỗng thật. Vì vậy thông điệp cho empty và null luôn cho phép mô hình giữ nguyên câu cũ nếu chắc chắn kết quả rỗng là đúng.
 
-**Kiểm tra kết quả đáng ngờ.** Với trạng thái ok, hệ thống còn kiểm tra hai dấu hiệu cho thấy kết quả nhiều khả năng sai dù chạy ra dữ liệu: kết quả chỉ là một số 0 (thường do đếm hoặc cộng trên một điều kiện lọc không khớp dữ liệu), và câu SQL lọc theo một hằng chuỗi tiếng Việt mà cột không lưu. Nếu có, câu được xử lý như trạng thái thất bại: mô hình nhận thông điệp nêu dấu hiệu, kèm gợi ý giá trị và điều kiện gây ra kết quả 0, và vẫn được phép giữ câu cũ nếu chắc chắn. Hai dấu hiệu này được chọn trên tập kiểm định vì hiếm khi gắn cờ nhầm câu đúng (mục 4.2.3); dấu hiệu thứ ba đã cài là phép chia số nguyên làm tròn kết quả, nhưng không gắn cờ câu nào trên tập kiểm định nên không được dùng.
+**Kiểm tra kết quả đáng ngờ.** Với trạng thái ok, hệ thống còn kiểm tra hai dấu hiệu cho thấy kết quả nhiều khả năng sai dù chạy ra dữ liệu: kết quả chỉ là một số 0 (thường do đếm hoặc cộng trên một điều kiện lọc không khớp dữ liệu), và câu SQL lọc theo một hằng chuỗi tiếng Việt mà cột không lưu. Nếu có, câu được xử lý như trạng thái thất bại: mô hình nhận thông điệp nêu dấu hiệu, kèm gợi ý giá trị và điều kiện gây ra kết quả 0, và vẫn được phép giữ câu cũ nếu chắc chắn. Hai dấu hiệu này được chọn trên tập kiểm định vì hiếm khi gắn cờ nhầm câu đúng (mục 4.2.3). Dấu hiệu thứ ba đã cài là phép chia số nguyên làm tròn kết quả, nhưng không gắn cờ câu nào trên tập kiểm định nên không được dùng.
 
 ### 3.5.2. Thông điệp phản hồi và các gợi ý
 
@@ -121,12 +121,12 @@ Phản hồi được tham số hóa theo bảy trục, mỗi trục ứng với
 | Số dòng kết quả gửi kèm | 0–5 | 0 |
 | Số vòng sửa tối đa | 0–4 | 2 |
 
-Mức error chỉ sửa khi lỗi hoặc quá hạn; mức empty thêm hai trạng thái rỗng và toàn NULL; mức always phản hồi cả khi ok bằng cách gửi vài dòng kết quả đầu để mô hình tự kiểm tra.
+Mức error chỉ sửa khi lỗi hoặc quá hạn. Mức empty thêm hai trạng thái rỗng và toàn NULL. Mức always phản hồi cả khi ok bằng cách gửi vài dòng kết quả đầu để mô hình tự kiểm tra.
 
 **Gợi ý giá trị.** Khi truy vấn trả về rỗng hoặc toàn NULL, nguyên nhân thường gặp trên BIRD là hằng chuỗi trong điều kiện lọc không khớp cách dữ liệu được lưu, chẳng hạn 'narrator' thay vì 'Narrator', hay 'Reading' trong khi cột chỉ lưu mã 'S'. Mô-đun gợi ý giá trị làm như sau:
 
 - Tìm tối đa 5 hằng chuỗi trong các phép so sánh với cột (=, !=, LIKE không có ký tự đại diện, phần tử đầu của IN) và xác định cột tương ứng, kể cả khi cột viết qua bí danh bảng.
-- Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/thường và khoảng trắng; giá trị chứa chuỗi đó; giá trị gần giống về ký tự; và nếu vẫn không có, đưa tối đa 5 giá trị mẫu của cột để mô hình thấy cách mã hóa.
+- Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/thường và khoảng trắng, rồi giá trị chứa chuỗi đó, rồi giá trị gần giống về ký tự. Nếu vẫn không có, đưa tối đa 5 giá trị mẫu của cột để mô hình thấy cách mã hóa.
 - Mỗi truy vấn dò bị giới hạn 5 giây để không làm chậm vòng sửa.
 
 **Gợi ý schema.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo gốc chỉ nêu tên bị thiếu. Mô-đun gợi ý lược đồ bổ sung thông tin đọc từ lược đồ (Bảng 3.4).
@@ -135,7 +135,7 @@ Mức error chỉ sửa khi lỗi hoặc quá hạn; mức empty thêm hai trạ
 
 | Lỗi SQLite | Thông tin bổ sung |
 |:---|:---|
-| no such column: T.x (bảng của T không có x) | Các bảng thực sự có x; các cột của bảng T |
+| no such column: T.x (bảng của T không có x) | Các bảng thực sự có x và các cột của bảng T |
 | no such column: x (bảng khác có x) | Các bảng chứa x, nhắc nối bảng và ghi rõ tiền tố |
 | no such column: x (không bảng nào có x) | Tối đa 3 tên cột gần giống nhất kèm tên bảng |
 | no such table: t | Các tên bảng gần giống nhất |
@@ -150,13 +150,13 @@ Mức error chỉ sửa khi lỗi hoặc quá hạn; mức empty thêm hai trạ
 | error | unknown_function | Hàm không có trong SQLite (YEAR, CONCAT, DATEDIFF, ...) và dạng tương đương |
 |  | unquoted_name | Tên cột có khoảng trắng hoặc ký hiệu chưa đặt trong dấu ` |
 |  | dialect_syntax | Cú pháp của hệ quản trị khác (TOP, ILIKE, ::, INTERVAL, EXTRACT) |
-|  | aggregate_misuse | Hàm gộp đặt trong WHERE; gợi ý HAVING hoặc truy vấn con |
+|  | aggregate_misuse | Hàm gộp đặt trong WHERE, gợi ý HAVING hoặc truy vấn con |
 | timeout | cross_join | Bảng được nối mà không có điều kiện nối |
 |  | correlated_subquery | Truy vấn con chạy lại cho từng dòng (đọc từ EXPLAIN QUERY PLAN) |
 | empty | filter_empty | Điều kiện lọc tự nó không khớp dòng nào, kèm khoảng giá trị hoặc định dạng của cột |
 |  | filters_conflict | Từng điều kiện đều khớp, nhưng không dòng nào thỏa tất cả |
 |  | join_empty | Phép nối làm mất hết dòng, kèm khóa ngoại đúng giữa hai bảng |
-|  | having_empty, empty_table | HAVING loại hết nhóm; bảng không có dữ liệu |
+|  | having_empty, empty_table | HAVING loại hết nhóm, hoặc bảng không có dữ liệu |
 | null | aggregate_empty | Hàm gộp chạy trên 0 dòng, kèm điều kiện gây rỗng |
 |  | divide_by_zero | Mẫu số bằng 0 (SQLite trả NULL thay vì báo lỗi) |
 |  | null_column | Cột được chọn để trống ở các dòng khớp |
@@ -165,7 +165,7 @@ Lỗi sai tên bảng hoặc cột đã có gợi ý lược đồ nên chỉ đ
 
 ### 3.5.3. Vòng lặp sửa và quy tắc chọn câu nộp
 
-Thuật toán 3.1 mô tả vòng lặp cho một câu hỏi và Hình 3.4 vẽ lại dưới dạng lưu đồ. Phiên bản cơ bản chỉ kích hoạt theo trạng thái thực thi; PHTT cuối cùng thêm kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (dòng 4 và dòng 7 của thuật toán).
+Thuật toán 3.1 mô tả vòng lặp cho một câu hỏi và Hình 3.4 vẽ lại dưới dạng lưu đồ. Phiên bản cơ bản chỉ kích hoạt theo trạng thái thực thi, còn PHTT cuối cùng thêm kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (dòng 4 và dòng 7 của thuật toán).
 
 **Thuật toán 3.1. Vòng lặp phản hồi thực thi cho một câu hỏi**
 
@@ -193,17 +193,17 @@ Thuật toán 3.1 mô tả vòng lặp cho một câu hỏi và Hình 3.4 vẽ l
 
 *Hình 3.4. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)*
 
-Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Quy tắc ở bước 13 bảo đảm một lần sửa hỏng không kéo câu trả lời từ trạng thái chạy được xuống trạng thái lỗi; quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
+Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Quy tắc ở bước 13 bảo đảm một lần sửa hỏng không kéo câu trả lời từ trạng thái chạy được xuống trạng thái lỗi. Quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
 
 ### 3.5.4. Suy ra cấu hình con từ một lượt chạy
 
-Toàn bộ việc thiết kế được làm trên tập kiểm định; tập kiểm tra không được dùng cho tới khi chốt cấu hình. Vì thông điệp cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Ba thành phần bổ sung sau (gợi ý lược đồ, kiểm tra kết quả đáng ngờ, chẩn đoán nguyên nhân) thay đổi nội dung thông điệp hoặc điều kiện kích hoạt, nên mỗi thành phần được đánh giá bằng một lượt chạy thật trên tập kiểm định (mục 4.2).
+Toàn bộ việc thiết kế được làm trên tập kiểm định, tập kiểm tra không được dùng cho tới khi chốt cấu hình. Vì thông điệp cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Ba thành phần bổ sung sau (gợi ý lược đồ, kiểm tra kết quả đáng ngờ, chẩn đoán nguyên nhân) thay đổi nội dung thông điệp hoặc điều kiện kích hoạt, nên mỗi thành phần được đánh giá bằng một lượt chạy thật trên tập kiểm định (mục 4.2).
 
 ## 3.6. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
 
 ### 3.6.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
 
-So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá bảy cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.6). Năm cấu hình phản hồi cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm; cấu hình cuối của thang là PHTT. Cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
+So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá bảy cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.6). Năm cấu hình phản hồi cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm. Cấu hình cuối của thang là PHTT. Cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
 
 **Bảng 3.6.** Các cấu hình được đánh giá
 
@@ -221,7 +221,7 @@ Lời nhắc của cấu hình tự xem lại:
 
 > Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql code block.
 
-Để so sánh công bằng, cấu hình tự xem lại không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp, và lời nhắc không thay đổi theo kết quả chạy. Nếu cấu hình này tăng EX ngang PHTT thì mức tăng đến từ việc gọi thêm một lượt; nếu không, phần quyết định là nội dung phản hồi. Cột zero-shot được lấy từ lần thử đầu của chính lượt chạy PHTT.
+Để so sánh công bằng, cấu hình tự xem lại không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc chọn câu nộp, và lời nhắc không thay đổi theo kết quả chạy. Nếu cấu hình này tăng EX ngang PHTT thì mức tăng đến từ việc gọi thêm một lượt, còn nếu không thì phần quyết định là nội dung phản hồi. Cột zero-shot được lấy từ lần thử đầu của chính lượt chạy PHTT.
 
 ### 3.6.2. Few-shot
 
@@ -229,11 +229,11 @@ Lời nhắc của cấu hình tự xem lại:
 
 ## 3.7. TINH CHỈNH CÓ GIÁM SÁT BẰNG LORA
 
-Phản hồi thực thi chỉ thấy được lỗi có dấu hiệu: câu SQL lỗi, trả về rỗng, toàn NULL hoặc có kết quả đáng ngờ. Câu SQL chạy bình thường nhưng sai nghĩa (lỗi im lặng) thì vòng sửa không biết để sửa. Muốn chạm tới loại lỗi này phải thay đổi chính mô hình. Đề tài tinh chỉnh có giám sát (SFT) cả hai mô hình chính, Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B, bằng LoRA (Hu et al., 2022) trên trọng số gốc bf16. Mô hình học trực tiếp từ đầu vào D sang SQL chuẩn; không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện độc lập với nhau. Dữ liệu huấn luyện được mô tả ở mục 3.2.3. Hai mô hình sau tinh chỉnh được gọi là Qwen-SFT và Gemma-SFT.
+Phản hồi thực thi chỉ thấy được lỗi có dấu hiệu: câu SQL lỗi, trả về rỗng, toàn NULL hoặc có kết quả đáng ngờ. Câu SQL chạy bình thường nhưng sai nghĩa (lỗi im lặng) thì vòng sửa không biết để sửa. Muốn chạm tới loại lỗi này phải thay đổi chính mô hình. Đề tài tinh chỉnh có giám sát (SFT) cả hai mô hình chính, Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B, bằng LoRA (Hu et al., 2022) trên trọng số gốc bf16. Mô hình học trực tiếp từ đầu vào D sang SQL chuẩn, không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện độc lập với nhau. Dữ liệu huấn luyện được mô tả ở mục 3.2.3. Hai mô hình sau tinh chỉnh được gọi là Qwen-SFT và Gemma-SFT.
 
 ### 3.7.1. Cấu hình huấn luyện
 
-Hai mô hình dùng chung một công thức huấn luyện; chỉ những điểm buộc phải khác do kiến trúc mới khác nhau (Bảng 3.7). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm mất mát với ngữ cảnh dài. Hàm mất mát là NLL chỉ tính trên phần SQL và token kết thúc lượt; toàn bộ prompt bị che (mục 2.4).
+Hai mô hình dùng chung một công thức huấn luyện, chỉ những điểm buộc phải khác do kiến trúc mới khác nhau (Bảng 3.7). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm mất mát với ngữ cảnh dài. Hàm mất mát là NLL chỉ tính trên phần SQL và token kết thúc lượt, còn toàn bộ prompt bị che (mục 2.4).
 
 **Bảng 3.7.** Cấu hình huấn luyện LoRA cho hai mô hình
 
@@ -241,13 +241,13 @@ Hai mô hình dùng chung một công thức huấn luyện; chỉ những đi�
 |:---|:---|
 | Trọng số gốc | bf16, không lượng tử hóa |
 | Adapter LoRA | r = 16, α = 32, dropout 0,05, gắn vào 7 phép chiếu tuyến tính của khối attention và MLP |
-| Phạm vi ở Gemma | Chỉ các lớp của bộ giải mã văn bản (258 module, 34,9 triệu tham số); không gắn vào phần xử lý ảnh và âm thanh |
+| Phạm vi ở Gemma | Chỉ các lớp của bộ giải mã văn bản (258 module, 34,9 triệu tham số), không gắn vào phần xử lý ảnh và âm thanh |
 | Phạm vi ở Qwen | Toàn bộ 28 lớp (40,4 triệu tham số) |
 | Token kết thúc | Token kết thúc lượt của từng mẫu hội thoại (Qwen: <\|im_end\|>, Gemma: <turn\|>) |
 | Bộ tối ưu | AdamW, tốc độ học đỉnh 10<sup>−4</sup>, khởi động 3%, giảm theo cosine, weight decay 0,01, cắt chuẩn gradient tại 1,0 |
 | Lô và số bước | Lô hiệu dụng 16 (1 × tích lũy 16), 2 epoch = 1.022 bước cập nhật |
 | Hàm mất mát | NLL trên SQL và token kết thúc, chia cho tổng token có nhãn trong cửa sổ tích lũy |
-| Phần cứng | 1 × NVIDIA A100 80 GB; lưu checkpoint mỗi 50 bước và cuối mỗi epoch |
+| Phần cứng | 1 × NVIDIA A100 80 GB, lưu checkpoint mỗi 50 bước và cuối mỗi epoch |
 
 Trước khi huấn luyện chính thức, hệ thống dựng lại toàn bộ prompt từ dữ liệu gốc và chỉ cho chạy nếu trùng từng byte với gói dữ liệu, kiểm tra mặt nạ nhãn trên toàn bộ 8.162 + 551 mẫu, rồi chạy thử trên GPU với mẫu dài nhất để chắc không thiếu bộ nhớ.
 
@@ -255,4 +255,4 @@ Trước khi huấn luyện chính thức, hệ thống dựng lại toàn bộ 
 
 Mọi lựa chọn đều làm trên tập kiểm định. Checkpoint được chọn theo EX, không theo loss, vì loss khi mô hình được mớm đáp án không phản ánh lỗi lúc tự sinh SQL. Sau khi chọn checkpoint trong hai checkpoint cuối epoch, hệ số α lúc suy luận được so giữa 32 (bằng lúc huấn luyện) và 16 (giảm một nửa mức tác động của adapter), cả hai trong cùng một lượt phục vụ. Kết quả chọn ở mục 4.2.4.
 
-Mô hình SFT được đánh giá đúng như mô hình gốc: vLLM 0.34, bf16, GPU L40S, giải mã tham lam, đầu vào D; adapter được nạp cạnh mô hình gốc trên cùng máy chủ. SFT + phản hồi thực thi dùng đúng cấu hình phản hồi cuối cùng của mục 3.5. Như với mô hình gốc, lần thử đầu của lượt SFT + phản hồi chính là câu trả lời của mô hình SFT khi không có phản hồi, nên mỗi mô hình chỉ cần hai lượt chạy để có đủ bốn cấu hình: zero-shot, phản hồi thực thi, SFT và SFT + phản hồi thực thi.
+Mô hình SFT được đánh giá đúng như mô hình gốc: vLLM 0.34, bf16, GPU L40S, giải mã tham lam, đầu vào D. Adapter được nạp cạnh mô hình gốc trên cùng máy chủ. SFT + phản hồi thực thi dùng đúng cấu hình phản hồi cuối cùng của mục 3.5. Như với mô hình gốc, lần thử đầu của lượt SFT + phản hồi chính là câu trả lời của mô hình SFT khi không có phản hồi, nên mỗi mô hình chỉ cần hai lượt chạy để có đủ bốn cấu hình: zero-shot, phản hồi thực thi, SFT và SFT + phản hồi thực thi.

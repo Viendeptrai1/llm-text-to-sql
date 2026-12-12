@@ -26,7 +26,7 @@ def build(media):
     P("Mô hình được tiền huấn luyện trên kho văn bản và mã nguồn lớn, sau đó tinh chỉnh theo chỉ dẫn (instruction "
       "tuning) để làm theo yêu cầu, chẳng hạn chỉ trả về một khối mã SQL. Mô hình chỉ dẫn nhận đầu vào là danh sách "
       "tin nhắn có vai trò system, user và assistant, được ghép thành chuỗi token theo mẫu hội thoại riêng của từng "
-      "mô hình; một số mô hình như Gemma 2 không nhận vai system, nên nội dung hệ thống phải ghép vào tin nhắn user.")
+      "mô hình. Một số mô hình như Gemma 2 không nhận vai system, nên nội dung hệ thống phải ghép vào tin nhắn user.")
     P("Nhiều mô hình phát hành 2025–2026 (Qwen3, Qwen3.5, Gemma 4, Granite 4.2, Nemotron Nano v2) có chế độ suy "
       "nghĩ, sinh chuỗi lập luận trước câu trả lời. Chế độ này làm tăng mạnh số token và thời gian, và khiến việc "
       "so sánh với mô hình không có chế độ này kém công bằng. Đề tài tắt chế độ suy nghĩ ở mọi mô hình để so sánh "
@@ -40,8 +40,8 @@ def build(media):
       "một nhật ký chạy (mục 3.5.4). Để chạy hàng nghìn câu hỏi trên một GPU 24 GB, đề tài dùng vLLM (Kwon et al., "
       "2023): bộ nhớ đệm khóa–giá trị được quản lý theo trang (PagedAttention), và phần prompt chung giữa các câu "
       "cùng cơ sở dữ liệu được tính một lần (prefix caching). Khi vLLM gom nhiều yêu cầu thành batch động, thứ tự "
-      "phép cộng số thực thay đổi nhẹ giữa các lần chạy, nên ngay cả giải mã tham lam cũng không hoàn toàn tất định; "
-      "độ lệch đo được giữa hai lần chạy độc lập là tối đa 0,3–0,4 điểm EX.")
+      "phép cộng số thực thay đổi nhẹ giữa các lần chạy, nên ngay cả giải mã tham lam cũng không hoàn toàn tất định. "
+      "Độ lệch đo được giữa hai lần chạy độc lập là tối đa 0,3–0,4 điểm EX.")
 
     H(2, "2.3. KỸ THUẬT PROMPT CHO TEXT-TO-SQL")
     P("Chất lượng SQL sinh ra phụ thuộc nhiều vào những gì được đưa vào prompt:")
@@ -51,7 +51,7 @@ def build(media):
       "từ tệp CSV của cơ sở dữ liệu giúp liên kết lược đồ, đổi lại prompt dài gấp đôi (trung bình từ khoảng 960 "
       "lên khoảng 1.920 token trên tập kiểm tra).",
       "**Kiến thức ngoài:** đoạn chú thích nghiệp vụ đi kèm câu hỏi, giải thích công thức hoặc quy ước giá trị.",
-      "**Zero-shot và few-shot:** zero-shot chỉ có chỉ dẫn, lược đồ, kiến thức ngoài và câu hỏi; few-shot thêm k "
+      "**Zero-shot và few-shot:** zero-shot chỉ có chỉ dẫn, lược đồ, kiến thức ngoài và câu hỏi, còn few-shot thêm k "
       "cặp câu hỏi–SQL đã có lời giải làm ví dụ.")
 
     H(2, "2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ BẰNG LORA")
@@ -65,7 +65,7 @@ def build(media):
       "bộ nhớ để huấn luyện trên trọng số gốc bf16, và adapter học trên trọng số đã lượng tử hóa không khớp hoàn toàn "
       "với trọng số bf16 mà vLLM dùng khi suy luận.")
     P("Trong Text-to-SQL, prompt (lược đồ, mô tả cột) dài hơn nhiều so với câu SQL cần học. Vì vậy hàm mất mát chỉ "
-      "tính trên các token của câu SQL và token kết thúc; toàn bộ prompt bị che:", keep_next=True)
+      "tính trên các token của câu SQL và token kết thúc, còn toàn bộ prompt bị che:", keep_next=True)
     sum_labels = mnary("∑", mr("i∈ℬ"), "", mdelim(msub(mr("T"), mr("i")), "|", "|"))
     log_p = (t("log") + msub(mr("P"), mr("θ₀,φ"))
              + mdelim(msub(mr("y"), mr("i,t")) + mr("|") + msub(mr("x"), mr("i")) + mr(",")
@@ -84,9 +84,9 @@ def build(media):
     EQ(t("EX") + mdelim(mhat(mr("y")) + mr(",y,D")) + mr("=")
        + mr("𝕀") + mdelim(run_pred + t(" chạy được ") + mr("∧") + t("set") + mdelim(run_pred) + mr("=")
                           + t("set") + mdelim(t("exec") + mdelim(mr("y,D"))), "[", "]"))
-    B("Thứ tự dòng và dòng trùng lặp được bỏ qua, nhưng thứ tự cột được giữ: trả về (A, B) thay vì (B, A) bị tính "
+    B("Thứ tự dòng và dòng trùng lặp được bỏ qua, nhưng thứ tự cột được giữ, nên trả về (A, B) thay vì (B, A) bị tính "
       "là sai.",
-      "Mẫu số luôn là toàn bộ tập đánh giá: câu thiếu dự đoán, lỗi hoặc quá thời gian đều bị tính sai.",
+      "Mẫu số luôn là toàn bộ tập đánh giá, nên câu thiếu dự đoán, lỗi hoặc quá thời gian đều bị tính sai.",
       "Khác với cách chấm bằng bộ cơ sở dữ liệu tổng hợp của Spider (Zhong et al., 2020), BIRD và đề tài chạy trên "
       "đúng cơ sở dữ liệu của từng câu hỏi, nên EX của đề tài tương thích với cách chấm của BIRD.")
     P("Ngoài EX, báo cáo dùng thêm tỷ lệ SQL chạy được (không lỗi, dù đúng hay sai) và tỷ lệ SQL lỗi, để tách lỗi "
@@ -95,12 +95,12 @@ def build(media):
       "Để thấy câu sai cách đáp án bao xa, báo cáo dùng thêm **Soft F1** của bộ BIRD Mini-Dev, cài lại đúng theo mã "
       "chấm chính thức. Sau khi bỏ dòng trùng, dòng thứ i của kết quả dự đoán được so với dòng thứ i của kết quả "
       "chuẩn theo thứ tự SQLite trả về. Trong mỗi cặp dòng, số giá trị của dòng dự đoán có mặt trong dòng chuẩn "
-      "(không xét thứ tự cột), chia cho số cột của dòng chuẩn, được cộng vào tp; phần giá trị chỉ có ở dòng dự "
-      "đoán cộng vào fp, phần chỉ có ở dòng chuẩn cộng vào fn; mỗi dòng thừa ở một bên cộng 1 vào fp hoặc fn. Khi "
+      "(không xét thứ tự cột), chia cho số cột của dòng chuẩn, được cộng vào tp. Phần giá trị chỉ có ở dòng dự "
+      "đoán cộng vào fp, phần chỉ có ở dòng chuẩn cộng vào fn, và mỗi dòng thừa ở một bên cộng 1 vào fp hoặc fn. Khi "
       "đó P = tp/(tp + fp), R = tp/(tp + fn) và:", keep_next=True)
     EQ(t("Soft F1") + mr("=") + mfrac(mr("2PR"), mr("P+R")))
     P("Soft F1 bằng 1 khi cả hai kết quả đều rỗng và bằng 0 khi câu dự đoán lỗi hoặc quá thời gian. Báo cáo lấy "
-      "trung bình trên toàn tập đánh giá. Đây là độ đo phụ; mọi kết luận vẫn dựa trên EX.")
+      "trung bình trên toàn tập đánh giá. Đây là độ đo phụ, mọi kết luận vẫn dựa trên EX.")
 
     H(2, "2.6. KIỂM ĐỊNH THỐNG KÊ")
     P("Vì tập đánh giá hữu hạn (551 câu của tập kiểm định, 1.534 câu của tập kiểm tra), báo cáo dùng hai công cụ thống kê. Với một tỷ lệ "

@@ -14,10 +14,10 @@ ViSQL gồm một máy chủ Python chạy trên địa chỉ nội bộ 127.0.0
 |:---|:---|
 | Mô hình | MLX trên máy (Qwen2.5-Coder-3B, Qwen3.5-0.8B) hoặc endpoint tương thích OpenAI |
 | Giải mã | Tham lam (temperature = 0), tối đa 512 token |
-| Phản hồi thực thi | Chế độ người dùng: PHTT bản cuối kèm mô tả cột; chế độ nhà phát triển: chọn một trong bảy cấu hình của thang phản hồi (mục 4.3.2) |
+| Phản hồi thực thi | Chế độ người dùng: PHTT bản cuối kèm mô tả cột. Chế độ nhà phát triển: chọn một trong bảy cấu hình của thang phản hồi (mục 4.3.2) |
 | Thực thi SQL | Chỉ SELECT/WITH, chỉ đọc, tối đa 5 giây và 100 dòng |
 | Cơ sở dữ liệu | 80 cơ sở dữ liệu SQLite của ViBIRD (69 của phần train, 11 của tập kiểm tra) |
-| Câu hỏi và kiến thức ngoài | Mỗi phần tối đa 1.500 ký tự; xử lý lần lượt từng câu |
+| Câu hỏi và kiến thức ngoài | Mỗi phần tối đa 1.500 ký tự, xử lý lần lượt từng câu |
 
 ## 5.2. CHẾ ĐỘ NGƯỜI DÙNG
 
@@ -25,14 +25,14 @@ ViSQL gồm một máy chủ Python chạy trên địa chỉ nội bộ 127.0.0
 
 *Hình 5.1. Chế độ người dùng: một cuộc trò chuyện nhiều lượt*
 
-Chế độ người dùng được thiết kế như một chatbot thông thường (Hình 5.1). Mỗi đoạn chat gắn với một cơ sở dữ liệu, được chọn khi mở đoạn chat mới; đổi đoạn chat là đổi cơ sở dữ liệu. Lịch sử các đoạn chat nằm ở cột bên trái và được lưu ngay trong trình duyệt.
+Chế độ người dùng được thiết kế như một chatbot thông thường (Hình 5.1). Mỗi đoạn chat gắn với một cơ sở dữ liệu, được chọn khi mở đoạn chat mới, nên đổi đoạn chat là đổi cơ sở dữ liệu. Lịch sử các đoạn chat nằm ở cột bên trái và được lưu ngay trong trình duyệt.
 
 Giữa người dùng và đường ống sinh SQL có một lớp hội thoại. Với mỗi tin nhắn, một lượt gọi mô hình quyết định tin nhắn có cần truy vấn dữ liệu hay không, dựa trên lược đồ rút gọn và khoảng tám lượt hội thoại gần nhất:
 
 - **Cần truy vấn** (hỏi một con số, danh sách, so sánh…): tin nhắn được viết lại thành một câu hỏi đứng riêng đủ nghĩa. Chẳng hạn sau câu “Có bao nhiêu đoàn tàu chạy theo hướng đông?”, tin nhắn “Còn hướng tây thì sao?” được hiểu là “Có bao nhiêu đoàn tàu chạy theo hướng tây?”, và ứng dụng hiện dòng “Đã hiểu là…” để người dùng kiểm tra. Câu hỏi này đi qua đúng cấu hình tốt nhất của báo cáo, PHTT bản cuối kèm toàn bộ mô tả cột, rồi mô hình viết câu trả lời tiếng Việt từ các dòng kết quả. Bảng kết quả, số lần hệ thống đã tự sửa truy vấn và câu SQL vẫn được giữ bên dưới để đối chiếu.
 - **Không cần truy vấn** (lời chào, hỏi lược đồ, hỏi về câu SQL vừa chạy…): mô hình trả lời như một chatbot, dựa trên lược đồ và các lượt trước, kể cả câu SQL và vài dòng kết quả của chúng. Mô hình được dặn không nêu số liệu không có trong các kết quả trước, và mỗi câu trả lời loại này có nút “Truy vấn dữ liệu cho câu này” phòng khi lớp hội thoại phân loại sai.
 
-Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câu hỏi dữ liệu mà không truy vấn là cách dễ bịa số nhất. Người dùng cũng có thể ép bằng lệnh /sql hoặc /chat. Mọi lượt gọi của lớp hội thoại và lượt viết câu trả lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4; phần sinh SQL thì giữ nguyên. Khi câu SQL chạy được nhưng rơi vào điểm mù của phản hồi thực thi (mục 4.4.4), như phép đếm trả về 0 hay điều kiện lọc bằng chuỗi tiếng Việt, ứng dụng hiện một dòng cảnh báo.
+Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câu hỏi dữ liệu mà không truy vấn là cách dễ bịa số nhất. Người dùng cũng có thể ép bằng lệnh /sql hoặc /chat. Mọi lượt gọi của lớp hội thoại và lượt viết câu trả lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4, còn phần sinh SQL thì giữ nguyên. Khi câu SQL chạy được nhưng rơi vào điểm mù của phản hồi thực thi (mục 4.4.4), như phép đếm trả về 0 hay điều kiện lọc bằng chuỗi tiếng Việt, ứng dụng hiện một dòng cảnh báo.
 
 ![Hình 5.2. Ô chat: gõ “/” ở giữa câu để mở danh sách lệnh](../hinh/hinh-5-2-o-chat.png)
 
@@ -48,7 +48,7 @@ Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câ
 
 *Hình 5.3. Sơ đồ lược đồ của cơ sở dữ liệu Cửa hàng bán lẻ*
 
-Nút Lược đồ ở góc phải mở sơ đồ của cơ sở dữ liệu (Hình 5.3): mỗi bảng là một khối liệt kê cột, kiểu dữ liệu, khóa chính và khóa ngoại; các khóa ngoại được vẽ thành đường nối giữa đúng hai cột. Người dùng kéo, phóng to và sắp lại các bảng; di chuột vào một bảng thì các đường nối của bảng đó được tô đậm. Nhờ vậy người dùng biết dữ liệu có gì trước khi hỏi.
+Nút Lược đồ ở góc phải mở sơ đồ của cơ sở dữ liệu (Hình 5.3): mỗi bảng là một khối liệt kê cột, kiểu dữ liệu, khóa chính và khóa ngoại, và các khóa ngoại được vẽ thành đường nối giữa đúng hai cột. Người dùng kéo, phóng to và sắp lại các bảng, và khi di chuột vào một bảng thì các đường nối của bảng đó được tô đậm. Nhờ vậy người dùng biết dữ liệu có gì trước khi hỏi.
 
 ## 5.3. CHẾ ĐỘ NHÀ PHÁT TRIỂN
 
@@ -67,6 +67,6 @@ Các hình minh họa lấy từ một lượt chạy với mô hình DeepSeek V
 ## 5.4. GIỚI HẠN CỦA ỨNG DỤNG
 
 - Mô hình chạy trên máy chỉ có 0,8–3 tỉ tham số, nhỏ hơn các mô hình đã đánh giá ở Chương 4. Muốn có chất lượng tương đương phải kết nối endpoint phục vụ mô hình 7B hoặc mô hình SFT.
-- Ứng dụng chỉ làm việc với tệp SQLite có sẵn; chưa cho tải cơ sở dữ liệu khác hay kết nối PostgreSQL, MySQL.
-- Lớp hội thoại có thể phân loại sai hoặc viết lại câu hỏi sai ý; dòng “Đã hiểu là…”, nút truy vấn lại và hai lệnh /sql, /chat giúp người dùng phát hiện và sửa, nhưng chất lượng của lớp này chưa được đo.
-- Câu SQL chạy được không có nghĩa là đúng. Ứng dụng không có SQL chuẩn khi dùng thật, nên lỗi im lặng (mục 4.4) vẫn có thể lọt qua; người dùng cần đối chiếu câu SQL và kết quả.
+- Ứng dụng chỉ làm việc với tệp SQLite có sẵn, chưa cho tải cơ sở dữ liệu khác hay kết nối PostgreSQL, MySQL.
+- Lớp hội thoại có thể phân loại sai hoặc viết lại câu hỏi sai ý. Dòng “Đã hiểu là…”, nút truy vấn lại và hai lệnh /sql, /chat giúp người dùng phát hiện và sửa, nhưng chất lượng của lớp này chưa được đo.
+- Câu SQL chạy được không có nghĩa là đúng. Ứng dụng không có SQL chuẩn khi dùng thật, nên lỗi im lặng (mục 4.4) vẫn có thể lọt qua, nên người dùng cần đối chiếu câu SQL và kết quả.

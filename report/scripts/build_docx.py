@@ -56,6 +56,13 @@ RENAMES = {
 }
 for old, new in RENAMES.items():
     x = x.replace(old, new)
+# Punctuation of the acknowledgements, kept in plain sentences like the chapters.
+for old, new in {
+    "thiếu sót nhất định; nhóm rất mong": "thiếu sót nhất định. Nhóm rất mong",
+    " — giảng viên hướng dẫn trực tiếp của đề tài.": ", giảng viên hướng dẫn trực tiếp của đề tài.",
+}.items():
+    assert x.count(old) == 1, old
+    x = x.replace(old, new)
 core = UN / "docProps" / "core.xml"
 text = core.read_text(encoding="utf8")
 for old, new in RENAMES.items():

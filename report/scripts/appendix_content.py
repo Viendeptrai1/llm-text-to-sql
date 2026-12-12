@@ -51,7 +51,7 @@ def build(media):
       "một lời nhắc rà soát cho mọi câu, không kèm kết quả chạy:", keep_next=True)
     c.CODE(box_text(4))
     P("Các cấu hình PHTT dựng thông điệp theo trạng thái của lần chạy. Cấu hình + báo lỗi/rỗng gửi phần mô tả "
-      "trạng thái; + gợi ý giá trị thêm khối gợi ý giá trị; PHTT đầy đủ thêm khối gợi ý lược đồ:")
+      "trạng thái, cấu hình + gợi ý giá trị thêm khối gợi ý giá trị, và PHTT đầy đủ thêm khối gợi ý lược đồ:")
     B("Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý lược đồ nếu lỗi "
       "liên quan đến tên, rồi yêu cầu sửa câu SQL.",
       "Khi quá hạn: “I executed your query on the database and it did not finish within 30 seconds. Write a more "
@@ -89,10 +89,10 @@ def build(media):
 
     H(2, "PHỤ LỤC C. KẾT QUẢ Ở ĐIỀU KIỆN A VÀ KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA")
     P("Trước khi có đầu vào D, hai mô hình gốc được đánh giá trên tập kiểm tra ở Điều kiện A (prompt không có mô tả "
-      "cột, vLLM bf16 trên L4, giới hạn 30 giây khi chạy) theo thang thông tin L0–L4: L0 là zero-shot; L1 gọi lại mọi câu với "
-      "lời nhắc tự xem lại; L2 gọi lại chỉ những câu lỗi, rỗng hoặc toàn NULL với cùng lời nhắc; L3 báo cho mô hình "
-      "biết câu đó có vấn đề mà không nêu chi tiết; L4 là PHTT cơ bản (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ). "
-      "Các lượt này được chấm lại như mọi kết quả trên tập kiểm tra (mục 4.1). Bảng C.1 giữ lại các kết quả này; Bảng C.2 tóm tắt các kết quả phụ "
+      "cột, vLLM bf16 trên L4, giới hạn 30 giây khi chạy) theo thang thông tin L0–L4. L0 là zero-shot. L1 gọi lại mọi câu với "
+      "lời nhắc tự xem lại. L2 gọi lại chỉ những câu lỗi, rỗng hoặc toàn NULL với cùng lời nhắc. L3 báo cho mô hình "
+      "biết câu đó có vấn đề mà không nêu chi tiết. L4 là PHTT cơ bản (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ). "
+      "Các lượt này được chấm lại như mọi kết quả trên tập kiểm tra (mục 4.1). Bảng C.1 giữ lại các kết quả này, Bảng C.2 tóm tắt các kết quả phụ "
       "khác ở Điều kiện A. Các kết luận rút ra từ chúng trùng với kết quả chính ở mục 4.3: phần quyết định là nội "
       "dung thông điệp, few-shot không giúp, và câu hỏi tiếng Việt thấp hơn tiếng Anh.")
     T("ladder_a", "EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A)",
@@ -101,7 +101,7 @@ def build(media):
        ["Gemma 4 E4B", "51,43", "53,52\n(58/24)", "53,32\n(31/0)", "54,69\n(50/0)", "56,65\n(84/0)", "+5,22", "1,24"]],
       [2450, 850, 950, 950, 950, 950, 950, 1021], "lcccccrc", num="C.1",
       notes="Trong ngoặc: số câu sửa đúng / số câu làm sai so với lần thử đầu trong cùng lượt chạy. Ở Điều kiện A, "
-            "L0 là một lượt chạy zero-shot riêng. L1 tốn 2,10–2,28 lần gọi mỗi câu; L2–L4 tốn 1,19–1,30.")
+            "L0 là một lượt chạy zero-shot riêng. L1 tốn 2,10–2,28 lần gọi mỗi câu, L2–L4 tốn 1,19–1,30.")
     T("other_a", "Các kết quả phụ trên tập kiểm tra ở Điều kiện A, EX (%)",
       ["So sánh", "Qwen2.5-Coder-7B", "Gemma 4 E4B"],
       [["Few-shot (3 ví dụ ngẫu nhiên) / L0", "44,78 / 47,59 (p = 0,005)", "48,63 / 51,43 (p = 0,004)"],
@@ -129,13 +129,13 @@ def build(media):
 
     H(2, "PHỤ LỤC D. TÊN CÁC TẬP DỮ LIỆU VÀ CÁC CÂU BỊ LOẠI")
     P("Bảng D.1 đối chiếu tên các tập trong báo cáo với tên gốc của ViBIRD và tên dùng trong mã nguồn, thư mục kết "
-      "quả. Mọi bước loại câu chỉ áp dụng trên phần train của ViBIRD (mục 3.2); tập kiểm tra giữ nguyên. Danh sách "
+      "quả. Mọi bước loại câu chỉ áp dụng trên phần train của ViBIRD (mục 3.2), còn tập kiểm tra giữ nguyên. Danh sách "
       "từng câu và lý do được lưu trong kho mã nguồn (splits/vibird_train.json và tệp loại trừ của dữ liệu SFT).")
     T("names", "Tên các tập dữ liệu",
       ["Tên trong báo cáo", "Tên gốc trong ViBIRD", "Tên trong mã nguồn", "Số câu", "Số CSDL"],
-      [["Tập huấn luyện", "train (một phần)", "fit; dữ liệu SFT: vibird_sft_vi", "8.270 (8.162 cho SFT)", "62"],
-       ["Tập kiểm định", "train (một phần)", "tune; thư mục vibird-train.tune-*", "551", "7"],
-       ["Tập kiểm tra", "dev", "dev; thư mục vibird-dev-*", "1.534", "11"],
+      [["Tập huấn luyện", "train (một phần)", "fit (dữ liệu SFT: vibird_sft_vi)", "8.270 (8.162 cho SFT)", "62"],
+       ["Tập kiểm định", "train (một phần)", "tune, thư mục vibird-train.tune-*", "551", "7"],
+       ["Tập kiểm tra", "dev", "dev, thư mục vibird-dev-*", "1.534", "11"],
        ["(bị loại, mục 3.2.2)", "train (một phần)", "excluded trong splits/vibird_train.json", "607", "—"]],
       [1900, 1800, 3000, 1500, 871], "lllcc", num="D.1")
     header, body = rows(16)
