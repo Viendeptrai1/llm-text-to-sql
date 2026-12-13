@@ -64,9 +64,37 @@ Chế độ nhà phát triển dành cho việc trình bày và kiểm tra phư�
 
 Các hình minh họa lấy từ một lượt chạy với mô hình DeepSeek V4 Flash qua API, câu hỏi “Liệt kê mã các đoàn tàu chạy theo hướng đông.” trên cơ sở dữ liệu Đoàn tàu (Hình 5.4). Ở lần thử đầu, mô hình lọc direction = 'đông' và nhận về 0 dòng. Nhật ký thực thi (Hình 5.5) cho thấy thông điệp gửi lại mô hình: gợi ý giá trị báo cột trains.direction không có 'đông' mà chỉ lưu 'east', 'west', và chẩn đoán cho biết riêng điều kiện đó đã không khớp dòng nào. Ở lần thử thứ hai, mô hình đổi thành direction = 'east' và trả về 10 đoàn tàu. Đây đúng là loại lỗi có dấu hiệu mà PHTT sửa được (mục 4.4.1).
 
-## 5.4. GIỚI HẠN CỦA ỨNG DỤNG
+## 5.4. ĐÁNH GIÁ ỨNG DỤNG
 
-- Mô hình chạy trên máy chỉ có 0,8–3 tỉ tham số, nhỏ hơn các mô hình đã đánh giá ở Chương 4. Muốn có chất lượng tương đương phải kết nối endpoint phục vụ mô hình 7B hoặc mô hình SFT.
+Để kiểm tra ứng dụng sau khi tích hợp, nhóm kết nối ViSQL với cấu hình tốt nhất của Chương 4: Gemma 4 E4B kèm adapter SFT (checkpoint 1022, α = 16), phục vụ bằng vLLM ở bf16 trên một GPU L4. Một script đánh giá gọi trực tiếp các hàm của chế độ người dùng, nên mỗi câu đi đúng luồng như khi người dùng gõ vào khung chat: bộ định tuyến, PHTT kèm mô tả cột, rồi bước viết câu trả lời. Đánh giá gồm hai phần.
+
+**Phần 1: câu hỏi dữ liệu.** Nhóm chọn ngẫu nhiên 30 câu của tập kiểm tra, phân tầng theo độ khó (18 dễ, 9 trung bình, 3 khó, gần với tỷ lệ của cả tập). Prompt mà ViSQL gửi cho mô hình trùng từng byte với prompt của lượt chạy SFT + PHTT trên tập kiểm tra ở cả 30 câu. Bảng 5.2 tóm tắt kết quả.
+
+**Bảng 5.2.** Kết quả của ViSQL trên 30 câu của tập kiểm tra
+
+| Chỉ số | Kết quả |
+|:---|:---|
+| EX ở lần sinh đầu | 19/30 (63,3%) |
+| EX sau PHTT, câu hỏi giữ nguyên | 20/30 (66,7%), lượt thực nghiệm trên cùng 30 câu cũng 20/30 |
+| EX của toàn luồng (câu hỏi đã qua bộ định tuyến) | 21/30 (70,0%) |
+| Câu kích hoạt vòng sửa | 5/30, sửa đúng 1 câu, không làm sai câu nào |
+| Số lần gọi mô hình để sinh SQL | Trung bình 1,30, tối đa 3 |
+| Thời gian từ lúc hỏi tới lúc có câu trả lời | Trung vị 5,8 giây, tối đa 26,5 giây |
+| Thời gian theo trường hợp | Không kích hoạt: trung vị 5,6 giây. Có kích hoạt: trung vị 11,5 giây |
+
+*Ghi chú: thời gian gồm bước định tuyến (trung vị 1,5 giây), PHTT và bước viết câu trả lời. 30 câu là mẫu nhỏ, nên bảng này dùng để kiểm tra ứng dụng hoạt động như hệ thống thực nghiệm, không thay cho số liệu ở Chương 4.*
+
+Ứng dụng tái hiện đúng hệ thống thực nghiệm: 27/30 câu SQL cuối trùng hoàn toàn với lượt thực nghiệm, và EX bằng nhau. Hai câu đổi kết quả theo hai chiều ngược nhau, do vLLM không hoàn toàn tất định giữa các phiên và giữa hai loại GPU (L4 so với L40S). Với người dùng, mỗi câu hỏi mất khoảng 6 giây, và gấp đôi khi phải qua vòng sửa.
+
+Bộ định tuyến xếp đúng cả 30 câu vào nhóm truy vấn dữ liệu, nhưng viết lại 21 câu dù câu gốc đã đầy đủ. Phần lớn chỉ đổi cách diễn đạt. Ba câu đổi kết quả: hai câu từ sai thành đúng và một câu từ đúng thành sai. Ở câu sai, “khách hàng thanh toán bằng euro” bị viết lại thành “khách hàng có Segment là 'Euro'”, trong khi tiền tệ nằm ở cột Currency. Đây là lý do ứng dụng hiện dòng “Đã hiểu là…” để người dùng kiểm tra.
+
+**Phần 2: hội thoại nhiều lượt.** Nhóm soạn 4 đoạn hội thoại trên 4 cơ sở dữ liệu của tập kiểm tra, tổng cộng 20 tin nhắn có nhãn đúng: 9 tin nhắn trò chuyện (chào hỏi, cảm ơn, hỏi lược đồ, nhờ giải thích câu SQL hoặc kết quả vừa có) và 11 câu hỏi dữ liệu, trong đó 4 câu hỏi tiếp như “Còn quận Fresno thì sao?” hay “Trong số đó có bao nhiêu người là nữ?”. Bộ định tuyến phân loại đúng 20/20 tin nhắn. Cả 4 câu hỏi tiếp được viết lại thành câu độc lập đúng ý, chẳng hạn “Trong số 234 siêu anh hùng có mắt màu xanh dương, có bao nhiêu người là nữ?”. Mỗi tin nhắn mất trung vị 3,5 giây.
+
+Điểm yếu quan sát được nằm ở bước viết câu trả lời. Với câu “Quận nào có nhiều tài khoản nhất?”, câu SQL trả về mã quận nhưng câu trả lời không nêu mã đó. Ở một câu của phần 1, bước này không trả về nội dung nên ứng dụng chỉ hiện bảng kết quả. Vì vậy bảng kết quả và câu SQL luôn được giữ trong câu trả lời để người dùng đối chiếu.
+
+## 5.5. GIỚI HẠN CỦA ỨNG DỤNG
+
+- Mô hình chạy trên máy chỉ có 0,8–3 tỉ tham số, nhỏ hơn các mô hình đã đánh giá ở Chương 4. Muốn có chất lượng như mục 5.4 phải kết nối endpoint phục vụ mô hình SFT trên GPU.
 - Ứng dụng chỉ làm việc với tệp SQLite có sẵn, chưa cho tải cơ sở dữ liệu khác hay kết nối PostgreSQL, MySQL.
-- Lớp hội thoại có thể phân loại sai hoặc viết lại câu hỏi sai ý. Dòng “Đã hiểu là…”, nút truy vấn lại và hai lệnh /sql, /chat giúp người dùng phát hiện và sửa, nhưng chất lượng của lớp này chưa được đo.
+- Bộ định tuyến hay viết lại cả câu hỏi đã đầy đủ và đôi khi làm đổi nghĩa (mục 5.4). Dòng “Đã hiểu là…”, nút truy vấn lại và hai lệnh /sql, /chat giúp người dùng phát hiện và sửa. Đánh giá ở mục 5.4 còn nhỏ (30 câu và 20 tin nhắn do nhóm soạn).
 - Câu SQL chạy được không có nghĩa là đúng. Ứng dụng không có SQL chuẩn khi dùng thật, nên lỗi im lặng (mục 4.4) vẫn có thể lọt qua, nên người dùng cần đối chiếu câu SQL và kết quả.

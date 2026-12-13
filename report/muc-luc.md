@@ -67,10 +67,11 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
   - 5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN
   - 5.2. CHẾ ĐỘ NGƯỜI DÙNG
   - 5.3. CHẾ ĐỘ NHÀ PHÁT TRIỂN
-  - 5.4. GIỚI HẠN CỦA ỨNG DỤNG
+  - 5.4. ĐÁNH GIÁ ỨNG DỤNG
+  - 5.5. GIỚI HẠN CỦA ỨNG DỤNG
 - [KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN](chuong/06-ket-luan.md)
   - 1\. KẾT QUẢ ĐẠT ĐƯỢC
-  - 2\. HẠN CHẾ CỦA NGHIÊN CỨU
+  - 2\. ƯU ĐIỂM VÀ HẠN CHẾ
   - 3\. HƯỚNG PHÁT TRIỂN
 - [Danh mục tài liệu tham khảo](tai-lieu-tham-khao.md)
 - [PHỤ LỤC](chuong/phu-luc.md)
@@ -87,13 +88,15 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 
 - Bảng 1.1. Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
 - Bảng 1.2. So sánh các bộ dữ liệu Text-to-SQL liên quan
-- Bảng 3.1. Ba tập dữ liệu và vai trò trong thực nghiệm
-- Bảng 3.2. Năm trạng thái của một lần chạy SQL
-- Bảng 3.3. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
-- Bảng 3.4. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
-- Bảng 3.5. Các nguyên nhân được chẩn đoán theo trạng thái
-- Bảng 3.6. Các cấu hình được đánh giá
-- Bảng 3.7. Cấu hình huấn luyện LoRA cho hai mô hình
+- Bảng 1.3. Tóm tắt các công trình liên quan và phần đề tài kế thừa
+- Bảng 3.1. Các bước của quy trình, đầu vào và đầu ra
+- Bảng 3.2. Ba tập dữ liệu và vai trò trong thực nghiệm
+- Bảng 3.3. Năm trạng thái của một lần chạy SQL
+- Bảng 3.4. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
+- Bảng 3.5. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
+- Bảng 3.6. Các nguyên nhân được chẩn đoán theo trạng thái
+- Bảng 3.7. Các cấu hình được đánh giá
+- Bảng 3.8. Cấu hình huấn luyện LoRA cho hai mô hình
 - Bảng 4.1. Các thiết lập đo
 - Bảng 4.2. EX zero-shot của 12 mô hình ứng viên trên tập kiểm định
 - Bảng 4.3. EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
@@ -110,6 +113,7 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Bảng 4.14. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
 - Bảng 4.15. Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
 - Bảng 5.1. Các tham số vận hành mặc định của ViSQL
+- Bảng 5.2. Kết quả của ViSQL trên 30 câu của tập kiểm tra
 - Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên
 - Bảng C.1. EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A)
 - Bảng C.2. Các kết quả phụ trên tập kiểm tra ở Điều kiện A, EX (%)

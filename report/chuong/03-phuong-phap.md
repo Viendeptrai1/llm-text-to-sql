@@ -16,6 +16,44 @@ Hệ thống tuân theo ba nguyên tắc:
 - **Không đọc SQL chuẩn khi suy luận.** SQL chuẩn chỉ dùng ở bước chấm EX và khi đóng gói dữ liệu huấn luyện từ tập huấn luyện. Phản hồi chỉ dựa trên cơ sở dữ liệu và chính câu SQL mô hình vừa viết.
 - **Lưu đủ nhật ký thô.** Mỗi lần gọi mô hình (prompt, câu trả lời, số token, thời gian) và mỗi lần chạy SQL (trạng thái, thông báo lỗi, số dòng, gợi ý đã gửi) đều được lưu, nên mọi phân tích ở Chương 4 tính lại được từ nhật ký mà không cần gọi lại mô hình. Câu nào thiếu dự đoán vẫn nằm trong mẫu số và bị tính sai.
 
+Bảng 3.1 nêu mục tiêu, đầu vào và đầu ra của từng bước. Cách làm và lý do chọn của mỗi bước được trình bày ở mục tương ứng.
+
+**Bảng 3.1.** Các bước của quy trình, đầu vào và đầu ra
+
+| Bước | Mục tiêu | Đầu vào | Đầu ra | Mục |
+|:---|:---|:---|:---|:---:|
+| 1. Làm sạch và chia dữ liệu | Bỏ câu không chấm được bằng thực thi, tạo ba tập | Phần train và dev của ViBIRD, cơ sở dữ liệu SQLite | Tập huấn luyện, tập kiểm định, tập kiểm tra | 3.2 |
+| 2. Đóng gói dữ liệu SFT | Tạo dữ liệu huấn luyện đúng định dạng prompt | Tập huấn luyện | 8.162 hội thoại (prompt → SQL chuẩn) | 3.2.3 |
+| 3. Tinh chỉnh LoRA (tùy chọn) | Dạy mô hình viết SQL theo cách của ViBIRD | Mô hình gốc, dữ liệu SFT, tập kiểm định | Adapter LoRA, checkpoint và hệ số α đã chọn | 3.7 |
+| 4. Dựng prompt | Đưa đủ thông tin cần để viết SQL | Câu hỏi, kiến thức ngoài, lược đồ, mô tả cột | Prompt đầu vào D | 3.4 |
+| 5. Sinh SQL | Có câu SQL đầu tiên | Prompt, mô hình (gốc hoặc có adapter) | Câu SQL đầu tiên | 3.4 |
+| 6. Thực thi an toàn | Chạy SQL không đáng tin mà không hỏng dữ liệu | Câu SQL, cơ sở dữ liệu | Trạng thái, các dòng kết quả, thông báo lỗi | 3.3 |
+| 7. Phản hồi thực thi (tùy chọn) | Sửa câu SQL có dấu hiệu lỗi | Câu SQL, kết quả thực thi, cơ sở dữ liệu | Câu SQL nộp, nhật ký các lần thử | 3.5 |
+| 8. Chấm điểm | Đo độ chính xác | Câu SQL nộp, SQL chuẩn, cơ sở dữ liệu | EX, khoảng tin cậy, kiểm định McNemar | 2.5, 4.1 |
+
+Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đánh giá. Vòng lặp phản hồi ở dòng 10 được trình bày chi tiết ở Thuật toán 3.2 (mục 3.5.3). Cấu hình phản hồi, checkpoint và hệ số α đều đã được chọn trên tập kiểm định trước khi chạy tập kiểm tra.
+
+**Thuật toán 3.1. Quy trình thực nghiệm cho một cấu hình**
+
+Đầu vào: phần train và dev của ViBIRD, mô hình gốc M, có dùng SFT hay không, có dùng PHTT hay không
+
+```text
+ 1  (Tr, Tu) ← làm sạch và chia phần train;  Te ← phần dev
+ 2  if dùng SFT:
+ 3      S ← đóng gói hội thoại SFT từ Tr
+ 4      huấn luyện adapter LoRA trên S, lưu các checkpoint
+ 5      (c*, α*) ← checkpoint và hệ số α có EX cao nhất trên Tu
+ 6      M ← M kèm adapter c* với hệ số α*
+ 7  for mỗi câu x ∈ Te:
+ 8      H ← prompt(câu hỏi, kiến thức ngoài, lược đồ, mô tả cột)
+ 9      s ← tách SQL từ M(H)
+10      if dùng PHTT:  s ← vòng lặp phản hồi(x, M, H, s)
+11      lưu s cùng nhật ký
+12  for mỗi câu x ∈ Te:
+13      đúng(x) ← tập dòng của chạy(s) = tập dòng của chạy(SQL chuẩn)
+14  return EX = số câu đúng / |Te|
+```
+
 ## 3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU
 
 Đề tài chỉ dùng ViBIRD, bản tiếng Việt của BIRD (Li et al., 2023). ViBIRD dịch câu hỏi và kiến thức ngoài sang tiếng Việt, còn cơ sở dữ liệu SQLite, tên bảng, tên cột, giá trị và mô tả cột giữ nguyên tiếng Anh (Bảng 1.1). Bộ dữ liệu công bố hai phần: train (9.428 câu, 69 cơ sở dữ liệu) và dev (1.534 câu, 11 cơ sở dữ liệu). Vì BIRD không công bố tập test, phần dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo. Phần train được làm sạch rồi chia thành **tập huấn luyện** và **tập kiểm định**. Từ đây báo cáo chỉ dùng ba tên này. Bảng đối chiếu với tên gốc và tên trong mã nguồn nằm ở Phụ lục D.
@@ -43,7 +81,7 @@ Toàn bộ SQL chuẩn của phần train được chạy lại tự động, v�
 
 *Hình 3.3. Từ phần train của ViBIRD đến dữ liệu SFT*
 
-Phần còn lại được chia theo nguyên cơ sở dữ liệu, nên tập kiểm định gồm các lược đồ mô hình chưa thấy, giống tập kiểm tra (Bảng 3.1). Cơ sở dữ liệu có hơn 120 câu không được đưa vào tập kiểm định. Nhóm thử 200 cách chia ngẫu nhiên và chọn cách chia có phân bố loại câu SQL của tập kiểm định gần với phần train nhất, đo bằng khoảng cách biến phân toàn phần:
+Phần còn lại được chia theo nguyên cơ sở dữ liệu, nên tập kiểm định gồm các lược đồ mô hình chưa thấy, giống tập kiểm tra (Bảng 3.2). Cỡ mục tiêu là khoảng 500 câu, đủ nhỏ để chạy hàng chục lượt thử cấu hình với chi phí thấp và để dành phần lớn dữ liệu cho SFT. Vì phải lấy trọn từng cơ sở dữ liệu, tập kiểm định thực tế có 551 câu. Cơ sở dữ liệu có hơn 120 câu không được đưa vào tập kiểm định. Nhóm thử 200 cách chia ngẫu nhiên và chọn cách chia có phân bố loại câu SQL của tập kiểm định gần với phần train nhất, đo bằng khoảng cách biến phân toàn phần:
 
 $$
 d_{\mathrm{TV}}(P,Q) = \frac{1}{2}\sum_{c} \left|P(c) - Q(c)\right|
@@ -51,7 +89,7 @@ $$
 
 Cách chia được chọn (seed 123) cho d<sub>TV</sub> = 2,19%, và mọi loại câu SQL chênh không quá 1,2 điểm phần trăm.
 
-**Bảng 3.1.** Ba tập dữ liệu và vai trò trong thực nghiệm
+**Bảng 3.2.** Ba tập dữ liệu và vai trò trong thực nghiệm
 
 | Tập | Số câu | Số CSDL | Vai trò |
 |:---|:---:|:---:|:---|
@@ -89,9 +127,9 @@ Việc chạy thử để sửa và việc tra giá trị đều có tiền lệ
 
 ### 3.5.1. Phân loại kết quả thực thi
 
-Mỗi lần chạy SQL được xếp vào một trong năm trạng thái (Bảng 3.2).
+Mỗi lần chạy SQL được xếp vào một trong năm trạng thái (Bảng 3.3).
 
-**Bảng 3.2.** Năm trạng thái của một lần chạy SQL
+**Bảng 3.3.** Năm trạng thái của một lần chạy SQL
 
 | Trạng thái | Điều kiện |
 |:---|:---|
@@ -107,9 +145,9 @@ Trạng thái ok không bảo đảm câu SQL đúng nghĩa, và empty cũng kh�
 
 ### 3.5.2. Thông điệp phản hồi và các gợi ý
 
-Phản hồi được tham số hóa theo bảy trục, mỗi trục ứng với một chiều thí nghiệm trên tập kiểm định ở mục 4.2 (Bảng 3.3).
+Phản hồi được tham số hóa theo bảy trục, mỗi trục ứng với một chiều thí nghiệm trên tập kiểm định ở mục 4.2 (Bảng 3.4).
 
-**Bảng 3.3.** Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
+**Bảng 3.4.** Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
 
 | Trục | Các giá trị đã thử | Cấu hình chốt |
 |:---|:---|:---|
@@ -129,9 +167,9 @@ Mức error chỉ sửa khi lỗi hoặc quá hạn. Mức empty thêm hai trạ
 - Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/thường và khoảng trắng, rồi giá trị chứa chuỗi đó, rồi giá trị gần giống về ký tự. Nếu vẫn không có, đưa tối đa 5 giá trị mẫu của cột để mô hình thấy cách mã hóa.
 - Mỗi truy vấn dò bị giới hạn 5 giây để không làm chậm vòng sửa.
 
-**Gợi ý lược đồ.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo gốc chỉ nêu tên bị thiếu. Mô-đun gợi ý lược đồ bổ sung thông tin đọc từ lược đồ (Bảng 3.4).
+**Gợi ý lược đồ.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo gốc chỉ nêu tên bị thiếu. Mô-đun gợi ý lược đồ bổ sung thông tin đọc từ lược đồ (Bảng 3.5).
 
-**Bảng 3.4.** Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
+**Bảng 3.5.** Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
 
 | Lỗi SQLite | Thông tin bổ sung |
 |:---|:---|
@@ -141,9 +179,9 @@ Mức error chỉ sửa khi lỗi hoặc quá hạn. Mức empty thêm hai trạ
 | no such table: t | Các tên bảng gần giống nhất |
 | ambiguous column name: x | Các bảng trong truy vấn cùng có x, nhắc ghi rõ tiền tố |
 
-**Chẩn đoán nguyên nhân.** Thông báo của SQLite và câu “trả về 0 dòng” cho biết điều gì đã xảy ra nhưng không cho biết vì sao. Mô-đun chẩn đoán dựa vào cây cú pháp của câu SQL (thư viện sqlglot) và các truy vấn thăm dò chỉ đọc, mỗi truy vấn tối đa 5 giây, để chỉ ra nguyên nhân cụ thể. Mỗi nguyên nhân có một mã, ghi vào nhật ký của từng lần thử (Bảng 3.5). Mô-đun chỉ đưa bằng chứng, không viết sẵn câu SQL đúng.
+**Chẩn đoán nguyên nhân.** Thông báo của SQLite và câu “trả về 0 dòng” cho biết điều gì đã xảy ra nhưng không cho biết vì sao. Mô-đun chẩn đoán dựa vào cây cú pháp của câu SQL (thư viện sqlglot) và các truy vấn thăm dò chỉ đọc, mỗi truy vấn tối đa 5 giây, để chỉ ra nguyên nhân cụ thể. Mỗi nguyên nhân có một mã, ghi vào nhật ký của từng lần thử (Bảng 3.6). Mô-đun chỉ đưa bằng chứng, không viết sẵn câu SQL đúng.
 
-**Bảng 3.5.** Các nguyên nhân được chẩn đoán theo trạng thái
+**Bảng 3.6.** Các nguyên nhân được chẩn đoán theo trạng thái
 
 | Trạng thái | Mã | Bằng chứng gửi cho mô hình |
 |:---|:---|:---|
@@ -165,9 +203,9 @@ Lỗi sai tên bảng hoặc cột đã có gợi ý lược đồ nên chỉ đ
 
 ### 3.5.3. Vòng lặp sửa và quy tắc chọn câu nộp
 
-Thuật toán 3.1 mô tả vòng lặp cho một câu hỏi và Hình 3.4 vẽ lại dưới dạng lưu đồ. Phiên bản cơ bản chỉ kích hoạt theo trạng thái thực thi, còn PHTT cuối cùng thêm kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (dòng 4 và dòng 7 của thuật toán).
+Thuật toán 3.2 mô tả vòng lặp cho một câu hỏi và Hình 3.4 vẽ lại dưới dạng lưu đồ. Phiên bản cơ bản chỉ kích hoạt theo trạng thái thực thi, còn PHTT cuối cùng thêm kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (dòng 4 và dòng 7 của thuật toán).
 
-**Thuật toán 3.1. Vòng lặp phản hồi thực thi cho một câu hỏi**
+**Thuật toán 3.2. Vòng lặp phản hồi thực thi cho một câu hỏi**
 
 Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, kiểm tra đáng ngờ, chẩn đoán, R vòng)
 
@@ -203,9 +241,9 @@ Toàn bộ việc thiết kế được làm trên tập kiểm định, tập k
 
 ### 3.6.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
 
-So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá bảy cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.6). Năm cấu hình phản hồi cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm. Cấu hình cuối của thang là PHTT. Cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
+So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài (Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh giá bảy cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng 3.7). Năm cấu hình phản hồi cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa thêm. Cấu hình cuối của thang là PHTT. Cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không có thông tin thực thi.
 
-**Bảng 3.6.** Các cấu hình được đánh giá
+**Bảng 3.7.** Các cấu hình được đánh giá
 
 | Cấu hình | Khi nào gọi lại | Mô hình nhận được |
 |:---|:---|:---|
@@ -214,7 +252,7 @@ So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng l
 | + Gợi ý giá trị | Như trên | Như trên, thêm giá trị thật trong cột khi kết quả rỗng hoặc toàn NULL |
 | + Gợi ý lược đồ | Như trên | Như trên, thêm gợi ý lược đồ khi SQLite báo sai tên bảng hoặc cột |
 | + Kết quả đáng ngờ | Như trên, thêm kết quả đáng ngờ | Như trên, thêm dấu hiệu đáng ngờ và bằng chứng của nó |
-| **PHTT (+ Chẩn đoán)** | **Như trên** | **Như trên, thêm bằng chứng về nguyên nhân thất bại (Bảng 3.5)** |
+| **PHTT (+ Chẩn đoán)** | **Như trên** | **Như trên, thêm bằng chứng về nguyên nhân thất bại (Bảng 3.6)** |
 | Tự xem lại (đối chứng) | Mọi câu | Lời nhắc rà soát, không có thông tin thực thi |
 
 Lời nhắc của cấu hình tự xem lại:
@@ -233,9 +271,9 @@ Phản hồi thực thi chỉ thấy được lỗi có dấu hiệu: câu SQL l
 
 ### 3.7.1. Cấu hình huấn luyện
 
-Hai mô hình dùng chung một công thức huấn luyện, chỉ những điểm buộc phải khác do kiến trúc mới khác nhau (Bảng 3.7). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm mất mát với ngữ cảnh dài. Hàm mất mát là NLL chỉ tính trên phần SQL và token kết thúc lượt, còn toàn bộ prompt bị che (mục 2.4).
+Hai mô hình dùng chung một công thức huấn luyện, chỉ những điểm buộc phải khác do kiến trúc mới khác nhau (Bảng 3.8). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm mất mát với ngữ cảnh dài. Hàm mất mát là NLL chỉ tính trên phần SQL và token kết thúc lượt, còn toàn bộ prompt bị che (mục 2.4).
 
-**Bảng 3.7.** Cấu hình huấn luyện LoRA cho hai mô hình
+**Bảng 3.8.** Cấu hình huấn luyện LoRA cho hai mô hình
 
 | Thành phần | Cấu hình |
 |:---|:---|

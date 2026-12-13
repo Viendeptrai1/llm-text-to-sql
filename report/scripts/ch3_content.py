@@ -35,6 +35,45 @@ def build(media):
       "**Lưu đủ nhật ký thô.** Mỗi lần gọi mô hình (prompt, câu trả lời, số token, thời gian) và mỗi lần chạy SQL "
       "(trạng thái, thông báo lỗi, số dòng, gợi ý đã gửi) đều được lưu, nên mọi phân tích ở Chương 4 tính lại "
       "được từ nhật ký mà không cần gọi lại mô hình. Câu nào thiếu dự đoán vẫn nằm trong mẫu số và bị tính sai.")
+    P("Bảng {T:steps} nêu mục tiêu, đầu vào và đầu ra của từng bước. Cách làm và lý do chọn của mỗi bước được "
+      "trình bày ở mục tương ứng.")
+    T("steps", "Các bước của quy trình, đầu vào và đầu ra",
+      ["Bước", "Mục tiêu", "Đầu vào", "Đầu ra", "Mục"],
+      [["1. Làm sạch và chia dữ liệu", "Bỏ câu không chấm được bằng thực thi, tạo ba tập",
+        "Phần train và dev của ViBIRD, cơ sở dữ liệu SQLite", "Tập huấn luyện, tập kiểm định, tập kiểm tra", "3.2"],
+       ["2. Đóng gói dữ liệu SFT", "Tạo dữ liệu huấn luyện đúng định dạng prompt", "Tập huấn luyện",
+        "8.162 hội thoại (prompt → SQL chuẩn)", "3.2.3"],
+       ["3. Tinh chỉnh LoRA (tùy chọn)", "Dạy mô hình viết SQL theo cách của ViBIRD",
+        "Mô hình gốc, dữ liệu SFT, tập kiểm định", "Adapter LoRA, checkpoint và hệ số α đã chọn", "3.7"],
+       ["4. Dựng prompt", "Đưa đủ thông tin cần để viết SQL",
+        "Câu hỏi, kiến thức ngoài, lược đồ, mô tả cột", "Prompt đầu vào D", "3.4"],
+       ["5. Sinh SQL", "Có câu SQL đầu tiên", "Prompt, mô hình (gốc hoặc có adapter)", "Câu SQL đầu tiên", "3.4"],
+       ["6. Thực thi an toàn", "Chạy SQL không đáng tin mà không hỏng dữ liệu",
+        "Câu SQL, cơ sở dữ liệu", "Trạng thái, các dòng kết quả, thông báo lỗi", "3.3"],
+       ["7. Phản hồi thực thi (tùy chọn)", "Sửa câu SQL có dấu hiệu lỗi",
+        "Câu SQL, kết quả thực thi, cơ sở dữ liệu", "Câu SQL nộp, nhật ký các lần thử", "3.5"],
+       ["8. Chấm điểm", "Đo độ chính xác", "Câu SQL nộp, SQL chuẩn, cơ sở dữ liệu",
+        "EX, khoảng tin cậy, kiểm định McNemar", "2.5, 4.1"]],
+      [2000, 2100, 2000, 2071, 900], "llllc", sz=20)
+    P("Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đánh giá. Vòng lặp phản hồi ở dòng 10 "
+      "được trình bày chi tiết ở Thuật toán 3.2 (mục 3.5.3). Cấu hình phản hồi, checkpoint và hệ "
+      "số α đều đã được chọn trên tập kiểm định trước khi chạy tập kiểm tra.")
+    c.ALG("Thuật toán 3.1. Quy trình thực nghiệm cho một cấu hình",
+          "Đầu vào: phần train và dev của ViBIRD, mô hình gốc M, có dùng SFT hay không, có dùng PHTT hay không",
+          [" 1  (Tr, Tu) ← làm sạch và chia phần train;  Te ← phần dev",
+           " 2  if dùng SFT:",
+           " 3      S ← đóng gói hội thoại SFT từ Tr",
+           " 4      huấn luyện adapter LoRA trên S, lưu các checkpoint",
+           " 5      (c*, α*) ← checkpoint và hệ số α có EX cao nhất trên Tu",
+           " 6      M ← M kèm adapter c* với hệ số α*",
+           " 7  for mỗi câu x ∈ Te:",
+           " 8      H ← prompt(câu hỏi, kiến thức ngoài, lược đồ, mô tả cột)",
+           " 9      s ← tách SQL từ M(H)",
+           "10      if dùng PHTT:  s ← vòng lặp phản hồi(x, M, H, s)",
+           "11      lưu s cùng nhật ký",
+           "12  for mỗi câu x ∈ Te:",
+           "13      đúng(x) ← tập dòng của chạy(s) = tập dòng của chạy(SQL chuẩn)",
+           "14  return EX = số câu đúng / |Te|"])
 
     # 3.2 ----------------------------------------------------------------
     H(2, "3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU")
@@ -69,7 +108,9 @@ def build(media):
       "khi không giới hạn thời gian.")
     F("filtering", HINH / "hinh-3-3-sang-loc-du-lieu.png", "Từ phần train của ViBIRD đến dữ liệu SFT")
     P("Phần còn lại được chia theo nguyên cơ sở dữ liệu, nên tập kiểm định gồm các lược đồ mô hình chưa thấy, giống "
-      "tập kiểm tra (Bảng {T:data}). Cơ sở dữ liệu có hơn 120 câu không được đưa vào tập kiểm định. Nhóm thử 200 cách "
+      "tập kiểm tra (Bảng {T:data}). Cỡ mục tiêu là khoảng 500 câu, đủ nhỏ để chạy hàng chục lượt thử cấu hình "
+      "với chi phí thấp và để dành phần lớn dữ liệu cho SFT. Vì phải lấy trọn từng cơ sở dữ liệu, tập kiểm định "
+      "thực tế có 551 câu. Cơ sở dữ liệu có hơn 120 câu không được đưa vào tập kiểm định. Nhóm thử 200 cách "
       "chia ngẫu nhiên và chọn cách chia có phân bố loại câu SQL của tập kiểm định gần với phần train nhất, đo bằng "
       "khoảng cách biến phân toàn phần:", keep_next=True)
     c.EQ(msub(mr("d"), mr("TV", plain=True)) + mdelim(mr("P,Q")) + mr("=") + mfrac(mr("1"), mr("2"))
@@ -223,10 +264,10 @@ def build(media):
       "yêu cầu sửa câu SQL. Phụ lục A.4 trình bày hai vết sửa đầy đủ trên tập kiểm tra.")
 
     H(3, "3.5.3. Vòng lặp sửa và quy tắc chọn câu nộp")
-    P("Thuật toán 3.1 mô tả vòng lặp cho một câu hỏi và Hình {F:loopfull} vẽ lại dưới dạng lưu đồ. Phiên bản cơ "
+    P("Thuật toán 3.2 mô tả vòng lặp cho một câu hỏi và Hình {F:loopfull} vẽ lại dưới dạng lưu đồ. Phiên bản cơ "
       "bản chỉ kích hoạt theo trạng thái thực thi, còn PHTT cuối cùng thêm kiểm tra kết quả đáng ngờ và chẩn đoán "
       "nguyên nhân (dòng 4 và dòng 7 của thuật toán).")
-    c.ALG("Thuật toán 3.1. Vòng lặp phản hồi thực thi cho một câu hỏi",
+    c.ALG("Thuật toán 3.2. Vòng lặp phản hồi thực thi cho một câu hỏi",
           "Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, kiểm tra đáng ngờ, chẩn đoán, R vòng)",
           [" 1  H ← prompt ban đầu của q;  s ← tách SQL từ M(H);  T ← []",
            " 2  for r = 0, 1, …, R:",

@@ -1,0 +1,204 @@
+[
+ {
+  "db_id": "california_schools",
+  "message": "Chào bạn",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Chào bạn",
+  "reply": "Chào bạn! Tôi là ViSQL, trợ lý hỏi đáp dữ liệu của bạn cho cơ sở dữ liệu \"california schools\". Bạn cần tôi giúp gì hôm nay? 😊",
+  "seconds": 2.44
+ },
+ {
+  "db_id": "california_schools",
+  "message": "Có bao nhiêu trường học ở quận Alameda?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu trường học ở quận Alameda?",
+  "sql": "SELECT COUNT(DISTINCT CDSCode) FROM schools WHERE County = 'Alameda'",
+  "status": "ok",
+  "reply": "Có 761 trường học ở quận Alameda.",
+  "seconds": 3.41
+ },
+ {
+  "db_id": "california_schools",
+  "message": "Còn quận Fresno thì sao?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu trường học ở quận Fresno?",
+  "sql": "SELECT COUNT(DISTINCT CDSCode) FROM schools WHERE County = 'Fresno'",
+  "status": "ok",
+  "reply": "Có 620 trường học ở quận Fresno.",
+  "seconds": 2.92
+ },
+ {
+  "db_id": "california_schools",
+  "message": "Câu SQL vừa rồi lọc theo cột nào vậy?",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Câu SQL vừa rồi lọc theo cột nào vậy?",
+  "reply": "Câu SQL vừa rồi lọc theo cột `County` trong bảng `schools` và chỉ lấy những bản ghi có giá trị là 'Fresno'.\n\nCột `County` trong bảng `schools` dùng để chỉ tên của quận (county) mà trường học đó tọa lạc.\n\nBạn có muốn tôi giải thích thêm về lược đồ hay bất kỳ cột nào khác không? 😊",
+  "seconds": 4.57
+ },
+ {
+  "db_id": "california_schools",
+  "message": "Cảm ơn nhé",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Cảm ơn nhé",
+  "reply": "Không có gì! Nếu bạn có bất kỳ câu hỏi nào khác về dữ liệu trường học ở California, đừng ngần ngại hỏi tôi nhé. Chúc bạn một ngày tốt lành! 😊",
+  "seconds": 2.66
+ },
+ {
+  "db_id": "superhero",
+  "message": "Cơ sở dữ liệu này có những bảng nào?",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Cơ sở dữ liệu này có những bảng nào?",
+  "reply": "Chào bạn! Cơ sở dữ liệu \"superhero\" này có các bảng sau: `alignment`, `attribute`, `colour`, `gender`, `publisher`, `race`, `superhero`, `hero_attribute`, `superpower`, và `hero_power`. 😊",
+  "seconds": 3.69
+ },
+ {
+  "db_id": "superhero",
+  "message": "Có bao nhiêu siêu anh hùng có mắt màu xanh dương?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu siêu anh hùng có màu mắt là xanh dương?",
+  "sql": "SELECT COUNT(T1.id) FROM superhero AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id WHERE T2.colour = 'Blue'",
+  "status": "ok",
+  "reply": "Có 234 siêu anh hùng có màu mắt là xanh dương.",
+  "seconds": 6.55
+ },
+ {
+  "db_id": "superhero",
+  "message": "Trong số đó có bao nhiêu người là nữ?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Trong số 234 siêu anh hùng có mắt màu xanh dương, có bao nhiêu người là nữ?",
+  "sql": "SELECT COUNT(T1.id) FROM superhero AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.id INNER JOIN colour AS T3 ON T1.eye_colour_id = T3.id WHERE T3.colour = 'Blue' AND T2.gender = 'Female'",
+  "status": "ok",
+  "reply": "Trong số 234 siêu anh hùng có mắt màu xanh dương, có 77 người là nữ.",
+  "seconds": 9.5
+ },
+ {
+  "db_id": "superhero",
+  "message": "Kết quả này nghĩa là gì?",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Kết quả này nghĩa là gì?",
+  "reply": "Kết quả này cho biết số lượng siêu anh hùng nữ có màu mắt là xanh dương trong cơ sở dữ liệu.\n\n**Giải thích chi tiết:**\n\n*   **`superhero`**: Bảng chứa thông tin cơ bản về các siêu anh hùng (như tên, giới tính, màu mắt, v.v.).\n*   **`gender`**: Bảng chứa thông tin về giới tính (ví dụ: Male, Female).\n*   **`colour`**: Bảng chứa thông tin về màu sắc (ví dụ: Blue).\n*   **Câu SQL**: Nó đếm số lượng bản ghi trong bảng `superhero` mà thỏa mãn hai điều kiện:\n    1.  Màu mắt (`eye_colour_id`) phải tương ứng với màu 'Blue' trong bảng `colour`.\n    2.  Giới tính (`gender_id`) phải tương ứng với 'Female' trong bảng `gender`.\n*   **Kết quả (77)**: Chính là số lượng siêu anh hùng nữ có màu mắt xanh dương.\n\nBạn có muốn tìm hiểu thêm về bất kỳ cột nào trong các bảng này không? 😊",
+  "seconds": 11.14
+ },
+ {
+  "db_id": "superhero",
+  "message": "Liệt kê 5 siêu anh hùng cao nhất",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Liệt kê 5 siêu anh hùng cao nhất trong cơ sở dữ liệu?",
+  "sql": "SELECT full_name FROM superhero ORDER BY height_cm DESC LIMIT 5",
+  "status": "ok",
+  "reply": "Trong cơ sở dữ liệu có 5 siêu anh hùng cao nhất, với các tên là Ymir, Doris Zuel, và Sean Dolan.",
+  "seconds": 3.88
+ },
+ {
+  "db_id": "financial",
+  "message": "Bảng district lưu thông tin gì?",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Bảng district lưu thông tin gì?",
+  "reply": "Chào bạn, bảng `district` lưu trữ các thông tin về các khu vực (district) với các cột như `A2` đến `A16`.\n\nBạn có muốn tôi giải thích chi tiết hơn về các cột này không? Hoặc bạn muốn tôi thực hiện truy vấn nào khác không? 😊",
+  "seconds": 3.78
+ },
+ {
+  "db_id": "financial",
+  "message": "Có bao nhiêu khách hàng là nữ?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu khách hàng là nữ?",
+  "sql": "SELECT COUNT(client_id) FROM client WHERE gender = 'F'",
+  "status": "ok",
+  "reply": "Có 2645 khách hàng là nữ.",
+  "seconds": 2.82
+ },
+ {
+  "db_id": "financial",
+  "message": "Còn nam thì sao?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu khách hàng là nam?",
+  "sql": "SELECT COUNT(client_id) FROM client WHERE gender = 'M'",
+  "status": "ok",
+  "reply": "Có 2724 khách hàng là nam.",
+  "seconds": 2.76
+ },
+ {
+  "db_id": "financial",
+  "message": "Bạn giải thích giúp mình câu SQL ở trên",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Bạn muốn tôi giải thích câu SQL nào?",
+  "reply": "Chào bạn, câu SQL `SELECT COUNT(client_id) FROM client WHERE gender = 'M'` có nghĩa là:\n\n1.  **`SELECT COUNT(client_id)`**: Đếm số lượng các `client_id` (mã khách hàng).\n2.  **`FROM client`**: Thực hiện việc đếm này trên bảng `client` (bảng chứa thông tin khách hàng).\n3.  **`WHERE gender = 'M'`**: Chỉ đếm những khách hàng có cột `gender` (giới tính) bằng 'M' (Nam).\n\nNói tóm lại, câu lệnh này dùng để đếm tổng số khách hàng nam trong cơ sở dữ liệu. 😊",
+  "seconds": 7.5
+ },
+ {
+  "db_id": "financial",
+  "message": "Quận nào có nhiều tài khoản nhất?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Quận nào có số lượng tài khoản (account_id) nhiều nhất trong bảng account?",
+  "sql": "SELECT district_id FROM account GROUP BY district_id ORDER BY COUNT(account_id) DESC LIMIT 1",
+  "status": "ok",
+  "reply": "Dựa trên kết quả truy vấn, có một quận duy nhất được trả về, và quận đó có số lượng tài khoản nhiều nhất.",
+  "seconds": 4.26
+ },
+ {
+  "db_id": "student_club",
+  "message": "Xin chào, bạn giúp được gì cho mình?",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Xin chào, bạn giúp được gì cho mình?",
+  "reply": "Chào bạn! Mình là ViSQL, trợ lý hỏi đáp dữ liệu cho cơ sở dữ liệu \"student club\". Bạn cần mình giúp tìm kiếm thông tin gì về các sự kiện, thành viên, hay ngân sách của câu lạc bộ nè? 😊",
+  "seconds": 3.31
+ },
+ {
+  "db_id": "student_club",
+  "message": "Câu lạc bộ có bao nhiêu thành viên?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Câu lạc bộ có bao nhiêu thành viên?",
+  "sql": "SELECT COUNT(member_id) FROM member",
+  "status": "ok",
+  "reply": "Câu lạc bộ có 33 thành viên.",
+  "seconds": 2.47
+ },
+ {
+  "db_id": "student_club",
+  "message": "Có bao nhiêu sự kiện diễn ra trong năm 2019?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu sự kiện diễn ra trong năm 2019?",
+  "sql": "SELECT COUNT(event_id) FROM event WHERE event_date LIKE '2019%'",
+  "status": "ok",
+  "reply": "Có 20 sự kiện đã diễn ra trong năm 2019.",
+  "seconds": 3.4
+ },
+ {
+  "db_id": "student_club",
+  "message": "Còn năm 2020?",
+  "expected": "sql",
+  "intent": "sql",
+  "question": "Có bao nhiêu sự kiện diễn ra trong năm 2020?",
+  "sql": "SELECT COUNT(event_id) FROM event WHERE event_date LIKE '2020%'",
+  "status": "ok",
+  "reply": "Có 22 sự kiện đã diễn ra trong năm 2020.",
+  "seconds": 3.59
+ },
+ {
+  "db_id": "student_club",
+  "message": "Ok cảm ơn bạn",
+  "expected": "chat",
+  "intent": "chat",
+  "question": "Ok cảm ơn bạn",
+  "reply": "Không có gì đâu bạn ơi! Nếu bạn cần tìm hiểu thêm bất cứ điều gì về dữ liệu của câu lạc bộ, cứ nhắn mình nhé! 😊",
+  "seconds": 2.25
+ }
+]

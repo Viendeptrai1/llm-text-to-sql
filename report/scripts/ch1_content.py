@@ -88,6 +88,36 @@ def build(media):
       "đề tài bổ sung không nằm ở từng thành phần mà ở cách đánh giá: một thang đối chứng tách nội dung phản hồi "
       "khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt, phép "
       "đo khi kết hợp với tinh chỉnh LoRA, và phân tích loại lỗi mà mỗi hướng sửa được.")
+    P("Bảng {T:related} tóm tắt các công trình trên: ý tưởng chính, dữ liệu đánh giá, ưu điểm, hạn chế và phần "
+      "đề tài kế thừa hoặc dùng để so sánh.")
+    T("related", "Tóm tắt các công trình liên quan và phần đề tài kế thừa",
+      ["Công trình", "Ý tưởng chính", "Dữ liệu", "Ưu điểm", "Hạn chế", "Dùng trong đề tài"],
+      [["DIN-SQL (2023)", "Chia bài toán thành nhiều bước, có bước tự sửa", "Spider, BIRD",
+        "Không cần huấn luyện", "Dựa vào GPT-4, nhiều lần gọi mỗi câu",
+        "Mốc so sánh, đề tài chỉ gọi thêm khi có dấu hiệu lỗi"],
+       ["DAIL-SQL (2024)", "Chọn ví dụ few-shot và cách biểu diễn câu hỏi", "Spider, BIRD",
+        "Prompt gọn, ít token", "Cần mô hình lớn và kho ví dụ", "Đối chứng few-shot (mục 3.6.2)"],
+       ["CodeS (2024)", "Tiền huấn luyện thêm trên SQL rồi SFT, truy xuất giá trị", "Spider, BIRD",
+        "Mô hình mở cỡ nhỏ đạt EX cao", "Tốn chi phí tiền huấn luyện, chỉ tiếng Anh",
+        "Hướng SFT mô hình mở (mục 3.7), ý tưởng tra giá trị"],
+       ["MBR-Exec (2022)", "Sinh nhiều ứng viên, chọn theo đồng thuận kết quả chạy", "MBPP, Spider, NL2Bash",
+        "Không cần huấn luyện", "Chi phí nhân theo số ứng viên", "Hướng phát triển"],
+       ["Self-Debugging (2024)", "Mô hình tự sửa dựa trên lỗi và kết quả chạy", "Spider, MBPP, TransCoder",
+        "Ít lần gọi, không cần huấn luyện", "Phản hồi không có thông tin từ dữ liệu",
+        "Khung vòng lặp tự sửa của PHTT (mục 3.5)"],
+       ["Huang et al. (2024)", "LLM chưa tự sửa ổn định khi thiếu tín hiệu bên ngoài", "GSM8K, HotpotQA, CommonSenseQA",
+        "Chỉ ra điều kiện để tự sửa có ích", "Không xét Text-to-SQL", "Đối chứng tự xem lại (mục 3.6.1)"],
+       ["MAC-SQL (2025)", "Nhiều tác tử, tác tử Refiner chạy thử và sửa", "Spider, BIRD",
+        "Sửa được lỗi thực thi", "Nhiều tác tử, nhiều lần gọi", "Chạy thử và sửa khi lỗi"],
+       ["CHESS (2024)", "Truy xuất giá trị theo từ khóa, rút gọn lược đồ", "BIRD",
+        "EX cao trên BIRD", "Quy trình phức tạp, tốn chi phí", "Gợi ý giá trị, chỉ tra khi cần (mục 3.5.2)"],
+       ["SQL-R1 (2025)", "Học tăng cường với phần thưởng từ kết quả thực thi", "Spider, BIRD",
+        "EX cao với mô hình mở", "Cần GPU lớn, chuỗi suy luận dài", "Hướng phát triển"],
+       ["ViText2SQL (2020)", "Dịch Spider sang tiếng Việt, kể cả lược đồ", "ViText2SQL",
+        "Bộ dữ liệu tiếng Việt đầu tiên", "Lược đồ đã dịch, mô hình trước thời LLM", "Bối cảnh nghiên cứu"],
+       ["ViR² (2026)", "Chọn ví dụ few-shot hai giai đoạn cho tiếng Việt", "ViBIRD",
+        "Công bố ViBIRD", "Chỉ cải thiện prompt", "Bộ dữ liệu ViBIRD"]],
+      [1450, 1900, 1250, 1450, 1500, 1521], "llllll", sz=18)
 
     H(2, "1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU")
     P("Nghiên cứu Text-to-SQL tiếng Việt dùng LLM còn ít. ViText2SQL (Nguyen et al., 2020) dùng kiến trúc "

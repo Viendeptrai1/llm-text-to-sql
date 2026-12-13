@@ -392,12 +392,14 @@ def run_question(
     example = Example(
         id="demo",
         dataset="vibird",
-        split="train",
+        split=database.split,  # column descriptions are keyed by (split, db_id)
         db_id=database.id,
         question=question,
         evidence=evidence,
         gold_sql="",
         db_path=database.path,
+        # Same placeholder as the experiments and the SFT data when evidence is missing.
+        meta={} if evidence else {"evidence_source": "missing"},
     )
     cfg = run_config(mode, use_descriptions)
     session = QuerySession(model)
