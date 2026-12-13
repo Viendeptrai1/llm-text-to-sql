@@ -231,7 +231,7 @@ def build(media):
       "**Tự xem lại** tốn gần gấp đôi lượt gọi nhưng làm Qwen giảm 0,91 điểm và chỉ giúp Gemma 1,56 điểm, kém xa "
       "mọi cấu hình có thông tin thực thi. Phần quyết định là nội dung phản hồi, không phải việc được gọi thêm một "
       "lượt.")
-    P("Mức tăng trên tập kiểm tra tương đương mức đã thấy trên tập kiểm định (+5,63 điểm ở Qwen và +6,71 điểm ở "
+    P("Mức tăng trên tập kiểm tra tương đương mức đã thấy trên tập kiểm định (+5,81 điểm ở Qwen và +6,90 điểm ở "
       "Gemma). Gemma vượt Qwen ở cả zero-shot và PHTT (p < 10^{−10}), ngược với thứ hạng trên tập kiểm định. Mục "
       "4.5.1 phân tích sự đảo chiều này.")
 
@@ -451,7 +451,7 @@ def build(media):
     H(3, "4.5.1. Độ tin cậy của các lựa chọn trên tập kiểm định")
     P("Tập kiểm định được dùng cho hai loại quyết định, và hai loại này chuyển sang tập kiểm tra với mức độ khác nhau. Các quyết định "
       "về phương pháp, so trên cùng một mô hình, chuyển sang tập kiểm tra tốt. Mức tăng của PHTT so với lần thử đầu là "
-      "+5,63 và +6,71 điểm trên tập kiểm định so với +6,00 và +7,30 điểm trên tập kiểm tra. Kiểm tra kết quả đáng ngờ "
+      "+5,81 và +6,90 điểm trên tập kiểm định so với +6,00 và +7,30 điểm trên tập kiểm tra. Kiểm tra kết quả đáng ngờ "
       "tăng EX ở cả hai tập, còn chẩn đoán nguyên nhân không đổi EX ở cả hai tập. Few-shot không vượt zero-shot trên "
       "tập kiểm định và không giúp hoặc làm giảm EX trên tập kiểm tra. Đây là so sánh cặp (cùng mô hình, cùng câu "
       "hỏi, chỉ khác phương pháp), nên ít phụ thuộc vào việc tập kiểm định có những cơ sở dữ liệu nào. SFT là ngoại "
@@ -484,7 +484,7 @@ def build(media):
        ["DIN-SQL (Pourreza & Rafiei, 2023)", "Anh", "GPT-4", "Phân rã nhiều bước, tự sửa", "50,72"],
        ["DAIL-SQL (Gao et al., 2024)", "Anh", "GPT-4", "Chọn ví dụ few-shot", "54,76"],
        ["CodeS-7B (Li et al., 2024)", "Anh", "CodeS-7B", "Tiền huấn luyện SQL + SFT", "57,00"],
-       ["SQL-R1 (Ma et al., 2025)", "Anh", "Qwen2.5-Coder-7B", "Học tăng cường, suy luận dài", "67,10"],
+       ["SQL-R1 (Ma et al., 2025)", "Anh", "Qwen2.5-Coder-14B", "Học tăng cường, suy luận dài, chọn trong 8 ứng viên", "67,10"],
        ["Arctic-Text2SQL-R1 (Yao et al., 2025)", "Anh", "Mô hình mở 32B", "Học tăng cường, suy luận dài", "70,47"],
        ["Đề tài (đầu vào D)", "Anh", "Qwen2.5-Coder-7B", "Zero-shot + PHTT cơ bản", "57,76"],
        ["Đề tài (đầu vào D)", "Anh", "Gemma 4 E4B", "Zero-shot + PHTT cơ bản", "61,21"],

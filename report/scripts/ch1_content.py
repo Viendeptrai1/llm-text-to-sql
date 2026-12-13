@@ -77,7 +77,7 @@ def build(media):
       "bên ngoài, và mức cải thiện chủ yếu đến khi có phản hồi đáng tin cậy từ trình biên dịch hoặc cơ sở dữ liệu. Lúc "
       "huấn luyện, tín hiệu thực thi được dùng để lọc lời giải tự sinh (STaR, Zelikman et al., 2022) hoặc làm phần "
       "thưởng cho học tăng cường. SQL-R1 (Ma et al., 2025) và Arctic-Text2SQL-R1 (Yao et al., 2025) đạt 67,10% và "
-      "70,47% EX trên BIRD dev tiếng Anh với mô hình 7B–32B và chuỗi suy luận dài.")
+      "70,47% EX trên BIRD dev tiếng Anh với mô hình 14B–32B và chuỗi suy luận dài.")
     P("Trên BIRD, các hệ thống nhiều tác tử ghép các cơ chế này với việc đọc dữ liệu thật. MAC-SQL (Wang et al., "
       "2025) có tác tử Refiner chạy thử câu SQL và sửa khi gặp lỗi. CHESS (Talaei et al., 2024) và CodeS (Li et al., "
       "2024) truy xuất giá trị lưu trong cơ sở dữ liệu theo từ khóa của câu hỏi để đưa vào prompt trước khi sinh SQL. "

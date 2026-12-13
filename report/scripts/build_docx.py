@@ -79,11 +79,20 @@ x = x[:at] + blank.sub(rf"\g<1>{REVIEWER}\g<2>", x[at:], count=1)
 # Instructions to the reader about Word fields do not belong in the report.
 x = re.sub(r"<w:p>(?:(?!</w:p>).)*?Khi mở bằng Microsoft Word(?:(?!</w:p>).)*?</w:p>", "", x, flags=re.S)
 
-# Abbreviations no longer used once the QLoRA adapter was dropped (QLoRA itself is still cited).
-for abbr in ("NF4",):
+# Abbreviations the chapters no longer use (QLoRA itself is still cited).
+for abbr in ("NF4", "FP16", "KTC 95%"):
     hit = x.find(f">{abbr}<")
     row_a = max(x.rfind("<w:tr ", 0, hit), x.rfind("<w:tr>", 0, hit))
     x = x[:row_a] + x[x.find("</w:tr>", hit) + len("</w:tr>"):]
+
+# vLLM is a library name, not an acronym.
+for old, new in {
+    ">Virtual Large Language Model<": ">(tên riêng, không viết tắt)<",
+    ">Động cơ phục vụ suy luận LLM hiệu năng cao (PagedAttention)<":
+        ">Thư viện phục vụ suy luận LLM hiệu năng cao (PagedAttention)<",
+}.items():
+    assert x.count(old) == 1, old
+    x = x.replace(old, new)
 
 media = Media()
 chapters = {

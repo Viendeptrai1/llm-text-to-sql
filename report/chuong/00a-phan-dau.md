@@ -37,9 +37,7 @@ Ngoài ra, cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình tr�
 | CSDL | Database | Cơ sở dữ liệu |
 | DDL | Data Definition Language | Ngôn ngữ định nghĩa dữ liệu (CREATE TABLE, khóa ngoại) |
 | EX | Execution Accuracy | Độ chính xác thực thi (so tập hợp dòng theo chuẩn BIRD) |
-| FP16 | Half-Precision Floating Point 16-bit | Dấu phẩy động độ chính xác bán phần 16-bit |
 | GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
-| KTC 95% | 95% Confidence Interval | Khoảng tin cậy 95% (theo công thức Wilson) |
 | KV cache | Key–Value Cache | Bộ nhớ đệm khóa–giá trị trong suy luận Transformer |
 | LLM | Large Language Model | Mô hình ngôn ngữ lớn |
 | LoRA | Low-Rank Adaptation | Thích ứng hạng thấp cho tinh chỉnh hiệu quả tham số |
@@ -56,6 +54,6 @@ Ngoài ra, cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình tr�
 | STaR | Self-Taught Reasoner | Phương pháp tự huấn luyện suy luận có lọc |
 | TF-IDF | Term Frequency – Inverse Document Frequency | Trọng số tần suất từ – nghịch đảo tần suất văn bản |
 | ViBIRD | Vietnamese BIRD | Phiên bản tiếng Việt của bộ dữ liệu BIRD (hoadm/vibird) |
-| vLLM | Virtual Large Language Model | Động cơ phục vụ suy luận LLM hiệu năng cao (PagedAttention) |
+| vLLM | (tên riêng, không viết tắt) | Thư viện phục vụ suy luận LLM hiệu năng cao (PagedAttention) |
 | d<sub>TV</sub> | Total Variation Distance | Khoảng cách biến thiên toàn phần giữa hai phân bố |
 | p | p-value | Giá trị p của kiểm định thống kê McNemar hai phía |

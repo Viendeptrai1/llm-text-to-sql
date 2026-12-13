@@ -74,7 +74,7 @@ def build(media):
     P("Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câu hỏi dữ liệu mà không truy vấn là cách dễ bịa số "
       "nhất. Người dùng cũng có thể ép bằng lệnh /sql hoặc /chat. Mọi lượt gọi của lớp hội thoại và lượt viết câu trả "
       "lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4, còn phần sinh SQL thì giữ nguyên. Khi câu SQL "
-      "chạy được nhưng rơi vào điểm mù của phản hồi thực thi (mục 4.4.4), như phép đếm trả về 0 hay điều kiện lọc "
+      "chạy được nhưng vẫn có dấu hiệu đáng ngờ sau vòng sửa (mục 3.5.1), như phép đếm trả về 0 hay điều kiện lọc "
       "bằng chuỗi tiếng Việt, ứng dụng hiện một dòng cảnh báo.")
     P("Ô chat" + shot("composer") + " gom các thao tác phụ để giao diện gọn:")
     B("**Lệnh gạch chéo.** Gõ “/” ở bất kỳ đâu trong câu để hiện danh sách lệnh: /sql và /chat ép cách trả lời, "

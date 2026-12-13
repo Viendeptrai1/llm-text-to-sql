@@ -136,10 +136,10 @@ def build(media):
       "nguyên nhân thất bại bằng các truy vấn thăm dò, chẳng hạn điều kiện lọc hay phép nối nào làm mất hết dòng. "
       "Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn. Báo cáo gọi cấu hình "
       "cuối cùng, gồm đủ các thành phần trên, là **PHTT**.")
-    P("Cả hai thành phần đều có tiền lệ: tác tử Refiner của MAC-SQL (Wang et al., 2025) chạy thử SQL và sửa khi "
+    P("Việc chạy thử để sửa và việc tra giá trị đều có tiền lệ: tác tử Refiner của MAC-SQL (Wang et al., 2025) chạy thử SQL và sửa khi "
       "gặp lỗi, còn CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu "
-      "để đưa vào prompt trước khi sinh SQL. Khác biệt của đề tài là chỉ tra giá trị khi kết quả rỗng hoặc toàn "
-      "NULL và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở "
+      "để đưa vào prompt trước khi sinh SQL. Khác biệt của đề tài là chỉ tra giá trị khi kết quả rỗng, toàn "
+      "NULL hoặc đáng ngờ, và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở "
       "những câu cần sửa.")
 
     H(3, "3.5.1. Phân loại kết quả thực thi")
@@ -187,7 +187,7 @@ def build(media):
       "thường và khoảng trắng, rồi giá trị chứa chuỗi đó, rồi giá trị gần giống về ký tự. Nếu vẫn không có, đưa tối đa "
       "5 giá trị mẫu của cột để mô hình thấy cách mã hóa.",
       "Mỗi truy vấn dò bị giới hạn 5 giây để không làm chậm vòng sửa.")
-    P("**Gợi ý schema.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo "
+    P("**Gợi ý lược đồ.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo "
       "gốc chỉ nêu tên bị thiếu. Mô-đun gợi ý lược đồ bổ sung thông tin đọc từ lược đồ (Bảng {T:schema}).")
     T("schema", "Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi",
       ["Lỗi SQLite", "Thông tin bổ sung"],
