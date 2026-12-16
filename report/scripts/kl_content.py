@@ -36,9 +36,9 @@ def build(media):
       "**RQ4 (kết hợp hai hướng).** PHTT vẫn tăng thêm 4,56 điểm trên Qwen-SFT và 6,32 điểm trên Gemma-SFT mà không "
       "làm sai câu nào, đạt 58,02% và 63,89%, cao nhất ở cả hai mô hình. Trên mô hình SFT, PHTT còn tốn ít token hơn "
       "trên mô hình gốc vì ít câu cần sửa hơn. Chi phí thêm của SFT là một lần huấn luyện 4,9–8,0 giờ trên một GPU A100.")
-    P("Gộp lại, hai hướng bổ sung cho nhau theo cách khác nhau. PHTT an toàn nhưng chỉ chạm tới câu có dấu hiệu lỗi. "
+    P("Hai hướng bổ sung cho nhau. PHTT an toàn nhưng chỉ chạm tới câu có dấu hiệu lỗi. "
       "SFT chạm tới mọi câu, sửa được cả lỗi im lặng, nhưng cũng làm hỏng một phần câu vốn đúng. Sau cả hai, khoảng "
-      "một phần tư tập kiểm tra vẫn là lỗi im lặng. Đây là giới hạn chính còn lại, vì chưa có cách phát hiện câu SQL "
+      "một phần tư tập kiểm tra vẫn là lỗi im lặng, vì chưa có cách phát hiện câu SQL "
       "chạy được nhưng sai nghĩa khi không có đáp án.")
     P("Ngoài ra, nhóm xây dựng ứng dụng web cục bộ ViSQL dùng lại đúng prompt, vòng lặp phản hồi và hàm thực thi chỉ "
       "đọc của hệ thống thực nghiệm, để minh họa quá trình tự sửa SQL với câu hỏi tiếng Việt. Khi kết nối với "

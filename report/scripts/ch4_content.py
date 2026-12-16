@@ -349,9 +349,8 @@ def build(media):
       "với lược đồ.")
     P("Theo loại câu SQL chuẩn, tỷ lệ sai cao nhất ở câu có truy vấn con lồng nhau (63,4% ở Qwen, 55,3% ở Gemma), "
       "câu GROUP BY (61,8% và 44,7%) và câu nối bảng có sắp xếp (60,0% và 45,0%), thấp nhất ở câu chỉ gộp (31,3% và "
-      "32,7%) và câu chỉ lọc (39,5% và 27,7%). Tóm lại, phản hồi thực thi đã xử lý phần lớn lỗi mà thực thi phát hiện "
-      "được, phần còn lại là lỗi hiểu câu hỏi, không để lại dấu vết trong cơ sở dữ liệu. Đây là lý do cần hướng thay "
-      "đổi chính mô hình (mục 4.4.2).")
+      "32,7%) và câu chỉ lọc (39,5% và 27,7%). Như vậy, phản hồi thực thi đã xử lý phần lớn lỗi mà thực thi phát hiện "
+      "được, phần còn lại là lỗi hiểu câu hỏi, không để lại dấu vết trong cơ sở dữ liệu. Muốn giảm phần này phải thay đổi chính mô hình (mục 4.4.2).")
 
     H(3, "4.4.2. Tinh chỉnh thay đổi các nhóm lỗi như thế nào")
     P("Hình {F:budget} chia 1.534 câu của tập kiểm tra thành bốn nhóm như ở Bảng {T:status}, cho mô hình gốc và mô "
@@ -376,15 +375,14 @@ def build(media):
       notes="Hàng là nhóm của câu ở mô hình gốc, cột là nhóm của cùng câu ở mô hình SFT. Đường chéo là số câu giữ "
             "nguyên nhóm.")
     B("**SFT sửa được một phần lỗi im lặng.** Trong 406 câu lỗi im lặng của Qwen gốc, Qwen-SFT trả lời "
-      "đúng ngay 112 câu, ở Gemma là 68/395 câu. Đây là loại lỗi PHTT không chạm tới được, nên đúng là "
-      "phần SFT đóng góp riêng.",
+      "đúng ngay 112 câu, ở Gemma là 68/395 câu. PHTT không chạm tới loại lỗi này, nên đây là phần đóng góp riêng của SFT.",
       "**SFT cũng tạo ra lỗi im lặng mới.** 71 câu Qwen gốc trả lời đúng ngay thành lỗi im lặng "
       "sau SFT, và 73 câu trước đây có dấu hiệu lỗi (vòng sửa kích hoạt nhưng sửa trượt) nay chạy ra "
       "một kết quả sai mà không còn dấu hiệu gì. Ở Gemma, hai con số này là 44 và 35 câu. Ở Qwen, số lỗi im lặng có cùng kích thước với đáp án nhưng sai giá trị tăng từ "
       "199 lên 227 câu. Nói cách khác, SFT dạy mô hình viết câu SQL "
       "chạy được với tên cột đúng, nhưng khi mô hình vẫn hiểu sai câu hỏi thì câu sai không còn báo lỗi nữa, và PHTT "
       "mất tín hiệu để sửa.",
-      "**Mô hình sửa giỏi đến đâu thì vẫn vậy.** Nhóm kích hoạt nhưng sửa trượt thu hẹp (326 → 240 câu ở Qwen, "
+      "**Khả năng dùng phản hồi không đổi.** Nhóm kích hoạt nhưng sửa trượt thu hẹp (326 → 240 câu ở Qwen, "
       "195 → 170 câu ở Gemma) chủ yếu vì có ít câu được kích hoạt hơn, còn tỷ lệ sửa đúng trong nhóm được kích hoạt "
       "gần như không đổi (mục 4.3.3).")
     P("Kết hợp với Bảng {T:pairs}, hai hướng cải thiện khác nhau về cách tác động. PHTT là một bộ lọc an toàn vì chỉ "
@@ -425,7 +423,7 @@ def build(media):
     P("Phần lớn số câu đúng bị mất khi chuyển sang tiếng Việt rơi vào nhóm lỗi hoặc rỗng: 66/78 câu (85%) ở Qwen "
       "và 34/49 câu (69%) ở Gemma. Nhóm chạy ra dữ liệu nhưng sai chỉ tăng 12–15 câu. Câu hỏi tiếng Việt vì vậy "
       "chủ yếu làm mô hình nối sai sang tên cột hoặc giá trị tiếng Anh, còn mức hiểu ý câu hỏi gần như ngang bản "
-      "tiếng Anh. Dù đây đúng là loại lỗi phản hồi nhắm tới, khoảng cách vẫn không thu hẹp vì hai lý do: bản tiếng "
+      "tiếng Anh. Dù phản hồi nhắm đúng vào loại lỗi này, khoảng cách vẫn không thu hẹp vì hai lý do: bản tiếng "
       "Anh cũng được sửa với tỷ lệ tương đương, và với Qwen, phản hồi kém hiệu quả hơn khi câu hỏi bằng tiếng Việt "
       "(17,0% so với 24,5%). Vì thế khoảng cách của Qwen nới từ 5,21 lên 5,74 điểm, còn ở Gemma, nơi hai tỷ lệ gần nhau, "
       "khoảng cách hẹp lại chút ít (3,13 xuống 2,87 điểm).")
@@ -470,8 +468,7 @@ def build(media):
       "chỉ có 7 cơ sở dữ liệu, một trong số đó chỉ có 6 câu.")
     P("Hệ quả là việc chọn cấu hình phản hồi trên tập kiểm định đáng tin, việc chọn checkpoint và hệ số α cho SFT tin "
       "được ở mức vừa phải, còn việc chọn Qwen2.5-Coder-7B "
-      "làm mô hình chính chỉ đúng với 7 cơ sở dữ liệu của tập kiểm định. Giữ Gemma trong toàn bộ thực nghiệm là biện pháp "
-      "phòng ngừa, và trên tập kiểm tra nó đã phát huy tác dụng. Nếu làm lại, nên chọn mô hình trên một tập kiểm định có nhiều cơ "
+      "làm mô hình chính chỉ đúng với 7 cơ sở dữ liệu của tập kiểm định. Nhờ giữ Gemma trong toàn bộ thực nghiệm, báo cáo vẫn có kết quả đầy đủ cho mô hình tốt hơn trên tập kiểm tra. Nếu làm lại, nên chọn mô hình trên một tập kiểm định có nhiều cơ "
       "sở dữ liệu hơn, kể cả khi mỗi cơ sở dữ liệu có ít câu hơn.")
 
     H(3, "4.5.2. So sánh với các công trình đã công bố")

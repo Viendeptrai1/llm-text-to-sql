@@ -56,10 +56,18 @@ RENAMES = {
 }
 for old, new in RENAMES.items():
     x = x.replace(old, new)
-# Punctuation of the acknowledgements, kept in plain sentences like the chapters.
+# Acknowledgements and the references intro: plain sentences like the chapters.
 for old, new in {
     "thiếu sót nhất định; nhóm rất mong": "thiếu sót nhất định. Nhóm rất mong",
     " — giảng viên hướng dẫn trực tiếp của đề tài.": ", giảng viên hướng dẫn trực tiếp của đề tài.",
+    "góp ý sắc bén về phương pháp thực nghiệm, kiểm định thống kê cũng như cấu trúc trình bày khoa học, "
+    "giúp nhóm hoàn thiện công trình một cách chặt chẽ và trung thực nhất.":
+        "góp ý cho nhóm về phương pháp thực nghiệm, kiểm định thống kê và cách trình bày báo cáo.",
+    "các công cụ huấn luyện, suy luận giúp thực nghiệm có thể tái lập minh bạch.":
+        "các công cụ huấn luyện và suy luận mà đề tài sử dụng.",
+    "Các tài liệu dưới đây được sắp xếp theo thứ tự bảng chữ cái theo họ tác giả đầu tiên và đã được "
+    "đối chiếu thông tin xuất bản với bản gốc.":
+        "Tài liệu được xếp theo thứ tự bảng chữ cái của họ tác giả đầu tiên.",
 }.items():
     assert x.count(old) == 1, old
     x = x.replace(old, new)

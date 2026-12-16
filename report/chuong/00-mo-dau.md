@@ -24,7 +24,7 @@ Mục tiêu của đề tài là xây dựng và đánh giá hai cách cải thi
 - **Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được đánh giá đầy đủ và tinh chỉnh LoRA là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it. Để gọn, báo cáo gọi chúng là **Qwen** và **Gemma**, và gọi bản sau tinh chỉnh là **Qwen-SFT** và **Gemma-SFT**.
 - **Dữ liệu:** ViBIRD, gồm phần train (9.428 câu, 69 cơ sở dữ liệu) và phần dev (1.534 câu, 11 cơ sở dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: **tập huấn luyện** (8.270 câu) và **tập kiểm định** (551 câu) tách từ phần train, **tập kiểm tra** là phần dev, giữ nguyên và chỉ dùng để báo cáo (mục 3.2).
 - **Phần cứng:** suy luận bằng vLLM trên một GPU NVIDIA L4 hoặc L40S, huấn luyện trên một GPU NVIDIA A100 80 GB.
-- **Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt.
+- **Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt (lớp hội thoại của ViSQL ở Chương 5 không thuộc thực nghiệm).
 
 ## 4. PHƯƠNG PHÁP NGHIÊN CỨU
 
@@ -49,5 +49,5 @@ Ngoài phần Mở đầu, báo cáo gồm năm chương, phần Kết luận v�
 - **Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA, độ đo EX và Soft F1, và các công cụ thống kê.
 - **Chương 3** mô tả hệ thống, dữ liệu và cách xử lý dữ liệu, vòng lặp phản hồi thực thi, các phương án đối chứng và cách tinh chỉnh LoRA.
 - **Chương 4** trình bày thiết lập thực nghiệm, các lựa chọn trên tập kiểm định, kết quả trên tập kiểm tra, phân tích lỗi và thảo luận.
-- **Chương 5** giới thiệu ứng dụng minh họa ViSQL.
-- **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.
+- **Chương 5** giới thiệu và đánh giá ứng dụng minh họa ViSQL.
+- **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu ưu điểm, hạn chế và hướng phát triển.

@@ -23,8 +23,7 @@ def build_abstract():
         "chỉnh trả lời đúng thêm nhiều câu, đồng thời làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng. Dùng cả hai "
         "cách cho kết quả cao nhất: 58,02% và 63,89%.",
         "Ở cả hai mô hình, trước và sau tinh chỉnh, khoảng 25–26% câu hỏi là lỗi im lặng. Tinh chỉnh sửa được một "
-        "phần lỗi im lặng cũ nhưng cũng sinh ra lỗi im lặng mới, nên tỷ lệ này gần như không đổi. Vì vậy, dù sửa hoàn "
-        "hảo mọi câu có dấu hiệu lỗi, EX cũng chỉ đạt tối đa khoảng 73–75%. Lỗi im lặng vì thế là giới hạn chính còn lại.",
+        "phần lỗi im lặng cũ nhưng cũng sinh ra lỗi im lặng mới, nên tỷ lệ này gần như không đổi. Vì vậy, dù sửa hoàn hảo mọi câu có dấu hiệu lỗi, EX cũng chỉ đạt tối đa khoảng 73–75%.",
         "Ngoài ra, cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đúng hơn 2–7 điểm, cho thấy một phần "
         "lỗi đến từ việc hiểu câu hỏi tiếng Việt. Đề tài cũng xây dựng ứng dụng minh họa ViSQL.",
     ])
@@ -79,8 +78,7 @@ def build(media):
       "dùng để báo cáo (mục 3.2).",
       "**Phần cứng:** suy luận bằng vLLM trên một GPU NVIDIA L4 hoặc L40S, huấn luyện trên một GPU NVIDIA A100 "
       "80 GB.",
-      "**Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội "
-      "thoại nhiều lượt.")
+      "**Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt (lớp hội thoại của ViSQL ở Chương 5 không thuộc thực nghiệm).")
 
     H(2, "4. PHƯƠNG PHÁP NGHIÊN CỨU")
     B("**Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint "
@@ -121,6 +119,6 @@ def build(media):
       "chứng và cách tinh chỉnh LoRA.",
       "**Chương 4** trình bày thiết lập thực nghiệm, các lựa chọn trên tập kiểm định, kết quả trên tập kiểm tra, "
       "phân tích lỗi và thảo luận.",
-      "**Chương 5** giới thiệu ứng dụng minh họa ViSQL.",
-      "**Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.")
+      "**Chương 5** giới thiệu và đánh giá ứng dụng minh họa ViSQL.",
+      "**Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu ưu điểm, hạn chế và hướng phát triển.")
     return c

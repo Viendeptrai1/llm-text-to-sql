@@ -1,6 +1,6 @@
 # DANH MỤC TÀI LIỆU THAM KHẢO
 
-Các tài liệu dưới đây được sắp xếp theo thứ tự bảng chữ cái theo họ tác giả đầu tiên và đã được đối chiếu thông tin xuất bản với bản gốc.
+Tài liệu được xếp theo thứ tự bảng chữ cái của họ tác giả đầu tiên.
 
 [1] Chen, X., Lin, M., Schärli, N., & Zhou, D. (2024). Teaching large language models to self-debug. *Proceedings of the Twelfth International Conference on Learning Representations (ICLR 2024)*, 8746–8825. arXiv:2304.05128.
 
