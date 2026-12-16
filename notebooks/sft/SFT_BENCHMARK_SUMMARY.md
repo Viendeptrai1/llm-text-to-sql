@@ -32,8 +32,9 @@
 - Context tối đa 16.384 token, sinh tối đa 1.024 token. Gemma tắt thinking.
 - Prompt zero-shot: schema SQLite, mô tả cột, evidence và câu hỏi tiếng Việt. Một SQL mỗi câu.
 - Base dùng model instruct gốc. SFT dùng LoRA rank 16 với alpha 32 hoặc 16 khi inference.
-- Qwen base và SFT alpha 32: API tối đa 16 yêu cầu đồng thời, deadline 30 giây cho SQL dự đoán.
-- Qwen SFT alpha 16 và ba dòng Gemma: batch 32, không đặt deadline SQL. Gemma base có 1 câu dừng thủ công và tính sai.
+- Qwen dùng checkpoint 511, alpha 32; Gemma dùng checkpoint 1.022, alpha 16, chọn trên tune.
+- PHTT: phản hồi thực thi, tối đa 2 vòng sửa. Zero-shot và SFT là lần thử đầu của lượt PHTT và SFT + PHTT tương ứng.
+- Vòng phản hồi dùng giới hạn SQL 30 giây. Chấm EX cuối: SQL dự đoán tối đa 300 giây, SQL chuẩn không giới hạn; chỉ chấm lại các câu từng chạm giới hạn, không gọi lại LLM.
 
 ### Tải adapter để chạy inference
 
@@ -57,10 +58,14 @@ hf download huyicpc/vibird-gemma-cp1022-alpha16 --revision 03a0a36fd82f7072cba16
 <!-- BEGIN DEV EX TABLE -->
 | Mô hình | Cấu hình | Câu đúng | EX |
 |---|---|---:|---:|
-| Qwen2.5-Coder-7B | Base | 730 | 47,59% |
-| Qwen2.5-Coder-7B | SFT, alpha 32 | 822 | 53,59% |
-| Qwen2.5-Coder-7B | SFT, alpha 16 | 795 | 51,83% |
-| Gemma 4 E4B | Base | 834 | 54,37% |
-| Gemma 4 E4B | SFT, alpha 32 | 838 | 54,63% |
-| Gemma 4 E4B | SFT, alpha 16 | 877 | 57,17% |
+| Qwen2.5-Coder-7B | Zero-shot | 710 | 46,28% |
+| Qwen2.5-Coder-7B | PHTT | 802 | 52,28% |
+| Qwen2.5-Coder-7B | SFT | 820 | 53,46% |
+| Qwen2.5-Coder-7B | SFT + PHTT | 890 | 58,02% |
+| Gemma 4 E4B | Zero-shot | 832 | 54,24% |
+| Gemma 4 E4B | PHTT | 944 | 61,54% |
+| Gemma 4 E4B | SFT | 883 | 57,56% |
+| Gemma 4 E4B | SFT + PHTT | 980 | 63,89% |
 <!-- END DEV EX TABLE -->
+
+Nguồn: [kết quả chính](../../docs/ket-qua.md), [notebook benchmark](../benchmark/14_tong_hop_benchmark.ipynb). Mỗi lượt nằm trong `outputs/vibird-dev-vi/<model>/`: `exec_feedback-empty-hints-schema-diag-sus-zero+vi-rows0-r2-with-descriptions` (base), `exec_feedback-sft-cp511-a32-with-descriptions` (Qwen SFT), `exec_feedback-sft-cp1022-a16-with-descriptions` (Gemma SFT). Lần thử đầu: `attempts.jsonl`; kết quả cuối: `results.jsonl`; chính sách chấm: `metrics.json`.

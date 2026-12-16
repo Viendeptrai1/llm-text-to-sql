@@ -18,49 +18,43 @@ def read(path):
 
 
 def build():
-    folder = ROOT / "outputs/training/gemma_base_dev_recheck"
-    rows = []
-    for line in (folder / "scores.jsonl").read_text(encoding="utf-8").splitlines():
-        try:
-            rows.append(json.loads(line))
-        except json.JSONDecodeError:
-            break  # A concurrently appended final line may not be complete yet.
-    if len(rows) < 1534:
-        return False
-    expected = {
-        r["id"] for r in read("outputs/training/gemma_base_dev_recheck/payload.json")["rows"]
-    }
-    assert len(rows) == len({r["id"] for r in rows}) == len(expected) == 1534
-    assert {r["id"] for r in rows} == expected
-    assert all(r["score"]["gold_error"] is None for r in rows)
-    assert all(r["sql_timeout_s"] is None and r["score"]["pred_error"] != "timeout" for r in rows)
-    cancelled = [
-        r for r in rows if r.get("provenance") == "user_requested_cancellation_counted_incorrect"
-    ]
-    for row in cancelled:
-        assert not row["score"]["correct"] and row["id"] == "bird-dev-00524"
-        assert (folder / "user_cancellation.json").is_file()
-    gemma_base = sum(r["score"]["correct"] for r in rows)
-    qwen = read("outputs/training/notebook_sessions/qwen2.5-coder-7b/dev_results.json")
-    qwen16 = read("outputs/training/qwen_alpha_dev/summary.json")
-    gemma = read("outputs/training/gemma_runtime_diagnostic/dev-strength-v1-summary.json")
-    assert qwen16["scoring_complete"] and gemma["scoring_complete"]
+    entries = []
+    for model, folder, adapter in (
+        ("Qwen2.5-Coder-7B", "qwen2.5-coder-7b", "sft-cp511-a32"),
+        ("Gemma 4 E4B", "gemma-4-e4b", "sft-cp1022-a16"),
+    ):
+        for tag, initial_name, final_name in (
+            ("empty-hints-schema-diag-sus-zero+vi-rows0-r2", "Zero-shot", "PHTT"),
+            (adapter, "SFT", "SFT + PHTT"),
+        ):
+            directory = ROOT / "outputs/vibird-dev-vi" / folder / (
+                f"exec_feedback-{tag}-with-descriptions"
+            )
+            if not all((directory / name).is_file() for name in (
+                "attempts.jsonl", "results.jsonl", "metrics.json"
+            )):
+                return False
 
-    def old_count(key):
-        metric = qwen["metrics"][key]
-        assert metric["n"] == 1534
-        correct = round(metric["ex"] * 1534 / 100)
-        assert round(100 * correct / 1534, 2) == metric["ex"]
-        return correct
+            def rows(name, directory=directory):
+                return [json.loads(line) for line in
+                        (directory / name).read_text(encoding="utf-8").splitlines()
+                        if line.strip()]
 
-    entries = [
-        ("Qwen2.5-Coder-7B", "Base", old_count("0")),
-        ("Qwen2.5-Coder-7B", "SFT, alpha 32", old_count("511")),
-        ("Qwen2.5-Coder-7B", "SFT, alpha 16", qwen16["variants"]["alpha16"]["correct"]),
-        ("Gemma 4 E4B", "Base", gemma_base),
-        ("Gemma 4 E4B", "SFT, alpha 32", gemma["variants"]["cp1022"]["correct"]),
-        ("Gemma 4 E4B", "SFT, alpha 16", gemma["variants"]["cp1022-half"]["correct"]),
-    ]
+            first = [r for r in rows("attempts.jsonl") if r["attempt"] == 0]
+            final = rows("results.jsonl")
+            ids = {f"bird-dev-{i:05d}" for i in range(1, 1535)}
+            for records in (first, final):
+                assert len(records) == 1534 and {r["id"] for r in records} == ids
+                assert all(r.get("gold_error") is None for r in records)
+            metrics = read(directory / "metrics.json")
+            assert metrics["n"] == 1534
+            assert metrics["sql_timeout_s"] == 300 and metrics["gold_timeout_s"] is None
+            correct = sum(r["correct"] for r in final)
+            assert round(100 * correct / 1534, 2) == metrics["ex"]
+            entries.extend([
+                (model, initial_name, sum(r["correct"] for r in first)),
+                (model, final_name, correct),
+            ])
     table = "| Mô hình | Cấu hình | Câu đúng | EX |\n|---|---|---:|---:|\n"
     for model, method, correct in entries:
         ex = f"{100 * correct / 1534:.2f}".replace(".", ",")
@@ -89,5 +83,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     while not build():
         if not args.wait:
-            raise SystemExit("Waiting for all 1534 Gemma base scores; no final table written.")
+            raise SystemExit("Waiting for complete benchmark files; no final table written.")
         time.sleep(15)
