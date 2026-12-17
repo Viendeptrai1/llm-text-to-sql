@@ -64,234 +64,388 @@ Cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đ�
 
 ## 1. LÝ DO CHỌN ĐỀ TÀI
 
-Phần lớn dữ liệu vận hành của trường học, bệnh viện hay doanh nghiệp nằm trong cơ sở dữ liệu quan hệ, nhưng đa số người dùng không viết được SQL. Bài toán Text-to-SQL tự động chuyển câu hỏi ngôn ngữ tự nhiên thành câu SQL chạy được trên cơ sở dữ liệu. Các mô hình ngôn ngữ lớn (LLM) đã nâng đáng kể độ chính xác của Text-to-SQL tiếng Anh trên các chuẩn đánh giá gần thực tế như BIRD (Li et al., 2023).
+Trường học, bệnh viện và doanh nghiệp thường lưu trữ dữ liệu trong các cơ sở dữ liệu quan hệ. Để viết truy vấn SQL, người dùng cần biết thông tin mình cần nằm ở đâu và các bảng liên hệ với nhau như thế nào. Text-to-SQL cho phép người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên và tự động chuyển câu hỏi đó thành truy vấn SQL.
 
-Với người dùng Việt Nam, bài toán khó hơn ở hai điểm. Thứ nhất, câu hỏi viết bằng tiếng Việt, nhưng tên bảng, tên cột và dữ liệu thường bằng tiếng Anh hoặc là mã viết tắt. Thứ hai, để giữ dữ liệu trong nội bộ và tiết kiệm chi phí, nhiều nơi cần dùng mô hình mở cỡ nhỏ chạy trên một GPU, mà các mô hình này còn trả lời sai khá nhiều.
+Các mô hình ngôn ngữ lớn (LLM) đã góp phần cải thiện độ chính xác của Text-to-SQL trên các bộ dữ liệu đánh giá bằng tiếng Anh như BIRD (Li et al., 2023). Khi người dùng đặt câu hỏi bằng tiếng Việt, mô hình còn phải liên hệ cách diễn đạt trong câu hỏi với tên bảng, tên cột và giá trị lưu bằng tiếng Anh hoặc dưới dạng mã viết tắt. Bên cạnh đó, nhu cầu xử lý dữ liệu trong nội bộ và hạn chế chi phí khiến nhiều đơn vị quan tâm đến các mô hình mở cỡ nhỏ có thể chạy trên một GPU.
 
-Khi mô hình viết sai câu SQL, có hai trường hợp. Trường hợp thứ nhất, lỗi **có dấu hiệu** khi chạy. Ví dụ mô hình viết sai tên cột thì SQLite báo lỗi, hoặc mô hình lọc theo giá trị 'Nam' trong khi cột lưu 'M' thì câu lệnh không trả về dòng nào. Trường hợp thứ hai là **lỗi im lặng**: câu lệnh chạy bình thường và ra kết quả trông hợp lý, nhưng sai. Ví dụ người dùng hỏi trường có nhiều học sinh nhất, mô hình lại sắp xếp theo số giáo viên. Câu lệnh vẫn trả về một tên trường, chỉ là trường sai.
+Một khó khăn khi sử dụng các mô hình này là phát hiện truy vấn sai. Một số lỗi có dấu hiệu khi thực thi, chẳng hạn hệ quản trị cơ sở dữ liệu báo lỗi hoặc truy vấn trả về kết quả bất thường. Trong những trường hợp khác, truy vấn vẫn chạy thành công và cho kết quả có vẻ hợp lý nhưng trả lời sai câu hỏi. Đề tài gọi những trường hợp này là *lỗi im lặng*.
 
-Text-to-SQL có một thuận lợi: câu SQL chạy thử được ngay trên cơ sở dữ liệu. Phản hồi thực thi chạy thử câu SQL, nếu thấy dấu hiệu lỗi thì gửi lại cho mô hình thông báo lỗi cùng vài gợi ý (ví dụ các giá trị thật có trong cột) để mô hình viết lại. Cách này chỉ giúp được trường hợp thứ nhất, và chỉ khi mô hình biết cách sửa. Với lỗi im lặng, hệ thống không có gì để báo. Muốn giảm loại lỗi này phải dạy lại chính mô hình, tức tinh chỉnh trên dữ liệu tiếng Việt có đáp án. Đề tài đánh giá cả hai cách và xem mỗi cách sửa được loại lỗi nào.
+Khi phát hiện dấu hiệu lỗi, hệ thống có thể gửi thông tin từ lần chạy thử cho mô hình để sửa truy vấn. Đó là cơ chế phản hồi thực thi. Với lỗi im lặng, hệ thống thiếu tín hiệu để yêu cầu mô hình sửa. Vì vậy, nhóm khảo sát thêm khả năng giảm loại lỗi này bằng cách tinh chỉnh mô hình trên các cặp câu hỏi tiếng Việt và truy vấn SQL tương ứng.
 
 ## 2. MỤC TIÊU VÀ CÂU HỎI NGHIÊN CỨU
 
-Mục tiêu của đề tài là xây dựng và đánh giá hai cách cải thiện mô hình mở cỡ nhỏ cho Text-to-SQL tiếng Việt trên ViBIRD: phản hồi thực thi và tinh chỉnh bằng LoRA. Báo cáo trả lời bốn câu hỏi:
+Đề tài đánh giá hiệu quả của phản hồi thực thi và tinh chỉnh có giám sát bằng LoRA đối với các mô hình ngôn ngữ mở cỡ nhỏ trong bài toán Text-to-SQL tiếng Việt. LoRA là kỹ thuật tinh chỉnh giúp giảm số tham số cần cập nhật trong quá trình huấn luyện. Nhóm sử dụng ViBIRD, phiên bản tiếng Việt của BIRD, để trả lời bốn câu hỏi nghiên cứu.
 
-- **RQ1.** Khi chưa cải thiện gì, mô hình trả lời đúng bao nhiêu câu? Câu hỏi tiếng Việt kém câu hỏi tiếng Anh bao nhiêu? Trong các câu sai, bao nhiêu câu có dấu hiệu lỗi và bao nhiêu là lỗi im lặng?
-- **RQ2.** Phản hồi thực thi sửa được bao nhiêu câu có dấu hiệu lỗi? Những câu không sửa được là do hệ thống không phát hiện ra, hay do mô hình không biết sửa? Mức tăng có thật sự nhờ việc chạy thử, hay chỉ nhờ cho mô hình làm thêm một lần (so với cho mô hình tự xem lại, và với few-shot)?
-- **RQ3.** Tinh chỉnh trên dữ liệu tiếng Việt giúp mỗi mô hình trả lời đúng thêm bao nhiêu câu, và có giảm được lỗi im lặng không?
-- **RQ4.** Dùng cả tinh chỉnh lẫn phản hồi thực thi thì hai cách có bù trừ cho nhau không, và tốn thêm bao nhiêu chi phí?
+- **RQ1.** Các mô hình gốc đạt độ chính xác thực thi bao nhiêu trên ViBIRD và kết quả chênh lệch thế nào so với các câu hỏi tiếng Anh tương ứng?
+- **RQ2.** Phản hồi thực thi ảnh hưởng thế nào đến độ chính xác của mô hình và giúp sửa được những loại lỗi nào?
+- **RQ3.** Sau khi tinh chỉnh bằng LoRA trên dữ liệu tiếng Việt, độ chính xác và tỷ lệ lỗi im lặng của mỗi mô hình thay đổi ra sao?
+- **RQ4.** So với từng phương pháp riêng lẻ, việc kết hợp phản hồi thực thi và tinh chỉnh bằng LoRA ảnh hưởng thế nào đến độ chính xác và chi phí tính toán?
 
 ## 3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
 
-- **Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được đánh giá đầy đủ và tinh chỉnh LoRA là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it. Để gọn, báo cáo gọi chúng là **Qwen** và **Gemma**, và gọi bản sau tinh chỉnh là **Qwen-SFT** và **Gemma-SFT**.
-- **Dữ liệu:** ViBIRD, gồm phần train (9.428 câu, 69 cơ sở dữ liệu) và phần dev (1.534 câu, 11 cơ sở dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: **tập huấn luyện** (8.270 câu) và **tập kiểm định** (551 câu) tách từ phần train, **tập kiểm tra** là phần dev, giữ nguyên và chỉ dùng để báo cáo (mục 3.2).
-- **Phần cứng:** suy luận bằng vLLM trên một GPU NVIDIA L4 hoặc L40S, huấn luyện trên một GPU NVIDIA A100 80 GB.
-- **Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt (lớp hội thoại của ViSQL ở Chương 5 không thuộc thực nghiệm).
+Nhóm khảo sát 12 mô hình ngôn ngữ mở có quy mô tối đa khoảng 10 tỉ tham số, phát hành từ năm 2024 đến năm 2026. Hai mô hình được chọn để đánh giá đầy đủ và tinh chỉnh là Qwen2.5-Coder-7B-Instruct (Qwen) và Gemma 4 E4B-it (Gemma).
+
+Thực nghiệm tập trung vào truy vấn một lượt trên các cơ sở dữ liệu SQLite của ViBIRD. Nhóm sử dụng bản tiếng Anh gốc của BIRD để so sánh kết quả giữa hai ngôn ngữ. Mô hình thương mại đóng, học tăng cường và hội thoại nhiều lượt nằm ngoài phạm vi thực nghiệm.
 
 ## 4. PHƯƠNG PHÁP NGHIÊN CỨU
 
 Đề tài kết hợp nghiên cứu lý thuyết và nghiên cứu thực nghiệm.
 
-**Nghiên cứu lý thuyết.** Tổng hợp các công trình về Text-to-SQL, mô hình ngôn ngữ lớn, phản hồi thực thi và tinh chỉnh bằng LoRA. Từ đó, đề tài lựa chọn phương pháp cải thiện mô hình, thiết kế thực nghiệm và xác định các thước đo đánh giá.
+**Nghiên cứu lý thuyết.** Nhóm tổng hợp các công trình về Text-to-SQL sử dụng mô hình ngôn ngữ lớn, tập trung vào phản hồi thực thi và tinh chỉnh mô hình. Từ đó, nhóm lựa chọn phương pháp, thiết kế các phép so sánh đối chứng và xác định thước đo đánh giá.
 
-**Nghiên cứu thực nghiệm.** Chuẩn bị dữ liệu ViBIRD và đánh giá các mô hình ngôn ngữ mở cỡ nhỏ trên bài toán Text-to-SQL tiếng Việt. Đề tài triển khai phản hồi thực thi và tinh chỉnh LoRA, đánh giá riêng và kết hợp hai phương pháp, đồng thời so sánh với các cấu hình đối chứng. Các lựa chọn cho kết quả chính được thực hiện trên tập kiểm định trước khi đánh giá trên tập kiểm tra.
+**Nghiên cứu thực nghiệm.** Nhóm xử lý dữ liệu ViBIRD, lựa chọn mô hình và cấu hình trên tập kiểm định, sau đó đánh giá trên tập kiểm tra. Với mỗi mô hình được chọn, nhóm so sánh kết quả của mô hình gốc với kết quả khi áp dụng từng phương pháp riêng lẻ và khi kết hợp cả hai.
 
-Kết quả được phân tích theo độ chính xác thực thi, Soft F1, các nhóm lỗi và chi phí. Đề tài sử dụng khoảng tin cậy và kiểm định thống kê để hỗ trợ đánh giá, đồng thời xây dựng và kiểm tra ứng dụng ViSQL nhằm minh họa hệ thống.
+Thước đo chính là độ chính xác thực thi (EX), tức tỷ lệ câu hỏi mà truy vấn do mô hình sinh ra cho kết quả khớp với truy vấn chuẩn. Nhóm dùng thêm Soft F1 để đánh giá mức độ trùng khớp giữa hai kết quả, đối chiếu từng câu hỏi để phân tích lỗi và kiểm định thống kê các chênh lệch về EX. Chi phí được đánh giá qua thời gian huấn luyện, số lượt gọi mô hình và số token trung bình mỗi câu.
 
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
-Đề tài đạt được các kết quả chính sau.
-
-- Đánh giá các mô hình ngôn ngữ mở cỡ nhỏ trên ViBIRD, đồng thời phân tích sự khác biệt giữa kết quả với câu hỏi tiếng Việt và tiếng Anh.
-
-- Xây dựng và đánh giá phương pháp phản hồi thực thi, sử dụng thông tin từ quá trình chạy truy vấn để hỗ trợ mô hình sửa câu SQL.
-
-- Đánh giá hiệu quả của tinh chỉnh LoRA và khả năng kết hợp với phản hồi thực thi trên hai mô hình. Thực nghiệm cho thấy cấu hình kết hợp đạt độ chính xác thực thi cao nhất trong các cấu hình được đánh giá.
-
-- Phân tích các nhóm lỗi có dấu hiệu khi thực thi và lỗi im lặng, qua đó làm rõ phạm vi sửa lỗi của phản hồi thực thi và sự thay đổi lỗi sau tinh chỉnh.
-
-- Kiểm tra chất lượng dữ liệu và bản dịch ViBIRD, đồng thời xây dựng ứng dụng ViSQL để minh họa khả năng truy vấn cơ sở dữ liệu bằng tiếng Việt.
+- Cung cấp kết quả so sánh 12 mô hình mở trên tập kiểm định ViBIRD và đo chênh lệch độ chính xác giữa đầu vào tiếng Việt và tiếng Anh trên Qwen và Gemma.
+- Xây dựng cơ chế phản hồi thực thi giúp mô hình sửa truy vấn dựa trên thông báo lỗi và gợi ý từ cơ sở dữ liệu. Cơ chế này hoạt động mà không cần truy vấn chuẩn.
+- Xác định phạm vi sửa lỗi của từng phương pháp. Phản hồi thực thi hỗ trợ sửa các truy vấn có dấu hiệu lỗi. Tinh chỉnh sửa được một số lỗi im lặng nhưng cũng tạo ra lỗi mới, khiến tỷ lệ lỗi im lặng trên tập kiểm tra gần như không đổi.
+- So sánh hiệu quả và chi phí của hai phương pháp khi áp dụng riêng lẻ và khi kết hợp. Trên cả Qwen và Gemma, cấu hình kết hợp đạt EX cao nhất trong các cấu hình được đánh giá.
+- Ghi nhận các trường hợp truy vấn chuẩn không thể thực thi và các dấu hiệu lỗi dịch trong ViBIRD.
+- Xây dựng ứng dụng ViSQL để minh họa cách truy vấn dữ liệu bằng tiếng Việt và theo dõi quá trình mô hình sửa câu SQL.
 
 ---
 
-# CHƯƠNG 1: TỔNG QUAN
+# CHƯƠNG 1: TỔNG QUAN LÝ THUYẾT
 
-## 1.1. BÀI TOÁN TEXT-TO-SQL
+## 1.1. GIỚI THIỆU
 
-Text-to-SQL là bài toán chuyển một câu hỏi ngôn ngữ tự nhiên *q*, cùng lược đồ *S* của cơ sở dữ liệu và có thể kèm một đoạn kiến thức ngoài *e* mô tả quy ước nghiệp vụ, thành một câu SQL *ŷ* sao cho khi chạy trên cơ sở dữ liệu *D*, *ŷ* trả về đúng câu trả lời cho *q*. Khó khăn của bài toán nằm ở ba bước:
+Trong bài toán Text-to-SQL, hệ thống nhận câu hỏi của người dùng cùng với lược đồ cơ sở dữ liệu, tức thông tin về các bảng, các cột và quan hệ giữa chúng. Một số câu hỏi còn đi kèm kiến thức ngoài để giải thích quy ước lưu trữ dữ liệu. Hệ thống cần sinh một truy vấn SQL sao cho kết quả thực thi trả lời đúng câu hỏi.
 
-- **Liên kết lược đồ** (schema linking): tìm đúng bảng và cột ứng với các thực thể trong câu hỏi, nhất là khi tên cột viết tắt hoặc khác ngôn ngữ với câu hỏi.
-- **Dựng cấu trúc truy vấn:** chọn phép nối theo khóa ngoại, điều kiện lọc, gộp nhóm, truy vấn lồng và biểu thức điều kiện.
-- **Khớp giá trị lưu trữ** (value grounding): chuyển ràng buộc trong câu hỏi thành đúng chuỗi hoặc mã có trong cơ sở dữ liệu, chẳng hạn “trường học trực tuyến” ứng với `Virtual = 'F'`.
-
-Bảng 1.1 là một mẫu thật trong ViBIRD có đủ cả ba bước trên.
+Trong ví dụ ở Bảng 1.1, thông tin về điểm thi và hình thức học của trường nằm ở hai bảng khác nhau.
 
 **Bảng 1.1.** Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
 
 | Thành phần | Nội dung |
 |:---|:---|
-| Câu hỏi (q) | *Có bao nhiêu trường có điểm trung bình môn Toán lớn hơn 400 trong kỳ SAT và chỉ là trường học trực tuyến?* |
-| Kiến thức ngoài (e) | *Chỉ là trường học trực tuyến ám chỉ* `Virtual = 'F'` |
-| Lược đồ rút gọn (S) | `satscores(cds, AvgScrMath, ...), schools(CDSCode, School, Virtual, ...)` |
+| Câu hỏi | *Có bao nhiêu trường có điểm trung bình môn Toán lớn hơn 400 trong kỳ SAT và chỉ là trường học trực tuyến?* |
+| Kiến thức ngoài | *Chỉ là trường học trực tuyến ám chỉ* `Virtual = 'F'` |
+| Lược đồ rút gọn | `satscores(cds, AvgScrMath, ...), schools(CDSCode, School, Virtual, ...)` |
 | SQL chuẩn | `SELECT COUNT(DISTINCT T2.School) FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Virtual = 'F' AND T1.AvgScrMath > 400` |
 
-## 1.2. CÁC BỘ DỮ LIỆU TEXT-TO-SQL
+Để đếm số trường thỏa mãn yêu cầu, hệ thống cần giải quyết ba vấn đề.
 
-**Spider** (Yu et al., 2018) là bộ dữ liệu lớn đầu tiên chia tập theo cơ sở dữ liệu, gồm 10.181 câu hỏi trên 200 cơ sở dữ liệu, buộc mô hình làm việc với lược đồ chưa từng thấy. Tuy nhiên, phần lớn cơ sở dữ liệu của Spider nhỏ, tên cột rõ nghĩa và dữ liệu khá sạch.
+- **Liên kết lược đồ (schema linking).** Hệ thống cần xác định “điểm trung bình môn Toán” tương ứng với cột `AvgScrMath` trong bảng `satscores`, còn hình thức học được lưu ở cột `Virtual` trong bảng `schools`.
+- **Khớp giá trị (value grounding).** Theo quy ước trong phần kiến thức ngoài, điều kiện trường chỉ dạy trực tuyến được biểu diễn bằng `Virtual = 'F'`.
+- **Xây dựng cấu trúc truy vấn.** Truy vấn nối hai bảng theo mã trường, lọc các trường chỉ dạy trực tuyến có điểm Toán trung bình trên 400 rồi đếm số tên trường khác nhau.
 
-**BIRD** (Li et al., 2023) gần với dữ liệu vận hành thực tế hơn: 12.751 cặp câu hỏi–SQL trên 95 cơ sở dữ liệu lớn thuộc 37 lĩnh vực, với giá trị không chuẩn hóa, tên cột có khoảng trắng hoặc viết tắt (kèm tệp mô tả cột) và nhiều câu hỏi cần kiến thức ngoài (evidence). Tập dev của BIRD gồm 1.534 câu trên 11 cơ sở dữ liệu, chia ba mức độ khó, còn tập test được giữ kín.
+Để cải thiện khả năng sinh SQL của mô hình ngôn ngữ lớn, có thể bổ sung ví dụ vào lời nhắc, sử dụng kết quả chạy thử để sửa truy vấn hoặc tinh chỉnh mô hình trên các cặp câu hỏi và SQL chuẩn.
 
-Với tiếng Việt, **ViText2SQL** (Nguyen et al., 2020) dịch thủ công Spider, kể cả tên bảng và tên cột, sang tiếng Việt. Cách này hợp với cơ sở dữ liệu thuần Việt nhưng không phản ánh tình huống phổ biến là người dùng hỏi bằng tiếng Việt trên cơ sở dữ liệu đặt tên bằng tiếng Anh. **ViBIRD** (hoadm/vibird) đi theo hướng ngược lại: giữ nguyên cơ sở dữ liệu, tên cột, giá trị và mô tả cột tiếng Anh của BIRD, chỉ dịch câu hỏi và kiến thức ngoài. Phần train được dịch bởi người, GPT và mô hình mở, còn phần dev được dịch hoàn toàn bằng mô hình mở. Bảng 1.2 so sánh các bộ dữ liệu này.
+Nhóm lựa chọn phản hồi thực thi vì hệ thống có thể chạy thử truy vấn ngay trên cơ sở dữ liệu và chỉ yêu cầu mô hình sửa khi phát hiện dấu hiệu lỗi. Với lỗi im lặng, kết quả chạy thử không cung cấp tín hiệu để kích hoạt vòng sửa. Vì vậy, nhóm khảo sát thêm khả năng giảm loại lỗi này bằng cách tinh chỉnh mô hình trên dữ liệu tiếng Việt. Kỹ thuật LoRA giúp giảm số tham số cần cập nhật, phù hợp với điều kiện huấn luyện trên một GPU.
+
+Điểm khác biệt của đề tài trong phạm vi các công trình đã khảo sát nằm ở cách đánh giá hai phương pháp trên ViBIRD. Trên cùng một tập câu hỏi tiếng Việt, nhóm đo đóng góp của từng thành phần phản hồi và đối chiếu các truy vấn mà mô hình sửa được trước và sau khi tinh chỉnh. Qua đó, nhóm xác định hai phương pháp có thể bổ sung cho nhau ở những loại lỗi nào.
+
+## 1.2. CÁC NGHIÊN CỨU LIÊN QUAN
+
+### 1.2.1. Các bộ dữ liệu Text-to-SQL
+
+**Spider** (Yu et al., 2018) chia dữ liệu theo cơ sở dữ liệu để đánh giá khả năng sinh SQL trên những lược đồ chưa xuất hiện trong tập huấn luyện. **BIRD** (Li et al., 2023) đặt ra thêm khó khăn khi tên cột viết tắt hoặc giá trị lưu trữ chưa được chuẩn hóa. Nhiều câu hỏi trong BIRD đi kèm kiến thức ngoài để giải thích các quy ước này.
+
+Hai bộ dữ liệu tiếng Việt trong Bảng 1.2 khác nhau ở cách xử lý lược đồ. Với **ViText2SQL** (Nguyen et al., 2020), nhóm tác giả dịch thủ công cả câu hỏi và tên bảng, tên cột của Spider sang tiếng Việt. Với **ViBIRD** (hoadm/vibird), nhóm tác giả dịch câu hỏi và kiến thức ngoài của BIRD sang tiếng Việt, đồng thời giữ nguyên lược đồ, giá trị và mô tả cột.
 
 **Bảng 1.2.** So sánh các bộ dữ liệu Text-to-SQL liên quan
 
-| Bộ dữ liệu | Câu hỏi | Lược đồ và giá trị | Train / Dev | Số CSDL | Kiến thức ngoài |
+| Bộ dữ liệu | Ngôn ngữ câu hỏi | Ngôn ngữ lược đồ | Train / Dev | Số cơ sở dữ liệu | Kiến thức ngoài |
 |:---|:---|:---|:---:|:---:|:---:|
-| Spider (2018) | Anh | Anh | 8.659 / 1.034 | 200 | Không |
-| ViText2SQL (2020) | Việt | Việt (đã dịch) | 6.831 / 954 | 200 | Không |
-| BIRD (2023) | Anh | Anh | 9.428 / 1.534 | 95 | Có |
-| **ViBIRD (dùng trong đề tài)** | **Việt** | **Anh (giữ nguyên)** | **9.428 / 1.534** | **80 công bố** | **Có** |
+| Spider | Anh | Anh | 8.659 / 1.034 | 200 | Không |
+| ViText2SQL | Việt | Việt | 6.831 / 954 | 200 | Không |
+| BIRD | Anh | Anh | 9.428 / 1.534 | 95 | Có |
+| ViBIRD | Việt | Anh | 9.428 / 1.534 | 80 | Có |
 
-*Ghi chú: 80 cơ sở dữ liệu công bố của BIRD và ViBIRD gồm 69 ở train và 11 ở dev. 15 cơ sở dữ liệu còn lại thuộc tập test ẩn.*
+*Trong 95 cơ sở dữ liệu của BIRD, 80 cơ sở dữ liệu được công bố thuộc phần train và dev. ViBIRD sử dụng 80 cơ sở dữ liệu này.*
 
-## 1.3. MÔ HÌNH NGÔN NGỮ LỚN CHO TEXT-TO-SQL
+Đề tài chọn ViBIRD để khảo sát khả năng liên kết câu hỏi tiếng Việt với lược đồ tiếng Anh. Việc dùng chung cơ sở dữ liệu với BIRD còn cho phép nhóm so sánh kết quả trên từng cặp đầu vào tiếng Việt và tiếng Anh tương ứng.
 
-Các phương pháp dùng LLM chia thành hai hướng. Hướng thứ nhất dùng kỹ thuật prompt trên mô hình có sẵn. DIN-SQL (Pourreza & Rafiei, 2023) chia bài toán thành liên kết lược đồ, phân loại độ khó, sinh SQL và tự sửa, đạt 50,72% EX trên BIRD dev với GPT-4. DAIL-SQL (Gao et al., 2024) khảo sát cách biểu diễn câu hỏi và cách chọn ví dụ few-shot, đạt 54,76%. Các hệ thống này phụ thuộc vào mô hình thương mại cỡ lớn và tốn nhiều token.
+### 1.2.2. Các phương pháp Text-to-SQL
 
-Hướng thứ hai tinh chỉnh mô hình mở. CodeS (Li et al., 2024) tiền huấn luyện thêm trên dữ liệu SQL rồi tinh chỉnh có giám sát, đạt 57,00% trên BIRD dev với bản 7B. Các mô hình mở mới như Qwen2.5-Coder (Hui et al., 2024) và Gemma 4 (Gemma Team, 2026) sinh SQL khá tốt ngay ở cỡ 4–8 tỉ tham số, và có thể tinh chỉnh trên một GPU bằng LoRA (Hu et al., 2022) hoặc QLoRA (Dettmers et al., 2023).
+DIN-SQL (Pourreza & Rafiei, 2023) chia quá trình sinh SQL thành nhiều bước, trong đó có bước tự sửa. DAIL-SQL (Gao et al., 2024) khảo sát cách biểu diễn câu hỏi và lựa chọn ví dụ đưa vào lời nhắc (few-shot). Với tiếng Việt, Dinh và Tran (2026) đề xuất ViR², phương pháp chọn ví dụ qua hai giai đoạn trên ViBIRD. Nhóm sử dụng ViBIRD làm dữ liệu thực nghiệm và xây dựng cấu hình few-shot để so sánh hiệu quả của việc cung cấp ví dụ trước khi sinh SQL với việc cung cấp phản hồi sau khi chạy thử.
 
-## 1.4. PHẢN HỒI THỰC THI TRONG CÁC NGHIÊN CỨU TRƯỚC
+CodeS (Li et al., 2024) tiếp tục tiền huấn luyện mô hình mở trên dữ liệu SQL rồi tinh chỉnh có giám sát. Đề tài vận dụng bước tinh chỉnh có giám sát để mô hình học từ các cặp câu hỏi tiếng Việt và truy vấn SQL chuẩn. CodeS và CHESS (Talaei et al., 2024) còn tra cứu giá trị trong cơ sở dữ liệu để bổ sung vào lời nhắc trước khi sinh SQL. Nhóm điều chỉnh thời điểm tra cứu, chỉ tìm giá trị gợi ý khi truy vấn trả về kết quả rỗng, toàn NULL hoặc có dấu hiệu bất thường.
 
-Vì câu SQL chạy được trực tiếp trên cơ sở dữ liệu, nhiều công trình đã dùng kết quả thực thi, cả lúc suy luận lẫn lúc huấn luyện. Lúc suy luận có ba cơ chế tiêu biểu:
+Các phương pháp khai thác kết quả thực thi khác nhau ở thời điểm và cách sử dụng thông tin. Wang et al. (2018) chạy thử từng phần của truy vấn trong quá trình sinh SQL để loại sớm các phương án có dấu hiệu lỗi. MBR-Exec (Shi et al., 2022) thực thi nhiều truy vấn rồi chọn theo mức độ đồng thuận giữa các kết quả. Trong huấn luyện, SQL-R1 (Ma et al., 2025) và Arctic-Text2SQL-R1 (Yao et al., 2025) dùng kết quả thực thi để tính phần thưởng cho học tăng cường.
 
-- **Giải mã có hướng dẫn bằng thực thi** (Wang et al., 2018): chạy thử từng phần câu SQL trong tìm kiếm chùm và loại sớm các nhánh lỗi hoặc rỗng. Cách này phải can thiệp vào quá trình giải mã của mô hình.
-- **Chọn theo đồng thuận kết quả thực thi** (MBR-Exec, Shi et al., 2022): sinh nhiều ứng viên, chạy tất cả rồi chọn câu có kết quả trùng với nhiều ứng viên nhất. Cách này hiệu quả nhưng nhân chi phí lên theo số ứng viên.
-- **Tự sửa dựa trên phản hồi** (Self-Debugging, Chen et al., 2024): gửi lại cho mô hình thông báo lỗi hoặc kết quả chạy để mô hình sửa qua nhiều vòng.
+Self-Debugging (Chen et al., 2024) sử dụng thông báo lỗi hoặc kết quả chạy để mô hình tự sửa câu SQL. Trong MAC-SQL (Wang et al., 2025), tác tử Refiner chạy thử truy vấn và yêu cầu sửa khi gặp lỗi. Từ hai công trình này, nhóm xây dựng vòng lặp phản hồi thực thi. Khi phát hiện dấu hiệu lỗi, hệ thống gửi cho mô hình thông tin từ lần chạy thử kèm gợi ý về lược đồ hoặc giá trị dữ liệu nếu có, sau đó chạy lại truy vấn đã sửa.
 
-Huang et al. (2024) lưu ý rằng LLM hiện nay chưa tự sửa suy luận ổn định khi không có tín hiệu kiểm chứng bên ngoài, và mức cải thiện chủ yếu đến khi có phản hồi đáng tin cậy từ trình biên dịch hoặc cơ sở dữ liệu. Lúc huấn luyện, tín hiệu thực thi được dùng để lọc lời giải tự sinh (STaR, Zelikman et al., 2022) hoặc làm phần thưởng cho học tăng cường. SQL-R1 (Ma et al., 2025) và Arctic-Text2SQL-R1 (Yao et al., 2025) đạt 67,10% và 70,47% EX trên BIRD dev tiếng Anh với mô hình 14B–32B và chuỗi suy luận dài.
+Huang et al. (2024) khảo sát khả năng tự sửa của mô hình khi thiếu tín hiệu kiểm chứng từ bên ngoài. Dựa trên nghiên cứu này, nhóm xây dựng cấu hình đối chứng cho phép mô hình tự xem lại truy vấn mà không nhận kết quả chạy thử. Nhóm so sánh độ chính xác của hai cấu hình để đánh giá mức đóng góp của thông tin thực thi khi mô hình có thêm lượt sửa truy vấn.
 
-Trên BIRD, các hệ thống nhiều tác tử ghép các cơ chế này với việc đọc dữ liệu thật. MAC-SQL (Wang et al., 2025) có tác tử Refiner chạy thử câu SQL và sửa khi gặp lỗi. CHESS (Talaei et al., 2024) và CodeS (Li et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu theo từ khóa của câu hỏi để đưa vào prompt trước khi sinh SQL. Các hệ thống này đo trên câu hỏi tiếng Anh và báo cáo kết quả của cả hệ thống, ít tách riêng phần đóng góp của nội dung phản hồi.
+**Bảng 1.3.** Các công trình liên quan và phần đề tài kế thừa
 
-Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Đề tài bổ sung ba điểm về đánh giá. Thứ nhất, một dãy cấu hình thêm dần từng thành phần phản hồi, kèm cấu hình tự xem lại không có thông tin thực thi, để biết mức tăng đến từ nội dung phản hồi hay chỉ từ việc gọi mô hình thêm một lần; đây cũng là cách kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt. Thứ hai, đo phản hồi khi kết hợp với tinh chỉnh LoRA. Thứ ba, phân tích mỗi hướng sửa được loại lỗi nào.
-
-Bảng 1.3 tóm tắt các công trình trên.
-
-**Bảng 1.3.** Tóm tắt các công trình liên quan và phần đề tài kế thừa
-
-| Công trình | Ý tưởng chính | Dữ liệu | Ưu điểm | Hạn chế | Dùng trong đề tài |
+| Công trình | Dữ liệu | Ý tưởng chính | Ưu điểm | Hạn chế | Vận dụng trong đề tài |
 |:---|:---|:---|:---|:---|:---|
-| DIN-SQL (2023) | Chia bài toán thành nhiều bước, có bước tự sửa | Spider, BIRD | Không cần huấn luyện | Dựa vào GPT-4, nhiều lần gọi mỗi câu | Mốc so sánh, đề tài chỉ gọi thêm khi có dấu hiệu lỗi |
-| DAIL-SQL (2024) | Chọn ví dụ few-shot và cách biểu diễn câu hỏi | Spider, BIRD | Prompt gọn, ít token | Cần mô hình lớn và kho ví dụ | Đối chứng few-shot (mục 3.6.2) |
-| CodeS (2024) | Tiền huấn luyện thêm trên SQL rồi SFT, truy xuất giá trị | Spider, BIRD | Mô hình mở cỡ nhỏ đạt EX cao | Tốn chi phí tiền huấn luyện, chỉ tiếng Anh | Hướng SFT mô hình mở (mục 3.7), ý tưởng tra giá trị |
-| MBR-Exec (2022) | Sinh nhiều ứng viên, chọn theo đồng thuận kết quả chạy | MBPP, Spider, NL2Bash | Không cần huấn luyện | Chi phí nhân theo số ứng viên | Hướng phát triển |
-| Self-Debugging (2024) | Mô hình tự sửa dựa trên lỗi và kết quả chạy | Spider, MBPP, TransCoder | Ít lần gọi, không cần huấn luyện | Phản hồi không có thông tin từ dữ liệu | Khung vòng lặp tự sửa của PHTT (mục 3.5) |
-| Huang et al. (2024) | LLM chưa tự sửa ổn định khi thiếu tín hiệu bên ngoài | GSM8K, HotpotQA, CommonSenseQA | Chỉ ra điều kiện để tự sửa có ích | Không xét Text-to-SQL | Đối chứng tự xem lại (mục 3.6.1) |
-| MAC-SQL (2025) | Nhiều tác tử, tác tử Refiner chạy thử và sửa | Spider, BIRD | Sửa được lỗi thực thi | Nhiều tác tử, nhiều lần gọi | Chạy thử và sửa khi lỗi |
-| CHESS (2024) | Truy xuất giá trị theo từ khóa, rút gọn lược đồ | BIRD | EX cao trên BIRD | Quy trình phức tạp, tốn chi phí | Gợi ý giá trị, chỉ tra khi cần (mục 3.5.2) |
-| SQL-R1 (2025) | Học tăng cường với phần thưởng từ kết quả thực thi | Spider, BIRD | EX cao với mô hình mở | Cần GPU lớn, chuỗi suy luận dài | Hướng phát triển |
-| ViText2SQL (2020) | Dịch Spider sang tiếng Việt, kể cả lược đồ | ViText2SQL | Bộ dữ liệu tiếng Việt đầu tiên | Lược đồ đã dịch, mô hình trước thời LLM | Bối cảnh nghiên cứu |
-| ViR² (2026) | Chọn ví dụ few-shot hai giai đoạn cho tiếng Việt | ViBIRD | Công bố ViBIRD | Chỉ cải thiện prompt | Bộ dữ liệu ViBIRD |
+| DIN-SQL (2023) | Spider, BIRD | Sinh SQL theo bước, tự sửa | Không cần huấn luyện | Nhiều lượt gọi | Tham khảo cách thiết kế bước tự sửa |
+| DAIL-SQL (2024) | Spider, BIRD | Chọn ví dụ few-shot | Tiết kiệm token | Cần kho ví dụ | Xây dựng đối chứng few-shot |
+| CodeS (2024) | Spider, BIRD | Huấn luyện trên SQL, tra giá trị | Mô hình nhỏ đạt EX cao | Tốn chi phí tiền huấn luyện | Tinh chỉnh mô hình mở, tra cứu giá trị |
+| MBR-Exec (2022) | MBPP, Spider, NL2Bash | Chọn kết quả phổ biến nhất | Không cần huấn luyện | Phải chạy nhiều truy vấn | Tham khảo cách chọn truy vấn |
+| Self-Debugging (2024) | Spider, MBPP, TransCoder | Tự sửa theo kết quả chạy | Không cần huấn luyện | Thiếu gợi ý về giá trị | Xây dựng vòng lặp phản hồi thực thi |
+| Huang et al. (2024) | GSM8K, HotpotQA, CommonSenseQA | Khảo sát khả năng tự sửa | Làm rõ vai trò của phản hồi | Chưa xét Text-to-SQL | Đánh giá vai trò của thông tin thực thi |
+| MAC-SQL (2025) | Spider, BIRD | Phân công nhiều tác tử | Sửa lỗi thực thi | Nhiều lượt gọi | Phát hiện và sửa lỗi thực thi |
+| CHESS (2024) | BIRD | Tra giá trị, rút gọn lược đồ | EX cao trên BIRD | Quy trình phức tạp | Gợi ý giá trị khi sửa SQL |
+| SQL-R1 (2025) | Spider, BIRD | Học tăng cường theo kết quả chạy | Mô hình mở đạt EX cao | Suy luận dài | Tham khảo hướng học tăng cường |
+| ViText2SQL (2020) | ViText2SQL | Dịch câu hỏi và lược đồ Spider | Hỗ trợ tiếng Việt | Lược đồ đã dịch | So sánh đặc điểm dữ liệu tiếng Việt |
+| ViR² (2026) | ViBIRD | Chọn ví dụ qua hai giai đoạn | Cung cấp ViBIRD | Tập trung vào prompt | Chọn ViBIRD làm dữ liệu thực nghiệm |
 
-## 1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU
+### 1.2.3. Khoảng trống nghiên cứu
 
-Nghiên cứu Text-to-SQL tiếng Việt dùng LLM còn ít. ViText2SQL (Nguyen et al., 2020) dùng kiến trúc encoder–decoder trước thời LLM, trên cơ sở dữ liệu đã dịch hoàn toàn sang tiếng Việt. Gần đây, Dinh & Tran (2026) đề xuất ViR², một cách chọn ví dụ few-shot hai giai đoạn kết hợp ngữ nghĩa và cú pháp cho prompt Text-to-SQL tiếng Việt. Từ đó, nhóm nhận thấy ba khoảng trống trên ViBIRD:
+Trong các công trình đã khảo sát, ViR² tập trung vào cách chọn ví dụ cho câu hỏi tiếng Việt trên ViBIRD, còn các nghiên cứu về tự sửa truy vấn chủ yếu sử dụng dữ liệu tiếng Anh. Với câu hỏi tiếng Việt và lược đồ tiếng Anh, vẫn chưa rõ từng loại thông tin phản hồi giúp mô hình mở cỡ nhỏ sửa được những lỗi nào và hiệu quả ra sao so với khi mô hình tự xem lại truy vấn.
 
-- Chưa có bảng so sánh thống nhất nhiều mô hình mở cỡ nhỏ thế hệ mới trong bối cảnh câu hỏi tiếng Việt, lược đồ tiếng Anh, cùng phép đo khoảng cách Việt–Anh trên từng câu hỏi.
-- Chưa rõ phản hồi thực thi giúp được bao nhiêu trên ViBIRD so với tự xem lại và few-shot, và từng thành phần của phản hồi đóng góp bao nhiêu.
-- Chưa có thực nghiệm cho thấy sau khi tinh chỉnh LoRA trên dữ liệu tiếng Việt, phản hồi thực thi còn mang lại thêm lợi ích hay không, và hai hướng này sửa cùng hay khác loại lỗi.
+Một vấn đề khác là liệu phản hồi thực thi còn giúp ích sau khi mô hình đã được tinh chỉnh trên dữ liệu tiếng Việt hay không. Hai cấu hình có thể đạt độ chính xác tương đương nhưng trả lời sai những câu hỏi khác nhau. Vì vậy, cần xem xét cả những lỗi được khắc phục và những lỗi mới phát sinh, đặc biệt là các lỗi im lặng.
 
 ---
 
 # CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
 
-## 2.1. MÔ HÌNH NGÔN NGỮ LỚN VÀ MÔ HÌNH CHỈ DẪN
+## 2.1. MÔ HÌNH NGÔN NGỮ LỚN
 
-Các LLM dùng để sinh mã và SQL hiện nay chủ yếu là Transformer chỉ có bộ giải mã (decoder-only), dự đoán token tiếp theo dựa trên toàn bộ ngữ cảnh trước đó:
+### 2.1.1. Khái niệm mô hình ngôn ngữ lớn
 
-$$
-P\left(x_1,\ldots,x_T\right) = \prod_{t=1}^{T} P_\theta\left(x_t \mid x_{<t}\right)
-$$
+Mô hình ngôn ngữ lớn (Large Language Model, LLM) là mô hình học sâu có nhiều tham số, được huấn luyện trên một lượng lớn văn bản. Trong quá trình tiền huấn luyện (*pre-training*), mô hình học các quy luật ngôn ngữ và mối quan hệ giữa các từ trong ngữ cảnh.
 
-Mô hình được tiền huấn luyện trên kho văn bản và mã nguồn lớn, sau đó tinh chỉnh theo chỉ dẫn (instruction tuning) để làm theo yêu cầu, chẳng hạn chỉ trả về một khối mã SQL. Mô hình chỉ dẫn nhận đầu vào là danh sách tin nhắn có vai trò system, user và assistant, được ghép thành chuỗi token theo mẫu hội thoại riêng của từng mô hình. Một số mô hình như Gemma 2 không nhận vai system, nên nội dung hệ thống phải ghép vào tin nhắn user.
+Nhiều mô hình ngôn ngữ lớn hiện nay dựa trên kiến trúc Transformer do Vaswani và cộng sự (2017) đề xuất. Cơ chế tự chú ý (*self-attention*) cho phép mô hình kết hợp thông tin từ các vị trí khác nhau trong chuỗi khi biểu diễn từng đơn vị văn bản.
 
-Nhiều mô hình phát hành 2025–2026 (Qwen3, Qwen3.5, Gemma 4, Granite 4.2, Nemotron Nano v2) có chế độ suy nghĩ, sinh chuỗi lập luận trước câu trả lời. Chế độ này làm tăng mạnh số token và thời gian, và khiến việc so sánh với mô hình không có chế độ này kém công bằng. Đề tài tắt chế độ suy nghĩ ở mọi mô hình để so sánh ở cùng ngân sách sinh và tách riêng tác dụng của phản hồi thực thi.
+Tinh chỉnh theo chỉ dẫn (*instruction tuning*) giúp mô hình học cách thực hiện các yêu cầu diễn đạt bằng ngôn ngữ tự nhiên. Trong quá trình này, mô hình được huấn luyện tiếp trên các ví dụ gồm chỉ dẫn và câu trả lời tương ứng (Wei et al., 2022).
 
-## 2.2. GIẢI MÃ THAM LAM VÀ ĐỘNG CƠ PHỤC VỤ VLLM
+### 2.1.2. Token và cơ chế sinh văn bản
 
-Giải mã tham lam (greedy decoding) luôn chọn token có xác suất cao nhất ở mỗi bước:
+Trước khi xử lý văn bản, bộ tách token (tokenizer) chia văn bản thành các đơn vị gọi là *token* và ánh xạ mỗi đơn vị sang một mã số. Một token có thể biểu diễn một từ, một phần của từ hoặc một ký hiệu. Cùng một tên cột có thể được tách thành số token khác nhau tùy theo bộ tách của từng mô hình.
 
-$$
-\hat{x}_t = \operatorname*{arg\,max}_{v \in V} P_\theta\left(v \mid x_{<t}\right)
-$$
-
-Cách giải mã này không có yếu tố ngẫu nhiên: cùng một prompt luôn cho cùng một câu trả lời. Nhờ vậy kết quả chạy lại được, và từ một lượt chạy có thể tính ra kết quả của nhiều cấu hình khác (mục 3.5.4). Để chạy hàng nghìn câu hỏi trên một GPU, đề tài dùng vLLM (Kwon et al., 2023): bộ nhớ đệm khóa–giá trị được quản lý theo trang (PagedAttention), và phần prompt chung giữa các câu cùng cơ sở dữ liệu được tính một lần (prefix caching). Khi vLLM gom nhiều yêu cầu thành batch động, thứ tự phép cộng số thực thay đổi nhẹ giữa các lần chạy, nên ngay cả giải mã tham lam cũng không hoàn toàn tất định. Độ lệch đo được giữa hai lần chạy độc lập là tối đa 0,3–0,4 điểm EX.
-
-## 2.3. KỸ THUẬT PROMPT CHO TEXT-TO-SQL
-
-Chất lượng SQL sinh ra phụ thuộc nhiều vào những gì được đưa vào prompt:
-
-- **Lược đồ dạng DDL:** các câu lệnh CREATE TABLE lấy trực tiếp từ cơ sở dữ liệu, giữ tên bảng, tên cột, kiểu dữ liệu, khóa chính và khóa ngoại. Dạng này gần với mã SQL mà mô hình đã thấy khi tiền huấn luyện.
-- **Mô tả cột:** trên BIRD, nhiều cột có tên viết tắt khó đoán (chẳng hạn `A2` là tên quận). Thêm mô tả cột từ tệp CSV của cơ sở dữ liệu giúp liên kết lược đồ, đổi lại prompt dài gấp đôi (trung bình từ khoảng 960 lên khoảng 1.920 token trên tập kiểm tra).
-- **Kiến thức ngoài:** đoạn chú thích nghiệp vụ đi kèm câu hỏi, giải thích công thức hoặc quy ước giá trị.
-- **Zero-shot và few-shot:** zero-shot chỉ có chỉ dẫn, lược đồ, kiến thức ngoài và câu hỏi, còn few-shot thêm k cặp câu hỏi–SQL đã có lời giải làm ví dụ.
-
-## 2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ BẰNG LORA
-
-Tinh chỉnh toàn bộ một mô hình 7 tỉ tham số đòi hỏi lưu trọng số, gradient và trạng thái bộ tối ưu, vượt bộ nhớ của GPU cỡ trung. LoRA (Hu et al., 2022) giữ nguyên ma trận trọng số gốc W<sub>0</sub> ∈ ℝ<sup>d×k</sup> và chỉ huấn luyện một cập nhật hạng thấp:
+Trong kiến trúc Transformer chỉ gồm bộ giải mã (*decoder-only*), mô hình sinh văn bản lần lượt từng token. Sau mỗi bước, token vừa chọn được thêm vào ngữ cảnh để dự đoán token tiếp theo. Gọi $x_t$ là token tại vị trí $t$, $x_{<t}$ là chuỗi token đứng trước vị trí đó và $\theta$ là các tham số của mô hình. Xác suất của chuỗi gồm $T$ token được phân tích thành tích các xác suất có điều kiện
 
 $$
-W = W_0 + \frac{\alpha}{r} BA
+P_\theta(x_1,\ldots,x_T)=\prod_{t=1}^{T}P_\theta(x_t\mid x_{<t}).
 $$
 
-trong đó B ∈ ℝ<sup>d×r</sup>, A ∈ ℝ<sup>r×k</sup> với hạng r ≪ min(d, k), và α là hệ số tỉ lệ. B được khởi tạo bằng 0 nên ở bước đầu mô hình giữ nguyên hành vi ban đầu. QLoRA (Dettmers et al., 2023) tiết kiệm bộ nhớ hơn nữa bằng cách lượng tử hóa trọng số gốc xuống 4 bit trong lúc huấn luyện. Đề tài không dùng QLoRA: GPU A100 80 GB đủ bộ nhớ để huấn luyện trên trọng số gốc bf16, và adapter học trên trọng số đã lượng tử hóa không khớp hoàn toàn với trọng số bf16 mà vLLM dùng khi suy luận.
+Trong Text-to-SQL, ngữ cảnh ban đầu là lời nhắc (prompt) chứa yêu cầu của người dùng và thông tin cần thiết để viết truy vấn. Khi mô hình sinh đến mệnh đề `WHERE`, ngữ cảnh còn bao gồm cả phần SQL đã sinh trước đó.
 
-Trong Text-to-SQL, prompt (lược đồ, mô tả cột) dài hơn nhiều so với câu SQL cần học. Vì vậy hàm mất mát chỉ tính trên các token của câu SQL và token kết thúc, còn toàn bộ prompt bị che:
+### 2.1.3. Phương pháp giải mã
 
-$$
-\mathcal{L}(\varphi) = -\frac{1}{\sum_{i \in \mathcal{B}} |T_i|} \sum_{i \in \mathcal{B}} \sum_{t \in T_i} \log P_{\theta_0,\varphi}\left(y_{i,t} \mid x_i, y_{i,<t}\right)
-$$
-
-với φ là tham số LoRA, T<sub>i</sub> là các vị trí token SQL của mẫu i trong một lần tích lũy gradient ℬ. Loss được chia cho tổng số token SQL của cả lần tích lũy, nên mỗi token SQL có trọng số như nhau, dù nằm trong câu ngắn hay câu dài.
-
-## 2.5. ĐỘ ĐO EXECUTION ACCURACY (EX)
-
-Một câu hỏi có thể được trả lời đúng bằng nhiều câu SQL khác nhau, nên so khớp chuỗi dễ chấm sai câu đúng. Đề tài dùng độ chính xác thực thi (EX) theo định nghĩa của BIRD (Li et al., 2023): câu dự đoán ŷ đúng khi và chỉ khi cả ŷ và SQL chuẩn y đều chạy thành công trên cơ sở dữ liệu D và trả về cùng tập các dòng:
+Ở mỗi bước sinh, mô hình ước lượng phân phối xác suất của token tiếp theo trên bộ từ vựng $V$. Phương pháp giải mã quy định cách chọn token tiếp theo từ phân phối này. Với phương pháp lấy mẫu, xác suất của mỗi token ảnh hưởng đến khả năng token đó được chọn. Với giải mã tham lam (greedy decoding), mô hình chọn token có xác suất cao nhất ở từng bước
 
 $$
-\mathrm{EX}(\hat{y}, y, D) = \mathbb{1}\left[\mathrm{exec}(\hat{y}, D)\ \text{chạy được} \wedge \mathrm{set}(\mathrm{exec}(\hat{y}, D)) = \mathrm{set}(\mathrm{exec}(y, D))\right]
+\hat{x}_t=\operatorname*{arg\,max}_{v\in V}P_\theta(v\mid x_{<t}).
 $$
 
-- Thứ tự dòng và dòng trùng lặp được bỏ qua, nhưng thứ tự cột được giữ, nên trả về (A, B) thay vì (B, A) bị tính là sai.
-- Mẫu số luôn là toàn bộ tập đánh giá, nên câu thiếu dự đoán, lỗi hoặc quá thời gian đều bị tính sai.
-- Khác với cách chấm bằng bộ cơ sở dữ liệu tổng hợp của Spider (Zhong et al., 2020), BIRD và đề tài chạy trên đúng cơ sở dữ liệu của từng câu hỏi, nên EX của đề tài tương thích với cách chấm của BIRD.
+Ví dụ, nếu `COUNT` có xác suất cao nhất sau `SELECT`, bộ giải mã tham lam sẽ chọn `COUNT` rồi tiếp tục sinh truy vấn dựa trên lựa chọn đó. Lựa chọn có xác suất cao nhất ở từng bước vẫn có thể dẫn đến một truy vấn sai nghĩa.
 
-Ngoài EX, báo cáo dùng thêm tỷ lệ SQL chạy được (không lỗi, dù đúng hay sai) và tỷ lệ SQL lỗi, để tách lỗi kỹ thuật (sai cú pháp, sai tên) khỏi lỗi ngữ nghĩa (chạy ra dữ liệu nhưng sai đáp án).
+## 2.2. KỸ THUẬT PROMPT TRONG TEXT-TO-SQL
 
-EX chấm theo kiểu đúng hoặc sai, nên một câu chỉ thừa một cột cũng bị tính sai như một câu sai hoàn toàn. Để thấy câu sai cách đáp án bao xa, báo cáo dùng thêm **Soft F1** của bộ BIRD Mini-Dev, cài lại đúng theo mã chấm chính thức. Sau khi bỏ dòng trùng, dòng thứ i của kết quả dự đoán được so với dòng thứ i của kết quả chuẩn theo thứ tự SQLite trả về. Trong mỗi cặp dòng, số giá trị của dòng dự đoán có mặt trong dòng chuẩn (không xét thứ tự cột), chia cho số cột của dòng chuẩn, được cộng vào tp. Phần giá trị chỉ có ở dòng dự đoán cộng vào fp, phần chỉ có ở dòng chuẩn cộng vào fn, và mỗi dòng thừa ở một bên cộng 1 vào fp hoặc fn. Khi đó P = tp/(tp + fp), R = tp/(tp + fn) và:
+### 2.2.1. Các thành phần của prompt
+
+Prompt cung cấp thông tin để mô hình diễn giải yêu cầu của người dùng và xác định cách biểu diễn yêu cầu đó bằng SQL. Mỗi thành phần của prompt có một vai trò riêng.
+
+- **Chỉ dẫn và câu hỏi** xác định nhiệm vụ, thông tin cần truy vấn và định dạng đầu ra.
+- **Lược đồ cơ sở dữ liệu** cho biết tên bảng, tên cột, kiểu dữ liệu và quan hệ giữa các bảng. Các câu lệnh `CREATE TABLE` trong ngôn ngữ định nghĩa dữ liệu (DDL) có thể biểu diễn cả khóa chính và khóa ngoại.
+- **Mô tả cột** giải thích ý nghĩa, đơn vị hoặc cách mã hóa của từng trường dữ liệu. Ví dụ, tên cột `A2` khó diễn giải nếu thiếu mô tả cho biết cột này lưu tên quận.
+- **Kiến thức ngoài** giải thích quy ước hoặc công thức liên quan đến một câu hỏi cụ thể. Trong Bảng 1.1, điều kiện trường chỉ dạy trực tuyến tương ứng với `Virtual = 'F'`.
+
+### 2.2.2. Zero-shot và Few-shot Prompting
+
+Với zero-shot, mô hình nhận yêu cầu cần giải quyết cùng thông tin về cơ sở dữ liệu. Với few-shot, prompt còn chứa một số câu hỏi mẫu kèm truy vấn SQL tương ứng. Chẳng hạn, một ví dụ về cách đếm số trường có thể minh họa cách sử dụng `COUNT(DISTINCT ...)`.
+
+**Bảng 2.1.** So sánh hai cách xây dựng prompt
+
+| Đặc điểm | Zero-shot | Few-shot |
+|:---|:---|:---|
+| Ví dụ câu hỏi và SQL | Không có | Có |
+| Độ dài khi cùng đầu vào gốc | Ngắn hơn | Dài hơn |
+| Lựa chọn ví dụ | Không cần | Cần |
+| Cập nhật trọng số khi suy luận | Không | Không |
+
+Hiệu quả của few-shot phụ thuộc vào mức độ phù hợp của ví dụ với câu hỏi cần giải quyết. Khi ví dụ thuộc một cơ sở dữ liệu khác, mô hình cần vận dụng cấu trúc truy vấn của ví dụ với tên bảng và tên cột của lược đồ đang xét.
+
+## 2.3. PHẢN HỒI THỰC THI TRONG TEXT-TO-SQL
+
+Phản hồi thực thi (*execution feedback*) là thông tin thu được khi chạy thử một truy vấn SQL trên cơ sở dữ liệu. Dựa vào thông báo lỗi hoặc kết quả trả về, mô hình có thể xem xét và sửa truy vấn đã sinh (Chen et al., 2024).
+
+Chẳng hạn, với câu hỏi “Trường nào có nhiều học sinh nhất?”, nếu mô hình dùng tên cột không tồn tại, hệ quản trị cơ sở dữ liệu sẽ báo lỗi. Dựa vào thông báo này, mô hình có thể đối chiếu với lược đồ cơ sở dữ liệu để sửa tên cột.
+
+Nếu mô hình xếp hạng các trường theo số giáo viên thay vì số học sinh, truy vấn vẫn có thể trả về tên một trường. Đây là một ví dụ về *lỗi im lặng*, tức là truy vấn cho kết quả sai nhưng hệ thống không phát hiện dấu hiệu nào để yêu cầu sửa.
+
+## 2.4. TINH CHỈNH CÓ GIÁM SÁT MÔ HÌNH NGÔN NGỮ LỚN
+
+### 2.4.1. Supervised Fine-Tuning (SFT)
+
+Tinh chỉnh có giám sát (*Supervised Fine-Tuning*, SFT) là quá trình huấn luyện tiếp một mô hình trên các cặp đầu vào và đầu ra mẫu. Trong nghiên cứu về InstructGPT, Ouyang và cộng sự (2022) sử dụng SFT để huấn luyện mô hình sinh câu trả lời theo các ví dụ do con người biên soạn.
+
+Trong Text-to-SQL, mỗi mẫu huấn luyện gồm một prompt chứa câu hỏi và thông tin về cơ sở dữ liệu, kèm theo truy vấn SQL chuẩn. Khi dự đoán từng token của truy vấn, mô hình nhận prompt và các token đứng trước trong đáp án chuẩn. Cách huấn luyện này gọi là *teacher forcing*.
+
+Khi suy luận, mô hình dựa vào các token do chính nó sinh ra. Một lựa chọn sai ở đầu truy vấn vì thế có thể ảnh hưởng đến những bước tiếp theo.
+
+### 2.4.2. Hàm mất mát Cross-Entropy
+
+Ở mỗi bước dự đoán, mô hình gán một xác suất cho từng token trong bộ từ vựng $V$. Hàm mất mát cross-entropy đo mức độ sai lệch giữa phân phối xác suất dự đoán và phân phối đích tại bước đó.
+
+Gọi $x_i$ là prompt của mẫu thứ $i$, $y_{i,t}$ là token chuẩn tại vị trí $t$ và $y_{i,<t}$ là các token chuẩn đứng trước vị trí này. Với mỗi token $v \in V$, xác suất dự đoán của mô hình có tham số $\theta$ là
 
 $$
-\text{Soft F1} = \frac{2PR}{P + R}
+p_{i,t}(v)=P_\theta(v\mid x_i,y_{i,<t}).
 $$
 
-Soft F1 bằng 1 khi cả hai kết quả đều rỗng và bằng 0 khi câu dự đoán lỗi hoặc quá thời gian. Báo cáo lấy trung bình trên toàn tập đánh giá. Đây là độ đo phụ, mọi kết luận vẫn dựa trên EX.
-
-## 2.6. KIỂM ĐỊNH THỐNG KÊ
-
-Vì tập đánh giá hữu hạn (551 câu của tập kiểm định, 1.534 câu của tập kiểm tra), báo cáo dùng hai công cụ thống kê. Với một tỷ lệ quan sát p̂ = k/n, khoảng tin cậy Wilson 95% (Wilson, 1927) với z = 1,96 là:
+Trong truy vấn chuẩn, mỗi vị trí có một token đích. Phân phối đích $q_{i,t}$ nhận giá trị 1 tại token đó và 0 tại các token còn lại. Vì vậy, trong tổng tính cross-entropy, các số hạng ứng với token khác đều bằng 0. Mất mát tại vị trí $t$ do đó bằng giá trị âm của logarit xác suất gán cho token đích.
 
 $$
-\frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}
+\ell_{i,t}
+=-\sum_{v\in V}q_{i,t}(v)\log p_{i,t}(v)
+=-\log p_{i,t}(y_{i,t}).
 $$
 
-Khác với xấp xỉ chuẩn, khoảng Wilson luôn nằm trong [0, 1] và vẫn đúng khi cỡ mẫu nhỏ hoặc tỷ lệ gần 0% hay 100%, như ở các nhóm độ khó hay loại câu SQL ít mẫu.
+Mô hình gán xác suất càng thấp cho token chuẩn thì mất mát tại vị trí đó càng lớn. Chẳng hạn, nếu token cần dự đoán sau `SELECT` là `COUNT`, giá trị mất mát tại bước này phụ thuộc vào xác suất mà mô hình gán cho `COUNT`.
 
-Khi so sánh hai phương pháp A và B trên cùng tập câu hỏi, kết quả hai bên tương quan mạnh, nên so hai khoảng tin cậy độc lập là quá bảo thủ. Kiểm định McNemar chính xác (McNemar, 1947) chỉ xét các câu hai bên bất đồng: b là số câu chỉ B đúng (sửa đúng) và c là số câu chỉ A đúng (làm sai). Dưới giả thuyết hai phương pháp như nhau, b tuân theo phân phối nhị thức Binomial(b + c; 0,5), và giá trị p hai phía là:
+Khi chỉ tính mất mát trên phần trả lời, các token của prompt cung cấp ngữ cảnh cho dự đoán. Gọi $T_i$ là tập vị trí có nhãn trong phần trả lời của mẫu $i$, gồm các token của truy vấn chuẩn và token kết thúc lượt. Với một lô mẫu $\mathcal{B}$, hàm mất mát trung bình trên các token có nhãn là
 
 $$
-p = \min\left(1;\ 2\sum_{i=0}^{\min(b,c)} \binom{b+c}{i}\, 0{,}5^{\,b+c}\right)
+\mathcal{L}(\theta)
+=-\frac{1}{\sum_{i\in\mathcal{B}} |T_i|}
+\sum_{i\in\mathcal{B}}\sum_{t\in T_i}
+\log P_\theta(y_{i,t}\mid x_i,y_{i,<t}).
 $$
 
-Báo cáo dùng ngưỡng p < 0,05 và luôn ghi kèm cặp (b, c), vì giá trị p không cho biết chênh lệch lớn hay nhỏ.
+Mẫu số là tổng số token có nhãn trong cả lô. Cách lấy trung bình này cho mỗi token cùng một trọng số, nên truy vấn dài đóng góp nhiều số hạng hơn truy vấn ngắn. Bộ tối ưu sử dụng gradient của $\mathcal{L}$ để cập nhật các tham số được phép thay đổi.
+
+### 2.4.3. Tinh chỉnh hiệu quả tham số bằng LoRA
+
+Khi tinh chỉnh toàn bộ mô hình, việc lưu gradient và trạng thái của bộ tối ưu cho tất cả các tham số có thể chiếm nhiều bộ nhớ. Các phương pháp tinh chỉnh hiệu quả tham số (*Parameter-Efficient Fine-Tuning*, PEFT) giảm nhu cầu bộ nhớ bằng cách giới hạn số tham số cần cập nhật. LoRA (*Low-Rank Adaptation*) do Hu và cộng sự (2022) đề xuất là một trong những phương pháp này.
+
+Xét một lớp tuyến tính có ma trận trọng số gốc $W_0 \in \mathbb{R}^{d\times k}$, với $k$ là số chiều đầu vào và $d$ là số chiều đầu ra. LoRA giữ cố định $W_0$ và học phần điều chỉnh thông qua hai ma trận $A \in \mathbb{R}^{r\times k}$ và $B \in \mathbb{R}^{d\times r}$. Ma trận trọng số sau khi điều chỉnh có dạng
+
+$$
+W=W_0+\frac{\alpha}{r}BA.
+$$
+
+Tích $BA$ có cùng kích thước với $W_0$ và có hạng tối đa là $r$. Khi $r$ nhỏ hơn nhiều so với $d$ và $k$, số tham số cần huấn luyện giảm từ $dk$ xuống $rk+dr=r(d+k)$. Hệ số $\alpha/r$ quy định mức đóng góp của phần điều chỉnh vào đầu ra.
+
+Với đầu vào $x$, nhánh gốc tính $W_0x$, còn nhánh LoRA lần lượt biến đổi $x$ qua $A$ và $B$. Đầu ra của lớp là
+
+$$
+h=W_0x+\frac{\alpha}{r}B(Ax).
+$$
+
+Hình 2.1 minh họa trường hợp $k=d$. Khối màu xanh biểu diễn trọng số gốc $W_0$ (ký hiệu $W$ trong hình). Hai khối màu cam biểu diễn các ma trận $A$ và $B$. Khi khởi tạo $B$ bằng ma trận không, đầu ra ban đầu của lớp vẫn là $W_0x$.
+
+<p align="center">
+  <img src="hinh/hinh-2-1-lora.png" width="360" alt="Hình 2.1. Hai nhánh tính toán của một lớp tuyến tính sử dụng LoRA">
+</p>
+
+*Hình 2.1. Hai nhánh tính toán của một lớp tuyến tính sử dụng LoRA*
+
+*Nguồn: [Hu và cộng sự (2022), Hình 1](https://arxiv.org/pdf/2106.09685#page=1).*
+
+## 2.5. CÁC THƯỚC ĐO ĐÁNH GIÁ
+
+### 2.5.1. Độ chính xác thực thi (EX)
+
+Nhiều truy vấn SQL có thể biểu diễn cùng một yêu cầu bằng các cách viết khác nhau. Độ chính xác thực thi (Execution Accuracy, EX) đánh giá sự trùng khớp giữa kết quả của truy vấn dự đoán và truy vấn chuẩn khi chạy trên cùng cơ sở dữ liệu.
+
+Theo cách chấm của BIRD (Li et al., 2023), $EX_i$ bằng 1 nếu cả hai truy vấn của câu hỏi thứ $i$ chạy thành công và trả về cùng tập dòng. Các trường hợp còn lại nhận điểm 0. Phép so sánh bỏ qua thứ tự dòng và các dòng trùng lặp nhưng giữ thứ tự cột.
+
+Với $N$ câu hỏi, độ chính xác thực thi là tỷ lệ câu hỏi có kết quả dự đoán trùng với kết quả chuẩn.
+
+$$
+\mathrm{EX}=\frac{1}{N}\sum_{i=1}^{N}EX_i.
+$$
+
+Mẫu số bao gồm cả những câu hỏi thiếu dự đoán hoặc có truy vấn gặp lỗi hay quá thời gian cho phép. Vì phép so sánh dựa trên dữ liệu hiện có, hai truy vấn khác nghĩa vẫn có thể tình cờ trả về cùng kết quả.
+
+### 2.5.2. Soft F1
+
+Một truy vấn trả về đúng tên trường nhưng sai số học sinh vẫn nhận điểm EX bằng 0. Soft F1 cho phép đánh giá phần kết quả trùng khớp với đáp án.
+
+Theo cách tính của BIRD Mini-Dev, các dòng trùng lặp trong mỗi kết quả được loại bỏ, chỉ giữ lại lần xuất hiện đầu tiên. Các dòng dự đoán và dòng chuẩn được ghép theo thứ tự xuất hiện. Trong từng cặp dòng, các giá trị được đối chiếu mà không xét thứ tự cột.
+
+Gọi $TP$, $FP$ và $FN$ lần lượt là tổng số giá trị khớp, thừa và thiếu sau khi chuẩn hóa. Với mỗi cặp dòng, từng số đếm được chia cho số cột của dòng chuẩn trước khi cộng vào tổng tương ứng. Mỗi dòng dự đoán thừa làm tăng $FP$ thêm 1, còn mỗi dòng chuẩn bị bỏ sót làm tăng $FN$ thêm 1.
+
+Độ chính xác (*precision*, $P$) phản ánh mức độ đúng của các giá trị dự đoán. Độ bao phủ (*recall*, $R$) phản ánh mức độ đầy đủ của kết quả so với đáp án. Soft F1 là trung bình điều hòa của hai đại lượng này.
+
+$$
+P=\frac{TP}{TP+FP},\qquad
+R=\frac{TP}{TP+FN},\qquad
+\mathrm{Soft\ F1}=\frac{2PR}{P+R}.
+$$
+
+Trong ví dụ trên, giả sử mỗi kết quả chỉ có một dòng gồm tên trường và số học sinh. Vì chỉ tên trường trùng khớp nên mỗi dòng có một giá trị khớp trong hai giá trị. Khi đó $TP=FP=FN=0{,}5$, nên $P$, $R$ và Soft F1 đều bằng $0{,}5$.
+
+Nếu hai truy vấn chạy thành công và cùng trả về kết quả rỗng, Soft F1 bằng 1. Nếu một truy vấn gặp lỗi hoặc quá hạn, điểm bằng 0. Trong các trường hợp còn lại, phân số có mẫu số bằng 0 được quy ước bằng 0. Điểm Soft F1 trên toàn tập là trung bình cộng điểm của từng câu hỏi.
+
+### 2.5.3. Tỷ lệ truy vấn thực thi thành công
+
+Một truy vấn được xem là thực thi thành công khi hệ quản trị cơ sở dữ liệu hoàn tất việc chạy câu lệnh và trả về kết quả trong thời gian cho phép mà không phát sinh lỗi. Tiêu chí này chỉ xét khả năng thực thi của truy vấn. Việc kết quả có trả lời đúng câu hỏi hay không được đánh giá bằng cách đối chiếu với kết quả chuẩn.
+
+Với câu hỏi thứ $i$, gọi $S_i$ là biến chỉ báo trạng thái thực thi của truy vấn dự đoán cuối cùng.
+
+$$
+S_i=
+\begin{cases}
+1 & \text{nếu truy vấn thực thi thành công},\\
+0 & \text{nếu thiếu truy vấn, xảy ra lỗi hoặc quá thời gian}.
+\end{cases}
+$$
+
+Chẳng hạn, nếu truy vấn tham chiếu đến một cột không tồn tại, hệ quản trị báo lỗi và $S_i=0$. Nếu truy vấn chạy xong nhưng không có dòng nào thỏa mãn điều kiện lọc, $S_i$ vẫn bằng 1. Quy tắc này cũng áp dụng khi kết quả chỉ chứa giá trị `NULL`.
+
+Gọi $N$ là tổng số câu hỏi được đánh giá và $N_{\text{thành công}}$ là số câu hỏi có truy vấn thực thi thành công. Tỷ lệ thực thi thành công $S$ được tính bằng
+
+$$
+S=\frac{1}{N}\sum_{i=1}^{N}S_i
+=\frac{N_{\text{thành công}}}{N}.
+$$
+
+Mỗi câu hỏi được tính một lần, kể cả khi mô hình đã sửa truy vấn nhiều lần hoặc không sinh được câu lệnh SQL. Khi biểu diễn theo phần trăm, tỷ lệ này bằng $S\times 100\%$.
+
+Ví dụ, nếu người dùng hỏi trường có nhiều học sinh nhất nhưng truy vấn lại xếp hạng theo số giáo viên, truy vấn vẫn có thể chạy thành công. Nếu tên trường trả về khác đáp án chuẩn thì $S_i=1$ và $EX_i=0$. Trên cùng tập câu hỏi, hiệu $S-\mathrm{EX}$ cho biết tỷ lệ câu hỏi có truy vấn chạy thành công nhưng không đạt tiêu chí EX.
+
+### 2.5.4. Chi phí tính toán
+
+Thời gian huấn luyện và dung lượng bộ nhớ cần thiết phản ánh chi phí tinh chỉnh mô hình. Khi suy luận, có thể ước lượng khối lượng xử lý qua số lần gọi mô hình và số token trên mỗi câu hỏi.
+
+Gọi $c_i$ là số lần gọi mô hình để xử lý câu hỏi thứ $i$, tính cả lần sinh truy vấn đầu tiên và các lần sửa. Gọi $u_{ij}$ là tổng số token đầu vào và đầu ra của lần gọi thứ $j$ cho câu hỏi đó. Trên $N$ câu hỏi, số lần gọi trung bình $\bar{c}$ và số token trung bình $\bar{u}$ được tính như sau.
+
+$$
+\bar{c}=\frac{1}{N}\sum_{i=1}^{N}c_i,\qquad
+\bar{u}=\frac{1}{N}\sum_{i=1}^{N}\sum_{j=1}^{c_i}u_{ij}.
+$$
+
+Few-shot làm tăng số token đầu vào ngay từ lần gọi đầu tiên. Phản hồi thực thi có thể làm tăng số lần gọi khi truy vấn cần sửa. Vì các bộ tách token có thể chia cùng một văn bản theo những cách khác nhau, số token phù hợp nhất để so sánh các phương pháp trên cùng một mô hình.
+
+## 2.6. PHƯƠNG PHÁP THỐNG KÊ
+
+### 2.6.1. Khoảng tin cậy Wilson
+
+Khoảng tin cậy Wilson (Wilson, 1927) biểu thị độ bất định khi ước lượng một tỷ lệ từ mẫu. Chẳng hạn, nếu có $k$ truy vấn đúng trong $n$ câu hỏi thì tỷ lệ quan sát được là $\hat{p}=k/n$.
+
+Gọi $z$ là giá trị tới hạn của phân phối chuẩn tắc ứng với mức tin cậy đã chọn. Cận dưới và cận trên của khoảng Wilson được tính bằng
+
+$$
+\frac{\hat{p}+\frac{z^2}{2n}
+\ \pm\ z\sqrt{\frac{\hat{p}(1-\hat{p})}{n}+\frac{z^2}{4n^2}}}
+{1+\frac{z^2}{n}}.
+$$
+
+Dấu trừ cho cận dưới, dấu cộng cho cận trên. Cả hai cận đều nằm trong khoảng từ 0 đến 1. Với cùng tỷ lệ quan sát và mức tin cậy, số câu hỏi càng ít thì khoảng tin cậy càng rộng.
+
+### 2.6.2. Kiểm định McNemar
+
+Khi hai cấu hình A và B cùng trả lời một tập câu hỏi, mỗi câu hỏi cung cấp một cặp kết quả đúng hoặc sai. Kiểm định McNemar (McNemar, 1947) sử dụng các cặp có kết quả khác nhau để đánh giá chênh lệch giữa hai tỷ lệ trả lời đúng.
+
+**Bảng 2.2.** Kết quả theo cặp của hai cấu hình A và B
+
+| Kết quả | B đúng | B sai |
+|:---|:---:|:---:|
+| A đúng | a | c |
+| A sai | b | d |
+
+Nếu A là cấu hình ban đầu, $b$ là số câu chuyển từ sai sang đúng và $c$ là số câu chuyển từ đúng sang sai khi chuyển sang B. Hai nhóm còn lại có cùng kết quả ở cả hai cấu hình. Với $N=a+b+c+d$, chênh lệch $\mathrm{EX}_B-\mathrm{EX}_A$ bằng $(b-c)/N$.
+
+Giả thuyết $H_0$ phát biểu rằng xác suất chuyển từ sai sang đúng bằng xác suất chuyển từ đúng sang sai. Khi cố định tổng số cặp bất đồng $m=b+c$, dưới giả thuyết $H_0$, số cặp chuyển từ sai sang đúng tuân theo phân phối nhị thức với $m$ phép thử và xác suất thành công $1/2$.
+
+Kiểm định McNemar chính xác hai phía tính giá trị $p$ bằng cách cộng xác suất ở phía có ít cặp hơn rồi nhân đôi, với giới hạn trên là 1.
+
+$$
+p=\min\left(1,\ 2\sum_{j=0}^{\min(b,c)}
+\binom{m}{j}\left(\frac{1}{2}\right)^m\right).
+$$
+
+Giá trị $p$ càng nhỏ thì mức chênh lệch quan sát được giữa $b$ và $c$ càng khó giải thích theo giả thuyết $H_0$. Độ lớn và chiều thay đổi của EX được thể hiện qua $(b-c)/N$. Hai cấu hình có thể đạt cùng EX khi $b=c$ dù trả lời đúng những câu hỏi khác nhau.
 
 ---
 
@@ -324,7 +478,7 @@ Bảng 3.1 nêu mục tiêu, đầu vào và đầu ra của từng bước, kè
 | 5. Sinh SQL | Có câu SQL đầu tiên | Prompt, mô hình (gốc hoặc có adapter) | Câu SQL đầu tiên | 3.4 |
 | 6. Thực thi an toàn | Chạy SQL không đáng tin mà không hỏng dữ liệu | Câu SQL, cơ sở dữ liệu | Trạng thái, các dòng kết quả, thông báo lỗi | 3.3 |
 | 7. Phản hồi thực thi (tùy chọn) | Sửa câu SQL có dấu hiệu lỗi | Câu SQL, kết quả thực thi, cơ sở dữ liệu | Câu SQL nộp, nhật ký các lần thử | 3.5 |
-| 8. Chấm điểm | Đo độ chính xác | Câu SQL nộp, SQL chuẩn, cơ sở dữ liệu | EX, khoảng tin cậy, kiểm định McNemar | 2.5, 4.1 |
+| 8. Chấm điểm | Đo độ chính xác | Câu SQL nộp, SQL chuẩn, cơ sở dữ liệu | EX, khoảng tin cậy, kiểm định McNemar | 2.5, 2.6, 4.1 |
 
 Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đánh giá. Vòng lặp phản hồi ở dòng 10 được trình bày chi tiết ở Thuật toán 3.2 (mục 3.5.3).
 
@@ -351,7 +505,7 @@ Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đ�
 
 ## 3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU
 
-Đề tài chỉ dùng ViBIRD, bản tiếng Việt của BIRD (Li et al., 2023). ViBIRD dịch câu hỏi và kiến thức ngoài sang tiếng Việt, còn cơ sở dữ liệu SQLite, tên bảng, tên cột, giá trị và mô tả cột giữ nguyên tiếng Anh (Bảng 1.1). Bộ dữ liệu công bố hai phần: train (9.428 câu, 69 cơ sở dữ liệu) và dev (1.534 câu, 11 cơ sở dữ liệu). Vì BIRD không công bố tập test, phần dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo. Phần train được làm sạch rồi chia thành **tập huấn luyện** và **tập kiểm định**. Từ đây báo cáo chỉ dùng ba tên này. Bảng đối chiếu với tên gốc và tên trong mã nguồn nằm ở Phụ lục D.
+Đề tài chỉ dùng ViBIRD, bản tiếng Việt của BIRD (Li et al., 2023). ViBIRD dịch câu hỏi và kiến thức ngoài sang tiếng Việt, còn cơ sở dữ liệu SQLite, tên bảng, tên cột, giá trị và mô tả cột giữ nguyên tiếng Anh (Bảng 1.2). Bộ dữ liệu công bố hai phần: train (9.428 câu, 69 cơ sở dữ liệu) và dev (1.534 câu, 11 cơ sở dữ liệu). Vì BIRD không công bố tập test, phần dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo cáo. Phần train được làm sạch rồi chia thành **tập huấn luyện** và **tập kiểm định**. Từ đây báo cáo chỉ dùng ba tên này. Bảng đối chiếu với tên gốc và tên trong mã nguồn nằm ở Phụ lục D.
 
 ### 3.2.1. Đặc điểm dữ liệu
 
@@ -415,7 +569,7 @@ Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo q
 
 Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với ba điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD. Thứ nhất, vòng sửa được kích hoạt khi SQLite báo lỗi và cả khi truy vấn chạy được nhưng trả về 0 dòng, toàn NULL, hoặc trả về kết quả đáng ngờ. Thứ hai, thông điệp phản hồi kèm gợi ý giá trị và gợi ý lược đồ lấy trực tiếp từ cơ sở dữ liệu. Thứ ba, hệ thống chẩn đoán nguyên nhân thất bại bằng các truy vấn thăm dò, chẳng hạn điều kiện lọc hay phép nối nào làm mất hết dòng. Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn. Báo cáo gọi cấu hình cuối cùng, gồm đủ các thành phần trên, là **PHTT**.
 
-CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) tra giá trị trong cơ sở dữ liệu cho mọi câu, trước khi sinh SQL (mục 1.4). PHTT chỉ tra giá trị khi kết quả rỗng, toàn NULL hoặc đáng ngờ, và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở những câu cần sửa.
+CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) tra giá trị trong cơ sở dữ liệu cho mọi câu, trước khi sinh SQL (mục 1.2.2). PHTT chỉ tra giá trị khi kết quả rỗng, toàn NULL hoặc đáng ngờ, và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở những câu cần sửa.
 
 ### 3.5.1. Phân loại kết quả thực thi
 
@@ -563,7 +717,9 @@ Vòng sửa không thấy lỗi im lặng, nên muốn giảm loại lỗi này 
 
 ### 3.7.1. Cấu hình huấn luyện
 
-Hai mô hình dùng chung một công thức huấn luyện, chỉ những điểm buộc phải khác do kiến trúc mới khác nhau (Bảng 3.8). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm mất mát với ngữ cảnh dài. Hàm mất mát là NLL chỉ tính trên phần SQL và token kết thúc lượt, còn toàn bộ prompt bị che (mục 2.4).
+Hai mô hình dùng chung một công thức huấn luyện, chỉ những điểm buộc phải khác do kiến trúc mới khác nhau (Bảng 3.8). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm mất mát với ngữ cảnh dài. Nhóm chỉ tính hàm mất mát trên các token SQL và token kết thúc lượt (mục 2.4.2). Trong mỗi lần tích lũy gradient, nhóm chia tổng mất mát cho tổng số token có nhãn của tất cả các mẫu trong lần tích lũy đó.
+
+QLoRA (Dettmers et al., 2023) giảm bộ nhớ cần thiết bằng cách lượng tử hóa trọng số gốc xuống 4 bit. Trong thực nghiệm này, GPU A100 80 GB đủ bộ nhớ để tinh chỉnh bằng LoRA với trọng số gốc ở định dạng bf16. Nhóm giữ cùng định dạng trọng số khi huấn luyện và khi nạp bộ điều hợp vào vLLM để suy luận.
 
 **Bảng 3.8.** Cấu hình huấn luyện LoRA cho hai mô hình
 
@@ -605,6 +761,8 @@ Thực nghiệm dùng hai thiết lập (Bảng 4.1). Điều kiện A, với pr
 | Phục vụ mô hình | vLLM 0.34.0, bf16, NVIDIA L4 | vLLM 0.34.0, bf16, NVIDIA L40S. Adapter LoRA nạp cạnh mô hình gốc |
 | Mô tả cột trong prompt | Không | Có, toàn bộ |
 | Giới hạn chạy SQL | 30 giây | 30 giây trong vòng sửa. Khi chấm trên tập kiểm tra, SQL của mô hình được 300 giây, SQL chuẩn không giới hạn |
+
+Nhóm sử dụng vLLM (Kwon et al., 2023) để phục vụ các yêu cầu suy luận trên một GPU. PagedAttention quản lý bộ nhớ đệm khóa và giá trị theo trang. Cơ chế lưu đệm tiền tố (prefix caching) cho phép tái sử dụng phần tính toán chung khi nhiều câu hỏi có cùng phần đầu của prompt. Trên tập kiểm tra, việc bổ sung mô tả cột làm độ dài trung bình của prompt tăng từ khoảng 960 lên 1.920 token.
 
 Mọi lượt chạy dùng giải mã tham lam, tối đa 1.024 token sinh, tắt chế độ suy nghĩ và ghim phiên bản trọng số. Không prompt nào bị cắt. vLLM gom batch động nên hai lần chạy độc lập có thể lệch 0,3–0,4 điểm EX, vì vậy số câu sửa đúng và làm sai luôn được tính so với lần thử đầu của chính lượt chạy đó.
 
@@ -1173,25 +1331,31 @@ Ngoài ra, nhóm xây dựng ứng dụng web cục bộ ViSQL dùng lại đún
 
 [14] Nguyen, A. T., Dao, M. H., & Nguyen, D. Q. (2020). A pilot study of Text-to-SQL semantic parsing for Vietnamese. *Findings of the Association for Computational Linguistics: EMNLP 2020*, 4079–4085. DOI: 10.18653/v1/2020.findings-emnlp.364.
 
-[15] Pourreza, M., & Rafiei, D. (2023). DIN-SQL: Decomposed in-context learning of Text-to-SQL with self-correction. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 36339–36348. arXiv:2304.11015.
+[15] Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., Schulman, J., Hilton, J., Kelton, F., Miller, L., Simens, M., Askell, A., Welinder, P., Christiano, P., Leike, J., & Lowe, R. (2022). Training language models to follow instructions with human feedback. arXiv:2203.02155.
 
-[16] Shi, F., Fried, D., Ghazvininejad, M., Zettlemoyer, L., & Wang, S. I. (2022). Natural language to code translation with execution. *Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP 2022)*, 3533–3546. DOI: 10.18653/v1/2022.emnlp-main.231.
+[16] Pourreza, M., & Rafiei, D. (2023). DIN-SQL: Decomposed in-context learning of Text-to-SQL with self-correction. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 36339–36348. arXiv:2304.11015.
 
-[17] Talaei, S., Pourreza, M., Chang, Y.-C., Mirhoseini, A., & Saberi, A. (2024). CHESS: Contextual harnessing for efficient SQL synthesis. arXiv:2405.16755.
+[17] Shi, F., Fried, D., Ghazvininejad, M., Zettlemoyer, L., & Wang, S. I. (2022). Natural language to code translation with execution. *Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP 2022)*, 3533–3546. DOI: 10.18653/v1/2022.emnlp-main.231.
 
-[18] Wang, B., Ren, C., Yang, J., Liang, X., Bai, J., Chai, L., Yan, Z., Zhang, Q.-W., Yin, D., Sun, X., & Li, Z. (2025). MAC-SQL: A multi-agent collaborative framework for Text-to-SQL. *Proceedings of the 31st International Conference on Computational Linguistics (COLING 2025)*, 540–557. arXiv:2312.11242.
+[18] Talaei, S., Pourreza, M., Chang, Y.-C., Mirhoseini, A., & Saberi, A. (2024). CHESS: Contextual harnessing for efficient SQL synthesis. arXiv:2405.16755.
 
-[19] Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., & Singh, R. (2018). Robust Text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.
+[19] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. arXiv:1706.03762.
 
-[20] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212. DOI: 10.1080/01621459.1927.10502953.
+[20] Wang, B., Ren, C., Yang, J., Liang, X., Bai, J., Chai, L., Yan, Z., Zhang, Q.-W., Yin, D., Sun, X., & Li, Z. (2025). MAC-SQL: A multi-agent collaborative framework for Text-to-SQL. *Proceedings of the 31st International Conference on Computational Linguistics (COLING 2025)*, 540–557. arXiv:2312.11242.
 
-[21] Yao, Z., Sun, G., Borchmann, Ł., Shen, Z., Deng, M., Zhai, B., Zhang, H., Li, A., & He, Y. (2025). Arctic-Text2SQL-R1: Simple rewards, strong reasoning in Text-to-SQL. *Snowflake AI Research*, arXiv:2505.20315.
+[21] Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., & Singh, R. (2018). Robust Text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.
 
-[22] Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task. *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)*, 3911–3921. DOI: 10.18653/v1/D18-1425.
+[22] Wei, J., Bosma, M., Zhao, V. Y., Guu, K., Yu, A. W., Lester, B., Du, N., Dai, A. M., & Le, Q. V. (2022). Finetuned language models are zero-shot learners. *International Conference on Learning Representations (ICLR 2022)*. arXiv:2109.01652.
 
-[23] Zelikman, E., Wu, Y., Mu, J., & Goodman, N. (2022). STaR: Bootstrapping reasoning with reasoning. *Advances in Neural Information Processing Systems (NeurIPS 2022)*, 35, 15476–15488. arXiv:2203.14465.
+[23] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212. DOI: 10.1080/01621459.1927.10502953.
 
-[24] Zhong, R., Yu, T., & Klein, D. (2020). Semantic evaluation for Text-to-SQL with distilled test suites. *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP 2020)*, 396–411. DOI: 10.18653/v1/2020.emnlp-main.29.
+[24] Yao, Z., Sun, G., Borchmann, Ł., Shen, Z., Deng, M., Zhai, B., Zhang, H., Li, A., & He, Y. (2025). Arctic-Text2SQL-R1: Simple rewards, strong reasoning in Text-to-SQL. *Snowflake AI Research*, arXiv:2505.20315.
+
+[25] Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task. *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)*, 3911–3921. DOI: 10.18653/v1/D18-1425.
+
+[26] Zelikman, E., Wu, Y., Mu, J., & Goodman, N. (2022). STaR: Bootstrapping reasoning with reasoning. *Advances in Neural Information Processing Systems (NeurIPS 2022)*, 35, 15476–15488. arXiv:2203.14465.
+
+[27] Zhong, R., Yu, T., & Klein, D. (2020). Semantic evaluation for Text-to-SQL with distilled test suites. *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP 2020)*, 396–411. DOI: 10.18653/v1/2020.emnlp-main.29.
 
 ---
 
