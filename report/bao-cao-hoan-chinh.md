@@ -90,29 +90,27 @@ Mục tiêu của đề tài là xây dựng và đánh giá hai cách cải thi
 
 ## 4. PHƯƠNG PHÁP NGHIÊN CỨU
 
-- **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tập kiểm định. Tập kiểm tra chỉ chạy sau khi đã chốt cấu hình.
-- **Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập. Mỗi tỷ lệ kèm khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác. Soft F1 được báo cáo kèm để biết câu sai lệch xa hay gần đáp án.
-- **Phân loại câu sai.** Mỗi câu của tập kiểm tra được xếp vào một trong bốn nhóm: đúng ngay lần đầu, có dấu hiệu lỗi và được sửa đúng, có dấu hiệu lỗi nhưng sửa không được, và lỗi im lặng. Nhờ đó biết được mỗi cách cải thiện sửa được những câu nào và không với tới những câu nào.
-- **So sánh đối chứng.** Các thành phần của phản hồi được thêm vào lần lượt để đo đóng góp của từng thành phần. Phương án cho mô hình tự xem lại câu SQL mà không chạy thử được dùng để tách tác dụng của việc chạy thử khỏi tác dụng của việc cho mô hình làm thêm một lần. Mô hình sau tinh chỉnh được chạy cùng điều kiện với mô hình gốc (cùng prompt, cùng cách phục vụ).
-- **Kiểm tra dữ liệu.** SQL chuẩn được chạy lại tự động để loại các câu không chấm được, và bản dịch được kiểm tra hình thức tự động trước khi diễn giải kết quả.
+Đề tài kết hợp nghiên cứu lý thuyết và nghiên cứu thực nghiệm.
+
+**Nghiên cứu lý thuyết.** Tổng hợp các công trình về Text-to-SQL, mô hình ngôn ngữ lớn, phản hồi thực thi và tinh chỉnh bằng LoRA. Từ đó, đề tài lựa chọn phương pháp cải thiện mô hình, thiết kế thực nghiệm và xác định các thước đo đánh giá.
+
+**Nghiên cứu thực nghiệm.** Chuẩn bị dữ liệu ViBIRD và đánh giá các mô hình ngôn ngữ mở cỡ nhỏ trên bài toán Text-to-SQL tiếng Việt. Đề tài triển khai phản hồi thực thi và tinh chỉnh LoRA, đánh giá riêng và kết hợp hai phương pháp, đồng thời so sánh với các cấu hình đối chứng. Các lựa chọn cho kết quả chính được thực hiện trên tập kiểm định trước khi đánh giá trên tập kiểm tra.
+
+Kết quả được phân tích theo độ chính xác thực thi, Soft F1, các nhóm lỗi và chi phí. Đề tài sử dụng khoảng tin cậy và kiểm định thống kê để hỗ trợ đánh giá, đồng thời xây dựng và kiểm tra ứng dụng ViSQL nhằm minh họa hệ thống.
 
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
-- Phân loại từng câu sai theo việc nó có dấu hiệu khi chạy hay không. Ở cả hai mô hình, khoảng 26% câu của tập kiểm tra là lỗi im lặng, nên phản hồi thực thi tối đa chỉ đạt khoảng 73–75%. Mô hình giỏi hơn, kể cả sau tinh chỉnh, cũng không có ít lỗi im lặng hơn.
-- Một vòng lặp phản hồi thực thi chỉ đọc cơ sở dữ liệu và không cần đáp án, gồm thông báo lỗi, gợi ý giá trị, gợi ý lược đồ, kiểm tra kết quả bất thường và chẩn đoán nguyên nhân. Vòng lặp tăng EX của hai mô hình thêm 6,00 và 7,30 điểm (có ý nghĩa thống kê) mà không làm sai câu nào vốn đúng.
-- Tinh chỉnh LoRA cả hai mô hình với cùng dữ liệu và cùng cấu hình, đo cùng điều kiện với mô hình gốc. Tinh chỉnh tăng EX 7,18 điểm ở Qwen và 3,32 điểm ở Gemma nhưng làm sai một phần câu vốn đúng và không giảm tỷ lệ lỗi im lặng. Kết hợp với phản hồi thực thi, hai mô hình đạt 58,02% và 63,89%, cao nhất trong các cấu hình.
-- Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
+Đề tài đạt được các kết quả chính sau.
 
-## 6. BỐ CỤC BÁO CÁO
+- Đánh giá các mô hình ngôn ngữ mở cỡ nhỏ trên ViBIRD, đồng thời phân tích sự khác biệt giữa kết quả với câu hỏi tiếng Việt và tiếng Anh.
 
-Ngoài phần Mở đầu, báo cáo gồm năm chương, phần Kết luận và bốn phụ lục:
+- Xây dựng và đánh giá phương pháp phản hồi thực thi, sử dụng thông tin từ quá trình chạy truy vấn để hỗ trợ mô hình sửa câu SQL.
 
-- **Chương 1** tổng quan bài toán Text-to-SQL, các bộ dữ liệu, các hướng dùng LLM và phản hồi thực thi, và khoảng trống nghiên cứu với tiếng Việt.
-- **Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA, độ đo EX và Soft F1, và các công cụ thống kê.
-- **Chương 3** mô tả hệ thống, dữ liệu và cách xử lý dữ liệu, vòng lặp phản hồi thực thi, các phương án đối chứng và cách tinh chỉnh LoRA.
-- **Chương 4** trình bày thiết lập thực nghiệm, các lựa chọn trên tập kiểm định, kết quả trên tập kiểm tra, phân tích lỗi và thảo luận.
-- **Chương 5** giới thiệu và đánh giá ứng dụng minh họa ViSQL.
-- **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu ưu điểm, hạn chế và hướng phát triển.
+- Đánh giá hiệu quả của tinh chỉnh LoRA và khả năng kết hợp với phản hồi thực thi trên hai mô hình. Thực nghiệm cho thấy cấu hình kết hợp đạt độ chính xác thực thi cao nhất trong các cấu hình được đánh giá.
+
+- Phân tích các nhóm lỗi có dấu hiệu khi thực thi và lỗi im lặng, qua đó làm rõ phạm vi sửa lỗi của phản hồi thực thi và sự thay đổi lỗi sau tinh chỉnh.
+
+- Kiểm tra chất lượng dữ liệu và bản dịch ViBIRD, đồng thời xây dựng ứng dụng ViSQL để minh họa khả năng truy vấn cơ sở dữ liệu bằng tiếng Việt.
 
 ---
 
