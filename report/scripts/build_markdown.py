@@ -167,7 +167,7 @@ FILES = [
 
 front = ("# LỜI CẢM ƠN\n\n" + thanks + "\n\n# TÓM TẮT\n\n" + mo_dau_content.build_abstract().strip()
          + "\n\n# DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT\n\n" + abbrev + "\n")
-references = ("# DANH MỤC TÀI LIỆU THAM KHẢO\n\n" + references_content.INTRO + "\n\n"
+references = ("# DANH MỤC TÀI LIỆU THAM KHẢO\n\n"
               + "\n\n".join(f"[{i}] {r}" for i, r in enumerate(references_content.REFERENCES, 1)) + "\n")
 
 chuong = REPORT / "chuong"

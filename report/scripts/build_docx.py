@@ -29,7 +29,7 @@ import kl_content  # noqa: E402
 import mo_dau_content  # noqa: E402
 import references_content  # noqa: E402
 from doc import Media  # noqa: E402
-from wx import TNR, runs  # noqa: E402
+from wx import TNR, ref_bookmark, runs  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 BASE_COMMIT = "f1f2482"
@@ -67,10 +67,13 @@ for old, new in {
         "các công cụ huấn luyện và suy luận mà đề tài sử dụng.",
     "Các tài liệu dưới đây được sắp xếp theo thứ tự bảng chữ cái theo họ tác giả đầu tiên và đã được "
     "đối chiếu thông tin xuất bản với bản gốc.":
-        "Tài liệu được xếp theo thứ tự bảng chữ cái của họ tác giả đầu tiên.",
+        "@@DROP_PARAGRAPH@@",
 }.items():
     assert x.count(old) == 1, old
     x = x.replace(old, new)
+# The references need no intro line: drop the paragraph that held it.
+x, n_drop = re.subn(r"<w:p>(?:(?!</w:p>).)*@@DROP_PARAGRAPH@@(?:(?!</w:p>).)*</w:p>", "", x, flags=re.S)
+assert n_drop == 1, n_drop
 core = UN / "docProps" / "core.xml"
 text = core.read_text(encoding="utf8")
 for old, new in RENAMES.items():
@@ -250,7 +253,29 @@ assert len(ref_paras) == 22, len(ref_paras)
 r0, r1 = ref_region.find(ref_paras[0]), ref_region.find(ref_paras[-1]) + len(ref_paras[-1])
 REF_PPR = ('<w:pPr><w:spacing w:after="100" w:before="40" w:line="300"/><w:ind w:left="480" w:hanging="480"/>'
            '<w:jc w:val="left"/></w:pPr>')
-new_refs = "".join(f"<w:p>{REF_PPR}{runs(f'[{i}] ' + r.replace('`', ''), sz=22)}</w:p>"
+# Each entry carries a bookmark that the in-text citations link to (wx.runs); its arXiv id, DOI or URL
+# links to the web.
+WEB = re.compile(r"arXiv:(?P<arxiv>\d{4}\.\d{4,5})|DOI: (?P<doi>10\.\S+?)(?=\.?(?:\s|$))|(?P<url>https?://[^\s)]+)")
+web_links = []  # (rId, url)
+
+
+def ref_runs(text):
+    out, pos = [], 0
+    for m in WEB.finditer(text):
+        url = (f"https://arxiv.org/abs/{m['arxiv']}" if m["arxiv"] else
+               f"https://doi.org/{m['doi']}" if m["doi"] else m["url"])
+        rid = f"rIdRefWeb{len(web_links) + 1}"
+        web_links.append((rid, url))
+        out.append(runs(text[pos:m.start()], sz=22, cite=False))
+        out.append(f'<w:hyperlink r:id="{rid}" w:history="1">{runs(m.group(0), sz=22, cite=False)}</w:hyperlink>')
+        pos = m.end()
+    out.append(runs(text[pos:], sz=22, cite=False))
+    return "".join(out)
+
+
+new_refs = "".join(f'<w:p>{REF_PPR}<w:bookmarkStart w:id="{9000 + i}" w:name="{ref_bookmark(i)}"/>'
+                   f"{ref_runs(f'[{i}] ' + r.replace('`', ''))}"
+                   f'<w:bookmarkEnd w:id="{9000 + i}"/></w:p>'
                    for i, r in enumerate(references_content.REFERENCES, 1))
 x = x[:ref_h] + ref_region[:r0] + new_refs + ref_region[r1:] + x[ref_end:]
 
@@ -288,6 +313,10 @@ for rid, target, source in media.files:
     rels = rels.replace("</Relationships>",
                         f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
                         f'relationships/image" Target="{target}"/></Relationships>')
+for rid, url in web_links:
+    rels = rels.replace("</Relationships>",
+                        f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+                        f'relationships/hyperlink" Target="{escape(url)}" TargetMode="External"/></Relationships>')
 rels_path.write_text(rels, encoding="utf8")
 
 # 6. Zip -------------------------------------------------------------------

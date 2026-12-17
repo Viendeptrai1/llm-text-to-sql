@@ -3,6 +3,8 @@
 import re
 from xml.sax.saxutils import escape
 
+import references_content
+
 TNR = '<w:rFonts w:ascii="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman" w:hAnsi="Times New Roman"/>'
 BODY_SZ = 26      # 13 pt body text
 TABLE_SZ = 22     # 11 pt table text
@@ -28,19 +30,68 @@ def run(text, sz, bold=False, italic=False, vert=None):
     return f'<w:r>{rpr(sz, bold, italic, vert)}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
 
 
+def _ref_keys():
+    """(first-author surname, year) -> 1-based index into REFERENCES."""
+    keys = {}
+    for i, ref in enumerate(references_content.REFERENCES, 1):
+        surname = re.split(r",|\. \(", ref, maxsplit=1)[0]
+        year = re.search(r"\((\d{4})\)", ref).group(1)
+        keys[(surname, year)] = i
+    return keys
+
+
+REF_KEYS = _ref_keys()
+# System names used as citations in the related-work tables.
+SYSTEMS = {"Spider": "Yu", "BIRD": "Li", "ViText2SQL": "Nguyen", "CHESS": "Talaei", "CodeS": "Li",
+           "DAIL-SQL": "Gao", "DIN-SQL": "Pourreza", "MAC-SQL": "Wang", "MBR-Exec": "Shi", "SQL-R1": "Ma",
+           "Self-Debugging": "Chen", "ViR²": "Dinh"}
+CITE = re.compile(
+    r"(?P<name>(?:Gemma Team|[A-Z][\w²'-]*(?:-[A-Za-z0-9]+)*))"
+    r"(?P<etal> et al\.| & [A-Z][\w-]+)?"
+    r"(?:(?P<comma>, )|(?P<paren> \())(?P<year>(?:19|20)\d{2})(?(paren)\))"
+)
+
+
+def ref_index(match):
+    name, year = match["name"], match["year"]
+    if match["comma"] is None and not match["etal"] and name in SYSTEMS:
+        name = SYSTEMS[name]
+    return REF_KEYS.get((name, year))
+
+
+def ref_bookmark(i):
+    return f"ref_{i}"
+
+
+def _cited(text, make_run):
+    """Plain text with each author-year citation wrapped in a link to its reference."""
+    out, pos = [], 0
+    for m in CITE.finditer(text):
+        i = ref_index(m)
+        if i is None:
+            continue
+        if m.start() > pos:
+            out.append(make_run(text[pos:m.start()]))
+        out.append(f'<w:hyperlink w:anchor="{ref_bookmark(i)}" w:history="1">{make_run(m.group(0))}</w:hyperlink>')
+        pos = m.end()
+    if pos < len(text):
+        out.append(make_run(text[pos:]))
+    return "".join(out)
+
+
 TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|_\{.+?\}|\^\{.+?\}|(?<!`)`[^`]+`(?!`))")
 
 
-def runs(text, sz=BODY_SZ, bold=False, italic=False):
-    """Inline markup: **bold**, *italic*, _{sub}, ^{sup}."""
+def runs(text, sz=BODY_SZ, bold=False, italic=False, cite=True):
+    """Inline markup: **bold**, *italic*, _{sub}, ^{sup}; author-year citations link to the references."""
     out = []
     for part in TOKEN.split(text):
         if not part:
             continue
         if part.startswith("**"):
-            out.append(runs(part[2:-2], sz, True, italic))
+            out.append(runs(part[2:-2], sz, True, italic, cite))
         elif part.startswith("*"):
-            out.append(runs(part[1:-1], sz, bold, True))
+            out.append(runs(part[1:-1], sz, bold, True, cite))
         elif part.startswith("`"):
             mono = ('<w:rFonts w:ascii="Courier New" w:cs="Courier New" w:eastAsia="Courier New" '
                     'w:hAnsi="Courier New"/>')
@@ -50,6 +101,8 @@ def runs(text, sz=BODY_SZ, bold=False, italic=False):
             out.append(run(part[2:-1], sz, bold, italic, "subscript"))
         elif part.startswith("^{"):
             out.append(run(part[2:-1], sz, bold, italic, "superscript"))
+        elif cite:
+            out.append(_cited(part, lambda t: run(t, sz, bold, italic)))
         else:
             out.append(run(part, sz, bold, italic))
     return "".join(out)
