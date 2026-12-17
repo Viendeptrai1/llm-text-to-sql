@@ -64,7 +64,7 @@ Ba tập có phân bố loại câu SQL gần như nhau nhưng khác rõ về ng
 
 *Hình 3.2. Nguồn dịch, kiến thức ngoài và loại câu SQL của ba tập*
 
-Các câu thiếu kiến thức ngoài không phải do dịch: đối chiếu 545 câu thiếu thuộc các cơ sở dữ liệu dùng để huấn luyện với BIRD gốc cho thấy chúng cũng thiếu ngay từ bản tiếng Anh. Ở tập kiểm tra, 300 câu (19,6%) dùng ít nhất một cột có tên khó đoán (chẳng hạn A2 là tên quận) mà kiến thức ngoài không nêu, nên prompt chính đưa toàn bộ mô tả cột vào (mục 3.4). Mô tả cột có ở 3.052/3.272 cột của các cơ sở dữ liệu huấn luyện và 652/798 cột của tập kiểm tra.
+Việc một số câu không có kiến thức ngoài không phải lỗi dịch. Trong các cơ sở dữ liệu dùng để huấn luyện có 545 câu như vậy, và chúng cũng không có kiến thức ngoài ngay trong BIRD tiếng Anh. Ở tập kiểm tra, 300 câu (19,6%) dùng ít nhất một cột có tên khó đoán (chẳng hạn A2 là tên quận) mà kiến thức ngoài không nêu, nên prompt chính đưa toàn bộ mô tả cột vào (mục 3.4). Mô tả cột có ở 3.052/3.272 cột của các cơ sở dữ liệu huấn luyện và 652/798 cột của tập kiểm tra.
 
 Chỉ tập kiểm tra có nhãn độ khó (925 câu dễ, 464 câu trung bình, 145 câu khó). Bộ luật kiểm tra hình thức gắn cờ 20 câu của tập kiểm tra (1,30%) có lỗi bản dịch, như lẫn chữ Hán hoặc mất giá trị lọc. Ngoài ra, 7 câu có SQL chuẩn trả về tập dòng khác khi đổi thứ tự quét bảng.
 
@@ -226,11 +226,11 @@ Thuật toán 3.2 mô tả vòng lặp cho một câu hỏi và Hình 3.4 vẽ l
 
 *Hình 3.4. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)*
 
-Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Quy tắc ở bước 13 bảo đảm một lần sửa hỏng không kéo câu trả lời từ trạng thái chạy được xuống trạng thái lỗi. Quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
+Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Theo dòng 13, nếu lần sửa cuối làm câu SQL báo lỗi, hệ thống nộp lại câu chạy được gần nhất. Nhờ vậy, việc sửa không bao giờ biến một câu đang chạy được thành câu lỗi. Quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.
 
 ### 3.5.4. Suy ra cấu hình con từ một lượt chạy
 
-Vì thông điệp cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, 4 vòng) để suy ra chính xác kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Ba thành phần bổ sung sau (gợi ý lược đồ, kiểm tra kết quả đáng ngờ, chẩn đoán nguyên nhân) thay đổi nội dung thông điệp hoặc điều kiện kích hoạt, nên mỗi thành phần được đánh giá bằng một lượt chạy thật trên tập kiểm định (mục 4.2).
+Các mức kích hoạt lồng nhau: error chỉ sửa khi lỗi, empty sửa khi lỗi hoặc rỗng, always sửa mọi câu. Với cùng một trạng thái thất bại, thông điệp gửi cho mô hình giống nhau ở mọi mức, và giải mã tham lam luôn cho cùng câu trả lời. Vì vậy chỉ cần chạy một lần ở mức rộng nhất (always, 5 dòng, 4 vòng) rồi đọc nhật ký là biết mức hẹp hơn sẽ làm gì: nó đi đúng các bước đó, cho tới lần đầu gặp trạng thái nó không sửa (ví dụ mức error gặp kết quả rỗng) thì dừng. Số vòng cũng vậy: kết quả với 2 vòng là kết quả sau vòng thứ hai của lượt chạy 4 vòng. Tính chất này được kiểm tra bằng unit test. Ba thành phần thêm sau (gợi ý lược đồ, kiểm tra kết quả đáng ngờ, chẩn đoán nguyên nhân) làm thay đổi thông điệp hoặc điều kiện kích hoạt, nên không suy ra được theo cách này, và mỗi thành phần cần một lượt chạy riêng trên tập kiểm định (mục 4.2).
 
 ## 3.6. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
 
@@ -282,10 +282,10 @@ Hai mô hình dùng chung một công thức huấn luyện, chỉ những đi�
 | Hàm mất mát | NLL trên SQL và token kết thúc, chia cho tổng token có nhãn trong cửa sổ tích lũy |
 | Phần cứng | 1 × NVIDIA A100 80 GB, lưu checkpoint mỗi 50 bước và cuối mỗi epoch |
 
-Trước khi huấn luyện chính thức, hệ thống dựng lại toàn bộ prompt từ dữ liệu gốc và chỉ cho chạy nếu trùng từng byte với gói dữ liệu, kiểm tra mặt nạ nhãn trên toàn bộ 8.162 + 551 mẫu, rồi chạy thử trên GPU với mẫu dài nhất để chắc không thiếu bộ nhớ.
+Trước khi huấn luyện chính thức, hệ thống kiểm tra ba điều. Một, prompt trong gói dữ liệu SFT trùng từng byte với prompt dựng lại từ dữ liệu gốc. Hai, ở cả 8.162 + 551 mẫu, loss chỉ tính trên phần SQL, không lẫn phần prompt. Ba, mẫu dài nhất chạy được trên GPU mà không thiếu bộ nhớ.
 
 ### 3.7.2. Chọn checkpoint, hệ số LoRA và điều kiện đánh giá
 
-Checkpoint được chọn trên tập kiểm định theo EX, không theo loss, vì loss khi mô hình được mớm đáp án không phản ánh lỗi lúc tự sinh SQL. Sau khi chọn checkpoint trong hai checkpoint cuối epoch, hệ số α lúc suy luận được so giữa 32 (bằng lúc huấn luyện) và 16 (giảm một nửa mức tác động của adapter), cả hai trong cùng một lượt phục vụ. Kết quả chọn ở mục 4.2.4.
+Checkpoint được chọn trên tập kiểm định theo EX, không theo loss. Lúc tính loss, mô hình luôn được cho sẵn các token đúng phía trước. Lúc dùng thật, mô hình phải tự viết cả câu, và một token sai ở đầu có thể làm sai cả câu, nên loss thấp chưa chắc EX cao. Có hai checkpoint để chọn: cuối epoch 1 và cuối epoch 2. Sau khi chọn checkpoint, nhóm thử hệ số α lúc suy luận là 32 (bằng lúc huấn luyện) hoặc 16 (adapter tác động bằng một nửa), cả hai chạy trên cùng một máy chủ để so cho công bằng. Kết quả chọn ở mục 4.2.4.
 
 Mô hình SFT được đánh giá đúng như mô hình gốc: vLLM 0.34, bf16, GPU L40S, giải mã tham lam, đầu vào D. Adapter được nạp cạnh mô hình gốc trên cùng máy chủ. SFT + phản hồi thực thi dùng đúng cấu hình phản hồi cuối cùng của mục 3.5. Như với mô hình gốc, lần thử đầu của lượt SFT + phản hồi chính là câu trả lời của mô hình SFT khi không có phản hồi, nên mỗi mô hình chỉ cần hai lượt chạy để có đủ bốn cấu hình: zero-shot, phản hồi thực thi, SFT và SFT + phản hồi thực thi.

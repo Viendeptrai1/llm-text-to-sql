@@ -35,8 +35,8 @@ def build(media):
     P("Giải mã tham lam (greedy decoding) luôn chọn token có xác suất cao nhất ở mỗi bước:", keep_next=True)
     EQ(msub(mhat(mr("x")), mr("t")) + mr("=")
        + mlimlow(t("arg max"), mr("v∈V")) + p_theta + mdelim(mr("v|") + x_lt))
-    P("Cách giải mã này không có yếu tố ngẫu nhiên, nên kết quả tái lập được và cho phép suy ra cấu hình con từ cùng "
-      "một nhật ký chạy (mục 3.5.4). Để chạy hàng nghìn câu hỏi trên một GPU, đề tài dùng vLLM (Kwon et al., "
+    P("Cách giải mã này không có yếu tố ngẫu nhiên: cùng một prompt luôn cho cùng một câu trả lời. Nhờ vậy kết quả "
+      "chạy lại được, và từ một lượt chạy có thể tính ra kết quả của nhiều cấu hình khác (mục 3.5.4). Để chạy hàng nghìn câu hỏi trên một GPU, đề tài dùng vLLM (Kwon et al., "
       "2023): bộ nhớ đệm khóa–giá trị được quản lý theo trang (PagedAttention), và phần prompt chung giữa các câu "
       "cùng cơ sở dữ liệu được tính một lần (prefix caching). Khi vLLM gom nhiều yêu cầu thành batch động, thứ tự "
       "phép cộng số thực thay đổi nhẹ giữa các lần chạy, nên ngay cả giải mã tham lam cũng không hoàn toàn tất định. "
@@ -71,8 +71,9 @@ def build(media):
                       + msub(mr("y"), mr("i,<t"))))
     EQ(mr("ℒ") + mdelim(mr("φ")) + mr("=−") + mfrac(mr("1"), sum_labels)
        + mnary("∑", mr("i∈ℬ"), "", mnary("∑", msub(mr("t∈T"), mr("i")), "", log_p)))
-    P("với φ là tham số LoRA, T_{i} là các vị trí token SQL của mẫu i trong một lần tích lũy gradient ℬ. Chuẩn hóa "
-      "theo tổng số token có nhãn của cả lần tích lũy giúp câu SQL ngắn và dài được tính trọng số như nhau theo token.")
+    P("với φ là tham số LoRA, T_{i} là các vị trí token SQL của mẫu i trong một lần tích lũy gradient ℬ. Loss được "
+      "chia cho tổng số token SQL của cả lần tích lũy, nên mỗi token SQL có trọng số như nhau, dù nằm trong câu ngắn "
+      "hay câu dài.")
 
     H(2, "2.5. ĐỘ ĐO EXECUTION ACCURACY (EX)")
     P("Một câu hỏi có thể được trả lời đúng bằng nhiều câu SQL khác nhau, nên so khớp chuỗi dễ chấm sai câu đúng. "

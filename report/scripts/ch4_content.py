@@ -99,9 +99,10 @@ def build(media):
       "không đổi (57,89% và 57,71%, p = 1,00). Mốc 60,80% của Qwen thấp hơn 60,98% ở Bảng {T:design} vì đây là "
       "lượt chạy lại trong phiên mới (mục 4.1). Cấu hình chốt ở giai đoạn này, gọi là **PHTT cơ bản**, gồm kích "
       "hoạt empty, gợi ý giá trị, gợi ý lược đồ và tối đa 2 vòng (cột cuối của Hình {F:design}).")
-    P("Bước này cũng làm lộ ra lỗi trong dữ liệu. Ở phiên bản tập kiểm định cũ (560 câu), 17/18 trường hợp gợi ý giá "
-      "trị bị tính “làm sai” rơi vào 9 câu có SQL chuẩn lọc sai dạng giá trị. Mô hình đã truy vấn đúng dữ liệu thật, "
-      "nhưng EX lại thưởng cho kết quả rỗng của SQL chuẩn. Phát hiện này dẫn tới bước kiểm tra SQL chuẩn ở mục 3.2.2.")
+    P("Bước này cũng làm lộ ra lỗi trong dữ liệu. Trên tập kiểm định cũ (560 câu), có 18 trường hợp gợi ý giá trị "
+      "bị tính là làm sai. Xem lại thì 17 trường hợp thuộc 9 câu có SQL chuẩn bị sai: SQL chuẩn lọc theo một giá trị "
+      "viết khác với dữ liệu nên trả về rỗng. Mô hình nhờ gợi ý đã viết đúng giá trị và ra dữ liệu thật, nhưng vì "
+      "đáp án chuẩn là rỗng nên EX tính câu đó là sai. Phát hiện này dẫn tới bước kiểm tra SQL chuẩn ở mục 3.2.2.")
     P("Cũng trên tập kiểm định, nhóm thử ba cấu hình few-shot. Không cấu hình nào vượt zero-shot, và chọn ví dụ gần "
       "nhất theo TF-IDF còn làm Qwen giảm 4,35–4,72 điểm (p < 0,05). Cấu hình ba ví dụ ngẫu nhiên (random-k3) được "
       "giữ làm đại diện few-shot khi chạy trên tập kiểm tra.")
@@ -190,7 +191,7 @@ def build(media):
       "nhiều (mục 4.4.1).")
     P("Soft F1 luôn cao hơn EX khoảng 2–4 điểm, nghĩa là câu sai thường sai hẳn (mục 4.4.1). "
       "Riêng ở Qwen, SFT có EX cao hơn PHTT nhưng Soft F1 thấp hơn một chút (56,12 so với 56,20), vì câu PHTT sửa được "
-      "thường là câu trước đó rỗng hoặc lỗi, tức Soft F1 bằng 0, nên mỗi câu sửa được nâng Soft F1 nhiều hơn.")
+      "hầu hết trước đó bị lỗi hoặc trả về rỗng, có Soft F1 bằng 0, nên mỗi câu sửa đúng kéo Soft F1 từ 0 lên 1.")
 
     H(3, "4.3.2. Đóng góp của từng thành phần phản hồi")
     P("Bảng {T:final} và Hình {F:final} cho kết quả của thang cấu hình ở mục 3.6.1 trên hai mô hình gốc.")
@@ -240,8 +241,9 @@ def build(media):
        ["Gemma", "+2,70", "+3,88", "+5,52"]],
       [2300, 2257, 2257, 2257], "lccc")
     P("Mức tăng của Gemma trên tập kiểm tra (+3,32 điểm) thấp hơn nhiều so với trên tập kiểm định (+7,26 điểm), còn ở "
-      "Qwen hai mức gần nhau (+7,18 và +6,17 điểm). Hệ số α = 16 của Gemma được chọn trên tập kiểm định với cách "
-      "biệt 1,27 điểm (7 câu), nên một phần lợi thế có thể không chuyển sang tập kiểm tra.")
+      "Qwen hai mức gần nhau (+7,18 và +6,17 điểm). Trên tập kiểm định, α = 16 của Gemma chỉ hơn α = 32 "
+      "có 1,27 điểm (7 câu). Cách biệt nhỏ như vậy có thể một phần do ngẫu nhiên, nên không chắc giữ được trên tập "
+      "kiểm tra.")
     P("Áp dụng PHTT lên mô hình SFT, số câu kích hoạt vòng sửa giảm từ 419 xuống 311 ở Qwen và từ 309 xuống 268 ở "
       "Gemma, vì mô hình SFT ít viết câu lỗi hơn. PHTT sửa đúng 70 câu ở Qwen-SFT và 97 câu ở Gemma-SFT, không làm "
       "sai câu nào, với 1,25 và 1,22 lần gọi mỗi câu. Tỷ lệ sửa đúng trong nhóm được kích hoạt là 22,6% và 36,3%, "
@@ -297,22 +299,24 @@ def build(media):
        ["Gemma 4 E4B", "832", "89", "155", "63", "395", "112 (36,5%)", "61,54", "74,25"]],
       [1800, 800, 900, 1000, 800, 1300, 1100, 900, 800], "lcccccccc",
       notes="Các nhóm sau cột “Đúng ngay” chỉ gồm câu sai ở lần thử đầu. Trong ngoặc: tỷ lệ sửa đúng trong nhóm "
-            "được kích hoạt (lỗi, quá hạn, rỗng, toàn NULL, đáng ngờ). Trần: EX đạt được nếu mọi câu được kích hoạt "
-            "đều được sửa đúng, tức giới hạn trên của mọi phương pháp chỉ kích hoạt theo tín hiệu thực thi.")
+            "được kích hoạt (lỗi, quá hạn, rỗng, toàn NULL, đáng ngờ). Trần: EX tối đa nếu mọi câu được kích hoạt "
+            "đều được sửa đúng. Không phương pháp nào chỉ sửa khi có dấu hiệu lúc chạy vượt được mức này.")
     F("repair", FIG / "hinh-4-6-sua-theo-trang-thai.png", "Tỷ lệ câu sai được PHTT sửa đúng theo trạng thái lần thử đầu",
       width_cm=13.5)
-    P("**Lỗi im lặng đặt trần cho PHTT.** 406 câu ở Qwen và 395 câu ở Gemma (khoảng 26% tập kiểm tra) chạy ra dữ "
-      "liệu sai mà không có dấu hiệu nào để vòng sửa bám vào. Dù sửa đúng mọi câu được kích hoạt, EX cũng chỉ đạt "
-      "73,53% và 74,25%. Kiểm tra kết quả đáng ngờ đã nâng trần này thêm khoảng 4–5 điểm so với chỉ kích hoạt khi "
-      "lỗi hoặc rỗng.")
+    P("**Lỗi im lặng đặt trần cho PHTT.** Khoảng 26% câu của tập kiểm tra (406 câu ở Qwen, 395 câu ở Gemma) gặp "
+      "lỗi im lặng: SQL chạy được, ra dữ liệu, nhưng sai, và không có dấu hiệu nào để vòng sửa phát hiện. PHTT "
+      "không chạm được tới những câu này, nên kể cả khi mọi câu được kích hoạt đều sửa đúng, EX cũng chỉ lên tối đa "
+      "73,53% (Qwen) và 74,25% (Gemma). Nhờ kiểm tra kết quả đáng ngờ, mức tối đa này cao hơn khoảng 4–5 điểm so "
+      "với khi chỉ kích hoạt lúc SQL lỗi hoặc trả về rỗng.")
     P("**PHTT an toàn nhưng còn xa trần.** PHTT không làm sai câu nào vì gần như mọi câu được kích hoạt đều đã sai "
       "từ đầu (418/419 câu ở Qwen, 307/309 ở Gemma) và quy tắc chọn câu nộp lùi về lần chạy được gần nhất. Số câu "
       "nộp cuối còn lỗi giảm từ 181 xuống 26 ở Qwen và từ 89 xuống 10 ở Gemma. Nhưng mô hình chỉ sửa đúng 22,0% (Qwen) "
       "và 36,5% (Gemma) số câu được kích hoạt, nên còn cách trần 21,25 và 12,71 điểm. Không câu quá hạn nào được "
       "sửa. Thêm vòng sửa không giúp (vòng thứ ba và thứ tư thêm tối đa 0,18 điểm, mục 4.2.2). Trên tập kiểm định, "
-      "khoảng hai phần ba số câu sửa trượt kết thúc bằng một câu chạy ra dữ liệu nhưng vẫn sai, tức mô hình đã sửa lỗi "
-      "mà thông điệp chỉ ra nhưng chọn sai ý. Vì vậy, với các câu đã được phát hiện, nút thắt là khả năng "
-      "sửa của mô hình, khớp với việc thêm chẩn đoán nguyên nhân gần như không đổi EX.")
+      "khoảng hai phần ba số câu sửa trượt kết thúc bằng một câu chạy ra dữ liệu nhưng vẫn sai, nghĩa là mô hình đã hết "
+      "lỗi mà thông điệp báo, nhưng câu mới vẫn hiểu sai câu hỏi. Như vậy hệ thống đã tìm ra câu cần sửa, chỗ yếu là "
+      "mô hình sửa chưa đúng. Điều này cũng giải thích vì sao thêm chẩn đoán nguyên nhân, tức thông điệp chi tiết "
+      "hơn, gần như không đổi EX.")
     P("**Gemma dùng phản hồi tốt hơn Qwen**, ở mọi trạng thái (Hình {F:repair}) và cả khi không có thông tin thực "
       "thi. Ở cấu hình tự xem lại, Qwen đổi SQL ở 289 câu: 29/79 câu đúng bị đổi thành sai, chỉ 8 câu chạy ra dữ liệu "
       "nhưng sai được sửa đúng. Gemma đổi SQL ở 326 câu: 21/100 câu đúng bị đổi thành sai, 23 câu chạy ra dữ liệu "
@@ -345,9 +349,10 @@ def build(media):
     P("Hình {F:budget} so bốn nhóm câu của Bảng {T:status} giữa mô hình gốc và mô hình SFT.")
     F("budget", FIG / "hinh-4-10-nhom-loi.png", "Bốn nhóm câu trên tập kiểm tra: mô hình gốc và mô hình SFT")
     P("SFT làm nhóm đúng ngay lần đầu lớn lên và nhóm có dấu hiệu lỗi nhỏ đi, nhưng tỷ lệ lỗi im lặng gần như "
-      "không đổi: 26,47% → 26,34% ở Qwen và 25,75% → 25,03% ở Gemma. Trần của phương pháp kích hoạt theo tín hiệu thực "
-      "thi vì vậy chỉ nhích từ khoảng 73,5–74,3% lên 73,7–75,0%. Bảng {T:transitions} cho thấy con số gần như "
-      "không đổi này là kết quả của hai dòng ngược chiều.")
+      "không đổi: 26,47% → 26,34% ở Qwen và 25,75% → 25,03% ở Gemma. Vì vậy, mức EX tối đa PHTT có thể đạt cũng gần như "
+      "không đổi: từ 73,53% lên 73,66% ở Qwen, từ 74,25% lên 74,97% ở Gemma. Tỷ lệ này đứng yên không phải vì SFT "
+      "không động tới lỗi im lặng. SFT sửa được một phần lỗi im lặng nhưng cũng tạo ra số lỗi im lặng mới gần bằng "
+      "(Bảng {T:transitions}).")
     T("transitions", "Nhóm của từng câu trước và sau SFT (tập kiểm tra)",
       ["Nhóm ở mô hình gốc", "Mô hình", "Đúng ngay", "PHTT sửa đúng", "Kích hoạt, sửa trượt", "Lỗi im lặng"],
       [["Đúng ngay", "Qwen", "601", "11", "27", "71"],
@@ -366,8 +371,8 @@ def build(media):
     P("SFT cũng tạo ra lỗi im lặng mới. Mô hình SFT viết câu SQL chạy được với tên cột đúng, nhưng khi vẫn hiểu sai "
       "câu hỏi thì câu sai không còn báo lỗi và PHTT mất tín hiệu để sửa. 71 câu Qwen gốc trả lời đúng ngay thành lỗi "
       "im lặng sau SFT, và 73 câu trước đây có dấu hiệu lỗi (vòng sửa kích hoạt nhưng sửa trượt) nay chạy ra một kết "
-      "quả sai mà không còn dấu hiệu gì. Ở Gemma, hai con số này là 44 và 35 câu. Ở Qwen, số lỗi im lặng có cùng kích "
-      "thước với đáp án nhưng sai giá trị tăng từ 199 lên 227 câu.")
+      "quả sai mà không còn dấu hiệu gì. Ở Gemma, hai con số này là 44 và 35 câu. Ở Qwen, số câu lỗi im lặng trả về đúng "
+      "số dòng và số cột như đáp án nhưng sai giá trị tăng từ 199 lên 227 câu.")
     P("Nhóm kích hoạt nhưng sửa trượt thu hẹp (326 → 240 câu ở Qwen, 195 → 170 câu ở Gemma) chủ yếu vì có ít câu "
       "được kích hoạt hơn, còn tỷ lệ sửa đúng trong nhóm được kích hoạt gần như không đổi (mục 4.3.3).")
     P("PHTT chỉ đụng tới câu có dấu hiệu lỗi, nên không làm sai câu nào nhưng không với tới lỗi im lặng. SFT thay "
@@ -386,8 +391,8 @@ def build(media):
     H(3, "4.4.4. Khoảng cách tiếng Việt – tiếng Anh")
     F("language", FIG / "hinh-4-8-viet-anh.png",
       "EX với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra (đầu vào D, PHTT cơ bản)", width_cm=13.5)
-    P("Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu, với PHTT "
-      "cơ bản (cấu hình duy nhất đã chạy bằng tiếng Anh), cho thấy câu hỏi tiếng Việt thấp hơn 6,45 điểm ở "
+    P("Nhóm chạy lại hai mô hình gốc trên cùng 1.534 câu, nhưng dùng câu hỏi và kiến thức ngoài tiếng Anh gốc của "
+      "BIRD, với PHTT cơ bản (cấu hình duy nhất đã chạy bằng tiếng Anh). Kết quả: câu hỏi tiếng Việt thấp hơn 6,45 điểm ở "
       "zero-shot và 7,17 điểm sau PHTT cơ bản ở Qwen, 2,61 và 2,28 điểm ở Gemma (Hình {F:language}, p ≤ 0,013). "
       "Phản hồi tăng EX gần như nhau ở hai ngôn ngữ (tiếng Anh: +5,35 điểm ở Qwen, +4,43 điểm ở Gemma), nên không "
       "thu hẹp khoảng cách. So với Điều kiện A (5,21 và 3,13 điểm ở zero-shot, Phụ lục C), mô tả cột nới khoảng "
@@ -410,7 +415,7 @@ def build(media):
       "chủ yếu làm mô hình nối sai sang tên cột hoặc giá trị tiếng Anh, còn mức hiểu ý câu hỏi gần như ngang bản "
       "tiếng Anh. Dù phản hồi nhắm đúng vào loại lỗi này, khoảng cách vẫn không thu hẹp vì hai lý do: bản tiếng "
       "Anh cũng được sửa với tỷ lệ tương đương, và với Qwen, phản hồi kém hiệu quả hơn khi câu hỏi bằng tiếng Việt "
-      "(17,0% so với 24,5%). Vì thế khoảng cách của Qwen nới từ 5,21 lên 5,74 điểm, còn ở Gemma, nơi hai tỷ lệ gần nhau, "
+      "(tỷ lệ sửa đúng trong nhóm được kích hoạt là 17,0% so với 24,5%). Vì thế khoảng cách của Qwen nới từ 5,21 lên 5,74 điểm, còn ở Gemma, nơi hai tỷ lệ gần nhau, "
       "khoảng cách hẹp lại chút ít (3,13 xuống 2,87 điểm).")
     P("Một nguyên nhân dễ thấy nhưng chiếm phần nhỏ là chuỗi tiếng Việt lọt vào câu SQL, gặp ở 29 câu với Qwen "
       "(1,9%) và 26 câu với Gemma (1,7%). Có hai dạng:")
@@ -421,8 +426,9 @@ def build(media):
       "chiếm 15/26 câu ở Gemma.")
     P("Trong 26/29 và 23/26 trường hợp, chuỗi tiếng Việt được chép từ câu hỏi hoặc kiến thức ngoài đã dịch. Có chỗ "
       "chính bản dịch đã đổi nghĩa: câu bird-dev-00090 dịch “east Bohemia” thành “Đông Bắc Bohemia”. Phản hồi thực "
-      "thi gần như không cứu được nhóm này. Chỉ 8/29 và 10/26 câu được kích hoạt, vì truy vấn đếm trả về 0 hoặc nhãn "
-      "CASE vẫn được xem là có dữ liệu. Sau phản hồi vẫn còn 26 và 17 câu chứa chuỗi tiếng Việt. Cùng các câu đó, "
+      "thi gần như không cứu được nhóm này. Ở PHTT cơ bản, chỉ 8/29 câu (Qwen) và 10/26 câu (Gemma) kích "
+      "hoạt vòng sửa. Lý do là câu đếm trả về số 0 hay câu trả nhãn 'Có'/'Không' vẫn có một dòng kết quả, nên bị "
+      "coi là chạy bình thường. Sau phản hồi vẫn còn 26 và 17 câu chứa chuỗi tiếng Việt. Cùng các câu đó, "
       "bản tiếng Anh sau phản hồi đúng 10 câu ở mỗi mô hình, bản tiếng Việt chỉ đúng 3 câu (Qwen) và 6 câu (Gemma). "
       "Phần chênh này tương đương 0,3–0,5 điểm, chưa tới một phần mười khoảng cách Việt–Anh. Phát hiện này dẫn tới "
       "hai dấu hiệu đáng ngờ của PHTT (kết quả là một số 0, chuỗi tiếng Việt không có trong cột). Với đầu vào D, "
@@ -442,7 +448,7 @@ def build(media):
       "kiểm tra) nhưng giảm hơn một nửa ở Gemma (+7,26 và +3,32 điểm). SFT thay đổi cách mô hình viết SQL cho mọi câu, "
       "nên tác dụng của nó phụ thuộc vào cơ sở dữ liệu nhiều hơn tác dụng của PHTT (mục 4.3.3).")
     P("Xếp hạng giữa hai mô hình thì không chuyển sang tập kiểm tra. Trên tập kiểm định, Qwen2.5-Coder-7B hơn Gemma 4 E4B 4,72 điểm, "
-      "và khi lấy mẫu lại có hoàn lại theo cơ sở dữ liệu (10.000 lần), Qwen thắng trong 99,6% số lần, nên thứ hạng "
+      "và khi rút ngẫu nhiên lại các cơ sở dữ liệu của tập kiểm định 10.000 lần (bootstrap), Qwen vẫn hơn trong 99,6% số lần, nên thứ hạng "
       "trên tập kiểm định không phải do nhiễu (Điều kiện A). Trên tập kiểm tra với đầu vào D, Gemma thắng ở 9/11 cơ sở dữ "
       "liệu ở zero-shot và ở cả 11/11 sau PHTT, cách xa nhất ở debit_card_specializing (56,2% so với 32,8% ở "
       "zero-shot) và thrombosis_prediction (50,9% so với 31,3%). Gemma cũng thắng với câu hỏi tiếng Anh (56,78% so "
@@ -476,9 +482,9 @@ def build(media):
        ["Đề tài (đầu vào D)", "Việt", "Gemma 4 E4B", "LoRA SFT + PHTT", "63,89"]],
       [2900, 800, 1900, 2500, 971], "llllc")
     P("Các con số trong bảng không so sánh trực tiếp được, vì khác nhau về ngôn ngữ câu hỏi, cỡ mô hình, chế độ "
-      "suy luận và cách lọc lược đồ. Với câu hỏi tiếng Anh, mô hình mở 4,5–7,6B "
-      "tắt chế độ suy nghĩ cùng vòng phản hồi khoảng 1,2–1,3 lần gọi mỗi câu đạt 57,76–61,21%, cùng khoảng với "
-      "các hệ thống dùng GPT-4 năm 2023 và với CodeS-7B. Với câu hỏi tiếng Việt, Gemma 4 E4B kèm PHTT đạt 61,54%, và "
+      "suy luận và cách lọc lược đồ. Với câu hỏi tiếng Anh, hai mô hình của đề tài "
+      "(4,5–7,6B, tắt chế độ suy nghĩ, dùng PHTT cơ bản với trung bình 1,2–1,3 lần gọi mỗi câu) đạt 57,76–61,21%, "
+      "ngang các hệ thống dùng GPT-4 năm 2023 và CodeS-7B. Với câu hỏi tiếng Việt, Gemma 4 E4B kèm PHTT đạt 61,54%, và "
       "63,89% khi thêm SFT. "
       "Các hệ thống học tăng cường có suy luận dài vẫn cao hơn khoảng 3–7 điểm.")
     return c

@@ -84,9 +84,11 @@ def build(media):
       "Các hệ thống này đo trên câu hỏi tiếng Anh và báo cáo kết quả của cả hệ thống, ít tách riêng phần đóng góp của "
       "nội dung phản hồi.")
     P("Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL "
-      "chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Phần đề tài bổ sung là cách đánh giá: một thang đối chứng tách nội dung phản hồi "
-      "khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt, phép "
-      "đo khi kết hợp với tinh chỉnh LoRA, và phân tích loại lỗi mà mỗi hướng sửa được.")
+      "chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Đề tài bổ sung ba điểm về đánh giá. Thứ nhất, một dãy cấu hình thêm dần từng "
+      "thành phần phản hồi, kèm cấu hình tự xem lại không có thông tin thực thi, để biết mức tăng đến từ nội dung "
+      "phản hồi hay chỉ từ việc gọi mô hình thêm một lần; đây cũng là cách kiểm tra nhận định của Huang et al. "
+      "(2024) trên Text-to-SQL tiếng Việt. Thứ hai, đo phản hồi khi kết hợp với tinh chỉnh LoRA. Thứ ba, phân tích "
+      "mỗi hướng sửa được loại lỗi nào.")
     P("Bảng {T:related} tóm tắt các công trình trên.")
     T("related", "Tóm tắt các công trình liên quan và phần đề tài kế thừa",
       ["Công trình", "Ý tưởng chính", "Dữ liệu", "Ưu điểm", "Hạn chế", "Dùng trong đề tài"],
