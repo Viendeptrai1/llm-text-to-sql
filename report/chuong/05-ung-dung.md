@@ -4,7 +4,7 @@
 
 ## 5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN
 
-ViSQL gồm một máy chủ Python chạy trên địa chỉ nội bộ 127.0.0.1 và hai trang web viết bằng HTML, CSS và JavaScript thuần. Máy chủ gọi trực tiếp các thành phần của hệ thống thực nghiệm: prompt đầu vào D, các phương pháp zero-shot và phản hồi thực thi, và hàm thực thi SQL (mục 3.3). Vì vậy câu trả lời trong ứng dụng được tạo đúng như trong các thí nghiệm ở Chương 4.
+ViSQL gồm một máy chủ Python chạy trên địa chỉ nội bộ 127.0.0.1 và hai trang web viết bằng HTML, CSS và JavaScript thuần. Máy chủ gọi trực tiếp các thành phần của hệ thống thực nghiệm: prompt đầu vào D, các phương pháp zero-shot và phản hồi thực thi, và hàm thực thi SQL (mục 3.3.3). Vì vậy câu trả lời trong ứng dụng được tạo đúng như trong các thí nghiệm ở Chương 4.
 
 Ứng dụng dùng được hai loại mô hình: mô hình nhỏ chạy ngay trên máy Mac qua MLX, hoặc bất kỳ endpoint nào tương thích OpenAI, chẳng hạn vLLM phục vụ Qwen2.5-Coder-7B hay mô hình SFT. API key chỉ nằm trong bộ nhớ của máy chủ, không gửi lại trình duyệt. Câu SQL do mô hình sinh ra phải bắt đầu bằng SELECT hoặc WITH và được chạy ở chế độ chỉ đọc với các giới hạn ở Bảng 5.1.
 
@@ -32,7 +32,7 @@ Giữa người dùng và đường ống sinh SQL có một lớp hội thoại
 - **Cần truy vấn** (hỏi một con số, danh sách, so sánh…): tin nhắn được viết lại thành một câu hỏi đứng riêng đủ nghĩa. Chẳng hạn sau câu “Có bao nhiêu đoàn tàu chạy theo hướng đông?”, tin nhắn “Còn hướng tây thì sao?” được hiểu là “Có bao nhiêu đoàn tàu chạy theo hướng tây?”, và ứng dụng hiện dòng “Đã hiểu là…” để người dùng kiểm tra. Câu hỏi này đi qua đúng cấu hình tốt nhất của báo cáo, PHTT bản cuối kèm toàn bộ mô tả cột, rồi mô hình viết câu trả lời tiếng Việt từ các dòng kết quả. Bảng kết quả, số lần hệ thống đã tự sửa truy vấn và câu SQL vẫn được giữ bên dưới để đối chiếu.
 - **Không cần truy vấn** (lời chào, hỏi lược đồ, hỏi về câu SQL vừa chạy…): mô hình trả lời như một chatbot, dựa trên lược đồ và các lượt trước, kể cả câu SQL và vài dòng kết quả của chúng. Mô hình được dặn không nêu số liệu không có trong các kết quả trước, và mỗi câu trả lời loại này có nút “Truy vấn dữ liệu cho câu này” phòng khi lớp hội thoại phân loại sai.
 
-Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câu hỏi dữ liệu mà không truy vấn là cách dễ bịa số nhất. Người dùng cũng có thể ép bằng lệnh /sql hoặc /chat. Mọi lượt gọi của lớp hội thoại và lượt viết câu trả lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4, còn phần sinh SQL thì giữ nguyên. Khi câu SQL chạy được nhưng vẫn có dấu hiệu đáng ngờ sau vòng sửa (mục 3.5.1), như phép đếm trả về 0 hay điều kiện lọc bằng chuỗi tiếng Việt, ứng dụng hiện một dòng cảnh báo.
+Khi phân vân, lớp hội thoại chọn truy vấn, vì trả lời một câu hỏi dữ liệu mà không truy vấn là cách dễ bịa số nhất. Người dùng cũng có thể ép bằng lệnh /sql hoặc /chat. Mọi lượt gọi của lớp hội thoại và lượt viết câu trả lời chỉ có trong ứng dụng, không thuộc các thí nghiệm ở Chương 4, còn phần sinh SQL thì giữ nguyên. Khi câu SQL chạy được nhưng vẫn có dấu hiệu đáng ngờ sau vòng sửa (mục 3.4.1), như phép đếm trả về 0 hay điều kiện lọc bằng chuỗi tiếng Việt, ứng dụng hiện một dòng cảnh báo.
 
 ![Hình 5.2. Ô chat: gõ “/” ở giữa câu để mở danh sách lệnh](../hinh/hinh-5-2-o-chat.png)
 

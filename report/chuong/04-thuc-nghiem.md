@@ -4,7 +4,7 @@ Trên tập kiểm tra, PHTT tăng EX của cả hai mô hình mà không làm s
 
 ## 4.1. THIẾT LẬP THỰC NGHIỆM
 
-Thực nghiệm dùng hai thiết lập (Bảng 4.1). Điều kiện A, với prompt chưa có mô tả cột, chỉ dùng cho giai đoạn sàng lọc trên tập kiểm định, và kết quả của nó trên tập kiểm tra nằm ở Phụ lục C. Mọi kết quả còn lại, kể cả của mô hình SFT, dùng đầu vào D (mục 3.4) trên cùng một hạ tầng vLLM. Báo cáo chỉ so sánh trong cùng một thiết lập.
+Thực nghiệm dùng hai thiết lập (Bảng 4.1). Điều kiện A, với prompt chưa có mô tả cột, được dùng để sàng lọc trên tập kiểm định và khảo sát ban đầu trên tập kiểm tra (Phụ lục C). Mọi kết quả còn lại, kể cả của mô hình SFT, dùng đầu vào D (mục 3.3.1) trên cùng một hạ tầng vLLM. Báo cáo chỉ so sánh trong cùng một thiết lập.
 
 **Bảng 4.1.** Các thiết lập đo
 
@@ -15,9 +15,11 @@ Thực nghiệm dùng hai thiết lập (Bảng 4.1). Điều kiện A, với pr
 | Mô tả cột trong prompt | Không | Có, toàn bộ |
 | Giới hạn chạy SQL | 30 giây | 30 giây trong vòng sửa. Khi chấm trên tập kiểm tra, SQL của mô hình được 300 giây, SQL chuẩn không giới hạn |
 
+Nhóm sử dụng vLLM (Kwon et al., 2023) để phục vụ các yêu cầu suy luận trên một GPU. PagedAttention quản lý bộ nhớ đệm khóa và giá trị theo trang. Cơ chế lưu đệm tiền tố (prefix caching) cho phép tái sử dụng phần tính toán chung khi nhiều câu hỏi có cùng phần đầu của prompt. Trên tập kiểm tra, việc bổ sung mô tả cột làm độ dài trung bình của prompt tăng từ khoảng 960 lên 1.920 token.
+
 Mọi lượt chạy dùng giải mã tham lam, tối đa 1.024 token sinh, tắt chế độ suy nghĩ và ghim phiên bản trọng số. Không prompt nào bị cắt. vLLM gom batch động nên hai lần chạy độc lập có thể lệch 0,3–0,4 điểm EX, vì vậy số câu sửa đúng và làm sai luôn được tính so với lần thử đầu của chính lượt chạy đó.
 
-Kết quả trên tập kiểm định được chấm như lúc chạy, với giới hạn 30 giây cho cả hai câu SQL. Kết quả trên tập kiểm tra được chấm lại theo mục 3.3. Việc này chỉ đổi kết quả của hai câu: bird-dev-00702 (SQL chuẩn chạy 456 giây, EX tăng 0,07 điểm ở những lượt trả lời đúng câu này) và một câu ở lượt few-shot của Gemma, có SQL của mô hình từng bị tính quá hạn nay chạy xong trong 13 giây.
+Kết quả trên tập kiểm định được chấm như lúc chạy, với giới hạn 30 giây cho cả hai câu SQL. Kết quả trên tập kiểm tra được chấm lại theo mục 3.3.3. Việc này chỉ đổi kết quả của hai câu: bird-dev-00702 (SQL chuẩn chạy 456 giây, EX tăng 0,07 điểm ở những lượt trả lời đúng câu này) và một câu ở lượt few-shot của Gemma, có SQL của mô hình từng bị tính quá hạn nay chạy xong trong 13 giây.
 
 ## 4.2. CÁC LỰA CHỌN TRÊN TẬP KIỂM ĐỊNH
 
@@ -52,7 +54,7 @@ Ba mô hình đầu bỏ xa phần còn lại khoảng 8 điểm. Theo kiểm đ
 
 ### 4.2.2. Điều kiện kích hoạt, gợi ý và số vòng (Điều kiện A)
 
-Nhờ tính chất suy ra cấu hình con (mục 3.5.4), một lần chạy ở cấu hình rộng nhất cho kết quả của mọi mức kích hoạt và số vòng nhỏ hơn (Bảng 4.3, Hình 4.2).
+Từ nhật ký của cấu hình rộng nhất, nhóm tính lại kết quả cho các điều kiện kích hoạt hẹp hơn và số lượt sửa ít hơn khi phần hội thoại trước lúc dừng giống nhau (Bảng 4.3, Hình 4.2 và Phụ lục A.6).
 
 **Bảng 4.3.** EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
 
@@ -113,7 +115,7 @@ Kiểm tra kết quả đáng ngờ mang lại toàn bộ mức tăng: +1,63 đi
 
 ### 4.2.4. Huấn luyện và chọn checkpoint SFT
 
-Hai mô hình được huấn luyện với cùng công thức (mục 3.7.1), mỗi mô hình 2 epoch (1.022 bước cập nhật) trên một GPU A100 80 GB: Qwen mất 4,92 giờ, Gemma mất 8,04 giờ, bộ nhớ cấp phát đỉnh khoảng 24,4–24,6 GiB. Loss trên tập kiểm định chạm đáy sớm (bước 100 ở Qwen, bước 300 ở Gemma) rồi tăng nhẹ (Hình 4.3), nhưng EX trên tập kiểm định không đi theo loss. Ở Gemma, checkpoint cuối có loss cao hơn mà EX cao hơn 2,36 điểm (Bảng 4.6). Vì vậy checkpoint và hệ số α được chọn theo EX (mục 3.7.2) và cố định trước khi chạy trên tập kiểm tra.
+Hai mô hình được huấn luyện với cùng công thức (mục 3.5.2), mỗi mô hình 2 epoch (1.022 bước cập nhật) trên một GPU A100 80 GB: Qwen mất 4,92 giờ, Gemma mất 8,04 giờ, bộ nhớ cấp phát đỉnh khoảng 24,4–24,6 GiB. Loss trên tập kiểm định chạm đáy sớm (bước 100 ở Qwen, bước 300 ở Gemma) rồi tăng nhẹ (Hình 4.3), nhưng EX trên tập kiểm định không đi theo loss. Ở Gemma, checkpoint cuối có loss cao hơn mà EX cao hơn 2,36 điểm (Bảng 4.6). Vì vậy checkpoint và hệ số α được chọn theo EX (mục 3.5.3) và cố định trước khi chạy trên tập kiểm tra.
 
 ![Hình 4.3. Loss trên dữ liệu SFT và tập kiểm định theo bước cập nhật](../hinh/hinh-4-5-loss-sft.png)
 
@@ -126,15 +128,15 @@ Hai mô hình được huấn luyện với cùng công thức (mục 3.7.1), m�
 | Qwen2.5-Coder-7B | 58,26 | 64,25 | 64,07 | Bước 511, α = 32 (64,43) |
 | Gemma 4 E4B | 53,18 | 56,62 | 58,98 | Bước 1.022, α = 16 (60,44) |
 
-*Cột gốc là lần thử đầu của lượt PHTT trên tập kiểm định. Hai cột checkpoint dùng α = 32, cột cuối là EX của cấu hình chọn trong lượt so sánh α (mục 3.7.2).*
+*Cột gốc là lần thử đầu của lượt PHTT trên tập kiểm định. Hai cột checkpoint dùng α = 32, cột cuối là EX của cấu hình chọn trong lượt so sánh α (mục 3.5.3).*
 
 ## 4.3. KẾT QUẢ TRÊN TẬP KIỂM TRA
 
-Mọi kết quả trong mục này được đo trên đủ 1.534 câu của tập kiểm tra, không thiếu dự đoán nào, với đầu vào D và cách chấm ở mục 3.3.
+Mọi kết quả trong mục này được đo trên đủ 1.534 câu của tập kiểm tra, không thiếu dự đoán nào, với đầu vào D và cách chấm ở mục 3.3.3.
 
 ### 4.3.1. Bảng kết quả chính
 
-Mỗi mô hình chỉ cần hai lượt chạy: lần thử đầu của lượt PHTT là câu trả lời zero-shot, lần thử đầu của lượt SFT + PHTT là câu trả lời của mô hình SFT (mục 3.7.2). Bảng 4.7 và Hình 4.4 cho EX của bốn cấu hình, Bảng 4.8 so từng cặp cấu hình trên cùng câu hỏi.
+Mỗi mô hình chỉ cần hai lượt chạy: lần thử đầu của lượt PHTT là câu trả lời zero-shot, lần thử đầu của lượt SFT + PHTT là câu trả lời của mô hình SFT (mục 3.6). Bảng 4.7 và Hình 4.4 cho EX của bốn cấu hình, Bảng 4.8 so từng cặp cấu hình trên cùng câu hỏi.
 
 **Bảng 4.7.** EX và Soft F1 (%) của bốn cấu hình trên tập kiểm tra
 
@@ -172,7 +174,7 @@ Soft F1 luôn cao hơn EX khoảng 2–4 điểm, nghĩa là câu sai thường 
 
 ### 4.3.2. Đóng góp của từng thành phần phản hồi
 
-Bảng 4.9 và Hình 4.5 cho kết quả của thang cấu hình ở mục 3.6.1 trên hai mô hình gốc.
+Bảng 4.9 và Hình 4.5 cho kết quả của thang cấu hình ở mục 3.7.3 trên hai mô hình gốc.
 
 **Bảng 4.9.** EX và Soft F1 (%) của thang phản hồi trên tập kiểm tra (mô hình gốc)
 

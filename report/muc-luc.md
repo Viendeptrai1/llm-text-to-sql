@@ -9,39 +9,62 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
   - 3\. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
   - 4\. PHƯƠNG PHÁP NGHIÊN CỨU
   - 5\. CÁC ĐÓNG GÓP CHÍNH
-  - 6\. BỐ CỤC BÁO CÁO
-- [CHƯƠNG 1: TỔNG QUAN](chuong/01-tong-quan.md)
-  - 1.1. BÀI TOÁN TEXT-TO-SQL
-  - 1.2. CÁC BỘ DỮ LIỆU TEXT-TO-SQL
-  - 1.3. MÔ HÌNH NGÔN NGỮ LỚN CHO TEXT-TO-SQL
-  - 1.4. PHẢN HỒI THỰC THI TRONG CÁC NGHIÊN CỨU TRƯỚC
-  - 1.5. TEXT-TO-SQL TIẾNG VIỆT VÀ KHOẢNG TRỐNG NGHIÊN CỨU
+- [CHƯƠNG 1: TỔNG QUAN LÝ THUYẾT](chuong/01-tong-quan.md)
+  - 1.1. GIỚI THIỆU
+  - 1.2. CÁC NGHIÊN CỨU LIÊN QUAN
+    - 1.2.1. Các bộ dữ liệu Text-to-SQL
+    - 1.2.2. Các phương pháp Text-to-SQL
+    - 1.2.3. Khoảng trống nghiên cứu
 - [CHƯƠNG 2: CƠ SỞ LÝ THUYẾT](chuong/02-co-so-ly-thuyet.md)
-  - 2.1. MÔ HÌNH NGÔN NGỮ LỚN VÀ MÔ HÌNH CHỈ DẪN
-  - 2.2. GIẢI MÃ THAM LAM VÀ ĐỘNG CƠ PHỤC VỤ VLLM
-  - 2.3. KỸ THUẬT PROMPT CHO TEXT-TO-SQL
-  - 2.4. TINH CHỈNH HIỆU QUẢ THAM SỐ BẰNG LORA
-  - 2.5. ĐỘ ĐO EXECUTION ACCURACY (EX)
-  - 2.6. KIỂM ĐỊNH THỐNG KÊ
-- [CHƯƠNG 3: PHƯƠNG PHÁP](chuong/03-phuong-phap.md)
-  - 3.1. TỔNG QUAN HỆ THỐNG
-  - 3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU
-    - 3.2.1. Đặc điểm dữ liệu
-    - 3.2.2. Làm sạch và chia tập
-    - 3.2.3. Dữ liệu huấn luyện SFT
-  - 3.3. THỰC THI SQL AN TOÀN
-  - 3.4. BASELINE ZERO-SHOT
-  - 3.5. PHẢN HỒI THỰC THI LÚC SUY LUẬN
-    - 3.5.1. Phân loại kết quả thực thi
-    - 3.5.2. Thông điệp phản hồi và các gợi ý
-    - 3.5.3. Vòng lặp sửa và quy tắc chọn câu nộp
-    - 3.5.4. Suy ra cấu hình con từ một lượt chạy
-  - 3.6. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
-    - 3.6.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại
-    - 3.6.2. Few-shot
-  - 3.7. TINH CHỈNH CÓ GIÁM SÁT BẰNG LORA
-    - 3.7.1. Cấu hình huấn luyện
-    - 3.7.2. Chọn checkpoint, hệ số LoRA và điều kiện đánh giá
+  - 2.1. MÔ HÌNH NGÔN NGỮ LỚN
+    - 2.1.1. Khái niệm mô hình ngôn ngữ lớn
+    - 2.1.2. Token và cơ chế sinh văn bản
+    - 2.1.3. Phương pháp giải mã
+  - 2.2. KỸ THUẬT PROMPT TRONG TEXT-TO-SQL
+    - 2.2.1. Các thành phần của prompt
+    - 2.2.2. Zero-shot và Few-shot Prompting
+  - 2.3. PHẢN HỒI THỰC THI TRONG TEXT-TO-SQL
+  - 2.4. TINH CHỈNH CÓ GIÁM SÁT MÔ HÌNH NGÔN NGỮ LỚN
+    - 2.4.1. Supervised Fine-Tuning (SFT)
+    - 2.4.2. Hàm mất mát Cross-Entropy
+    - 2.4.3. Tinh chỉnh hiệu quả tham số bằng LoRA
+  - 2.5. CÁC THƯỚC ĐO ĐÁNH GIÁ
+    - 2.5.1. Độ chính xác thực thi (EX)
+    - 2.5.2. Soft F1
+    - 2.5.3. Tỷ lệ truy vấn thực thi thành công
+    - 2.5.4. Chi phí tính toán
+  - 2.6. PHƯƠNG PHÁP THỐNG KÊ
+    - 2.6.1. Khoảng tin cậy Wilson
+    - 2.6.2. Kiểm định McNemar
+- [CHƯƠNG 3: PHƯƠNG PHÁP NGHIÊN CỨU](chuong/03-phuong-phap.md)
+  - 3.1. TỔNG QUAN PHƯƠNG PHÁP
+  - 3.2. DỮ LIỆU VÀ TIỀN XỬ LÝ DỮ LIỆU
+    - 3.2.1. Bộ dữ liệu ViBIRD
+    - 3.2.2. Làm sạch dữ liệu
+    - 3.2.3. Phân chia và đặc điểm các tập dữ liệu
+    - 3.2.4. Xây dựng dữ liệu huấn luyện SFT
+  - 3.3. PHƯƠNG PHÁP SINH TRUY VẤN SQL
+    - 3.3.1. Xây dựng prompt
+    - 3.3.2. Sinh và trích xuất truy vấn SQL
+    - 3.3.3. Thực thi truy vấn SQL
+  - 3.4. PHẢN HỒI THỰC THI TRONG TEXT-TO-SQL
+    - 3.4.1. Phân loại kết quả thực thi
+    - 3.4.2. Xây dựng thông tin phản hồi
+    - 3.4.3. Quy trình sửa truy vấn SQL
+    - 3.4.4. Ví dụ minh họa
+  - 3.5. TINH CHỈNH CÓ GIÁM SÁT BẰNG LoRA
+    - 3.5.1. Quy trình tinh chỉnh mô hình
+    - 3.5.2. Cấu hình LoRA và phương pháp huấn luyện
+    - 3.5.3. Lựa chọn checkpoint và hệ số LoRA
+  - 3.6. KẾT HỢP TINH CHỈNH VÀ PHẢN HỒI THỰC THI
+  - 3.7. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG
+    - 3.7.1. Self-review
+    - 3.7.2. Few-shot prompting
+    - 3.7.3. Phân tích đóng góp của từng thành phần
+  - 3.8. PHƯƠNG PHÁP ĐÁNH GIÁ
+    - 3.8.1. Thiết kế so sánh
+    - 3.8.2. Đánh giá và phân tích lỗi
+    - 3.8.3. Đánh giá chi phí tính toán
 - [CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ](chuong/04-thuc-nghiem.md)
   - 4.1. THIẾT LẬP THỰC NGHIỆM
   - 4.2. CÁC LỰA CHỌN TRÊN TẬP KIỂM ĐỊNH
@@ -80,6 +103,8 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
     - A.2. Prompt đầu vào D
     - A.3. Thông điệp của các cấu hình
     - A.4. Hai vết phản hồi trên tập kiểm tra
+    - A.5. Quy tắc tra cứu và chẩn đoán lỗi
+    - A.6. Khảo sát cấu hình phản hồi từ nhật ký
   - PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
   - PHỤ LỤC C. KẾT QUẢ Ở ĐIỀU KIỆN A VÀ KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
   - PHỤ LỤC D. TÊN CÁC TẬP DỮ LIỆU VÀ CÁC CÂU BỊ LOẠI
@@ -88,15 +113,17 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 
 - Bảng 1.1. Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
 - Bảng 1.2. So sánh các bộ dữ liệu Text-to-SQL liên quan
-- Bảng 1.3. Tóm tắt các công trình liên quan và phần đề tài kế thừa
-- Bảng 3.1. Các bước của quy trình, đầu vào và đầu ra
-- Bảng 3.2. Ba tập dữ liệu và vai trò trong thực nghiệm
-- Bảng 3.3. Năm trạng thái của một lần chạy SQL
-- Bảng 3.4. Các trục thiết kế của phản hồi thực thi và cấu hình được chọn
-- Bảng 3.5. Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi
-- Bảng 3.6. Các nguyên nhân được chẩn đoán theo trạng thái
-- Bảng 3.7. Các cấu hình được đánh giá
-- Bảng 3.8. Cấu hình huấn luyện LoRA cho hai mô hình
+- Bảng 1.3. Các công trình liên quan và phần đề tài kế thừa
+- Bảng 2.1. So sánh hai cách xây dựng prompt
+- Bảng 2.2. Kết quả theo cặp của hai cấu hình A và B
+- Bảng 3.1. Các giai đoạn của quy trình nghiên cứu
+- Bảng 3.2. Quy mô và vai trò của các tập dữ liệu
+- Bảng 3.3. Phân loại kết quả của một lần thử
+- Bảng 3.4. Thành phần và điều kiện kích hoạt của cấu hình PHTT đầy đủ
+- Bảng 3.5. Cấu hình huấn luyện LoRA cho hai mô hình
+- Bảng 3.6. Bốn cấu hình chính trên mỗi mô hình
+- Bảng 3.7. Các cấu hình phản hồi và đối chứng tự xem lại
+- Bảng 3.8. Phép so sánh và tiêu chí đánh giá theo câu hỏi nghiên cứu
 - Bảng 4.1. Các thiết lập đo
 - Bảng 4.2. EX zero-shot của 12 mô hình ứng viên trên tập kiểm định
 - Bảng 4.3. EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
@@ -115,6 +142,9 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Bảng 4.16. Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
 - Bảng 5.1. Các tham số vận hành mặc định của ViSQL
 - Bảng 5.2. Kết quả của ViSQL trên 30 câu của tập kiểm tra
+- Bảng A.1. Thông tin gợi ý lược đồ theo từng loại lỗi SQLite
+- Bảng A.2. Các mã chẩn đoán và bằng chứng gửi cho mô hình
+- Bảng A.3. Các lựa chọn khảo sát trên tập kiểm định
 - Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên
 - Bảng C.1. EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A)
 - Bảng C.2. Các kết quả phụ trên tập kiểm tra ở Điều kiện A, EX (%)
@@ -127,9 +157,10 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 
 ## Danh mục hình
 
+- Hình 2.1. Hai nhánh tính toán của một lớp tuyến tính sử dụng LoRA
 - Hình 3.1. Kiến trúc hệ thống với hai hướng cải thiện
-- Hình 3.2. Nguồn dịch, kiến thức ngoài và loại câu SQL của ba tập
-- Hình 3.3. Từ phần train của ViBIRD đến dữ liệu SFT
+- Hình 3.2. Các bước sàng lọc và phân chia dữ liệu từ phần train của ViBIRD
+- Hình 3.3. Nguồn dịch, kiến thức ngoài và loại truy vấn SQL của ba tập dữ liệu
 - Hình 3.4. PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)
 - Hình 4.1. EX zero-shot của 12 mô hình trên tập kiểm định
 - Hình 4.2. EX trên tập kiểm định theo cấu hình phản hồi (trái) và theo số vòng sửa tối đa (phải)

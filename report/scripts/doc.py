@@ -13,6 +13,7 @@ from wx import (
     caption,
     codebox,
     equation,
+    equation_latex,
     figure,
     heading,
     note,
@@ -69,7 +70,13 @@ class Chapter:
     def EQ(self, omml):
         self.out.append(equation(omml))
 
-    def CODE(self, text):
+    def EQL(self, tex):
+        self.out.append(equation_latex(tex))
+
+    def NOTE(self, text):
+        self.out.append(note(text))
+
+    def CODE(self, text, lang="text"):
         self.out.append(codebox(text))
         self.out.append(SPACER)
 

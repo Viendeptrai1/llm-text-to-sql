@@ -2,52 +2,44 @@
 
 ## 1. LÝ DO CHỌN ĐỀ TÀI
 
-Phần lớn dữ liệu vận hành của trường học, bệnh viện hay doanh nghiệp nằm trong cơ sở dữ liệu quan hệ, nhưng đa số người dùng không viết được SQL. Bài toán Text-to-SQL tự động chuyển câu hỏi ngôn ngữ tự nhiên thành câu SQL chạy được trên cơ sở dữ liệu. Các mô hình ngôn ngữ lớn (LLM) đã nâng đáng kể độ chính xác của Text-to-SQL tiếng Anh trên các chuẩn đánh giá gần thực tế như BIRD (Li et al., 2023).
+Trường học, bệnh viện và doanh nghiệp thường lưu trữ dữ liệu trong các cơ sở dữ liệu quan hệ. Để viết truy vấn SQL, người dùng cần biết thông tin mình cần nằm ở đâu và các bảng liên hệ với nhau như thế nào. Text-to-SQL cho phép người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên và tự động chuyển câu hỏi đó thành truy vấn SQL.
 
-Với người dùng Việt Nam, bài toán khó hơn ở hai điểm. Thứ nhất, câu hỏi viết bằng tiếng Việt, nhưng tên bảng, tên cột và dữ liệu thường bằng tiếng Anh hoặc là mã viết tắt. Thứ hai, để giữ dữ liệu trong nội bộ và tiết kiệm chi phí, nhiều nơi cần dùng mô hình mở cỡ nhỏ chạy trên một GPU, mà các mô hình này còn trả lời sai khá nhiều.
+Các mô hình ngôn ngữ lớn (LLM) đã góp phần cải thiện độ chính xác của Text-to-SQL trên các bộ dữ liệu đánh giá bằng tiếng Anh như BIRD (Li et al., 2023). Khi người dùng đặt câu hỏi bằng tiếng Việt, mô hình còn phải liên hệ cách diễn đạt trong câu hỏi với tên bảng, tên cột và giá trị lưu bằng tiếng Anh hoặc dưới dạng mã viết tắt. Bên cạnh đó, nhu cầu xử lý dữ liệu trong nội bộ và hạn chế chi phí khiến nhiều đơn vị quan tâm đến các mô hình mở cỡ nhỏ có thể chạy trên một GPU.
 
-Khi mô hình viết sai câu SQL, có hai trường hợp. Trường hợp thứ nhất, lỗi **có dấu hiệu** khi chạy. Ví dụ mô hình viết sai tên cột thì SQLite báo lỗi, hoặc mô hình lọc theo giá trị 'Nam' trong khi cột lưu 'M' thì câu lệnh không trả về dòng nào. Trường hợp thứ hai là **lỗi im lặng**: câu lệnh chạy bình thường và ra kết quả trông hợp lý, nhưng sai. Ví dụ người dùng hỏi trường có nhiều học sinh nhất, mô hình lại sắp xếp theo số giáo viên. Câu lệnh vẫn trả về một tên trường, chỉ là trường sai.
+Một khó khăn khi sử dụng các mô hình này là phát hiện truy vấn sai. Một số lỗi có dấu hiệu khi thực thi, chẳng hạn hệ quản trị cơ sở dữ liệu báo lỗi hoặc truy vấn trả về kết quả bất thường. Trong những trường hợp khác, truy vấn vẫn chạy thành công và cho kết quả có vẻ hợp lý nhưng trả lời sai câu hỏi. Đề tài gọi những trường hợp này là *lỗi im lặng*.
 
-Text-to-SQL có một thuận lợi: câu SQL chạy thử được ngay trên cơ sở dữ liệu. Phản hồi thực thi chạy thử câu SQL, nếu thấy dấu hiệu lỗi thì gửi lại cho mô hình thông báo lỗi cùng vài gợi ý (ví dụ các giá trị thật có trong cột) để mô hình viết lại. Cách này chỉ giúp được trường hợp thứ nhất, và chỉ khi mô hình biết cách sửa. Với lỗi im lặng, hệ thống không có gì để báo. Muốn giảm loại lỗi này phải dạy lại chính mô hình, tức tinh chỉnh trên dữ liệu tiếng Việt có đáp án. Đề tài đánh giá cả hai cách và xem mỗi cách sửa được loại lỗi nào.
+Khi phát hiện dấu hiệu lỗi, hệ thống có thể gửi thông tin từ lần chạy thử cho mô hình để sửa truy vấn. Đó là cơ chế phản hồi thực thi. Với lỗi im lặng, hệ thống thiếu tín hiệu để yêu cầu mô hình sửa. Vì vậy, nhóm khảo sát thêm khả năng giảm loại lỗi này bằng cách tinh chỉnh mô hình trên các cặp câu hỏi tiếng Việt và truy vấn SQL tương ứng.
 
 ## 2. MỤC TIÊU VÀ CÂU HỎI NGHIÊN CỨU
 
-Mục tiêu của đề tài là xây dựng và đánh giá hai cách cải thiện mô hình mở cỡ nhỏ cho Text-to-SQL tiếng Việt trên ViBIRD: phản hồi thực thi và tinh chỉnh bằng LoRA. Báo cáo trả lời bốn câu hỏi:
+Đề tài đánh giá hiệu quả của phản hồi thực thi và tinh chỉnh có giám sát bằng LoRA đối với các mô hình ngôn ngữ mở cỡ nhỏ trong bài toán Text-to-SQL tiếng Việt. LoRA là kỹ thuật tinh chỉnh giúp giảm số tham số cần cập nhật trong quá trình huấn luyện. Nhóm sử dụng ViBIRD, phiên bản tiếng Việt của BIRD, để trả lời bốn câu hỏi nghiên cứu.
 
-- **RQ1.** Khi chưa cải thiện gì, mô hình trả lời đúng bao nhiêu câu? Câu hỏi tiếng Việt kém câu hỏi tiếng Anh bao nhiêu? Trong các câu sai, bao nhiêu câu có dấu hiệu lỗi và bao nhiêu là lỗi im lặng?
-- **RQ2.** Phản hồi thực thi sửa được bao nhiêu câu có dấu hiệu lỗi? Những câu không sửa được là do hệ thống không phát hiện ra, hay do mô hình không biết sửa? Mức tăng có thật sự nhờ việc chạy thử, hay chỉ nhờ cho mô hình làm thêm một lần (so với cho mô hình tự xem lại, và với few-shot)?
-- **RQ3.** Tinh chỉnh trên dữ liệu tiếng Việt giúp mỗi mô hình trả lời đúng thêm bao nhiêu câu, và có giảm được lỗi im lặng không?
-- **RQ4.** Dùng cả tinh chỉnh lẫn phản hồi thực thi thì hai cách có bù trừ cho nhau không, và tốn thêm bao nhiêu chi phí?
+- **RQ1.** Các mô hình gốc đạt độ chính xác thực thi bao nhiêu trên ViBIRD và kết quả chênh lệch thế nào so với các câu hỏi tiếng Anh tương ứng?
+- **RQ2.** Phản hồi thực thi ảnh hưởng thế nào đến độ chính xác của mô hình và giúp sửa được những loại lỗi nào?
+- **RQ3.** Sau khi tinh chỉnh bằng LoRA trên dữ liệu tiếng Việt, độ chính xác và tỷ lệ lỗi im lặng của mỗi mô hình thay đổi ra sao?
+- **RQ4.** So với từng phương pháp riêng lẻ, việc kết hợp phản hồi thực thi và tinh chỉnh bằng LoRA ảnh hưởng thế nào đến độ chính xác và chi phí tính toán?
 
 ## 3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
 
-- **Đối tượng:** 12 LLM mã nguồn mở cỡ tối đa khoảng 10 tỉ tham số, phát hành 2024–2026. Hai mô hình được đánh giá đầy đủ và tinh chỉnh LoRA là Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B-it. Để gọn, báo cáo gọi chúng là **Qwen** và **Gemma**, và gọi bản sau tinh chỉnh là **Qwen-SFT** và **Gemma-SFT**.
-- **Dữ liệu:** ViBIRD, gồm phần train (9.428 câu, 69 cơ sở dữ liệu) và phần dev (1.534 câu, 11 cơ sở dữ liệu), dùng cơ sở dữ liệu SQLite và mô tả cột gốc của BIRD. Báo cáo gọi các tập theo vai trò: **tập huấn luyện** (8.270 câu) và **tập kiểm định** (551 câu) tách từ phần train, **tập kiểm tra** là phần dev, giữ nguyên và chỉ dùng để báo cáo (mục 3.2).
-- **Phần cứng:** suy luận bằng vLLM trên một GPU NVIDIA L4 hoặc L40S, huấn luyện trên một GPU NVIDIA A100 80 GB.
-- **Ngoài phạm vi:** mô hình thương mại đóng (như GPT-4), học tăng cường, các hệ quản trị khác SQLite và hội thoại nhiều lượt (lớp hội thoại của ViSQL ở Chương 5 không thuộc thực nghiệm).
+Nhóm khảo sát 12 mô hình ngôn ngữ mở có quy mô tối đa khoảng 10 tỉ tham số, phát hành từ năm 2024 đến năm 2026. Hai mô hình được chọn để đánh giá đầy đủ và tinh chỉnh là Qwen2.5-Coder-7B-Instruct (Qwen) và Gemma 4 E4B-it (Gemma).
+
+Thực nghiệm tập trung vào truy vấn một lượt trên các cơ sở dữ liệu SQLite của ViBIRD. Nhóm sử dụng bản tiếng Anh gốc của BIRD để so sánh kết quả giữa hai ngôn ngữ. Mô hình thương mại đóng, học tăng cường và hội thoại nhiều lượt nằm ngoài phạm vi thực nghiệm.
 
 ## 4. PHƯƠNG PHÁP NGHIÊN CỨU
 
-- **Tách phát triển và báo cáo.** Chọn mô hình, thiết kế phản hồi, chọn cấu hình few-shot và chọn checkpoint đều làm trên tập kiểm định. Tập kiểm tra chỉ chạy sau khi đã chốt cấu hình.
-- **Đánh giá có kiểm định.** EX được tính theo định nghĩa của BIRD với mẫu số là toàn bộ tập. Mỗi tỷ lệ kèm khoảng tin cậy Wilson 95%, mỗi so sánh trên cùng tập câu hỏi dùng kiểm định McNemar chính xác. Soft F1 được báo cáo kèm để biết câu sai lệch xa hay gần đáp án.
-- **Phân loại câu sai.** Mỗi câu của tập kiểm tra được xếp vào một trong bốn nhóm: đúng ngay lần đầu, có dấu hiệu lỗi và được sửa đúng, có dấu hiệu lỗi nhưng sửa không được, và lỗi im lặng. Nhờ đó biết được mỗi cách cải thiện sửa được những câu nào và không với tới những câu nào.
-- **So sánh đối chứng.** Các thành phần của phản hồi được thêm vào lần lượt để đo đóng góp của từng thành phần. Phương án cho mô hình tự xem lại câu SQL mà không chạy thử được dùng để tách tác dụng của việc chạy thử khỏi tác dụng của việc cho mô hình làm thêm một lần. Mô hình sau tinh chỉnh được chạy cùng điều kiện với mô hình gốc (cùng prompt, cùng cách phục vụ).
-- **Kiểm tra dữ liệu.** SQL chuẩn được chạy lại tự động để loại các câu không chấm được, và bản dịch được kiểm tra hình thức tự động trước khi diễn giải kết quả.
+Đề tài kết hợp nghiên cứu lý thuyết và nghiên cứu thực nghiệm.
+
+**Nghiên cứu lý thuyết.** Nhóm tổng hợp các công trình về Text-to-SQL sử dụng mô hình ngôn ngữ lớn, tập trung vào phản hồi thực thi và tinh chỉnh mô hình. Từ đó, nhóm lựa chọn phương pháp, thiết kế các phép so sánh đối chứng và xác định thước đo đánh giá.
+
+**Nghiên cứu thực nghiệm.** Nhóm xử lý dữ liệu ViBIRD, lựa chọn mô hình và cấu hình trên tập kiểm định, sau đó đánh giá trên tập kiểm tra. Với mỗi mô hình được chọn, nhóm so sánh kết quả của mô hình gốc với kết quả khi áp dụng từng phương pháp riêng lẻ và khi kết hợp cả hai.
+
+Thước đo chính là độ chính xác thực thi (EX), tức tỷ lệ câu hỏi mà truy vấn do mô hình sinh ra cho kết quả khớp với truy vấn chuẩn. Nhóm dùng thêm Soft F1 để đánh giá mức độ trùng khớp giữa hai kết quả, đối chiếu từng câu hỏi để phân tích lỗi và kiểm định thống kê các chênh lệch về EX. Chi phí được đánh giá qua thời gian huấn luyện, số lượt gọi mô hình và số token trung bình mỗi câu.
 
 ## 5. CÁC ĐÓNG GÓP CHÍNH
 
-- Phân loại từng câu sai theo việc nó có dấu hiệu khi chạy hay không. Ở cả hai mô hình, khoảng 26% câu của tập kiểm tra là lỗi im lặng, nên phản hồi thực thi tối đa chỉ đạt khoảng 73–75%. Mô hình giỏi hơn, kể cả sau tinh chỉnh, cũng không có ít lỗi im lặng hơn.
-- Một vòng lặp phản hồi thực thi chỉ đọc cơ sở dữ liệu và không cần đáp án, gồm thông báo lỗi, gợi ý giá trị, gợi ý lược đồ, kiểm tra kết quả bất thường và chẩn đoán nguyên nhân. Vòng lặp tăng EX của hai mô hình thêm 6,00 và 7,30 điểm (có ý nghĩa thống kê) mà không làm sai câu nào vốn đúng.
-- Tinh chỉnh LoRA cả hai mô hình với cùng dữ liệu và cùng cấu hình, đo cùng điều kiện với mô hình gốc. Tinh chỉnh tăng EX 7,18 điểm ở Qwen và 3,32 điểm ở Gemma nhưng làm sai một phần câu vốn đúng và không giảm tỷ lệ lỗi im lặng. Kết hợp với phản hồi thực thi, hai mô hình đạt 58,02% và 63,89%, cao nhất trong các cấu hình.
-- Bảng so sánh 12 mô hình mở trên ViBIRD, các phát hiện về chất lượng dữ liệu và bản dịch ViBIRD, và ứng dụng minh họa ViSQL chạy cục bộ.
-
-## 6. BỐ CỤC BÁO CÁO
-
-Ngoài phần Mở đầu, báo cáo gồm năm chương, phần Kết luận và bốn phụ lục:
-
-- **Chương 1** tổng quan bài toán Text-to-SQL, các bộ dữ liệu, các hướng dùng LLM và phản hồi thực thi, và khoảng trống nghiên cứu với tiếng Việt.
-- **Chương 2** trình bày kiến thức nền: LLM, giải mã, kỹ thuật prompt, LoRA, độ đo EX và Soft F1, và các công cụ thống kê.
-- **Chương 3** mô tả hệ thống, dữ liệu và cách xử lý dữ liệu, vòng lặp phản hồi thực thi, các phương án đối chứng và cách tinh chỉnh LoRA.
-- **Chương 4** trình bày thiết lập thực nghiệm, các lựa chọn trên tập kiểm định, kết quả trên tập kiểm tra, phân tích lỗi và thảo luận.
-- **Chương 5** giới thiệu và đánh giá ứng dụng minh họa ViSQL.
-- **Kết luận** trả lời bốn câu hỏi nghiên cứu, nêu ưu điểm, hạn chế và hướng phát triển.
+- Cung cấp kết quả so sánh 12 mô hình mở trên tập kiểm định ViBIRD và đo chênh lệch độ chính xác giữa đầu vào tiếng Việt và tiếng Anh trên Qwen và Gemma.
+- Xây dựng cơ chế phản hồi thực thi giúp mô hình sửa truy vấn dựa trên thông báo lỗi và gợi ý từ cơ sở dữ liệu. Cơ chế này hoạt động mà không cần truy vấn chuẩn.
+- Xác định phạm vi sửa lỗi của từng phương pháp. Phản hồi thực thi hỗ trợ sửa các truy vấn có dấu hiệu lỗi. Tinh chỉnh sửa được một số lỗi im lặng nhưng cũng tạo ra lỗi mới, khiến tỷ lệ lỗi im lặng trên tập kiểm tra gần như không đổi.
+- So sánh hiệu quả và chi phí của hai phương pháp khi áp dụng riêng lẻ và khi kết hợp. Trên cả Qwen và Gemma, cấu hình kết hợp đạt EX cao nhất trong các cấu hình được đánh giá.
+- Ghi nhận các trường hợp truy vấn chuẩn không thể thực thi và các dấu hiệu lỗi dịch trong ViBIRD.
+- Xây dựng ứng dụng ViSQL để minh họa cách truy vấn dữ liệu bằng tiếng Việt và theo dõi quá trình mô hình sửa câu SQL.

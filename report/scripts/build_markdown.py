@@ -22,26 +22,14 @@ REPORT = REPO / "report"
 HINH = REPORT / "hinh"
 sys.path.insert(0, str(HERE))
 
-EQUATIONS = {
-    2: [
-        r"P\left(x_1,\ldots,x_T\right) = \prod_{t=1}^{T} P_\theta\left(x_t \mid x_{<t}\right)",
-        r"\hat{x}_t = \operatorname*{arg\,max}_{v \in V} P_\theta\left(v \mid x_{<t}\right)",
-        r"W = W_0 + \frac{\alpha}{r} BA",
-        r"\mathcal{L}(\varphi) = -\frac{1}{\sum_{i \in \mathcal{B}} |T_i|} \sum_{i \in \mathcal{B}} \sum_{t \in T_i}"
-        r" \log P_{\theta_0,\varphi}\left(y_{i,t} \mid x_i, y_{i,<t}\right)",
-        r"\mathrm{EX}(\hat{y}, y, D) = \mathbb{1}\left[\mathrm{exec}(\hat{y}, D)\ \text{chạy được} \wedge"
-        r" \mathrm{set}(\mathrm{exec}(\hat{y}, D)) = \mathrm{set}(\mathrm{exec}(y, D))\right]",
-        r"\text{Soft F1} = \frac{2PR}{P + R}",
-        r"\frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}",
-        r"p = \min\left(1;\ 2\sum_{i=0}^{\min(b,c)} \binom{b+c}{i}\, 0{,}5^{\,b+c}\right)",
-    ],
-    3: [r"d_{\mathrm{TV}}(P,Q) = \frac{1}{2}\sum_{c} \left|P(c) - Q(c)\right|"],
-}
-
 def inline(text):
-    """Convert the DOCX builder markup to Markdown: _{sub} and ^{sup} become HTML; the rest is already Markdown."""
-    text = re.sub(r"_\{([^}]*)\}", r"<sub>\1</sub>", text)
-    return re.sub(r"\^\{([^}]*)\}", r"<sup>\1</sup>", text)
+    """Convert the DOCX builder markup to Markdown: _{sub} and ^{sup} become HTML outside $math$; the rest is
+    already Markdown."""
+    parts = re.split(r"(\$[^$\n]+\$)", text)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"_\{([^}]*)\}", r"<sub>\1</sub>", parts[i])
+        parts[i] = re.sub(r"\^\{([^}]*)\}", r"<sup>\1</sup>", parts[i])
+    return "".join(parts)
 
 
 def cell(text, bold=False):
@@ -54,7 +42,6 @@ class Chapter:
         self.number = number
         self.out, self.toc, self.tables, self.figures = [], [], [], []
         self.labels = {}
-        self.eqs = list(EQUATIONS.get(number, []))
 
     def H(self, level, text):
         self.out.append("#" * level + " " + text)
@@ -70,13 +57,21 @@ class Chapter:
         self.out.append("> " + inline(text))
 
     def EQ(self, omml):
-        self.out.append("$$\n" + self.eqs.pop(0) + "\n$$")
+        raise NotImplementedError("write display equations with EQL (LaTeX) so both outputs share one source")
 
-    def CODE(self, text):
-        self.out.append("```text\n" + text.rstrip() + "\n```")
+    def EQL(self, tex):
+        self.out.append("$$\n" + tex.strip() + "\n$$")
+
+    def NOTE(self, text):
+        self.out.append(f"*{inline(text)}*")
+
+    def CODE(self, text, lang="text"):
+        self.out.append(f"```{lang}\n" + text.rstrip() + "\n```")
 
     def ALG(self, title, inputs, lines):
-        self.out.append(f"**{title}**\n\n{inputs}\n\n```text\n" + "\n".join(lines) + "\n```")
+        label, rest = re.fullmatch(r"(Thuật toán [\d.]+\.) (.*)", title).groups()
+        body = ([inputs, ""] if inputs else []) + list(lines)
+        self.out.append(f"**{label}** {rest}\n\n```text\n" + "\n".join(body) + "\n```")
 
     def T(self, key, title, header, rows, widths, align, notes=None, bold_rows=(), num=None, sz=None):
         num = num or f"{self.number}.{len(self.tables) + 1}"
@@ -102,7 +97,12 @@ class Chapter:
             shutil.copyfile(source, target)
         elif not target.exists():
             raise FileNotFoundError(source)
-        self.out.append(f"![Hình {num}. {title}](HINH/{name})\n\n*Hình {num}. {inline(title)}*")
+        if width_cm < 10.0:  # a small figure: centred HTML image at 50 px per cm
+            image = (f'<p align="center">\n  <img src="HINH/{name}" width="{round(width_cm * 50)}" '
+                     f'alt="Hình {num}. {title}">\n</p>')
+        else:
+            image = f"![Hình {num}. {title}](HINH/{name})"
+        self.out.append(f"{image}\n\n*Hình {num}. {inline(title)}*")
         self.figures.append((num, title))
 
     def md(self, hinh_prefix):
@@ -112,7 +112,7 @@ class Chapter:
             return self.labels[match.group(1)]
 
         text = re.sub(r"\{([TF]:[a-z0-9_]+)\}", sub, text)
-        return text.replace("](HINH/", f"]({hinh_prefix}") + "\n"
+        return text.replace("](HINH/", f"]({hinh_prefix}").replace('src="HINH/', f'src="{hinh_prefix}') + "\n"
 
 
 sys.modules["doc"] = types.SimpleNamespace(Chapter=Chapter, Media=lambda *a, **k: None)

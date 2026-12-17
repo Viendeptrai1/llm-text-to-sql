@@ -1,6 +1,7 @@
 """Build report/bao-cao-hoan-chinh.docx from the chapter content modules in this folder.
 
-Run from the repo root: `python3 report/scripts/build_docx.py` (stdlib only; needs git).
+Run from the repo root: `python3 report/scripts/build_docx.py` (stdlib only; needs git, and pandoc for the
+LaTeX equations).
 
 The front matter (covers, review sheets, Lời cảm ơn, abbreviation list) and the page setup come from the
 full-length DOCX at commit f1f2482 (before the 28/11/2026 shortening). Every chapter body, the abstract, the
@@ -29,7 +30,7 @@ import kl_content  # noqa: E402
 import mo_dau_content  # noqa: E402
 import references_content  # noqa: E402
 from doc import Media  # noqa: E402
-from wx import TNR, ref_bookmark, runs  # noqa: E402
+from wx import TNR, WEB_LINKS, ref_bookmark, runs  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 BASE_COMMIT = "f1f2482"
@@ -193,17 +194,20 @@ def replace_list(doc, head, next_head, prefix, chapter, numbers=None):
         i0, i1 = region.find(ps[0]), region.find(ps[-1]) + len(ps[-1])
     else:  # chapter had no entries: insert after the previous chapter's entries
         prev = [p for p in PARA.findall(region) if f">{prefix} {int(numbers[0]) - 1}." in p]
-        i0 = i1 = region.find(prev[-1]) + len(prev[-1])
+        if prev:
+            i0 = i1 = region.find(prev[-1]) + len(prev[-1])
+        else:  # no earlier chapter either: insert before the first entry
+            i0 = i1 = region.find([p for p in PARA.findall(region) if f">{prefix} " in p][0])
     entries = chapter.figures if prefix == "Hình" else chapter.tables
     region = region[:i0] + "".join(list_entry(f"{prefix} {n}.", t) for n, t in entries) + region[i1:]
     return doc[:s] + region + doc[e:]
 
 
-for n in (1, 3, 4, 5):
+for n in (1, 2, 3, 4, 5):
     if chapters[n].figures:
         x = replace_list(x, "DANH MỤC HÌNH VẼ", "DANH MỤC BẢNG BIỂU", "Hình", chapters[n])
     x = replace_list(x, "DANH MỤC BẢNG BIỂU", "DANH MỤC KÝ HIỆU", "Bảng", chapters[n])
-x = replace_list(x, "DANH MỤC BẢNG BIỂU", "DANH MỤC KÝ HIỆU", "Bảng", chapters["pl"], ["B", "C", "D"])
+x = replace_list(x, "DANH MỤC BẢNG BIỂU", "DANH MỤC KÝ HIỆU", "Bảng", chapters["pl"], ["A", "B", "C", "D"])
 
 # Abbreviation list: drop administrative and no-longer-used entries; DB becomes CSDL.
 DROP = {"API", "CJK", "CNTT", "CPU", "CU", "EDA", "EOS", "GRPO", "GVHD", "GVPB", "JSON / JSONL", "LR", "MSSV",
@@ -313,7 +317,7 @@ for rid, target, source in media.files:
     rels = rels.replace("</Relationships>",
                         f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
                         f'relationships/image" Target="{target}"/></Relationships>')
-for rid, url in web_links:
+for rid, url in web_links + WEB_LINKS:
     rels = rels.replace("</Relationships>",
                         f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
                         f'relationships/hyperlink" Target="{escape(url)}" TargetMode="External"/></Relationships>')

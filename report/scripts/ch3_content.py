@@ -1,369 +1,381 @@
-"""Chapter 3 (method), shortened. Facts follow src/vitext2sql and docs/phuong-phap.md."""
+"""Chapter 3 (method). Facts follow src/vitext2sql and docs/phuong-phap.md."""
 
 from pathlib import Path
 
 from doc import Chapter
-from wx import mdelim, mfrac, mr, msub, msum
 
 HINH = Path(__file__).resolve().parents[1] / "hinh"
 
 
 def build(media):
-    c = Chapter(3, [f"_Toc{i}" for i in (*range(21, 37), *range(100, 110))], media)
+    c = Chapter(3, [f"_Toc{i}" for i in (*range(21, 37), *range(100, 110), *range(150, 170))], media)
     H, P, B, T, F, Q = c.H, c.P, c.B, c.T, c.F, c.Q
 
-    H(1, "CHƯƠNG 3: PHƯƠNG PHÁP")
-
-    # 3.1 ----------------------------------------------------------------
-    H(2, "3.1. TỔNG QUAN HỆ THỐNG")
-    P("Mỗi lần chạy đi qua cùng một quy trình (Hình {F:arch}). Với mỗi câu hỏi, hệ thống dựng prompt từ câu hỏi, "
-      "kiến thức ngoài và lược đồ của cơ sở dữ liệu, gọi mô hình để sinh SQL, có thể chạy thử SQL và gửi phản hồi "
-      "lại cho mô hình, rồi ghi câu SQL cuối cùng cùng toàn bộ nhật ký. Sau đó, bộ chấm chạy câu SQL dự đoán và "
-      "SQL chuẩn trên cùng cơ sở dữ liệu để tính EX. Mô hình đã tinh chỉnh được dùng bằng cách nạp adapter LoRA "
-      "vào mô hình gốc, mọi bước còn lại giữ nguyên.")
-    F("arch", HINH / "hinh-3-1-kien-truc-he-thong.png",
-      "Kiến trúc hệ thống với hai hướng cải thiện")
-    P("Hệ thống tuân theo ba nguyên tắc:")
-    B("**Một hàm chạy SQL duy nhất.** Mọi câu SQL, dù để tạo phản hồi hay để chấm điểm, đều đi qua cùng một hàm "
-      "(mục 3.3), nên điều mô hình thấy trong vòng sửa khớp với điều bộ chấm thấy.",
-      "**Không đọc SQL chuẩn khi suy luận.** SQL chuẩn chỉ dùng ở bước chấm EX và khi đóng gói dữ liệu huấn luyện "
-      "từ tập huấn luyện. Phản hồi chỉ dựa trên cơ sở dữ liệu và chính câu SQL mô hình vừa viết.",
-      "**Lưu đủ nhật ký thô.** Mỗi lần gọi mô hình (prompt, câu trả lời, số token, thời gian) và mỗi lần chạy SQL "
-      "(trạng thái, thông báo lỗi, số dòng, gợi ý đã gửi) đều được lưu, nên mọi phân tích ở Chương 4 tính lại "
-      "được từ nhật ký mà không cần gọi lại mô hình. Câu nào thiếu dự đoán vẫn nằm trong mẫu số và bị tính sai.")
-    P("Bảng {T:steps} nêu mục tiêu, đầu vào và đầu ra của từng bước, kèm mục trình bày bước đó.")
-    T("steps", "Các bước của quy trình, đầu vào và đầu ra",
-      ["Bước", "Mục tiêu", "Đầu vào", "Đầu ra", "Mục"],
-      [["1. Làm sạch và chia dữ liệu", "Bỏ câu không chấm được bằng thực thi, tạo ba tập",
-        "Phần train và dev của ViBIRD, cơ sở dữ liệu SQLite", "Tập huấn luyện, tập kiểm định, tập kiểm tra", "3.2"],
-       ["2. Đóng gói dữ liệu SFT", "Tạo dữ liệu huấn luyện đúng định dạng prompt", "Tập huấn luyện",
-        "8.162 hội thoại (prompt → SQL chuẩn)", "3.2.3"],
-       ["3. Tinh chỉnh LoRA (tùy chọn)", "Dạy mô hình viết SQL theo cách của ViBIRD",
-        "Mô hình gốc, dữ liệu SFT, tập kiểm định", "Adapter LoRA, checkpoint và hệ số α đã chọn", "3.7"],
-       ["4. Dựng prompt", "Đưa đủ thông tin cần để viết SQL",
-        "Câu hỏi, kiến thức ngoài, lược đồ, mô tả cột", "Prompt đầu vào D", "3.4"],
-       ["5. Sinh SQL", "Có câu SQL đầu tiên", "Prompt, mô hình (gốc hoặc có adapter)", "Câu SQL đầu tiên", "3.4"],
-       ["6. Thực thi an toàn", "Chạy SQL không đáng tin mà không hỏng dữ liệu",
-        "Câu SQL, cơ sở dữ liệu", "Trạng thái, các dòng kết quả, thông báo lỗi", "3.3"],
-       ["7. Phản hồi thực thi (tùy chọn)", "Sửa câu SQL có dấu hiệu lỗi",
-        "Câu SQL, kết quả thực thi, cơ sở dữ liệu", "Câu SQL nộp, nhật ký các lần thử", "3.5"],
-       ["8. Chấm điểm", "Đo độ chính xác", "Câu SQL nộp, SQL chuẩn, cơ sở dữ liệu",
-        "EX, khoảng tin cậy, kiểm định McNemar", "2.5, 4.1"]],
-      [2000, 2100, 2000, 2071, 900], "llllc", sz=20)
-    P("Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đánh giá. Vòng lặp phản hồi ở dòng 10 được trình bày chi tiết ở Thuật toán 3.2 (mục 3.5.3).")
-    c.ALG("Thuật toán 3.1. Quy trình thực nghiệm cho một cấu hình",
-          "Đầu vào: phần train và dev của ViBIRD, mô hình gốc M, có dùng SFT hay không, có dùng PHTT hay không",
-          [" 1  (Tr, Tu) ← làm sạch và chia phần train;  Te ← phần dev",
-           " 2  if dùng SFT:",
-           " 3      S ← đóng gói hội thoại SFT từ Tr",
-           " 4      huấn luyện adapter LoRA trên S, lưu các checkpoint",
-           " 5      (c*, α*) ← checkpoint và hệ số α có EX cao nhất trên Tu",
-           " 6      M ← M kèm adapter c* với hệ số α*",
-           " 7  for mỗi câu x ∈ Te:",
-           " 8      H ← prompt(câu hỏi, kiến thức ngoài, lược đồ, mô tả cột)",
-           " 9      s ← tách SQL từ M(H)",
-           "10      if dùng PHTT:  s ← vòng lặp phản hồi(x, M, H, s)",
-           "11      lưu s cùng nhật ký",
-           "12  for mỗi câu x ∈ Te:",
-           "13      đúng(x) ← tập dòng của chạy(s) = tập dòng của chạy(SQL chuẩn)",
-           "14  return EX = số câu đúng / |Te|"])
-
-    # 3.2 ----------------------------------------------------------------
-    H(2, "3.2. DỮ LIỆU VÀ XỬ LÝ DỮ LIỆU")
-    P("Đề tài chỉ dùng ViBIRD, bản tiếng Việt của BIRD (Li et al., 2023). ViBIRD dịch câu hỏi và kiến thức ngoài "
-      "sang tiếng Việt, còn cơ sở dữ liệu SQLite, tên bảng, tên cột, giá trị và mô tả cột giữ nguyên tiếng Anh "
-      "(Bảng 1.1). Bộ dữ liệu công bố hai phần: train (9.428 câu, 69 cơ sở dữ liệu) và dev (1.534 câu, 11 cơ sở dữ "
-      "liệu). Vì BIRD không công bố tập test, phần dev được dùng làm **tập kiểm tra**, giữ nguyên và chỉ dùng để báo "
-      "cáo. Phần train được làm sạch rồi chia thành **tập huấn luyện** và **tập kiểm định**. Từ đây báo cáo chỉ dùng "
-      "ba tên này. Bảng đối chiếu với tên gốc và tên trong mã nguồn nằm ở Phụ lục D.")
-
-    H(3, "3.2.1. Đặc điểm dữ liệu")
-    P("Ba tập có phân bố loại câu SQL gần như nhau nhưng khác rõ về nguồn dịch: tập kiểm tra do mô hình mở dịch "
-      "toàn bộ, còn tập kiểm định có 23% câu do người dịch (Hình {F:profile}).")
-    F("profile", HINH / "hinh-3-2-dac-diem-du-lieu.png", "Nguồn dịch, kiến thức ngoài và loại câu SQL của ba tập")
-    P("Việc một số câu không có kiến thức ngoài không phải lỗi dịch. Trong các cơ sở dữ liệu dùng để huấn luyện có "
-      "545 câu như vậy, và chúng cũng không có kiến thức ngoài ngay trong BIRD tiếng Anh. Ở tập kiểm tra, 300 câu (19,6%) dùng "
-      "ít nhất một cột có tên khó đoán (chẳng hạn A2 là tên quận) mà kiến thức ngoài không nêu, nên prompt chính đưa "
-      "toàn bộ mô tả cột vào (mục 3.4). Mô tả cột có ở 3.052/3.272 cột của các cơ sở dữ liệu huấn luyện và 652/798 "
-      "cột của tập kiểm tra.")
-    P("Chỉ tập kiểm tra có nhãn độ khó (925 câu dễ, 464 câu trung bình, 145 câu khó). Bộ luật kiểm tra hình thức "
-      "gắn cờ 20 câu của tập kiểm tra (1,30%) có lỗi bản dịch, như lẫn chữ Hán hoặc mất giá trị lọc. Ngoài ra, 7 câu "
-      "có SQL chuẩn trả về tập dòng khác khi đổi thứ tự quét bảng.")
-
-    H(3, "3.2.2. Làm sạch và chia tập")
-    P("Toàn bộ SQL chuẩn của phần train được chạy lại tự động, và 607 câu bị loại vì không chấm đáng tin được bằng thực thi (Hình {F:filtering}). Lớn nhất là 350 câu SQL chuẩn báo lỗi, 330 câu trong số đó thuộc "
-      "retail_world, nơi SQL gọi bảng và cột không có trong tệp SQLite. 103 câu lọc theo giá trị không khớp dữ liệu, "
-      "chẳng hạn 'Little Mermaid' trong khi cơ sở dữ liệu lưu 'The Little Mermaid'. Nhóm này được phát hiện khi thiết "
-      "kế phản hồi thực thi (mục 4.2.2). Tập kiểm tra không bị loại câu nào. Nộp chính SQL chuẩn làm dự đoán đạt 100% "
-      "khi không giới hạn thời gian.")
-    F("filtering", HINH / "hinh-3-3-sang-loc-du-lieu.png", "Từ phần train của ViBIRD đến dữ liệu SFT")
-    P("Phần còn lại được chia theo nguyên cơ sở dữ liệu, nên tập kiểm định gồm các lược đồ mô hình chưa thấy, giống "
-      "tập kiểm tra (Bảng {T:data}). Cỡ mục tiêu là khoảng 500 câu, đủ nhỏ để chạy hàng chục lượt thử cấu hình "
-      "với chi phí thấp và để dành phần lớn dữ liệu cho SFT. Vì phải lấy trọn từng cơ sở dữ liệu, tập kiểm định "
-      "thực tế có 551 câu. Cơ sở dữ liệu có hơn 120 câu không được đưa vào tập kiểm định. Nhóm thử 200 cách "
-      "chia ngẫu nhiên và chọn cách chia có phân bố loại câu SQL của tập kiểm định gần với phần train nhất, đo bằng "
-      "khoảng cách biến phân toàn phần:", keep_next=True)
-    c.EQ(msub(mr("d"), mr("TV", plain=True)) + mdelim(mr("P,Q")) + mr("=") + mfrac(mr("1"), mr("2"))
-         + msum(mr("c"), mdelim(mr("P") + mdelim(mr("c")) + mr("−Q") + mdelim(mr("c")), "|", "|")))
-    P("Cách chia được chọn (seed 123) cho d_{TV} = 2,19%, và mọi loại câu SQL chênh không quá 1,2 điểm phần trăm.")
-    T("data", "Ba tập dữ liệu và vai trò trong thực nghiệm",
-      ["Tập", "Số câu", "Số CSDL", "Vai trò"],
-      [["Tập huấn luyện", "8.270 (8.162 cho SFT)", "62", "Huấn luyện SFT, kho ví dụ few-shot"],
-       ["Tập kiểm định", "551", "7", "Mọi lựa chọn: mô hình, cấu hình phản hồi, few-shot, checkpoint"],
-       ["Tập kiểm tra", "1.534", "11", "Chỉ báo cáo, không lọc câu nào"]],
-      [2200, 2300, 1000, 3571], "lccl")
-
-    H(3, "3.2.3. Dữ liệu huấn luyện SFT")
-    P("Khi đóng gói dữ liệu SFT, nhóm loại thêm 108 câu của tập huấn luyện: 66 câu có nghi vấn giữa câu hỏi và SQL "
-      "chuẩn, 18 câu lọc theo giá trị không có căn cứ trong câu hỏi hay kiến thức ngoài, 12 câu có kiến thức ngoài "
-      "không hợp lệ, 10 câu trùng hoặc xung đột đầu vào và 2 câu không xác nhận lại được khi chạy (Phụ lục D). Dữ "
-      "liệu SFT còn 8.162 mẫu, còn 551 mẫu của tập kiểm định dùng để theo dõi loss.")
-    P("Mỗi mẫu là một hội thoại ba lượt: lời dặn hệ thống, tin nhắn người dùng theo đúng prompt dùng khi đánh giá "
-      "(lược đồ, toàn bộ mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt, thiếu kiến thức ngoài thì ghi “Không có "
-      "thông tin.”) và lượt trả lời là SQL chuẩn. Hai mô hình dùng cùng bộ hội thoại, chỉ khác mẫu hội thoại (chat "
-      "template). Mẫu dài nhất có 13.435 token (Qwen) và 14.590 token (Gemma), nên độ dài ngữ cảnh 16.384 đủ để "
-      "không phải cắt lược đồ hay mô tả cột.")
-
-    # 3.3 ----------------------------------------------------------------
-    H(2, "3.3. THỰC THI SQL AN TOÀN")
-    P("SQL do mô hình sinh ra được coi là đầu vào không đáng tin, vì có thể sai cú pháp, gọi nhầm tên hoặc tạo phép "
-      "nối chéo chạy rất lâu. Hàm thực thi mở cơ sở dữ liệu SQLite ở chế độ chỉ đọc, nên mọi lệnh ghi hay sửa lược "
-      "đồ đều bị từ chối, và chỉ chạy câu lệnh đầu tiên. Giới hạn thời gian được thực hiện bằng một hàm kiểm tra "
-      "tiến trình mà SQLite gọi định kỳ, nên truy vấn quá hạn bị ngắt mà không phải dừng chương trình. Mọi kết quả "
-      "(thành công, lỗi hay quá hạn) được trả về dưới cùng một cấu trúc gồm các dòng, tên cột và thông báo lỗi "
-      "nguyên văn của SQLite, thay vì ném ngoại lệ. Khi chạy để tạo phản hồi, số dòng đọc về được giới hạn để một "
-      "truy vấn thiếu điều kiện lọc không làm tràn bộ nhớ.")
-    P("Trong vòng phản hồi, mỗi câu SQL được chạy tối đa 30 giây, quá hạn thì được báo lại cho mô hình như một lỗi "
-      "cần sửa. Khi chấm EX, câu SQL của mô hình được chạy tối đa 300 giây, còn SQL chuẩn được chạy đến khi xong. "
-      "Lý do: có câu SQL chuẩn cần tới 456 giây, nếu cắt ở 30 giây thì mọi phương pháp đều bị tính sai câu đó dù "
-      "viết đúng. Nới giới hạn cho SQL của mô hình từ 30 lên 300 giây chỉ làm thêm một câu đúng, ở một lượt chạy (mục 4.1).")
-
-    # 3.3 ----------------------------------------------------------------
-    H(2, "3.4. BASELINE ZERO-SHOT")
-    P("Baseline zero-shot gọi mô hình đúng một lần với hai tin nhắn. Tin nhắn hệ thống giữ bằng tiếng Anh cho mọi "
-      "mô hình và nói rõ đặc thù của ViBIRD: tên bảng, tên cột và giá trị giữ nguyên ngôn ngữ gốc, nên phải viết "
-      "đúng như trong lược đồ:", keep_next=True)
-    Q("You are an expert in SQLite. Given a database schema and a question, write one SQLite query that answers "
-      "the question. Table names, column names and stored values are in their original language, so use them "
-      "exactly as they appear in the schema. Return only the SQL query inside a ```sql code block.")
-    P("Tin nhắn người dùng gồm bốn phần: lược đồ dưới dạng các câu lệnh CREATE TABLE lấy trực tiếp từ tệp SQLite "
-      "(giữ khóa chính, khóa ngoại và tên cột có khoảng trắng), khối mô tả cột, kiến thức ngoài tiếng Việt nếu có, "
-      "và câu hỏi. Khối mô tả cột lấy từ các tệp CSV đi kèm cơ sở dữ liệu của BIRD, gồm tên đầy đủ, ý nghĩa, định "
-      "dạng và cách mã hóa giá trị của từng cột. Mọi cột có mô tả đều được đưa vào, không chọn lọc theo SQL chuẩn. "
-      "Báo cáo gọi prompt này là **đầu vào D**. Đầu vào D dùng chung cho mọi mô hình và mọi cấu hình trong các kết "
-      "quả trên tập kiểm tra, và trùng từng byte với prompt dùng khi huấn luyện hai mô hình SFT. Các bước sàng lọc mô hình "
-      "và thiết kế phản hồi trên tập kiểm định (mục 4.2) được làm trước, với prompt chưa có khối mô tả cột. "
-      "Mẫu prompt đầy đủ ở Phụ lục A.")
-    P("Vì mô hình đôi khi kèm lời giải thích, câu SQL được tách theo quy tắc cố định: lấy khối mã cuối cùng nếu "
-      "có, nếu không thì lấy đoạn bắt đầu từ WITH hoặc SELECT, sau đó giữ câu lệnh đầu tiên. Nếu không tách được, "
-      "dự đoán là chuỗi rỗng và bị chấm sai.")
-
-    # 3.4 ----------------------------------------------------------------
-    H(2, "3.5. PHẢN HỒI THỰC THI LÚC SUY LUẬN")
-    P("Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với ba "
-      "điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD. Thứ nhất, vòng sửa được kích hoạt khi SQLite báo lỗi và cả khi truy vấn chạy được nhưng trả về 0 dòng, toàn NULL, hoặc trả về kết quả đáng ngờ. Thứ hai, thông "
-      "điệp phản hồi kèm gợi ý giá trị và gợi ý lược đồ lấy trực tiếp từ cơ sở dữ liệu. Thứ ba, hệ thống chẩn đoán "
-      "nguyên nhân thất bại bằng các truy vấn thăm dò, chẳng hạn điều kiện lọc hay phép nối nào làm mất hết dòng. "
-      "Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn. Báo cáo gọi cấu hình "
-      "cuối cùng, gồm đủ các thành phần trên, là **PHTT**.")
-    P("CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) tra giá trị trong cơ sở dữ liệu cho mọi câu, trước khi sinh SQL (mục 1.4). PHTT chỉ tra giá trị khi kết quả rỗng, toàn "
-      "NULL hoặc đáng ngờ, và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở "
-      "những câu cần sửa.")
-
-    H(3, "3.5.1. Phân loại kết quả thực thi")
-    P("Mỗi lần chạy SQL được xếp vào một trong năm trạng thái (Bảng {T:status}).")
-    T("status", "Năm trạng thái của một lần chạy SQL",
-      ["Trạng thái", "Điều kiện"],
-      [["error", "SQLite báo lỗi (sai cú pháp, sai tên bảng hoặc cột, ...) hoặc không tách được SQL"],
-       ["timeout", "Truy vấn vượt giới hạn thời gian"],
-       ["empty", "Chạy thành công nhưng trả về 0 dòng"],
-       ["null", "Chạy thành công, mọi ô kết quả đều là NULL"],
-       ["ok", "Chạy thành công và có ít nhất một giá trị khác NULL"]],
-      [1600, 7471], "ll")
-    P("Trạng thái ok không bảo đảm câu SQL đúng nghĩa, và empty cũng không chắc là sai vì một số câu hỏi có đáp án "
-      "rỗng thật. Vì vậy thông điệp cho empty và null luôn cho phép mô hình giữ nguyên câu cũ nếu chắc chắn kết quả "
-      "rỗng là đúng.")
-    P("**Kiểm tra kết quả đáng ngờ.** Với trạng thái ok, hệ thống còn kiểm tra hai dấu hiệu cho thấy kết quả "
-      "nhiều khả năng sai dù chạy ra dữ liệu: kết quả chỉ là một số 0 (thường do đếm hoặc cộng trên một điều kiện "
-      "lọc không khớp dữ liệu), và câu SQL lọc theo một hằng chuỗi tiếng Việt mà cột không lưu. Nếu có, câu được "
-      "xử lý như trạng thái thất bại: mô hình nhận thông điệp nêu dấu hiệu, kèm gợi ý giá trị và điều kiện gây ra "
-      "kết quả 0, và vẫn được phép giữ câu cũ nếu chắc chắn. Hai dấu hiệu này được chọn trên tập kiểm định vì "
-      "hiếm khi gắn cờ nhầm câu đúng (mục 4.2.3). Dấu hiệu thứ ba đã cài là phép chia số nguyên làm tròn kết quả, "
-      "nhưng không gắn cờ câu nào trên tập kiểm định nên không được dùng.")
-
-    H(3, "3.5.2. Thông điệp phản hồi và các gợi ý")
-    P("Phản hồi được tham số hóa theo bảy trục, mỗi trục ứng với một chiều thí nghiệm trên tập kiểm định ở mục 4.2 "
-      "(Bảng {T:axes}).")
-    T("axes", "Các trục thiết kế của phản hồi thực thi và cấu hình được chọn",
-      ["Trục", "Các giá trị đã thử", "Cấu hình chốt"],
-      [["Điều kiện kích hoạt", "error ⊂ empty ⊂ always", "empty (lỗi, quá hạn, rỗng, toàn NULL)"],
-       ["Gợi ý giá trị", "bật / tắt", "bật"],
-       ["Gợi ý lược đồ", "bật / tắt", "bật"],
-       ["Kết quả đáng ngờ", "tắt / một số 0 / chuỗi tiếng Việt / chia số nguyên", "một số 0 và chuỗi tiếng Việt"],
-       ["Chẩn đoán nguyên nhân", "bật / tắt", "bật"],
-       ["Số dòng kết quả gửi kèm", "0–5", "0"],
-       ["Số vòng sửa tối đa", "0–4", "2"]],
-      [2700, 3000, 3371], "lll")
-    P("Mức error chỉ sửa khi lỗi hoặc quá hạn. Mức empty thêm hai trạng thái rỗng và toàn NULL. Mức always phản hồi "
-      "cả khi ok bằng cách gửi vài dòng kết quả đầu để mô hình tự kiểm tra.")
-    P("**Gợi ý giá trị.** Khi truy vấn trả về rỗng hoặc toàn NULL, nguyên nhân thường gặp trên BIRD là hằng chuỗi "
-      "trong điều kiện lọc không khớp cách dữ liệu được lưu, chẳng hạn 'narrator' thay vì 'Narrator', hay "
-      "'Reading' trong khi cột chỉ lưu mã 'S'. Mô-đun gợi ý giá trị làm như sau:")
-    B("Tìm tối đa 5 hằng chuỗi trong các phép so sánh với cột (=, !=, LIKE không có ký tự đại diện, phần tử đầu "
-      "của IN) và xác định cột tương ứng, kể cả khi cột viết qua bí danh bảng.",
-      "Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/"
-      "thường và khoảng trắng, rồi giá trị chứa chuỗi đó, rồi giá trị gần giống về ký tự. Nếu vẫn không có, đưa tối đa "
-      "5 giá trị mẫu của cột để mô hình thấy cách mã hóa.",
-      "Mỗi truy vấn dò bị giới hạn 5 giây để không làm chậm vòng sửa.")
-    P("**Gợi ý lược đồ.** Khi SQLite báo lỗi tên (no such column, no such table, ambiguous column name), thông báo "
-      "gốc chỉ nêu tên bị thiếu. Mô-đun gợi ý lược đồ bổ sung thông tin đọc từ lược đồ (Bảng {T:schema}).")
-    T("schema", "Thông tin gợi ý lược đồ bổ sung theo từng loại lỗi",
-      ["Lỗi SQLite", "Thông tin bổ sung"],
-      [["no such column: T.x (bảng của T không có x)", "Các bảng thực sự có x và các cột của bảng T"],
-       ["no such column: x (bảng khác có x)", "Các bảng chứa x, nhắc nối bảng và ghi rõ tiền tố"],
-       ["no such column: x (không bảng nào có x)", "Tối đa 3 tên cột gần giống nhất kèm tên bảng"],
-       ["no such table: t", "Các tên bảng gần giống nhất"],
-       ["ambiguous column name: x", "Các bảng trong truy vấn cùng có x, nhắc ghi rõ tiền tố"]],
-      [4300, 4771], "ll")
-    P("**Chẩn đoán nguyên nhân.** Thông báo của SQLite và câu “trả về 0 dòng” cho biết điều gì đã xảy ra nhưng "
-      "không cho biết vì sao. Mô-đun chẩn đoán dựa vào cây cú pháp của câu SQL (thư viện sqlglot) và các truy vấn "
-      "thăm dò chỉ đọc, mỗi truy vấn tối đa 5 giây, để chỉ ra nguyên nhân cụ thể. Mỗi nguyên nhân có một mã, ghi "
-      "vào nhật ký của từng lần thử (Bảng {T:diag}). Mô-đun chỉ đưa bằng chứng, không viết sẵn câu SQL đúng.")
-    T("diag", "Các nguyên nhân được chẩn đoán theo trạng thái",
-      ["Trạng thái", "Mã", "Bằng chứng gửi cho mô hình"],
-      [["error", "unknown_function", "Hàm không có trong SQLite (YEAR, CONCAT, DATEDIFF, ...) và dạng tương đương"],
-       ["", "unquoted_name", "Tên cột có khoảng trắng hoặc ký hiệu chưa đặt trong dấu `"],
-       ["", "dialect_syntax", "Cú pháp của hệ quản trị khác (TOP, ILIKE, ::, INTERVAL, EXTRACT)"],
-       ["", "aggregate_misuse", "Hàm gộp đặt trong WHERE, gợi ý HAVING hoặc truy vấn con"],
-       ["timeout", "cross_join", "Bảng được nối mà không có điều kiện nối"],
-       ["", "correlated_subquery", "Truy vấn con chạy lại cho từng dòng (đọc từ EXPLAIN QUERY PLAN)"],
-       ["empty", "filter_empty", "Điều kiện lọc tự nó không khớp dòng nào, kèm khoảng giá trị hoặc định dạng của cột"],
-       ["", "filters_conflict", "Từng điều kiện đều khớp, nhưng không dòng nào thỏa tất cả"],
-       ["", "join_empty", "Phép nối làm mất hết dòng, kèm khóa ngoại đúng giữa hai bảng"],
-       ["", "having_empty, empty_table", "HAVING loại hết nhóm, hoặc bảng không có dữ liệu"],
-       ["null", "aggregate_empty", "Hàm gộp chạy trên 0 dòng, kèm điều kiện gây rỗng"],
-       ["", "divide_by_zero", "Mẫu số bằng 0 (SQLite trả NULL thay vì báo lỗi)"],
-       ["", "null_column", "Cột được chọn để trống ở các dòng khớp"]],
-      [1300, 2400, 5371], "lll")
-    P("Lỗi sai tên bảng hoặc cột đã có gợi ý lược đồ nên chỉ được gán mã, không thêm bằng chứng. Thông điệp phản "
-      "hồi ghép theo thứ tự: mô tả kết quả vừa chạy (lỗi SQLite nguyên văn, quá hạn, 0 dòng, toàn NULL hoặc dấu "
-      "hiệu đáng ngờ), khối gợi ý lược đồ nếu có, khối bằng chứng chẩn đoán nếu có, khối gợi ý giá trị nếu có, và "
-      "yêu cầu sửa câu SQL. Phụ lục A.4 trình bày hai vết sửa đầy đủ trên tập kiểm tra.")
-
-    H(3, "3.5.3. Vòng lặp sửa và quy tắc chọn câu nộp")
-    P("Thuật toán 3.2 mô tả vòng lặp cho một câu hỏi và Hình {F:loopfull} vẽ lại dưới dạng lưu đồ. Phiên bản cơ "
-      "bản chỉ kích hoạt theo trạng thái thực thi, còn PHTT cuối cùng thêm kiểm tra kết quả đáng ngờ và chẩn đoán "
-      "nguyên nhân (dòng 4 và dòng 7 của thuật toán).")
-    c.ALG("Thuật toán 3.2. Vòng lặp phản hồi thực thi cho một câu hỏi",
-          "Đầu vào: câu hỏi q, cơ sở dữ liệu D, mô hình M, cấu hình (kích hoạt, gợi ý, kiểm tra đáng ngờ, chẩn đoán, R vòng)",
-          [" 1  H ← prompt ban đầu của q;  s ← tách SQL từ M(H);  T ← []",
-           " 2  for r = 0, 1, …, R:",
-           " 3      kq ← chạy(D, s);  tt ← phân loại(kq);  thêm (s, tt) vào T",
-           " 4      ng ← dấu hiệu đáng ngờ(D, s, kq) nếu tt = ok",
-           " 5      if tt không kích hoạt và không có ng:  dừng (accepted)",
-           " 6      if r = R:  dừng (max_rounds)",
-           " 7      cd ← chẩn đoán(D, s, kq) nếu tt thất bại",
-           " 8      p ← thông điệp(kq, ng, cd, gợi ý lược đồ nếu lỗi,",
-           "                          gợi ý giá trị nếu rỗng/NULL)",
-           " 9      H ← H + [trả lời của M, p];  s' ← tách SQL từ M(H)",
-           "10      if s' = s:  dừng (unchanged)",
-           "11      if s' ∈ T:  dừng (repeated)",
-           "12      s ← s'",
-           "13  nộp lần thử cuối trong T; nếu lần đó lỗi hoặc quá hạn",
-           "    mà T có lần chạy được, nộp lần chạy được gần nhất"])
-    F("loopfull", HINH / "hinh-3-2-vong-lap-phan-hoi.png",
-      "PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)")
-    P("Bốn điều kiện dừng tránh lặp vô ích khi mô hình giữ nguyên ý kiến hoặc quay lại câu đã thử. Theo dòng 13, "
-      "nếu lần sửa cuối làm câu SQL báo lỗi, hệ thống nộp lại câu chạy được gần nhất. Nhờ vậy, việc sửa không bao "
-      "giờ biến một câu đang chạy được thành câu lỗi. Quy tắc này chỉ dùng cờ thực thi, không dùng đáp án.")
-
-    H(3, "3.5.4. Suy ra cấu hình con từ một lượt chạy")
-    P("Các mức kích hoạt lồng nhau: error chỉ sửa khi lỗi, empty sửa khi lỗi hoặc rỗng, always sửa mọi câu. Với "
-      "cùng một trạng thái thất bại, thông điệp gửi cho mô hình giống nhau ở mọi mức, và giải mã tham lam luôn cho "
-      "cùng câu trả lời. Vì vậy chỉ cần chạy một lần ở mức rộng nhất (always, 5 dòng, 4 vòng) rồi đọc nhật ký là "
-      "biết mức hẹp hơn sẽ làm gì: nó đi đúng các bước đó, cho tới lần đầu gặp trạng thái nó không sửa (ví dụ mức "
-      "error gặp kết quả rỗng) thì dừng. Số vòng cũng vậy: kết quả với 2 vòng là kết quả sau vòng thứ hai của lượt "
-      "chạy 4 vòng. Tính chất này được kiểm tra bằng unit test. Ba thành phần thêm sau (gợi ý lược đồ, kiểm tra kết "
-      "quả đáng ngờ, chẩn đoán nguyên nhân) làm thay đổi thông điệp hoặc điều kiện kích hoạt, nên không suy ra được "
-      "theo cách này, và mỗi thành phần cần một lượt chạy riêng trên tập kiểm định (mục 4.2).")
-
-    # 3.5 ----------------------------------------------------------------
-    H(2, "3.6. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG")
-    H(3, "3.6.1. Các cấu hình của phản hồi thực thi và đối chứng tự xem lại")
-    P("So với zero-shot, phản hồi thực thi (PHTT) khác ở hai điểm cùng lúc: mô hình có thêm lượt để sửa, và mô "
-      "hình nhận thông tin cụ thể từ cơ sở dữ liệu. Vì LLM được cho là khó tự sửa khi thiếu tín hiệu bên ngoài "
-      "(Huang et al., 2024), cần tách hai điểm này, đồng thời đo riêng từng thành phần của thông điệp. Đề tài đánh "
-      "giá bảy cấu hình trên cùng vòng lặp, cùng prompt ban đầu và cùng giới hạn 2 vòng sửa (Bảng {T:configs}). Năm "
-      "cấu hình phản hồi cộng dần từng thành phần, nên hiệu giữa hai cột liền nhau là đóng góp của thành phần vừa "
-      "thêm. Cấu hình cuối của thang là PHTT. Cấu hình tự xem lại là đối chứng cho việc gọi thêm mô hình mà không "
-      "có thông tin thực thi.")
-    T("configs", "Các cấu hình được đánh giá",
-      ["Cấu hình", "Khi nào gọi lại", "Mô hình nhận được"],
-      [["Zero-shot", "Không gọi lại", "Không có"],
-       ["+ Báo lỗi/rỗng", "Lỗi, quá hạn, rỗng, NULL", "Lỗi SQLite nguyên văn hoặc thông báo kết quả rỗng, toàn NULL"],
-       ["+ Gợi ý giá trị", "Như trên", "Như trên, thêm giá trị thật trong cột khi kết quả rỗng hoặc toàn NULL"],
-       ["+ Gợi ý lược đồ", "Như trên", "Như trên, thêm gợi ý lược đồ khi SQLite báo sai tên bảng hoặc cột"],
-       ["+ Kết quả đáng ngờ", "Như trên, thêm kết quả đáng ngờ", "Như trên, thêm dấu hiệu đáng ngờ và bằng chứng của nó"],
-       ["PHTT (+ Chẩn đoán)", "Như trên", "Như trên, thêm bằng chứng về nguyên nhân thất bại (Bảng {T:diag})"],
-       ["Tự xem lại (đối chứng)", "Mọi câu", "Lời nhắc rà soát, không có thông tin thực thi"]],
-      [2400, 2300, 4371], "lll", bold_rows=(5,))
-    P("Lời nhắc của cấu hình tự xem lại:", keep_next=True)
-    Q("Review your query against the question and the database schema: the tables and columns it uses, the joins, "
-      "the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If "
-      "it is not, return a corrected query. Return only the SQL query inside a ```sql code block.")
-    P("Để so sánh công bằng, cấu hình tự xem lại không dùng kết quả thực thi ở bất kỳ khâu nào, kể cả quy tắc "
-      "chọn câu nộp, và lời nhắc không thay đổi theo kết quả chạy. Nếu cấu hình này tăng EX ngang PHTT thì mức "
-      "tăng đến từ việc gọi thêm một lượt, còn nếu không thì phần quyết định là nội dung phản hồi. Cột zero-shot được lấy "
-      "từ lần thử đầu của chính lượt chạy PHTT.")
-
-    H(3, "3.6.2. Few-shot")
-    P("Đối chứng few-shot trả lời hai câu hỏi: phản hồi thực thi có tốt hơn cách chỉ thêm ví dụ vào prompt "
-      "(theo hướng của Gao et al., 2024) hay không, và ghép hai cách có cộng dồn hay không. Ví dụ được lấy từ tập "
-      "huấn luyện, thuộc các cơ sở dữ liệu khác với tập kiểm định và tập kiểm tra, gồm câu hỏi, kiến thức ngoài và SQL chuẩn, không kèm "
-      "lược đồ vì lược đồ BIRD dài hàng nghìn token. Hai cách chọn được thử trên tập kiểm định: ngẫu nhiên 3 ví dụ, và 3 "
-      "hoặc 5 câu gần nhất theo độ tương đồng TF-IDF của câu hỏi. Khối ví dụ được đặt sau lược đồ để tận dụng bộ "
-      "nhớ đệm tiền tố của vLLM. Khi ghép với phản hồi, prompt few-shot chỉ dùng cho lần thử đầu.")
-
-    # 3.6 ----------------------------------------------------------------
-    H(2, "3.7. TINH CHỈNH CÓ GIÁM SÁT BẰNG LORA")
-    P("Vòng sửa không thấy lỗi im lặng, nên muốn giảm loại lỗi này phải thay đổi chính mô hình. Đề tài tinh chỉnh có giám sát (SFT) cả hai mô hình chính, "
-      "Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B, bằng LoRA (Hu et al., 2022) trên trọng số gốc bf16. Mô hình học "
-      "trực tiếp từ đầu vào D sang SQL chuẩn, không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện "
-      "độc lập với nhau. Dữ liệu huấn luyện được mô tả ở mục 3.2.3. Hai mô hình sau tinh chỉnh được gọi là "
-      "Qwen-SFT và Gemma-SFT.")
-
-    H(3, "3.7.1. Cấu hình huấn luyện")
-    P("Hai mô hình dùng chung một công thức huấn luyện, chỉ những điểm buộc phải khác do kiến trúc mới khác nhau "
-      "(Bảng {T:train}). Bộ huấn luyện được viết trực tiếp trên PyTorch và PEFT để kiểm soát cách chuẩn hóa hàm "
-      "mất mát với ngữ cảnh dài. Hàm mất mát là NLL chỉ tính trên phần SQL và token kết thúc lượt, còn toàn bộ prompt "
-      "bị che (mục 2.4).")
+    H(1, "CHƯƠNG 3: PHƯƠNG PHÁP NGHIÊN CỨU")
+    H(2, "3.1. TỔNG QUAN PHƯƠNG PHÁP")
+    P("Với mỗi câu hỏi tiếng Việt, hệ thống sử dụng mô hình ngôn ngữ lớn để sinh truy vấn SQL dựa trên câu "
+          "hỏi, lược đồ cơ sở dữ liệu và thông tin bổ sung. Đề tài khảo sát hai cách cải thiện độ chính xác "
+          "của truy vấn. Trong giai đoạn huấn luyện, nhóm tinh chỉnh có giám sát (SFT) bằng LoRA để mô hình "
+          "học từ các cặp câu hỏi và truy vấn chuẩn. Trong giai đoạn suy luận, hệ thống sử dụng phản hồi thực "
+          "thi (PHTT) để mô hình sửa truy vấn khi phát hiện dấu hiệu bất thường.")
+    P("Hình {F:arch} minh họa cấu hình kết hợp SFT và PHTT. Hệ thống ghép chỉ dẫn, toàn bộ lược đồ cơ sở dữ "
+          "liệu, các mô tả cột có sẵn, kiến thức ngoài và câu hỏi thành một prompt. Mô hình đã nạp bộ điều hợp "
+          "LoRA sử dụng prompt này để sinh truy vấn SQL đầu tiên.")
+    F("arch", HINH / "hinh-3-1-kien-truc-he-thong.png", "Kiến trúc hệ thống với hai hướng cải thiện")
+    P("Hệ thống chạy thử truy vấn trên SQLite. Khi phát hiện dấu hiệu cần sửa và còn lượt sửa, hệ thống "
+          "gửi phản hồi cho chính mô hình đã sinh truy vấn. Các tham số của mô hình và bộ điều hợp LoRA được "
+          "giữ cố định trong suốt quá trình này. Khi vòng phản hồi kết thúc, hệ thống chọn truy vấn cuối cùng "
+          "theo quy tắc ở mục 3.4.3. Truy vấn chuẩn của câu hỏi đang xử lý chỉ được dùng ở bước đánh giá.")
+    T("steps", "Các giai đoạn của quy trình nghiên cứu",
+          ["Giai đoạn", "Đầu vào", "Đầu ra"],
+          [["Chuẩn bị dữ liệu", "ViBIRD và các cơ sở dữ liệu SQLite", "Tập huấn luyện, tập kiểm định và tập kiểm tra"],
+           ["Tinh chỉnh mô hình", "Mô hình gốc và các mẫu huấn luyện SFT", "Bộ điều hợp LoRA"],
+           ["Sinh truy vấn", "Câu hỏi, thông tin về cơ sở dữ liệu và kiến thức ngoài", "Truy vấn SQL ban đầu"],
+           ["Phản hồi thực thi", "Truy vấn dự đoán và kết quả chạy thử", "Truy vấn được giữ lại hoặc sửa đổi"],
+           ["Đánh giá", "Truy vấn cuối cùng, truy vấn chuẩn và nhật ký xử lý", "Các thước đo, nhóm lỗi và chi phí tính toán"]],
+          [2200, 3300, 3571], "lll")
+    H(2, "3.2. DỮ LIỆU VÀ TIỀN XỬ LÝ DỮ LIỆU")
+    H(3, "3.2.1. Bộ dữ liệu ViBIRD")
+    P("ViBIRD là phiên bản tiếng Việt của BIRD (Li et al., 2023). Câu hỏi và kiến thức ngoài được dịch "
+          "sang tiếng Việt. Các cơ sở dữ liệu SQLite cùng tên bảng, tên cột, giá trị và mô tả cột được giữ như "
+          "trong BIRD. Do đó, mô hình cần liên hệ các khái niệm trong câu hỏi tiếng Việt với cách biểu diễn "
+          "tương ứng trong cơ sở dữ liệu.")
+    P("ViBIRD công bố hai phần dữ liệu. Phần train gồm 9.428 câu hỏi trên 69 cơ sở dữ liệu. Phần dev gồm "
+          "1.534 câu hỏi trên 11 cơ sở dữ liệu. Do tập kiểm tra của BIRD không được công bố, nhóm sử dụng toàn "
+          "bộ phần dev làm tập kiểm tra và chia phần train thành tập huấn luyện và tập kiểm định. Bảng D.1 đối "
+          "chiếu tên các tập trong báo cáo với tên trong mã nguồn.")
+    H(3, "3.2.2. Làm sạch dữ liệu")
+    P("Nhóm chạy lại các truy vấn chuẩn của phần train trên cơ sở dữ liệu tương ứng để xác định những mẫu "
+          "có kết quả tham chiếu thiếu tin cậy. Trong số 607 mẫu bị loại, 350 truy vấn báo lỗi SQLite, 129 "
+          "truy vấn quá hạn hoặc có thời gian thực thi không ổn định, 103 truy vấn dùng giá trị lọc không khớp "
+          "với dữ liệu và 25 truy vấn đọc bảng rỗng. Riêng cơ sở dữ liệu retail_world có 330 truy vấn tham "
+          "chiếu đến bảng hoặc cột không tồn tại.")
+    P("Nhóm phát hiện vấn đề về giá trị lọc trong quá trình khảo sát phản hồi thực thi trên tập kiểm định "
+          "(mục 4.2.2). Chẳng hạn, truy vấn chuẩn dùng giá trị 'Little Mermaid' trong khi dữ liệu lưu 'The "
+          "Little Mermaid'. Bảng D.2 trình bày tiêu chí loại mẫu của từng nhóm. Sau bước làm sạch, phần train "
+          "còn 8.821 câu hỏi.")
+    P("Hình {F:filtering} cho thấy số mẫu còn lại sau mỗi bước, kể cả bước sàng lọc riêng cho SFT ở mục 3.2.4.")
+    F("filtering", HINH / "hinh-3-3-sang-loc-du-lieu.png", "Các bước sàng lọc và phân chia dữ liệu từ phần train của ViBIRD")
+    H(3, "3.2.3. Phân chia và đặc điểm các tập dữ liệu")
+    P("Nhóm chia dữ liệu theo cơ sở dữ liệu để các câu hỏi trong tập kiểm định thuộc những lược đồ chưa "
+          "xuất hiện trong tập huấn luyện. Quy mô dự kiến của tập kiểm định là khoảng 500 câu, đủ để so sánh "
+          "nhiều cấu hình trong phạm vi tài nguyên hiện có và dành phần lớn dữ liệu cho SFT.")
+    P("Nhóm chỉ xét các cơ sở dữ liệu có tối đa 120 câu khi lập tập kiểm định. Trong 200 cách chia ngẫu "
+          "nhiên, nhóm chọn cách chia có phân bố loại truy vấn SQL trên tập kiểm định gần nhất với phân bố của "
+          "phần train sau khi làm sạch. Gọi $P(c)$ và $Q(c)$ là tỷ lệ truy vấn thuộc loại $c$ trong hai tập "
+          "tương ứng. Khoảng cách biến phân toàn phần giữa hai phân bố là")
+    c.EQL(r"""
+d_{\mathrm{TV}}(P,Q)=\frac{1}{2}\sum_c |P(c)-Q(c)|.
+""")
+    P("Với cách chia được chọn (seed 123), khoảng cách này bằng 2,19%. Chênh lệch tỷ lệ của từng loại truy "
+          "vấn không vượt quá 1,2 điểm phần trăm.")
+    T("data", "Quy mô và vai trò của các tập dữ liệu",
+          ["Tập", "Số câu hỏi", "Số cơ sở dữ liệu", "Vai trò"],
+          [["Huấn luyện", "8.270", "62", "Chuẩn bị dữ liệu SFT và chọn ví dụ few-shot"],
+           ["Kiểm định", "551", "7", "Lựa chọn mô hình, cấu hình phản hồi, cách chọn ví dụ few-shot, checkpoint và hệ số LoRA"],
+           ["Kiểm tra", "1.534", "11", "Đánh giá và phân tích lỗi trên toàn bộ phần dev"]],
+          [1400, 1300, 1500, 4871], "lrrl")
+    P("Ba tập có phân bố loại truy vấn tương đối gần nhau nhưng khác nhau về nguồn dịch (Hình {F:profile}). Mô "
+          "hình mở dịch toàn bộ câu hỏi trong tập kiểm tra, trong khi 23% câu hỏi trong tập kiểm định do người "
+          "dịch.")
+    F("profile", HINH / "hinh-3-2-dac-diem-du-lieu.png", "Nguồn dịch, kiến thức ngoài và loại truy vấn SQL của ba tập dữ liệu")
+    P("Trong tập huấn luyện, 545 câu hỏi thiếu kiến thức ngoài ngay từ bản tiếng Anh. Mô tả cột có sẵn cho "
+          "3.052 trong số 3.272 cột của các cơ sở dữ liệu huấn luyện và 652 trong số 798 cột của tập kiểm tra. "
+          "Trên tập kiểm tra, 300 câu hỏi (19,6%) liên quan đến ít nhất một cột có tên khó diễn giải mà kiến "
+          "thức ngoài không giải thích, chẳng hạn cột A2 lưu tên quận.")
+    P("Chỉ tập kiểm tra có nhãn độ khó, gồm 925 câu dễ, 464 câu trung bình và 145 câu khó. Các quy tắc "
+          "kiểm tra bản dịch phát hiện 20 câu có dấu hiệu bất thường như lẫn chữ Hán hoặc thiếu giá trị lọc. "
+          "Ngoài ra, 7 truy vấn chuẩn trả về kết quả khác khi thay đổi thứ tự quét bảng. Nhóm giữ cả các "
+          "trường hợp này trong tập kiểm tra.")
+    H(3, "3.2.4. Xây dựng dữ liệu huấn luyện SFT")
+    P("Từ 8.270 câu hỏi của tập huấn luyện, nhóm loại thêm 108 mẫu trước khi tinh chỉnh. Trong đó, 66 mẫu "
+          "có dấu hiệu không khớp giữa câu hỏi và truy vấn chuẩn, 18 mẫu có giá trị lọc thiếu căn cứ, 12 mẫu "
+          "có kiến thức ngoài không hợp lệ, 10 mẫu trùng hoặc xung đột đầu vào và 2 mẫu không xác nhận được "
+          "kết quả khi chạy lại (Bảng D.3). Tập dữ liệu SFT còn 8.162 mẫu. Nhóm sử dụng 551 mẫu kiểm định để "
+          "theo dõi hàm mất mát trong quá trình huấn luyện.")
+    P("Mỗi mẫu gồm ba tin nhắn. Tin nhắn hệ thống nêu nhiệm vụ, tin nhắn người dùng cung cấp thông tin về "
+          "cơ sở dữ liệu và câu hỏi, còn tin nhắn của trợ lý chứa truy vấn SQL chuẩn. Nội dung đầu vào tuân "
+          "theo mẫu prompt ở mục 3.3.1. Hai mô hình dùng cùng nội dung hội thoại, mỗi mô hình áp dụng mẫu định "
+          "dạng riêng (*chat template*).")
+    H(2, "3.3. PHƯƠNG PHÁP SINH TRUY VẤN SQL")
+    H(3, "3.3.1. Xây dựng prompt")
+    P("Ở cấu hình cơ sở (*zero-shot*), mô hình nhận yêu cầu sinh một truy vấn SQLite mà không có ví dụ "
+          "mẫu. Nhóm dùng chung chỉ dẫn hệ thống bằng tiếng Anh cho các mô hình để quy định cách sử dụng tên "
+          "bảng, tên cột, giá trị và định dạng đầu ra.")
+    Q("You are an expert in SQLite. Given a database schema and a question, write one SQLite query that "
+          "answers the question. Table names, column names and stored values are in their original language, "
+          "so use them exactly as they appear in the schema. Return only the SQL query inside a ```sql code "
+          "block.")
+    P("Tin nhắn người dùng bắt đầu bằng lược đồ dưới dạng các câu lệnh CREATE TABLE lấy từ SQLite, bao gồm "
+          "khóa chính, khóa ngoại và tên cột. Tiếp theo là mô tả cột, kiến thức ngoài và câu hỏi tiếng Việt. "
+          "Khi thiếu kiến thức ngoài, prompt ghi “Không có thông tin.”")
+    P("Ở giai đoạn sàng lọc ban đầu (Điều kiện A), prompt chưa có mô tả cột. Với đầu vào D, nhóm bổ sung "
+          "toàn bộ mô tả có sẵn trong các tệp CSV của BIRD, gồm tên đầy đủ, ý nghĩa, định dạng và cách mã hóa "
+          "giá trị. Việc đưa mô tả vào prompt không phụ thuộc vào các cột xuất hiện trong truy vấn chuẩn. Đầu "
+          "vào D được dùng cho SFT và làm cơ sở xây dựng prompt trong các so sánh chính. Phụ lục A.1 và A.2 "
+          "trình bày hai mẫu prompt.")
+    H(3, "3.3.2. Sinh và trích xuất truy vấn SQL")
+    P("Mô hình sinh câu trả lời bằng phương pháp giải mã tham lam (mục 2.1.3). Với zero-shot, hệ thống gọi "
+          "mô hình một lần cho mỗi câu hỏi. Nếu câu trả lời có nhiều khối mã, hệ thống lấy khối cuối cùng. Nếu "
+          "không có khối mã, hệ thống tìm đoạn bắt đầu bằng WITH hoặc SELECT. Trong cả hai trường hợp, hệ "
+          "thống chỉ giữ câu lệnh đầu tiên. Nếu không trích xuất được SQL, hệ thống ghi nhận dự đoán rỗng. Câu "
+          "hỏi đó vẫn được tính khi đánh giá.")
+    H(3, "3.3.3. Thực thi truy vấn SQL")
+    P("Hệ thống mở cơ sở dữ liệu SQLite ở chế độ chỉ đọc. Vòng phản hồi và bước đánh giá dùng chung hàm "
+          "thực thi. Giới hạn thời gian phụ thuộc vào mục đích chạy truy vấn. Trong vòng phản hồi, mỗi lần "
+          "chạy thử có giới hạn 30 giây.")
+    P("Khi đánh giá trên tập kiểm định, giới hạn thực thi là 30 giây cho cả truy vấn dự đoán và truy vấn "
+          "chuẩn. Khi chấm lại trên tập kiểm tra, hệ thống đọc toàn bộ kết quả, cho phép truy vấn dự đoán chạy "
+          "tối đa 300 giây và để truy vấn chuẩn chạy đến khi hoàn tất. Cách xử lý này tránh việc một truy vấn "
+          "chuẩn chạy lâu làm mất kết quả tham chiếu cho mọi mô hình. Mục 4.1 trình bày ảnh hưởng của việc "
+          "thay đổi giới hạn thời gian đến kết quả đánh giá.")
+    H(2, "3.4. PHẢN HỒI THỰC THI TRONG TEXT-TO-SQL")
+    P("PHTT sử dụng kết quả chạy thử để quyết định khi nào cần yêu cầu mô hình xem xét lại truy vấn (Chen "
+          "et al., 2024). Khác với cách tra cứu giá trị trước khi sinh SQL của CodeS và CHESS (mục 1.2.2), hệ "
+          "thống chỉ tìm thông tin bổ sung sau khi truy vấn đã bộc lộ dấu hiệu cần kiểm tra. Các quy tắc phân "
+          "tích truy vấn và tra cứu cơ sở dữ liệu tạo thông điệp phản hồi mà không cần gọi thêm mô hình ngôn "
+          "ngữ.")
+    H(3, "3.4.1. Phân loại kết quả thực thi")
+    P("Hệ thống phân loại mỗi lần thử theo năm trạng thái trong Bảng {T:status}. Ba trạng thái empty, null và ok "
+          "đều tương ứng với truy vấn thực thi thành công theo định nghĩa ở mục 2.5.3. Trong vòng sửa, hệ "
+          "thống phân biệt ba trạng thái này để xác định thông tin cần gửi cho mô hình.")
+    T("status", "Phân loại kết quả của một lần thử",
+          ["Trạng thái", "Điều kiện"],
+          [["error", "SQLite báo lỗi (sai cú pháp, sai tên bảng hoặc cột, ...) hoặc không tách được SQL"],
+           ["timeout", "Truy vấn vượt giới hạn thời gian"],
+           ["empty", "Chạy thành công nhưng trả về 0 dòng"],
+           ["null", "Chạy thành công, có ít nhất một dòng và mọi ô đều là NULL"],
+           ["ok", "Chạy thành công và có ít nhất một giá trị khác NULL"]],
+          [1600, 7471], "ll")
+    P("Cấu hình PHTT đầy đủ yêu cầu mô hình xem xét lại các trường hợp lỗi, quá hạn, kết quả rỗng hoặc "
+          "toàn NULL. Với trạng thái ok, hệ thống kiểm tra thêm hai dấu hiệu. Dấu hiệu thứ nhất là kết quả chỉ "
+          "gồm một giá trị bằng 0. Dấu hiệu thứ hai là điều kiện lọc sử dụng một chuỗi tiếng Việt không có "
+          "trong cột tương ứng. Cả hai đều có thể xuất hiện khi mô hình dùng sai giá trị lọc.")
+    P("Một truy vấn đúng vẫn có thể trả về 0 dòng hoặc giá trị 0. Vì vậy, khi nhận phản hồi về kết quả bất "
+          "thường, mô hình có thể giữ nguyên truy vấn nếu xét thấy kết quả phù hợp với câu hỏi.")
+    H(3, "3.4.2. Xây dựng thông tin phản hồi")
+    P("Thông điệp phản hồi mô tả kết quả vừa quan sát được, cung cấp thông tin liên quan đến truy vấn và "
+          "yêu cầu mô hình kiểm tra lại câu SQL. Tùy theo trạng thái ở Bảng {T:status}, hệ thống bổ sung những thông "
+          "tin sau.")
+    B("**Gợi ý lược đồ.** Khi SQLite báo sai tên bảng, sai tên cột hoặc tên cột không rõ thuộc bảng nào, "
+          "hệ thống tìm các tên gần giống và xác định bảng chứa cột cần tra cứu.",
+      "**Chẩn đoán nguyên nhân.** Hệ thống phân tích cây cú pháp SQL bằng thư viện sqlglot và dùng các "
+          "truy vấn thăm dò chỉ đọc. Chẳng hạn, khi kết quả rỗng, hệ thống kiểm tra từng điều kiện lọc và phép "
+          "nối để xác định bước làm mất các dòng dữ liệu.",
+      "**Gợi ý giá trị.** Với kết quả rỗng hoặc toàn NULL, hệ thống đối chiếu các hằng chuỗi trong điều "
+          "kiện lọc với dữ liệu thực tế. Nếu giá trị không khớp, phản hồi có thể kèm các giá trị gần giống "
+          "hoặc ví dụ về cách mã hóa trong cột.")
+    P("Với kết quả thuộc trạng thái ok nhưng có dấu hiệu đáng ngờ, hệ thống gửi bằng chứng từ bước kiểm "
+          "tra dấu hiệu đó. Phụ lục A.5 trình bày quy tắc tra cứu và các mã chẩn đoán.")
+    T("phtt", "Thành phần và điều kiện kích hoạt của cấu hình PHTT đầy đủ",
+          ["Thành phần", "Cách áp dụng"],
+          [["Phản hồi cơ bản", "Báo lỗi, quá hạn, kết quả rỗng hoặc toàn NULL"],
+           ["Gợi ý lược đồ", "Tra cứu khi SQLite báo lỗi về tên bảng hoặc cột"],
+           ["Gợi ý giá trị", "Đối chiếu giá trị lọc khi kết quả rỗng hoặc toàn NULL"],
+           ["Kiểm tra kết quả đáng ngờ", "Kiểm tra giá trị 0 và chuỗi tiếng Việt không có trong cột"],
+           ["Chẩn đoán nguyên nhân", "Bổ sung bằng chứng khi xác định được nguyên nhân"],
+           ["Dòng dữ liệu trả về", "Không gửi kèm các dòng kết quả của truy vấn"],
+           ["Giới hạn sửa", "Tối đa hai lượt sau lần sinh đầu tiên"]],
+          [2900, 6171], "ll")
+    H(3, "3.4.3. Quy trình sửa truy vấn SQL")
+    P("Hệ thống chạy thử truy vấn trên SQLite ở chế độ chỉ đọc. Nếu không trích xuất được SQL từ câu trả "
+          "lời của mô hình, hệ thống ghi nhận lỗi và bỏ qua bước chạy thử.")
+    P("Khi phát hiện một trong các dấu hiệu ở mục 3.4.1 và còn lượt sửa, hệ thống gửi phản hồi cho mô "
+          "hình. Chỉ truy vấn chưa từng xuất hiện trong các lần thử trước mới được chạy lại. Nếu không có dấu "
+          "hiệu cần sửa, đã hết lượt sửa hoặc mô hình trả lại truy vấn đã thử, hệ thống dừng vòng lặp và chọn "
+          "truy vấn cuối cùng theo Thuật toán 3.1.")
+    F("loopfull", HINH / "hinh-3-2-vong-lap-phan-hoi.png", "PHTT: vòng lặp có kiểm tra kết quả đáng ngờ và chẩn đoán nguyên nhân (ô xám: bước gọi mô hình)")
+    c.ALG("Thuật toán 3.1. Sửa truy vấn dựa trên phản hồi thực thi",
+          None,
+              ['Đầu vào: mô hình M, hội thoại H gồm prompt và câu trả lời ban đầu,',
+               '         truy vấn ban đầu s, cơ sở dữ liệu D, giới hạn sửa R',
+               'Đầu ra: truy vấn SQL cuối cùng',
+               '',
+               ' 1  T ← danh sách rỗng',
+               ' 2  for r = 0, ..., R:',
+               ' 3      kq ← thực thi s trên D và phân loại kết quả',
+               ' 4      thêm (s, kq) vào T',
+               ' 5      nếu không có dấu hiệu cần sửa hoặc r = R: dừng',
+               ' 6      p ← tạo phản hồi từ s, kq và thông tin tra cứu trên D',
+               ' 7      thêm p vào H, gọi M với H và lưu câu trả lời vào H',
+               ' 8      s ← trích xuất SQL từ câu trả lời mới',
+               ' 9      nếu s đã xuất hiện trong T: dừng',
+               '10  nếu s gặp lỗi hoặc quá hạn trong T:',
+               '11      nếu T có truy vấn thực thi thành công:',
+               '12          trả về truy vấn thực thi thành công gần nhất trong T',
+               '13  trả về s'])
+    P("Nếu mô hình lặp lại truy vấn vừa sinh hoặc quay lại một truy vấn trước đó, hệ thống dùng trạng thái "
+          "đã lưu của truy vấn đó để chọn kết quả cuối cùng. Quy tắc ở các dòng 10 đến 12 giúp giữ lại một "
+          "truy vấn đã chạy thành công nếu lần sửa sau gặp lỗi. Việc đánh giá truy vấn có trả lời đúng câu hỏi "
+          "hay không diễn ra ở bước chấm điểm.")
+    H(3, "3.4.4. Ví dụ minh họa")
+    P("Trong câu hỏi bird-dev-00012 của cơ sở dữ liệu california_schools, người dùng yêu cầu liệt kê mã "
+          "các trường có tổng số học sinh vượt quá 500. Ví dụ được trích từ nhật ký của Qwen ở Điều kiện A "
+          "(Phụ lục A.4). Truy vấn ban đầu dùng dấu gạch dưới để thay cho khoảng trắng và dấu ngoặc trong tên "
+          "cột.")
+    c.CODE("""\
+SELECT CDSCode FROM frpm
+WHERE Enrollment_K_12 + Enrollment_Ages_5_17 > 500""", "sql")
+    P("SQLite báo lỗi vì không tìm thấy cột `Enrollment_K_12`. Hệ thống đối chiếu với lược đồ và gợi ý tên "
+          "cột `Enrollment (K-12)` trong bảng `frpm`. Sau khi nhận phản hồi, mô hình sửa tên cả hai cột và đặt "
+          "chúng trong dấu nháy ngược.")
+    c.CODE("""\
+SELECT CDSCode FROM frpm
+WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500""", "sql")
+    P("Truy vấn sau khi sửa thực thi thành công và trả về cùng tập dòng với truy vấn chuẩn. Thông tin dùng "
+          "để sửa tên cột được lấy từ lược đồ. Truy vấn chuẩn chỉ dùng để xác nhận kết quả sau khi sửa.")
+    H(2, "3.5. TINH CHỈNH CÓ GIÁM SÁT BẰNG LoRA")
+    H(3, "3.5.1. Quy trình tinh chỉnh mô hình")
+    P("Một truy vấn có thể cho kết quả sai mà không kích hoạt vòng phản hồi. Để khảo sát khả năng giảm "
+          "những lỗi này ngay từ lần sinh đầu tiên, nhóm tinh chỉnh hai mô hình Qwen2.5-Coder-7B-Instruct và "
+          "Gemma 4 E4B-it trên dữ liệu đã chuẩn bị ở mục 3.2.4. Cả hai đều là phiên bản đã được tinh chỉnh "
+          "theo chỉ dẫn. Nhóm gọi hai mô hình sau khi huấn luyện thêm cho tác vụ Text-to-SQL tiếng Việt là "
+          "Qwen-SFT và Gemma-SFT.")
+    P("Mỗi mẫu cung cấp đầu vào D và truy vấn SQL chuẩn tương ứng. Nhóm không đưa lịch sử sửa truy vấn "
+          "hoặc câu trả lời do mô hình tự sinh vào dữ liệu SFT. Cách xây dựng mẫu này cho phép đánh giá khả "
+          "năng sinh truy vấn ban đầu của mô hình đã tinh chỉnh trước khi áp dụng phản hồi thực thi.")
+    P("Nhóm gắn các ma trận LoRA vào những lớp tuyến tính được chọn và giữ cố định trọng số gốc (mục "
+          "2.4.3). Khi huấn luyện, mô hình dự đoán từng token của đáp án dựa trên prompt và phần truy vấn "
+          "chuẩn đứng trước. Hàm mất mát chỉ tính trên các token SQL và token kết thúc lượt. Gradient của hàm "
+          "mất mát được dùng để cập nhật các ma trận LoRA.")
+    H(3, "3.5.2. Cấu hình LoRA và phương pháp huấn luyện")
+    P("Nhóm sử dụng PyTorch và PEFT để huấn luyện hai mô hình với các siêu tham số chung trong Bảng {T:train}. "
+          "Đối với Gemma, phạm vi tinh chỉnh chỉ gồm bộ giải mã văn bản. Trong mỗi lần tích lũy gradient, nhóm "
+          "chia tổng mất mát cho tổng số token có nhãn của tất cả các mẫu trong lần tích lũy đó (mục 2.4.2).")
+    P("QLoRA (Dettmers et al., 2023) giảm bộ nhớ cần thiết bằng cách lượng tử hóa trọng số gốc xuống 4 "
+          "bit. Trong thực nghiệm này, GPU A100 80 GB đủ bộ nhớ để tinh chỉnh bằng LoRA với trọng số gốc ở "
+          "định dạng bf16. Nhóm giữ cùng định dạng trọng số khi huấn luyện và khi nạp bộ điều hợp vào vLLM để "
+          "suy luận.")
     T("train", "Cấu hình huấn luyện LoRA cho hai mô hình",
-      ["Thành phần", "Cấu hình"],
-      [["Trọng số gốc", "bf16, không lượng tử hóa"],
-       ["Adapter LoRA", "r = 16, α = 32, dropout 0,05, gắn vào 7 phép chiếu tuyến tính của khối attention và MLP"],
-       ["Phạm vi ở Gemma", "Chỉ các lớp của bộ giải mã văn bản (258 module, 34,9 triệu tham số), không gắn vào "
-                           "phần xử lý ảnh và âm thanh"],
-       ["Phạm vi ở Qwen", "Toàn bộ 28 lớp (40,4 triệu tham số)"],
-       ["Token kết thúc", "Token kết thúc lượt của từng mẫu hội thoại (Qwen: <|im_end|>, Gemma: <turn|>)"],
-       ["Bộ tối ưu", "AdamW, tốc độ học đỉnh 10^{−4}, khởi động 3%, giảm theo cosine, weight decay 0,01, cắt "
-                     "chuẩn gradient tại 1,0"],
-       ["Lô và số bước", "Lô hiệu dụng 16 (1 × tích lũy 16), 2 epoch = 1.022 bước cập nhật"],
-       ["Hàm mất mát", "NLL trên SQL và token kết thúc, chia cho tổng token có nhãn trong cửa sổ tích lũy"],
-       ["Phần cứng", "1 × NVIDIA A100 80 GB, lưu checkpoint mỗi 50 bước và cuối mỗi epoch"]],
-      [2300, 6771], "ll")
-    P("Trước khi huấn luyện chính thức, hệ thống kiểm tra ba điều. Một, prompt trong gói dữ liệu SFT trùng từng "
-      "byte với prompt dựng lại từ dữ liệu gốc. Hai, ở cả 8.162 + 551 mẫu, loss chỉ tính trên phần SQL, không lẫn "
-      "phần prompt. Ba, mẫu dài nhất chạy được trên GPU mà không thiếu bộ nhớ.")
+          ["Thành phần", "Cấu hình"],
+          [["Trọng số gốc", "bf16, không lượng tử hóa"],
+           ["Adapter LoRA", "r = 16, α = 32, dropout 0,05, gắn vào 7 phép chiếu tuyến tính của khối attention và MLP"],
+           ["Phạm vi ở Gemma", "Chỉ các lớp của bộ giải mã văn bản (258 module, 34,9 triệu tham số), không gắn vào phần xử lý ảnh "
+            "và âm thanh"],
+           ["Phạm vi ở Qwen", "Toàn bộ 28 lớp (40,4 triệu tham số)"],
+           ["Token kết thúc", "Token kết thúc lượt của từng mẫu hội thoại (Qwen: <|im_end|>, Gemma: <turn|>)"],
+           ["Bộ tối ưu", "AdamW, tốc độ học đỉnh 10^{−4}, khởi động 3%, giảm theo cosine, weight decay 0,01, cắt chuẩn "
+            "gradient tại 1,0"],
+           ["Lô và số bước", "Lô hiệu dụng 16 (1 × tích lũy 16), 2 epoch = 1.022 bước cập nhật"],
+           ["Hàm mất mát", "NLL trên SQL và token kết thúc, chia cho tổng token có nhãn trong cửa sổ tích lũy"],
+           ["Phần cứng", "1 × NVIDIA A100 80 GB, lưu checkpoint mỗi 50 bước và cuối mỗi epoch"]],
+          [2300, 6771], "ll")
+    P("Trước khi huấn luyện, nhóm kiểm tra nội dung prompt của từng mẫu với prompt dựng từ dữ liệu gốc và "
+          "kiểm tra các vị trí có nhãn trên cả tập SFT lẫn tập kiểm định. Mẫu dài nhất có 13.435 token đối với "
+          "Qwen và 14.590 token đối với Gemma. Độ dài ngữ cảnh 16.384 token cho phép giữ toàn bộ lược đồ và mô "
+          "tả cột. Nhóm kiểm tra khả năng xử lý mẫu dài nhất trên GPU trước khi huấn luyện toàn bộ dữ liệu.")
+    H(3, "3.5.3. Lựa chọn checkpoint và hệ số LoRA")
+    P("Nhóm theo dõi hàm mất mát trên tập kiểm định và dùng EX để chọn checkpoint. Khi tính mất mát, mô "
+          "hình nhận các token chuẩn đứng trước vị trí cần dự đoán. Khi sinh truy vấn, mô hình dựa vào các "
+          "token do chính nó sinh ra. Vì vậy, checkpoint có mất mát thấp nhất chưa chắc tạo ra nhiều truy vấn "
+          "đúng nhất.")
+    P("Quá trình lựa chọn gồm hai bước. Trước hết, nhóm so sánh EX của hai checkpoint cuối epoch thứ nhất "
+          "và thứ hai với hệ số α = 32. Sau khi chọn checkpoint có EX cao hơn, nhóm giữ nguyên checkpoint đó "
+          "và so sánh α = 32 với α = 16 trên cùng máy chủ. Với cùng hạng LoRA, việc giảm α từ 32 xuống 16 làm "
+          "giảm một nửa hệ số nhân của nhánh LoRA. Nhóm cố định checkpoint và hệ số được chọn trước khi đánh "
+          "giá mô hình SFT trên tập kiểm tra (mục 4.2.4).")
+    H(2, "3.6. KẾT HỢP TINH CHỈNH VÀ PHẢN HỒI THỰC THI")
+    P("Nhóm nạp bộ điều hợp LoRA đã chọn vào mô hình gốc rồi dùng mô hình đã tinh chỉnh cho cả lần sinh "
+          "đầu tiên và các lượt sửa. Trong quá trình suy luận, các tham số được giữ cố định. Điều kiện kích "
+          "hoạt, nội dung phản hồi và quy tắc chọn truy vấn cuối cùng tuân theo mục 3.4.")
+    T("four", "Bốn cấu hình chính trên mỗi mô hình",
+          ["Cấu hình", "Tinh chỉnh trên dữ liệu tiếng Việt", "Phản hồi thực thi"],
+          [["Zero-shot", "Không", "Không"],
+           ["PHTT", "Không", "Có"],
+           ["SFT", "Có", "Không"],
+           ["SFT + PHTT", "Có", "Có"]],
+          [3600, 2900, 2571], "lcc")
+    P("Với mỗi mô hình, nhóm thực hiện một lượt đánh giá có phản hồi trên mô hình gốc và một lượt trên mô "
+          "hình đã tinh chỉnh. Ở mỗi lượt, hệ thống lưu cả truy vấn đầu tiên lẫn truy vấn cuối cùng. Lần sinh "
+          "đầu tiên của PHTT cung cấp kết quả zero-shot, còn lần sinh đầu tiên của SFT + PHTT cung cấp kết quả "
+          "SFT. Nhờ đó, mỗi so sánh trước và sau phản hồi đều xuất phát từ cùng một truy vấn ban đầu.")
+    H(2, "3.7. CÁC PHƯƠNG PHÁP ĐỐI CHỨNG")
+    H(3, "3.7.1. Self-review")
+    P("Khi áp dụng PHTT, mô hình có thêm cơ hội sửa truy vấn và nhận thông tin từ cơ sở dữ liệu. Để khảo "
+          "sát khả năng tự sửa khi thiếu thông tin thực thi (Huang et al., 2024), nhóm yêu cầu mô hình tự xem "
+          "lại truy vấn (*self-review*) với lời nhắc sau.")
+    Q("Review your query against the question and the database schema: the tables and columns it uses, the "
+          "joins, the filter values, and the columns it returns. If the query is correct, return the same "
+          "query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql "
+          "code block.")
+    P("Hệ thống yêu cầu mô hình xem lại mọi câu hỏi, tối đa hai lượt sửa. Trạng thái thực thi được lưu để "
+          "phân tích nhưng không ảnh hưởng đến lời nhắc hoặc việc chọn truy vấn cuối cùng. Trong khi đó, PHTT "
+          "chỉ yêu cầu sửa khi phát hiện dấu hiệu bất thường và có thể chọn lại một truy vấn đã thực thi thành "
+          "công. Vì vậy, chênh lệch giữa hai phương pháp phản ánh cả nội dung phản hồi, điều kiện gọi lại và "
+          "quy tắc chọn truy vấn. Phụ lục C trình bày thêm các đối chứng có cùng điều kiện kích hoạt ở Điều "
+          "kiện A.")
+    H(3, "3.7.2. Few-shot prompting")
+    P("Nhóm khảo sát việc cung cấp ví dụ trước khi sinh truy vấn theo hướng tiếp cận của Gao và cộng sự "
+          "(2024). Các ví dụ thuộc tập huấn luyện và đến từ các cơ sở dữ liệu khác với câu hỏi đang đánh giá. "
+          "Mỗi ví dụ gồm câu hỏi, kiến thức ngoài và truy vấn SQL chuẩn. Nhóm lược bỏ lược đồ của các ví dụ để "
+          "giới hạn độ dài prompt.")
+    P("Trên tập kiểm định, nhóm so sánh cách chọn ngẫu nhiên ba ví dụ với cách chọn ba hoặc năm câu hỏi "
+          "gần nhất theo độ tương đồng TF-IDF. Cấu hình ba ví dụ ngẫu nhiên được dùng để đánh giá trên tập "
+          "kiểm tra (mục 4.2.2). Khối ví dụ đặt sau lược đồ của câu hỏi đang xét để tận dụng bộ nhớ đệm tiền "
+          "tố của vLLM. Khi kết hợp few-shot với PHTT, nhóm chỉ thêm ví dụ vào prompt ban đầu.")
+    H(3, "3.7.3. Phân tích đóng góp của từng thành phần")
+    P("Nhóm lần lượt bổ sung từng thành phần của PHTT vào cấu hình trước đó. Với cách phân tích này "
+          "(*ablation study*), chênh lệch EX giữa hai cấu hình liên tiếp cho biết mức thay đổi khi thêm một "
+          "thành phần vào các thành phần đã có. Kết quả phụ thuộc vào thứ tự bổ sung và có thể thay đổi khi "
+          "các thành phần được kết hợp theo cách khác.")
+    T("configs", "Các cấu hình phản hồi và đối chứng tự xem lại",
+          ["Cấu hình", "Điều kiện gọi lại", "Thông tin cung cấp ở lượt sửa"],
+          [["Zero-shot", "Không gọi lại", "Không có"],
+           ["+ Báo lỗi/rỗng", "Lỗi, quá hạn, rỗng hoặc toàn NULL", "Thông báo về trạng thái thực thi"],
+           ["+ Gợi ý giá trị", "Như trên", "Thêm giá trị trong cột khi kết quả rỗng hoặc toàn NULL"],
+           ["+ Gợi ý lược đồ", "Như trên", "Thêm thông tin về tên bảng và cột khi có lỗi liên quan"],
+           ["+ Kết quả đáng ngờ", "Bổ sung hai dấu hiệu ở mục 3.4.1", "Thêm bằng chứng về dấu hiệu đã phát hiện"],
+           ["PHTT đầy đủ", "Như trên", "Thêm chẩn đoán nguyên nhân nếu có"],
+           ["Tự xem lại", "Mọi câu hỏi", "Chỉ yêu cầu rà soát truy vấn"]],
+          [2200, 3000, 3871], "lll")
+    P("Các cấu hình có bước sửa trong Bảng {T:configs} đều cho phép tối đa hai lượt sửa. Trong giai đoạn khảo sát "
+          "trên tập kiểm định, nhóm còn thay đổi số lượt sửa và điều kiện kích hoạt. Phụ lục A.6 mô tả cách sử "
+          "dụng nhật ký để đánh giá các giới hạn khác nhau.")
+    H(2, "3.8. PHƯƠNG PHÁP ĐÁNH GIÁ")
+    H(3, "3.8.1. Thiết kế so sánh")
+    P("Nhóm đánh giá 12 mô hình mở ở chế độ zero-shot trên tập kiểm định, sau đó chọn hai mô hình để khảo "
+          "sát PHTT và SFT. Với từng mô hình, các cấu hình trong một phép so sánh được đánh giá trên cùng tập "
+          "câu hỏi và trong cùng điều kiện suy luận. Bảng 4.1 trình bày các thiết lập tương ứng với Điều kiện "
+          "A và đầu vào D.")
+    T("rq", "Phép so sánh và tiêu chí đánh giá theo câu hỏi nghiên cứu",
+          ["Câu hỏi", "Phép so sánh", "Tiêu chí phân tích"],
+          [["RQ1", "Các mô hình gốc và các cặp câu hỏi tiếng Việt, tiếng Anh", "EX, tỷ lệ thực thi thành công và chênh lệch EX theo ngôn ngữ"],
+           ["RQ2", "PHTT với zero-shot, các cấu hình thành phần và đối chứng", "EX, Soft F1, số câu sửa đúng và số câu bị sửa sai"],
+           ["RQ3", "SFT với mô hình gốc ở lần sinh đầu tiên", "EX, Soft F1 và sự thay đổi của từng nhóm lỗi"],
+           ["RQ4", "SFT + PHTT với từng phương pháp riêng lẻ", "EX, thời gian huấn luyện, số lượt gọi và số token"]],
+          [900, 3900, 4271], "cll")
+    P("Để so sánh theo ngôn ngữ, nhóm ghép mỗi câu hỏi tiếng Việt với câu hỏi gốc trong BIRD. Cả câu hỏi "
+          "và kiến thức ngoài cùng thay đổi ngôn ngữ, còn cơ sở dữ liệu và truy vấn chuẩn được giữ nguyên. Với "
+          "hai mô hình gốc, nhóm so sánh lần sinh đầu tiên và kết quả sau PHTT cơ bản. Cấu hình cơ bản gồm "
+          "phản hồi lỗi, quá hạn, rỗng hoặc toàn NULL cùng gợi ý giá trị và lược đồ.")
+    P("Trong giai đoạn khảo sát, nhóm đã đánh giá Điều kiện A trên tập kiểm tra trước khi sử dụng đầu vào "
+          "D (Phụ lục C). Phân tích lỗi ở giai đoạn này gợi ý hai dấu hiệu cần kiểm tra thêm ở mục 3.4.1 (xem "
+          "mục 4.4.4). Nhóm đánh giá các dấu hiệu và chọn cấu hình phản hồi trên tập kiểm định. Do một số ý "
+          "tưởng thiết kế xuất phát từ việc phân tích tập kiểm tra, cần tính đến giới hạn này khi diễn giải "
+          "khả năng khái quát của PHTT.")
+    H(3, "3.8.2. Đánh giá và phân tích lỗi")
+    P("Với từng câu hỏi, nhóm lưu truy vấn ban đầu, các lần sửa, trạng thái thực thi và truy vấn cuối "
+          "cùng. Các thước đo ở mục 2.5 được tính trên toàn bộ tập câu hỏi, kể cả những câu không trích xuất "
+          "được SQL. Nhóm sử dụng khoảng tin cậy Wilson 95% cho EX và kiểm định McNemar chính xác hai phía để "
+          "so sánh các kết quả đúng, sai theo cặp ở mức ý nghĩa 0,05 (mục 2.6).")
+    P("Khi phân tích lần sinh đầu tiên, nhóm đối chiếu kết quả chấm EX với quyết định kích hoạt của PHTT "
+          "đầy đủ. Mỗi câu hỏi thuộc một trong ba nhóm.")
+    B("**Đúng ngay lần đầu.** Kết quả truy vấn khớp với kết quả chuẩn, kể cả khi hệ thống yêu cầu kiểm tra "
+          "lại.",
+      "**Sai có dấu hiệu.** Truy vấn không đạt EX và thỏa mãn ít nhất một điều kiện kích hoạt phản hồi.",
+      "**Lỗi im lặng.** Truy vấn không đạt EX nhưng không có dấu hiệu kích hoạt phản hồi.")
+    P("Tỷ lệ lỗi im lặng bằng số câu thuộc nhóm thứ ba chia cho tổng số câu hỏi. Với điều kiện kích hoạt "
+          "cố định, nếu mọi câu sai có dấu hiệu đều được sửa đúng và các câu đúng vẫn được giữ đúng, EX tối đa "
+          "bằng 1 trừ tỷ lệ lỗi im lặng. Tỷ lệ sửa đúng trong nhóm sai có dấu hiệu được tính bằng số câu sửa "
+          "đúng chia cho số câu sai đã kích hoạt phản hồi. Để đánh giá PHTT, nhóm so sánh dự đoán ban đầu và "
+          "dự đoán cuối cùng của cùng một lượt chạy. Câu chuyển từ sai sang đúng được tính là sửa đúng, còn "
+          "câu chuyển từ đúng sang sai được tính là sửa sai. Để đánh giá SFT, nhóm đối chiếu lần sinh đầu tiên "
+          "của mô hình gốc với lần sinh đầu tiên của mô hình đã tinh chỉnh trên từng câu hỏi. Cách đối chiếu "
+          "này phân biệt những lỗi đã được khắc phục với những lỗi mới phát sinh.")
+    H(3, "3.8.3. Đánh giá chi phí tính toán")
+    P("Nhóm ghi nhận thời gian huấn luyện và bộ nhớ GPU sử dụng ở mức cao nhất cho từng mô hình. Khi suy "
+          "luận, hệ thống lưu số token đầu vào và đầu ra của từng lần gọi mô hình. Các lượt sửa vẫn được tính "
+          "vào chi phí kể cả khi mô hình trả lại truy vấn đã thử. Nhóm tính số lượt gọi và tổng số token trung "
+          "bình trên mỗi câu hỏi theo mục 2.5.4, sau đó so sánh các cấu hình của cùng một mô hình.")
 
-    H(3, "3.7.2. Chọn checkpoint, hệ số LoRA và điều kiện đánh giá")
-    P("Checkpoint được chọn trên tập kiểm định theo EX, không theo loss. Lúc tính loss, mô hình luôn được cho sẵn "
-      "các token đúng phía trước. Lúc dùng thật, mô hình phải tự viết cả câu, và một token sai ở đầu có thể làm sai "
-      "cả câu, nên loss thấp chưa chắc EX cao. Có hai checkpoint để chọn: cuối epoch 1 và cuối epoch 2. Sau khi "
-      "chọn checkpoint, nhóm thử hệ số α lúc suy luận là 32 (bằng lúc huấn luyện) hoặc 16 (adapter tác động bằng "
-      "một nửa), cả hai chạy trên cùng một máy chủ để so cho công bằng. Kết quả chọn ở mục 4.2.4.")
-    P("Mô hình SFT được đánh giá đúng như mô hình gốc: vLLM 0.34, bf16, GPU L40S, giải mã tham lam, đầu vào D. "
-      "Adapter được nạp cạnh mô hình gốc trên cùng máy chủ. SFT + phản hồi thực thi dùng đúng cấu hình phản hồi "
-      "cuối cùng của mục 3.5. Như với mô hình gốc, lần thử đầu của lượt SFT + phản hồi chính là câu trả lời của mô "
-      "hình SFT khi không có phản hồi, nên mỗi mô hình chỉ cần hai lượt chạy để có đủ bốn cấu hình: zero-shot, "
-      "phản hồi thực thi, SFT và SFT + phản hồi thực thi.")
     return c

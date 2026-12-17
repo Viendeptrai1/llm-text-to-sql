@@ -129,6 +129,63 @@ SELECT CDSCode FROM frpm
 WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500
 ```
 
+### A.5. Quy tắc tra cứu và chẩn đoán lỗi
+
+**Gợi ý giá trị.** Mỗi truy vấn thăm dò có giới hạn 5 giây.
+
+- Tìm tối đa 5 hằng chuỗi trong các phép so sánh với cột (=, !=, LIKE không có ký tự đại diện, phần tử đầu của IN) và xác định cột tương ứng, kể cả khi cột viết qua bí danh bảng.
+- Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/thường và khoảng trắng, rồi giá trị chứa chuỗi đó, rồi giá trị gần giống về ký tự. Nếu vẫn không có, đưa tối đa 5 giá trị mẫu của cột để mô hình thấy cách mã hóa.
+
+**Bảng A.1.** Thông tin gợi ý lược đồ theo từng loại lỗi SQLite
+
+| Lỗi SQLite | Thông tin bổ sung |
+|:---|:---|
+| no such column: T.x (bảng của T không có x) | Các bảng thực sự có x và các cột của bảng T |
+| no such column: x (bảng khác có x) | Các bảng chứa x, nhắc nối bảng và ghi rõ tiền tố |
+| no such column: x (không bảng nào có x) | Tối đa 3 tên cột gần giống nhất kèm tên bảng |
+| no such table: t | Các tên bảng gần giống nhất |
+| ambiguous column name: x | Các bảng trong truy vấn cùng có x, nhắc ghi rõ tiền tố |
+
+**Bảng A.2.** Các mã chẩn đoán và bằng chứng gửi cho mô hình
+
+| Trạng thái | Mã | Bằng chứng gửi cho mô hình |
+|:---|:---|:---|
+| error | unknown_function | Hàm không có trong SQLite (YEAR, CONCAT, DATEDIFF, ...) và dạng tương đương |
+|  | unquoted_name | Tên cột có khoảng trắng hoặc ký hiệu chưa đặt trong dấu nháy ngược |
+|  | dialect_syntax | Cú pháp của hệ quản trị khác (TOP, ILIKE, ::, INTERVAL, EXTRACT) |
+|  | aggregate_misuse | Hàm gộp đặt trong WHERE, gợi ý HAVING hoặc truy vấn con |
+| timeout | cross_join | Bảng được nối mà không có điều kiện nối |
+|  | correlated_subquery | Truy vấn con chạy lại cho từng dòng (đọc từ EXPLAIN QUERY PLAN) |
+| empty | filter_empty | Điều kiện lọc tự nó không khớp dòng nào, kèm khoảng giá trị hoặc định dạng của cột |
+|  | filters_conflict | Từng điều kiện đều khớp, nhưng không dòng nào thỏa tất cả |
+|  | join_empty | Phép nối làm mất hết dòng, kèm khóa ngoại đúng giữa hai bảng |
+|  | having_empty, empty_table | HAVING loại hết nhóm, hoặc bảng không có dữ liệu |
+| null | aggregate_empty | Hàm gộp chạy trên 0 dòng, kèm điều kiện gây rỗng |
+|  | divide_by_zero | Mẫu số bằng 0 (SQLite trả NULL thay vì báo lỗi) |
+|  | null_column | Cột được chọn để trống ở các dòng khớp |
+
+Các lỗi về tên bảng hoặc cột đã có gợi ý lược đồ nên hệ thống chỉ lưu mã chẩn đoán tương ứng. Thông điệp lần lượt gồm trạng thái thực thi, gợi ý lược đồ, bằng chứng chẩn đoán, gợi ý giá trị và yêu cầu sửa truy vấn. Các phần không có thông tin được bỏ qua.
+
+### A.6. Khảo sát cấu hình phản hồi từ nhật ký
+
+**Bảng A.3.** Các lựa chọn khảo sát trên tập kiểm định
+
+| Thành phần | Các giá trị đã thử | Cấu hình được chọn |
+|:---|:---|:---|
+| Điều kiện kích hoạt | error ⊂ empty ⊂ always | empty (lỗi, quá hạn, rỗng, toàn NULL) |
+| Gợi ý giá trị | bật / tắt | bật |
+| Gợi ý lược đồ | bật / tắt | bật |
+| Kết quả đáng ngờ | tắt / một số 0 / chuỗi tiếng Việt / chia số nguyên | một số 0 và chuỗi tiếng Việt |
+| Chẩn đoán nguyên nhân | bật / tắt | bật |
+| Số dòng kết quả gửi kèm | 0–5 | 0 |
+| Số vòng sửa tối đa | 0–4 | 2 |
+
+Ở mức error, hệ thống chỉ yêu cầu sửa khi truy vấn lỗi hoặc quá hạn. Mức empty bổ sung trường hợp kết quả rỗng và toàn NULL. Mức always còn yêu cầu mô hình xem lại các truy vấn có trạng thái ok.
+
+Khi các cấu hình chỉ khác điều kiện dừng và có cùng thông điệp cho mọi lượt trước khi dừng, nhóm có thể đánh giá cấu hình hẹp hơn từ nhật ký của cấu hình rộng hơn. Chẳng hạn, nếu lần đầu truy vấn trả về 0 dòng, cấu hình error dừng ngay ở lần này dù cấu hình empty tiếp tục sửa. Với giới hạn ít lượt sửa hơn, nhóm áp dụng lại quy tắc chọn truy vấn cuối cùng trên phần nhật ký tương ứng.
+
+Ở Điều kiện A, cấu hình rộng nhất dùng mức always, tối đa 5 dòng kết quả và 4 lượt sửa. Nhóm kiểm tra quy tắc suy ra cấu hình con bằng kiểm thử đơn vị. Phép phân tích này dùng lại các dự đoán đã ghi nhận trong cùng lượt chạy. Hai lượt chạy độc lập vẫn có thể cho kết quả khác nhau (mục 4.1). Khi thay đổi nội dung phản hồi hoặc bổ sung điều kiện có thể tạo ra một lượt sửa mới, nhóm chạy riêng cấu hình đó.
+
 ## PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
 
 Cả 12 mô hình được ghim phiên bản trọng số, chạy bằng vLLM 0.34.0 (bf16) trên một GPU NVIDIA L4 24 GB, giải mã tham lam với tối đa 1.024 token và tắt chế độ suy nghĩ ở mọi mô hình có hỗ trợ.

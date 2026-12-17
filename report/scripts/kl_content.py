@@ -9,8 +9,9 @@ def build(media):
 
     H(1, "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
     H(2, "1. KẾT QUẢ ĐẠT ĐƯỢC")
-    P("Đề tài xây dựng một quy trình thực nghiệm tái lập được cho Text-to-SQL tiếng Việt trên ViBIRD, trong đó "
-      "mọi quyết định thiết kế được đưa ra trên tập kiểm định và tập kiểm tra chỉ dùng để báo cáo. Trên quy trình đó, nhóm "
+    P("Đề tài xây dựng quy trình đánh giá Text-to-SQL tiếng Việt trên ViBIRD. Nhóm lựa chọn mô hình, cấu hình phản "
+      "hồi, checkpoint và hệ số LoRA trên tập kiểm định. Phân tích lỗi trong đợt khảo sát ban đầu trên tập kiểm tra đã "
+      "gợi ý hai dấu hiệu dùng để kiểm tra kết quả bất thường (mục 3.8.1). Trên quy trình đó, nhóm "
       "đánh giá hai hướng cải thiện độc lập cho mô hình mở cỡ nhỏ: phản hồi thực thi lúc suy luận và tinh chỉnh "
       "có giám sát bằng LoRA, trên cùng hai mô hình và cùng một thiết lập đo. Bốn câu hỏi nghiên cứu được trả lời như sau.")
     B("**RQ1 (năng lực zero-shot, khoảng cách ngôn ngữ và hai loại lỗi).** Trên tập kiểm định, EX của 12 mô hình mở trải "

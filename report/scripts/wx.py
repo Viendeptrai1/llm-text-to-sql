@@ -1,6 +1,11 @@
 """Tiny WordprocessingML builders that copy the thesis DOCX's direct formatting."""
 
+import functools
 import re
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 import references_content
@@ -47,7 +52,7 @@ SYSTEMS = {"Spider": "Yu", "BIRD": "Li", "ViText2SQL": "Nguyen", "CHESS": "Talae
            "Self-Debugging": "Chen", "ViR²": "Dinh"}
 CITE = re.compile(
     r"(?P<name>(?:Gemma Team|[A-Z][\w²'-]*(?:-[A-Za-z0-9]+)*))"
-    r"(?P<etal> et al\.| & [A-Z][\w-]+)?"
+    r"(?P<etal> et al\.| & [A-Z][\w-]+| và cộng sự| và [A-Z][\w-]+)?"
     r"(?:(?P<comma>, )|(?P<paren> \())(?P<year>(?:19|20)\d{2})(?(paren)\))"
 )
 
@@ -79,7 +84,29 @@ def _cited(text, make_run):
     return "".join(out)
 
 
-TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|_\{.+?\}|\^\{.+?\}|(?<!`)`[^`]+`(?!`))")
+TOKEN = re.compile(r"(\$[^$\n]+\$|\[[^\]\n]+\]\(https?://[^)\s]+\)|\*\*.+?\*\*|\*.+?\*|_\{.+?\}|\^\{.+?\}"
+                   r"|(?<!`)`[^`]+`(?!`))")
+LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
+WEB_LINKS = []  # (rId, url) of links in the body text; build_docx adds them to the relationships
+
+
+def web_link(url, inner):
+    rid = f"rIdBodyWeb{len(WEB_LINKS) + 1}"
+    WEB_LINKS.append((rid, url))
+    return f'<w:hyperlink r:id="{rid}" w:history="1">{inner}</w:hyperlink>'
+
+
+@functools.cache
+def latex_omml(tex):
+    """LaTeX math -> the inner XML of one <m:oMath>, converted by pandoc (texmath)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = Path(tmp) / "m.md", Path(tmp) / "m.docx"
+        src.write_text("$" + " ".join(tex.split()) + "$\n", encoding="utf8")
+        subprocess.run(["pandoc", str(src), "-o", str(out)], check=True)
+        xml = zipfile.ZipFile(out).read("word/document.xml").decode("utf8")
+    found = re.findall(r"<m:oMath>(.*?)</m:oMath>", xml, re.S)
+    assert len(found) == 1, tex
+    return found[0]
 
 
 def runs(text, sz=BODY_SZ, bold=False, italic=False, cite=True):
@@ -88,7 +115,12 @@ def runs(text, sz=BODY_SZ, bold=False, italic=False, cite=True):
     for part in TOKEN.split(text):
         if not part:
             continue
-        if part.startswith("**"):
+        if part.startswith("$"):
+            out.append(f"<m:oMath>{latex_omml(part[1:-1])}</m:oMath>")
+        elif part.startswith("[") and LINK.fullmatch(part):
+            m = LINK.fullmatch(part)
+            out.append(web_link(m[2], runs(m[1], sz, bold, italic, cite=False)))
+        elif part.startswith("**"):
             out.append(runs(part[2:-2], sz, True, italic, cite))
         elif part.startswith("*"):
             out.append(runs(part[1:-1], sz, bold, True, cite))
@@ -256,6 +288,11 @@ def equation(omml):
             f"<m:oMath>{omml}</m:oMath></m:oMathPara></w:p>")
 
 
+def equation_latex(tex):
+    """Display equation written in LaTeX."""
+    return equation(latex_omml(tex))
+
+
 def quote(text):
     """An English prompt quoted as-is: indented, italic, 12 pt."""
     return ('<w:p><w:pPr><w:spacing w:after="120" w:before="60" w:line="300"/>'
@@ -267,13 +304,14 @@ MONO = '<w:rFonts w:ascii="Courier New" w:cs="Courier New" w:eastAsia="Courier N
 
 
 def algorithm(title, inputs, lines):
-    """Single-cell boxed algorithm: bold title, inputs line, monospace numbered steps."""
+    """Single-cell boxed algorithm: bold title, optional inputs line, monospace numbered steps."""
     def mono(text):
         return (f'<w:p><w:pPr><w:spacing w:after="0" w:before="0" w:line="264"/></w:pPr>'
                 f'<w:r><w:rPr>{MONO}<w:color w:val="000000"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>'
                 f'<w:t xml:space="preserve">{escape(text)}</w:t></w:r></w:p>')
     body = (f'<w:p><w:pPr><w:keepNext/><w:spacing w:after="60" w:before="0" w:line="276"/></w:pPr>{runs(title, 24, bold=True)}</w:p>'
-            f'<w:p><w:pPr><w:keepNext/><w:spacing w:after="80" w:before="0" w:line="276"/></w:pPr>{runs(inputs, 24)}</w:p>'
+            + (f'<w:p><w:pPr><w:keepNext/><w:spacing w:after="80" w:before="0" w:line="276"/></w:pPr>{runs(inputs, 24)}</w:p>'
+               if inputs else "")
             + "".join(mono(line) for line in lines))
     return (f'<w:tbl><w:tblPr><w:tblW w:type="dxa" w:w="{TEXT_WIDTH}"/><w:jc w:val="center"/><w:tblBorders>'
             '<w:top w:val="single" w:color="000000" w:sz="8"/><w:left w:val="single" w:color="000000" w:sz="4"/>'
