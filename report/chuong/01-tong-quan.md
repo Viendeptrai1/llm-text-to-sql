@@ -56,9 +56,9 @@ Huang et al. (2024) lưu ý rằng LLM hiện nay chưa tự sửa suy luận �
 
 Trên BIRD, các hệ thống nhiều tác tử ghép các cơ chế này với việc đọc dữ liệu thật. MAC-SQL (Wang et al., 2025) có tác tử Refiner chạy thử câu SQL và sửa khi gặp lỗi. CHESS (Talaei et al., 2024) và CodeS (Li et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu theo từ khóa của câu hỏi để đưa vào prompt trước khi sinh SQL. Các hệ thống này đo trên câu hỏi tiếng Anh và báo cáo kết quả của cả hệ thống, ít tách riêng phần đóng góp của nội dung phản hồi.
 
-Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Điểm đề tài bổ sung không nằm ở từng thành phần mà ở cách đánh giá: một thang đối chứng tách nội dung phản hồi khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt, phép đo khi kết hợp với tinh chỉnh LoRA, và phân tích loại lỗi mà mỗi hướng sửa được.
+Phương pháp phản hồi của đề tài thuộc nhánh tự sửa và kế thừa hai ý tưởng trên: kích hoạt cả khi câu SQL chạy được nhưng trả về rỗng hoặc toàn NULL, và kèm gợi ý giá trị, gợi ý lược đồ lấy từ cơ sở dữ liệu. Phần đề tài bổ sung là cách đánh giá: một thang đối chứng tách nội dung phản hồi khỏi việc gọi thêm mô hình, để kiểm tra nhận định của Huang et al. (2024) trên Text-to-SQL tiếng Việt, phép đo khi kết hợp với tinh chỉnh LoRA, và phân tích loại lỗi mà mỗi hướng sửa được.
 
-Bảng 1.3 tóm tắt các công trình trên: ý tưởng chính, dữ liệu đánh giá, ưu điểm, hạn chế và phần đề tài kế thừa hoặc dùng để so sánh.
+Bảng 1.3 tóm tắt các công trình trên.
 
 **Bảng 1.3.** Tóm tắt các công trình liên quan và phần đề tài kế thừa
 

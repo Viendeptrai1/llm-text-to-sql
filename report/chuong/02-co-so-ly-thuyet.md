@@ -1,7 +1,5 @@
 # CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
 
-Chương này tóm tắt các kiến thức nền được dùng ở Chương 3 và Chương 4.
-
 ## 2.1. MÔ HÌNH NGÔN NGỮ LỚN VÀ MÔ HÌNH CHỈ DẪN
 
 Các LLM dùng để sinh mã và SQL hiện nay chủ yếu là Transformer chỉ có bộ giải mã (decoder-only), dự đoán token tiếp theo dựa trên toàn bộ ngữ cảnh trước đó:
@@ -89,4 +87,4 @@ $$
 p = \min\left(1;\ 2\sum_{i=0}^{\min(b,c)} \binom{b+c}{i}\, 0{,}5^{\,b+c}\right)
 $$
 
-Báo cáo dùng ngưỡng p < 0,05 và luôn ghi kèm cặp (b, c), để người đọc thấy cả độ lớn thực tế lẫn mức tin cậy thống kê của mỗi khác biệt.
+Báo cáo dùng ngưỡng p < 0,05 và luôn ghi kèm cặp (b, c), vì giá trị p không cho biết chênh lệch lớn hay nhỏ.

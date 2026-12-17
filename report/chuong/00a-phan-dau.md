@@ -26,7 +26,7 @@ Trên tập kiểm tra (1.534 câu), PHTT tăng độ chính xác thực thi (EX
 
 Ở cả hai mô hình, trước và sau tinh chỉnh, khoảng 25–26% câu hỏi là lỗi im lặng. Tinh chỉnh sửa được một phần lỗi im lặng cũ nhưng cũng sinh ra lỗi im lặng mới, nên tỷ lệ này gần như không đổi. Vì vậy, dù sửa hoàn hảo mọi câu có dấu hiệu lỗi, EX cũng chỉ đạt tối đa khoảng 73–75%.
 
-Ngoài ra, cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đúng hơn 2–7 điểm, cho thấy một phần lỗi đến từ việc hiểu câu hỏi tiếng Việt. Đề tài cũng xây dựng ứng dụng minh họa ViSQL.
+Cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đúng hơn 2–7 điểm, chủ yếu vì câu hỏi tiếng Việt khó nối với tên cột và giá trị tiếng Anh. Đề tài cũng xây dựng ứng dụng minh họa ViSQL.
 
 # DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT
 

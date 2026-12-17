@@ -16,7 +16,6 @@ def build(media):
     p_theta = msub(mr("P"), mr("θ"))
 
     H(1, "CHƯƠNG 2: CƠ SỞ LÝ THUYẾT")
-    P("Chương này tóm tắt các kiến thức nền được dùng ở Chương 3 và Chương 4.")
 
     H(2, "2.1. MÔ HÌNH NGÔN NGỮ LỚN VÀ MÔ HÌNH CHỈ DẪN")
     P("Các LLM dùng để sinh mã và SQL hiện nay chủ yếu là Transformer chỉ có bộ giải mã (decoder-only), dự đoán "
@@ -119,6 +118,5 @@ def build(media):
     EQ(mr("p=") + t("min") + mdelim(mr("1; 2")  + mnary("∑", mr("i=0"), t("min") + mr("(b,c)"),
                                                               mbinom(mr("b+c"), mr("i"))
                                                               + msup(mr("0,5"), mr("b+c")))))
-    P("Báo cáo dùng ngưỡng p < 0,05 và luôn ghi kèm cặp (b, c), để người đọc thấy cả độ lớn thực tế lẫn mức tin cậy "
-      "thống kê của mỗi khác biệt.")
+    P("Báo cáo dùng ngưỡng p < 0,05 và luôn ghi kèm cặp (b, c), vì giá trị p không cho biết chênh lệch lớn hay nhỏ.")
     return c

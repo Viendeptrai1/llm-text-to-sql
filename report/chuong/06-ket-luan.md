@@ -21,11 +21,10 @@ Ngoài ra, nhóm xây dựng ứng dụng web cục bộ ViSQL dùng lại đún
 - **PHTT an toàn và rẻ.** PHTT không cần huấn luyện, không gọi thêm mô hình để tạo phản hồi và không làm sai câu nào vốn đúng trên tập kiểm tra, với 1,27–1,36 lần gọi mỗi câu. PHTT dùng được cho cả mô hình gốc lẫn mô hình SFT.
 - **Kết quả tốt với mô hình nhỏ.** SFT kết hợp PHTT đạt 58,02% (Qwen) và 63,89% (Gemma), cao nhất ở cả hai mô hình, với mô hình mở dưới 10 tỉ tham số chạy trên một GPU.
 - **Giải thích được vì sao mỗi hướng có ích.** Phân tích theo loại lỗi cho thấy PHTT sửa lỗi lộ ra khi chạy, SFT sửa cả lỗi im lặng nhưng cũng làm sai câu đúng, nên hai hướng bổ sung cho nhau.
-- **Có ứng dụng minh họa.** ViSQL dùng lại đúng prompt, vòng lặp phản hồi và hàm thực thi chỉ đọc của hệ thống thực nghiệm.
 
 **Hạn chế.**
 
-- **Phản hồi thực thi không thấy lỗi ngữ nghĩa.** Khoảng 25–26% câu của tập kiểm tra là lỗi im lặng, ở cả mô hình gốc lẫn mô hình SFT, nên không kích hoạt vòng sửa.
+- **Phản hồi thực thi không thấy lỗi ngữ nghĩa.** Lỗi im lặng không kích hoạt vòng sửa, ở cả mô hình gốc lẫn mô hình SFT (mục 4.4.2).
 - **SFT có tác dụng phụ.** SFT làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng, phần lớn thành lỗi im lặng, và làm một số cơ sở dữ liệu giảm EX (financial giảm 4,72 điểm ở Gemma). Nguyên nhân chưa được phân tích ở mức từng truy vấn.
 - **SFT chỉ thử một công thức.** Hai mô hình dùng chung một công thức (r = 16, 2 epoch, SFT trực tiếp) và chỉ chọn checkpoint và hệ số α, chưa thử dữ liệu sinh có lọc hay các siêu tham số khác. Mức tăng của Gemma-SFT trên tập kiểm tra (+3,32 điểm) thấp hơn nhiều so với trên tập kiểm định (+7,26 điểm).
 - **Tập kiểm định chỉ có 7 cơ sở dữ liệu.** Các quyết định so trên cùng một mô hình (cấu hình phản hồi) chuyển sang tập kiểm tra tốt, nhưng xếp hạng giữa các mô hình thì không: Qwen2.5-Coder-7B dẫn trên tập kiểm định nhưng thua Gemma ở 9/11 cơ sở dữ liệu của tập kiểm tra ở zero-shot và ở cả 11/11 sau PHTT.

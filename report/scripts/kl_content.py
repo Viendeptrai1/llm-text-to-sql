@@ -57,12 +57,9 @@ def build(media):
       "**Kết quả tốt với mô hình nhỏ.** SFT kết hợp PHTT đạt 58,02% (Qwen) và 63,89% (Gemma), cao nhất ở cả hai mô "
       "hình, với mô hình mở dưới 10 tỉ tham số chạy trên một GPU.",
       "**Giải thích được vì sao mỗi hướng có ích.** Phân tích theo loại lỗi cho thấy PHTT sửa lỗi lộ ra khi chạy, "
-      "SFT sửa cả lỗi im lặng nhưng cũng làm sai câu đúng, nên hai hướng bổ sung cho nhau.",
-      "**Có ứng dụng minh họa.** ViSQL dùng lại đúng prompt, vòng lặp phản hồi và hàm thực thi chỉ đọc của hệ "
-      "thống thực nghiệm.")
+      "SFT sửa cả lỗi im lặng nhưng cũng làm sai câu đúng, nên hai hướng bổ sung cho nhau.")
     P("**Hạn chế.**", keep_next=True)
-    B("**Phản hồi thực thi không thấy lỗi ngữ nghĩa.** Khoảng 25–26% câu của tập kiểm tra là lỗi im lặng, ở cả mô "
-      "hình gốc lẫn mô hình SFT, nên không kích hoạt vòng sửa.",
+    B("**Phản hồi thực thi không thấy lỗi ngữ nghĩa.** Lỗi im lặng không kích hoạt vòng sửa, ở cả mô hình gốc lẫn mô hình SFT (mục 4.4.2).",
       "**SFT có tác dụng phụ.** SFT làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng, phần lớn thành lỗi im lặng, và "
       "làm một số cơ sở dữ liệu giảm EX (financial giảm 4,72 điểm ở Gemma). Nguyên nhân chưa được phân tích ở mức "
       "từng truy vấn.",

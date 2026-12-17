@@ -37,7 +37,7 @@ def build(media):
 
     H(2, "5.1. KIẾN TRÚC VÀ CƠ CHẾ AN TOÀN")
     P("ViSQL gồm một máy chủ Python chạy trên địa chỉ nội bộ 127.0.0.1 và hai trang web viết bằng HTML, CSS và "
-      "JavaScript thuần. Máy chủ không viết lại logic mà gọi trực tiếp các thành phần của hệ thống thực nghiệm: "
+      "JavaScript thuần. Máy chủ gọi trực tiếp các thành phần của hệ thống thực nghiệm: "
       "prompt đầu vào D, các phương pháp zero-shot và phản hồi thực thi, và hàm thực thi SQL (mục 3.3). Vì vậy câu "
       "trả lời trong ứng dụng được tạo đúng như trong các thí nghiệm ở Chương 4.")
     P("Ứng dụng dùng được hai loại mô hình: mô hình nhỏ chạy ngay trên máy Mac qua MLX, hoặc bất kỳ endpoint nào "
@@ -85,8 +85,7 @@ def build(media):
       "**Chọn mô hình** ở bên phải ô chat, đổi giữa các mô hình chạy trên máy và endpoint đã kết nối.")
     P("Nút Lược đồ ở góc phải mở sơ đồ của cơ sở dữ liệu" + shot("schema") + ": mỗi bảng là một khối liệt kê cột, "
       "kiểu dữ liệu, khóa chính và khóa ngoại, và các khóa ngoại được vẽ thành đường nối giữa đúng hai cột. Người dùng "
-      "kéo, phóng to và sắp lại các bảng, và khi di chuột vào một bảng thì các đường nối của bảng đó được tô đậm. Nhờ vậy "
-      "người dùng biết dữ liệu có gì trước khi hỏi.")
+      "kéo, phóng to và sắp lại các bảng, và khi di chuột vào một bảng thì các đường nối của bảng đó được tô đậm.")
 
     H(2, "5.3. CHẾ ĐỘ NHÀ PHÁT TRIỂN")
     P("Chế độ nhà phát triển dành cho việc trình bày và kiểm tra phương pháp. Người dùng chọn một trong bảy cấu "

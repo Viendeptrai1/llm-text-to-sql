@@ -1,6 +1,6 @@
 # CHƯƠNG 4: THỰC NGHIỆM VÀ ĐÁNH GIÁ
 
-Chương này trình bày thiết lập thực nghiệm (mục 4.1), các lựa chọn trên tập kiểm định (mục 4.2), kết quả của bốn cấu hình zero-shot, PHTT, SFT và SFT + PHTT trên tập kiểm tra (mục 4.3), phân tích lỗi (mục 4.4) và thảo luận (mục 4.5). Mọi lựa chọn được làm trên tập kiểm định, tập kiểm tra chỉ dùng để báo cáo.
+Trên tập kiểm tra, PHTT tăng EX của cả hai mô hình mà không làm sai câu nào. SFT tăng nhiều hơn ở Qwen nhưng làm sai cả những câu vốn đúng. Dùng cả hai cho kết quả cao nhất: 58,02% ở Qwen và 63,89% ở Gemma.
 
 ## 4.1. THIẾT LẬP THỰC NGHIỆM
 
@@ -20,8 +20,6 @@ Mọi lượt chạy dùng giải mã tham lam, tối đa 1.024 token sinh, tắ
 Kết quả trên tập kiểm định được chấm như lúc chạy, với giới hạn 30 giây cho cả hai câu SQL. Kết quả trên tập kiểm tra được chấm lại theo mục 3.3. Việc này chỉ đổi kết quả của hai câu: bird-dev-00702 (SQL chuẩn chạy 456 giây, EX tăng 0,07 điểm ở những lượt trả lời đúng câu này) và một câu ở lượt few-shot của Gemma, có SQL của mô hình từng bị tính quá hạn nay chạy xong trong 13 giây.
 
 ## 4.2. CÁC LỰA CHỌN TRÊN TẬP KIỂM ĐỊNH
-
-Trước khi chạy tập kiểm tra, nhóm chốt trên tập kiểm định: mô hình (mục 4.2.1), cấu hình phản hồi thực thi (mục 4.2.2 và 4.2.3) và checkpoint của SFT (mục 4.2.4).
 
 ### 4.2.1. Chọn mô hình
 
@@ -50,11 +48,11 @@ Nhóm đánh giá zero-shot 12 mô hình mở cỡ tối đa khoảng 10 tỉ th
 
 *Hình 4.1. EX zero-shot của 12 mô hình trên tập kiểm định*
 
-Ba mô hình đầu bỏ xa phần còn lại khoảng 8 điểm. Theo kiểm định McNemar, Qwen2.5-Coder-7B hơn Gemma 4 E4B (72 câu chỉ Qwen đúng so với 46 câu chỉ Gemma đúng, p = 0,021) và hơn Qwen3.5-9B (p = 0,003), còn Gemma và Qwen3.5-9B không khác biệt có ý nghĩa (p = 0,53). Mô hình mới hơn chưa chắc tốt hơn: Qwen3-8B thấp hơn Qwen2.5-Coder-7B 13,8 điểm. Nhóm chọn Qwen2.5-Coder-7B làm mô hình chính và Gemma 4 E4B làm mô hình thứ hai, khác hãng và khác thế hệ, để kiểm tra phản hồi thực thi có hiệu quả trên nhiều họ mô hình hay không.
+Ba mô hình đầu bỏ xa phần còn lại khoảng 8 điểm. Theo kiểm định McNemar, Qwen2.5-Coder-7B hơn Gemma 4 E4B (72 câu chỉ Qwen đúng so với 46 câu chỉ Gemma đúng, p = 0,021) và hơn Qwen3.5-9B (p = 0,003), còn Gemma và Qwen3.5-9B không khác biệt có ý nghĩa (p = 0,53). Qwen3-8B ra sau Qwen2.5-Coder-7B nhưng thấp hơn 13,8 điểm. Nhóm chọn Qwen2.5-Coder-7B làm mô hình chính và Gemma 4 E4B làm mô hình thứ hai, khác hãng và khác thế hệ, để kiểm tra phản hồi thực thi có hiệu quả trên nhiều họ mô hình hay không.
 
 ### 4.2.2. Điều kiện kích hoạt, gợi ý và số vòng (Điều kiện A)
 
-Nhờ tính chất suy ra cấu hình con (mục 3.5.4), chỉ cần một lần chạy ở cấu hình rộng nhất để có kết quả của mọi mức kích hoạt và số vòng nhỏ hơn. Bảng 4.3 và Hình 4.2 so sánh các mức kích hoạt, tác dụng của gợi ý giá trị và số vòng sửa.
+Nhờ tính chất suy ra cấu hình con (mục 3.5.4), một lần chạy ở cấu hình rộng nhất cho kết quả của mọi mức kích hoạt và số vòng nhỏ hơn (Bảng 4.3, Hình 4.2).
 
 **Bảng 4.3.** EX (%) trên tập kiểm định theo điều kiện kích hoạt và gợi ý giá trị (tối đa 2 vòng)
 
@@ -136,7 +134,7 @@ Mọi kết quả trong mục này được đo trên đủ 1.534 câu của t�
 
 ### 4.3.1. Bảng kết quả chính
 
-Bảng 4.7 và Hình 4.4 so sánh bốn cấu hình trên hai mô hình: zero-shot, PHTT, SFT và SFT + PHTT. Mỗi mô hình chỉ cần hai lượt chạy: lần thử đầu của lượt PHTT là câu trả lời zero-shot, lần thử đầu của lượt SFT + PHTT là câu trả lời của mô hình SFT (mục 3.7.2). Bảng 4.8 so từng cặp cấu hình trên cùng câu hỏi.
+Mỗi mô hình chỉ cần hai lượt chạy: lần thử đầu của lượt PHTT là câu trả lời zero-shot, lần thử đầu của lượt SFT + PHTT là câu trả lời của mô hình SFT (mục 3.7.2). Bảng 4.7 và Hình 4.4 cho EX của bốn cấu hình, Bảng 4.8 so từng cặp cấu hình trên cùng câu hỏi.
 
 **Bảng 4.7.** EX và Soft F1 (%) của bốn cấu hình trên tập kiểm tra
 
@@ -164,18 +162,17 @@ Bảng 4.7 và Hình 4.4 so sánh bốn cấu hình trên hai mô hình: zero-sh
 
 *Sửa đúng là số câu cấu hình thứ nhất đúng còn cấu hình thứ hai sai, làm sai là ngược lại. Mọi chênh lệch có ý nghĩa theo kiểm định McNemar chính xác (p ≤ 0,008).*
 
-Bảng cho bốn nhận xét.
+PHTT không làm sai câu nào, trên cả mô hình gốc lẫn mô hình SFT. Trên mô hình gốc, PHTT tăng 6,00 điểm ở Qwen và 7,30 điểm ở Gemma, trên mô hình SFT tăng thêm 4,56 và 6,32 điểm. Vòng sửa chỉ chạm vào câu có dấu hiệu lỗi, mà gần như mọi câu như vậy đều đã sai từ đầu (mục 4.4.1).
 
-- **PHTT không làm sai câu nào, trên cả mô hình gốc lẫn mô hình SFT.** Trên mô hình gốc, PHTT tăng 6,00 điểm ở Qwen và 7,30 điểm ở Gemma. Trên mô hình SFT, PHTT vẫn tăng thêm 4,56 và 6,32 điểm. Lý do là vòng sửa chỉ chạm vào câu có dấu hiệu lỗi, mà gần như mọi câu như vậy đều đã sai từ đầu (mục 4.4.1).
-- **SFT tăng EX nhưng không chọn lọc.** SFT tăng 7,18 điểm ở Qwen và 3,32 điểm ở Gemma, nhưng phần tăng là hiệu của hai dòng ngược chiều: Qwen-SFT trả lời đúng thêm 219 câu và làm sai 109 câu vốn đúng, còn Gemma-SFT đúng thêm 126 câu và làm sai 75 câu.
-- **Hai hướng cộng được với nhau.** SFT + PHTT cao nhất ở cả hai mô hình: 58,02% ở Qwen và 63,89% ở Gemma, hơn PHTT trên mô hình gốc 5,74 và 2,35 điểm. Mức tăng của PHTT trên mô hình SFT nhỏ hơn trên mô hình gốc vì mô hình SFT ít câu có dấu hiệu lỗi hơn (mục 4.3.3).
-- **Với Qwen, SFT một mình đã vượt PHTT** (53,46% so với 52,28%), còn với Gemma thì ngược lại (57,56% so với 61,54%). Qwen gốc sai tên cột nhiều nên được SFT giúp nhiều, còn Gemma vốn đã tự sửa tốt nên được PHTT giúp nhiều (mục 4.4.1).
+SFT tăng 7,18 điểm ở Qwen và 3,32 điểm ở Gemma nhưng không chọn lọc: Qwen-SFT trả lời đúng thêm 219 câu và làm sai 109 câu vốn đúng, Gemma-SFT đúng thêm 126 câu và làm sai 75 câu.
 
-Soft F1 luôn cao hơn EX khoảng 2–4 điểm, nghĩa là phần lớn câu sai không gần đúng mà sai hẳn (mục 4.4.1). Riêng ở Qwen, SFT có EX cao hơn PHTT nhưng Soft F1 thấp hơn một chút (56,12 so với 56,20), vì câu PHTT sửa được thường là câu trước đó rỗng hoặc lỗi, tức Soft F1 bằng 0, nên mỗi câu sửa được nâng Soft F1 nhiều hơn.
+SFT + PHTT cao nhất ở cả hai mô hình: 58,02% ở Qwen và 63,89% ở Gemma, hơn PHTT trên mô hình gốc 5,74 và 2,35 điểm. Trên mô hình SFT, PHTT tăng ít hơn trên mô hình gốc vì có ít câu mang dấu hiệu lỗi hơn (mục 4.3.3). Với Qwen, SFT một mình đã vượt PHTT (53,46% so với 52,28%), còn với Gemma thì ngược lại (57,56% so với 61,54%): Qwen gốc sai tên cột nhiều nên được SFT giúp nhiều, còn Gemma vốn tự sửa tốt nên được PHTT giúp nhiều (mục 4.4.1).
+
+Soft F1 luôn cao hơn EX khoảng 2–4 điểm, nghĩa là câu sai thường sai hẳn (mục 4.4.1). Riêng ở Qwen, SFT có EX cao hơn PHTT nhưng Soft F1 thấp hơn một chút (56,12 so với 56,20), vì câu PHTT sửa được thường là câu trước đó rỗng hoặc lỗi, tức Soft F1 bằng 0, nên mỗi câu sửa được nâng Soft F1 nhiều hơn.
 
 ### 4.3.2. Đóng góp của từng thành phần phản hồi
 
-Bảng 4.9 và Hình 4.5 trình bày thang cấu hình của mục 3.6.1 trên hai mô hình gốc. Mỗi cột cộng thêm một thành phần của phản hồi. Cột PHTT là cấu hình cuối, cột tự xem lại là đối chứng.
+Bảng 4.9 và Hình 4.5 cho kết quả của thang cấu hình ở mục 3.6.1 trên hai mô hình gốc.
 
 **Bảng 4.9.** EX và Soft F1 (%) của thang phản hồi trên tập kiểm tra (mô hình gốc)
 
@@ -195,7 +192,7 @@ Bảng 4.9 và Hình 4.5 trình bày thang cấu hình của mục 3.6.1 trên h
 
 *Hình 4.5. EX trên tập kiểm tra theo thang cấu hình phản hồi (mô hình gốc)*
 
-Tỷ lệ SQL chạy được tăng từ 88,20% lên 98,31% ở Qwen và từ 94,59% lên 99,35% ở Gemma. Đọc theo từng bậc của thang:
+Tỷ lệ SQL chạy được tăng từ 88,20% lên 98,31% ở Qwen và từ 94,59% lên 99,35% ở Gemma. Mức tăng theo từng bậc:
 
 - **Báo lỗi/rỗng** mang lại mức tăng lớn nhất: +2,42 điểm ở Qwen và +3,65 điểm ở Gemma.
 - **Gợi ý giá trị** thêm 1,17 và 1,43 điểm.
@@ -204,15 +201,24 @@ Tỷ lệ SQL chạy được tăng từ 88,20% lên 98,31% ở Qwen và từ 94
 - **Chẩn đoán nguyên nhân** thêm 0,13 và 0,20 điểm, không có ý nghĩa thống kê, khớp với kết quả trên tập kiểm định (mục 4.2.3).
 - **Tự xem lại** tốn gần gấp đôi lượt gọi nhưng làm Qwen giảm 0,91 điểm và chỉ giúp Gemma 1,56 điểm, kém xa mọi cấu hình có thông tin thực thi. Phần quyết định là nội dung phản hồi, không phải việc được gọi thêm một lượt.
 
-Mức tăng trên tập kiểm tra tương đương mức đã thấy trên tập kiểm định (+5,81 điểm ở Qwen và +6,90 điểm ở Gemma). Gemma vượt Qwen ở cả zero-shot và PHTT (p < 10<sup>−10</sup>), ngược với thứ hạng trên tập kiểm định. Mục 4.5.1 phân tích sự đảo chiều này.
+Mức tăng trên tập kiểm tra tương đương mức đã thấy trên tập kiểm định (+5,81 điểm ở Qwen và +6,90 điểm ở Gemma). Gemma vượt Qwen ở cả zero-shot và PHTT (p < 10<sup>−10</sup>), ngược với thứ hạng trên tập kiểm định (mục 4.5.1).
 
 ### 4.3.3. Tinh chỉnh LoRA và kết hợp với phản hồi thực thi
 
-Trên tập kiểm tra, SFT tăng EX 7,18 điểm ở Qwen (46,28% → 53,46%) và 3,32 điểm ở Gemma (54,24% → 57,56%). SFT giảm mạnh lỗi thực thi. Số câu SQL lỗi hoặc quá hạn ở lần thử đầu giảm từ 181 xuống 87 ở Qwen (riêng lỗi sai tên cột từ 157 xuống 84) và từ 89 xuống 57 ở Gemma. Nhưng phần lớn câu được SFT làm đúng không phải câu lỗi. Trong 219 câu Qwen-SFT đúng thêm, 128 câu ở mô hình gốc đã chạy ra dữ liệu (ở Gemma là 74/126 câu), tức SFT sửa cả lỗi về nghĩa. Chuỗi tiếng Việt lọt vào câu SQL gần như biến mất (18 → 1 câu ở Qwen, 19 → 4 câu ở Gemma). Mức tăng không đều giữa các cơ sở dữ liệu. Ở Qwen, thrombosis_prediction tăng 22,09 điểm, debit_card_specializing 14,06 điểm, còn student_club giảm 0,63 điểm. Ở Gemma, thrombosis_prediction tăng 6,75 điểm còn financial giảm 4,72 điểm. Theo độ khó, SFT tăng ở cả ba nhóm của hai mô hình: +6,60, +9,70 và +2,76 điểm ở nhóm dễ, trung bình và khó của Qwen, và +2,70, +3,88 và +5,52 điểm ở Gemma.
+Trên tập kiểm tra, SFT tăng EX 7,18 điểm ở Qwen (46,28% → 53,46%) và 3,32 điểm ở Gemma (54,24% → 57,56%). Số câu SQL lỗi hoặc quá hạn ở lần thử đầu giảm từ 181 xuống 87 ở Qwen (riêng lỗi sai tên cột từ 157 xuống 84) và từ 89 xuống 57 ở Gemma. Phần lớn câu SFT làm đúng thêm lại không phải câu lỗi: trong 219 câu Qwen-SFT đúng thêm, 128 câu ở mô hình gốc đã chạy ra dữ liệu (ở Gemma là 74/126 câu), tức SFT sửa cả lỗi về nghĩa. Chuỗi tiếng Việt lọt vào câu SQL gần như biến mất (18 → 1 câu ở Qwen, 19 → 4 câu ở Gemma).
+
+SFT tăng EX ở cả ba nhóm độ khó của hai mô hình (Bảng 4.10), nhưng không đều giữa các cơ sở dữ liệu. Ở Qwen, thrombosis_prediction tăng 22,09 điểm, debit_card_specializing 14,06 điểm, còn student_club giảm 0,63 điểm. Ở Gemma, thrombosis_prediction tăng 6,75 điểm còn financial giảm 4,72 điểm.
+
+**Bảng 4.10.** Mức tăng EX (điểm) của SFT so với mô hình gốc theo độ khó trên tập kiểm tra
+
+| Mô hình | Dễ (925 câu) | Trung bình (464 câu) | Khó (145 câu) |
+|:---|:---:|:---:|:---:|
+| Qwen | +6,60 | +9,70 | +2,76 |
+| Gemma | +2,70 | +3,88 | +5,52 |
 
 Mức tăng của Gemma trên tập kiểm tra (+3,32 điểm) thấp hơn nhiều so với trên tập kiểm định (+7,26 điểm), còn ở Qwen hai mức gần nhau (+7,18 và +6,17 điểm). Hệ số α = 16 của Gemma được chọn trên tập kiểm định với cách biệt 1,27 điểm (7 câu), nên một phần lợi thế có thể không chuyển sang tập kiểm tra.
 
-Áp dụng PHTT lên mô hình SFT, số câu kích hoạt vòng sửa giảm từ 419 xuống 311 ở Qwen và từ 309 xuống 268 ở Gemma, vì mô hình SFT ít viết câu lỗi hơn. PHTT sửa đúng 70 câu ở Qwen-SFT và 97 câu ở Gemma-SFT, không làm sai câu nào, với 1,25 và 1,22 lần gọi mỗi câu. Tỷ lệ sửa đúng trong nhóm được kích hoạt là 22,6% và 36,3%, gần như bằng trên mô hình gốc (22,0% và 36,5%): SFT không làm mô hình dùng phản hồi tốt hơn hay kém đi, mà chỉ làm giảm số câu cần sửa.
+Áp dụng PHTT lên mô hình SFT, số câu kích hoạt vòng sửa giảm từ 419 xuống 311 ở Qwen và từ 309 xuống 268 ở Gemma, vì mô hình SFT ít viết câu lỗi hơn. PHTT sửa đúng 70 câu ở Qwen-SFT và 97 câu ở Gemma-SFT, không làm sai câu nào, với 1,25 và 1,22 lần gọi mỗi câu. Tỷ lệ sửa đúng trong nhóm được kích hoạt là 22,6% và 36,3%, gần như bằng trên mô hình gốc (22,0% và 36,5%). SFT chỉ làm giảm số câu cần sửa, còn khả năng dùng phản hồi của mô hình giữ nguyên.
 
 ### 4.3.4. So sánh với few-shot
 
@@ -224,7 +230,7 @@ Few-shot không giúp Qwen (46,61% so với 46,28% của zero-shot, p = 0,79) v�
 
 ### 4.3.5. Chi phí suy luận
 
-**Bảng 4.10.** Chi phí suy luận trung bình mỗi câu trên tập kiểm tra
+**Bảng 4.11.** Chi phí suy luận trung bình mỗi câu trên tập kiểm tra
 
 | Mô hình | Cấu hình | EX (%) | Lần gọi / câu | Token / câu (vào + ra) |
 |:---|:---|:---:|:---:|:---:|
@@ -247,17 +253,17 @@ Few-shot không giúp Qwen (46,61% so với 46,28% của zero-shot, p = 0,79) v�
 
 *Hình 4.7. EX theo số token mỗi câu: zero-shot, PHTT và tự xem lại (mô hình gốc)*
 
-So với zero-shot, PHTT tăng tổng token 40% ở Qwen và 31% ở Gemma (Bảng 4.10, Hình 4.7), vì trung bình mỗi câu chỉ cần thêm 0,27–0,36 lượt gọi. Few-shot thêm token vào mọi câu (18%) mà không tăng EX. Tự xem lại tốn 2,4 lần token mà chỉ đổi EX −0,91 và +1,56 điểm. SFT không tốn thêm token lúc suy luận, vì adapter LoRA được vLLM nạp cạnh mô hình gốc và câu trả lời còn ngắn hơn một chút. SFT + PHTT tốn ít token hơn PHTT trên mô hình gốc (2.528 so với 2.756 ở Qwen, 2.650 so với 2.807 ở Gemma) vì ít câu cần sửa hơn. Đổi lại, SFT có chi phí huấn luyện một lần: 4,92 giờ (Qwen) và 8,04 giờ (Gemma) trên một GPU A100 80 GB.
+So với zero-shot, PHTT tăng tổng token 40% ở Qwen và 31% ở Gemma (Bảng 4.11, Hình 4.7), vì trung bình mỗi câu chỉ cần thêm 0,27–0,36 lượt gọi. Few-shot thêm token vào mọi câu (18%) mà không tăng EX. Tự xem lại tốn 2,4 lần token mà chỉ đổi EX −0,91 và +1,56 điểm. SFT không tốn thêm token lúc suy luận, vì adapter LoRA được vLLM nạp cạnh mô hình gốc và câu trả lời còn ngắn hơn một chút. SFT + PHTT tốn ít token hơn PHTT trên mô hình gốc (2.528 so với 2.756 ở Qwen, 2.650 so với 2.807 ở Gemma) vì ít câu cần sửa hơn. Đổi lại, SFT có chi phí huấn luyện một lần: 4,92 giờ (Qwen) và 8,04 giờ (Gemma) trên một GPU A100 80 GB.
 
 ## 4.4. PHÂN TÍCH LỖI
 
-Mục này giải thích các kết quả trên theo loại lỗi. Trừ khi ghi khác, “lần thử đầu” là câu SQL đầu tiên trong chính lượt chạy PHTT, tức câu trả lời zero-shot.
+Trừ khi ghi khác, “lần thử đầu” là câu SQL đầu tiên trong chính lượt chạy PHTT, tức câu trả lời zero-shot.
 
 ### 4.4.1. Phản hồi thực thi sửa được gì và còn sai ở đâu
 
-Bảng 4.11 chia 1.534 câu của tập kiểm tra theo trạng thái lần thử đầu, còn Hình 4.8 cho tỷ lệ PHTT sửa đúng trong từng nhóm.
+Bảng 4.12 chia 1.534 câu của tập kiểm tra theo trạng thái lần thử đầu, còn Hình 4.8 cho tỷ lệ PHTT sửa đúng trong từng nhóm.
 
-**Bảng 4.11.** Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (mô hình gốc)
+**Bảng 4.12.** Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (mô hình gốc)
 
 | Mô hình | Đúng ngay | Lỗi hoặc quá hạn | Rỗng hoặc toàn NULL | Đáng ngờ | Chạy ra dữ liệu, không dấu hiệu | PHTT sửa đúng | EX sau PHTT (%) | Trần (%) |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -272,13 +278,13 @@ Bảng 4.11 chia 1.534 câu của tập kiểm tra theo trạng thái lần th�
 
 **Lỗi im lặng đặt trần cho PHTT.** 406 câu ở Qwen và 395 câu ở Gemma (khoảng 26% tập kiểm tra) chạy ra dữ liệu sai mà không có dấu hiệu nào để vòng sửa bám vào. Dù sửa đúng mọi câu được kích hoạt, EX cũng chỉ đạt 73,53% và 74,25%. Kiểm tra kết quả đáng ngờ đã nâng trần này thêm khoảng 4–5 điểm so với chỉ kích hoạt khi lỗi hoặc rỗng.
 
-**PHTT an toàn nhưng còn xa trần.** PHTT không làm sai câu nào vì gần như mọi câu được kích hoạt đều đã sai từ đầu (418/419 câu ở Qwen, 307/309 ở Gemma) và quy tắc chọn câu nộp lùi về lần chạy được gần nhất. Số câu nộp cuối còn lỗi giảm từ 181 xuống 26 ở Qwen và từ 89 xuống 10 ở Gemma. Nhưng mô hình chỉ sửa đúng 22,0% (Qwen) và 36,5% (Gemma) số câu được kích hoạt, nên còn cách trần 21,25 và 12,71 điểm. Không câu quá hạn nào được sửa. Thêm vòng sửa không giúp (vòng thứ ba và thứ tư thêm tối đa 0,18 điểm, mục 4.2.2). Trên tập kiểm định, khoảng hai phần ba số câu sửa trượt kết thúc bằng một câu chạy ra dữ liệu nhưng vẫn sai, tức mô hình đã sửa lỗi mà thông điệp chỉ ra nhưng chọn sai ý. Nút thắt vì vậy là khả năng của mô hình, không phải khâu phát hiện câu sai, điều cũng khớp với việc thêm chẩn đoán nguyên nhân gần như không đổi EX.
+**PHTT an toàn nhưng còn xa trần.** PHTT không làm sai câu nào vì gần như mọi câu được kích hoạt đều đã sai từ đầu (418/419 câu ở Qwen, 307/309 ở Gemma) và quy tắc chọn câu nộp lùi về lần chạy được gần nhất. Số câu nộp cuối còn lỗi giảm từ 181 xuống 26 ở Qwen và từ 89 xuống 10 ở Gemma. Nhưng mô hình chỉ sửa đúng 22,0% (Qwen) và 36,5% (Gemma) số câu được kích hoạt, nên còn cách trần 21,25 và 12,71 điểm. Không câu quá hạn nào được sửa. Thêm vòng sửa không giúp (vòng thứ ba và thứ tư thêm tối đa 0,18 điểm, mục 4.2.2). Trên tập kiểm định, khoảng hai phần ba số câu sửa trượt kết thúc bằng một câu chạy ra dữ liệu nhưng vẫn sai, tức mô hình đã sửa lỗi mà thông điệp chỉ ra nhưng chọn sai ý. Vì vậy, với các câu đã được phát hiện, nút thắt là khả năng sửa của mô hình, khớp với việc thêm chẩn đoán nguyên nhân gần như không đổi EX.
 
 **Gemma dùng phản hồi tốt hơn Qwen**, ở mọi trạng thái (Hình 4.8) và cả khi không có thông tin thực thi. Ở cấu hình tự xem lại, Qwen đổi SQL ở 289 câu: 29/79 câu đúng bị đổi thành sai, chỉ 8 câu chạy ra dữ liệu nhưng sai được sửa đúng. Gemma đổi SQL ở 326 câu: 21/100 câu đúng bị đổi thành sai, 23 câu chạy ra dữ liệu nhưng sai được sửa đúng. Nhận định của Huang et al. (2024) rằng mô hình khó tự sửa khi không có tín hiệu bên ngoài đúng với Qwen nhưng không hoàn toàn đúng với Gemma, nên khả năng tự sửa là thuộc tính của từng mô hình.
 
-Bảng 4.12 phân rã các câu còn sai sau PHTT theo hình dạng kết quả so với đáp án chuẩn.
+Gần một nửa số câu còn sai sau PHTT (48% ở cả hai mô hình) trả về đúng số dòng và số cột như đáp án nhưng sai giá trị: mô hình chọn nhầm thực thể, nhầm cột hoặc nhầm điều kiện (Bảng 4.13). Sai số cột chiếm 15–16% và một phần chỉ là sai hình thức, vì mô hình trả thừa hoặc thiếu cột mà EX của BIRD chấm chặt số và thứ tự cột.
 
-**Bảng 4.12.** Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, mô hình gốc)
+**Bảng 4.13.** Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, mô hình gốc)
 
 | Kết quả so với đáp án | Qwen: không kích hoạt | Qwen: kích hoạt, sửa trượt | Gemma: không kích hoạt | Gemma: kích hoạt, sửa trượt |
 |:---|:---:|:---:|:---:|:---:|
@@ -289,26 +295,21 @@ Bảng 4.12 phân rã các câu còn sai sau PHTT theo hình dạng kết quả 
 | Cùng kích thước, sai giá trị | 199 | 152 | 196 | 86 |
 | **Tổng** | **406** | **326** | **395** | **195** |
 
-Phân rã này cho thấy:
-
-- **Loại sai nhiều nhất là cùng kích thước nhưng sai giá trị** (48% số câu sai ở cả hai mô hình): câu trả lời đúng cấu trúc nhưng chọn nhầm thực thể, nhầm cột hoặc nhầm điều kiện. Đây là lỗi về nghĩa thuần túy.
-- **Câu sai thường sai hẳn chứ không gần đúng.** Soft F1 trung bình của các câu sai chỉ là 8,6 ở Qwen và 10,2 ở Gemma. 79% câu sai của Qwen có Soft F1 bằng 0, chỉ khoảng 10% có Soft F1 từ 0,5 trở lên.
-- **Sai số cột (15–16% số câu sai) một phần là sai hình thức**: mô hình trả thừa hoặc thiếu cột so với câu hỏi, mà EX của BIRD chấm chặt số và thứ tự cột.
-- **Trong nhóm đã kích hoạt mà sửa trượt**, ba mã chẩn đoán chiếm phần lớn: sai tên cột (122 câu ở Qwen, 41 ở Gemma), điều kiện lọc không khớp (94 và 74) và kết quả là một số 0 (57 và 37). Qwen yếu rõ ở khâu ghép tên cột với lược đồ.
+Câu sai thường sai hẳn: Soft F1 trung bình của các câu sai chỉ là 8,6 ở Qwen và 10,2 ở Gemma, 79% câu sai của Qwen có Soft F1 bằng 0 và chỉ khoảng 10% có Soft F1 từ 0,5 trở lên. Trong nhóm đã kích hoạt mà sửa trượt, ba mã chẩn đoán chiếm phần lớn: sai tên cột (122 câu ở Qwen, 41 ở Gemma), điều kiện lọc không khớp (94 và 74) và kết quả là một số 0 (57 và 37). Qwen yếu rõ ở khâu ghép tên cột với lược đồ.
 
 Theo loại câu SQL chuẩn, tỷ lệ sai cao nhất ở câu có truy vấn con lồng nhau (63,4% ở Qwen, 55,3% ở Gemma), câu GROUP BY (61,8% và 44,7%) và câu nối bảng có sắp xếp (60,0% và 45,0%), thấp nhất ở câu chỉ gộp (31,3% và 32,7%) và câu chỉ lọc (39,5% và 27,7%). Như vậy, phản hồi thực thi đã xử lý phần lớn lỗi mà thực thi phát hiện được, phần còn lại là lỗi hiểu câu hỏi, không để lại dấu vết trong cơ sở dữ liệu. Muốn giảm phần này phải thay đổi chính mô hình (mục 4.4.2).
 
 ### 4.4.2. Tinh chỉnh thay đổi các nhóm lỗi như thế nào
 
-Hình 4.9 chia 1.534 câu của tập kiểm tra thành bốn nhóm như ở Bảng 4.11, cho mô hình gốc và mô hình SFT. Ba nhóm đầu là mức EX cao nhất mà phương pháp kích hoạt theo tín hiệu thực thi có thể đạt, còn nhóm cuối, lỗi im lặng, nằm ngoài tầm của PHTT.
+Hình 4.9 so bốn nhóm câu của Bảng 4.12 giữa mô hình gốc và mô hình SFT.
 
 ![Hình 4.9. Bốn nhóm câu trên tập kiểm tra: mô hình gốc và mô hình SFT](../hinh/hinh-4-10-nhom-loi.png)
 
 *Hình 4.9. Bốn nhóm câu trên tập kiểm tra: mô hình gốc và mô hình SFT*
 
-SFT làm nhóm đúng ngay lần đầu lớn lên và nhóm có dấu hiệu lỗi nhỏ đi, nhưng tỷ lệ lỗi im lặng gần như không đổi: 26,47% → 26,34% ở Qwen và 25,75% → 25,03% ở Gemma. Trần của phương pháp kích hoạt theo tín hiệu thực thi vì vậy chỉ nhích từ khoảng 73,5–74,3% lên 73,7–75,0%. Bảng 4.13 cho thấy con số gần như không đổi này là kết quả của hai dòng ngược chiều.
+SFT làm nhóm đúng ngay lần đầu lớn lên và nhóm có dấu hiệu lỗi nhỏ đi, nhưng tỷ lệ lỗi im lặng gần như không đổi: 26,47% → 26,34% ở Qwen và 25,75% → 25,03% ở Gemma. Trần của phương pháp kích hoạt theo tín hiệu thực thi vì vậy chỉ nhích từ khoảng 73,5–74,3% lên 73,7–75,0%. Bảng 4.14 cho thấy con số gần như không đổi này là kết quả của hai dòng ngược chiều.
 
-**Bảng 4.13.** Nhóm của từng câu trước và sau SFT (tập kiểm tra)
+**Bảng 4.14.** Nhóm của từng câu trước và sau SFT (tập kiểm tra)
 
 | Nhóm ở mô hình gốc | Mô hình | Đúng ngay | PHTT sửa đúng | Kích hoạt, sửa trượt | Lỗi im lặng |
 |:---|:---|:---:|:---:|:---:|:---:|
@@ -323,11 +324,13 @@ SFT làm nhóm đúng ngay lần đầu lớn lên và nhóm có dấu hiệu l�
 
 *Hàng là nhóm của câu ở mô hình gốc, cột là nhóm của cùng câu ở mô hình SFT. Đường chéo là số câu giữ nguyên nhóm.*
 
-- **SFT sửa được một phần lỗi im lặng.** Trong 406 câu lỗi im lặng của Qwen gốc, Qwen-SFT trả lời đúng ngay 112 câu, ở Gemma là 68/395 câu. PHTT không chạm tới loại lỗi này, nên đây là phần đóng góp riêng của SFT.
-- **SFT cũng tạo ra lỗi im lặng mới.** 71 câu Qwen gốc trả lời đúng ngay thành lỗi im lặng sau SFT, và 73 câu trước đây có dấu hiệu lỗi (vòng sửa kích hoạt nhưng sửa trượt) nay chạy ra một kết quả sai mà không còn dấu hiệu gì. Ở Gemma, hai con số này là 44 và 35 câu. Ở Qwen, số lỗi im lặng có cùng kích thước với đáp án nhưng sai giá trị tăng từ 199 lên 227 câu. Nói cách khác, SFT dạy mô hình viết câu SQL chạy được với tên cột đúng, nhưng khi mô hình vẫn hiểu sai câu hỏi thì câu sai không còn báo lỗi nữa, và PHTT mất tín hiệu để sửa.
-- **Khả năng dùng phản hồi không đổi.** Nhóm kích hoạt nhưng sửa trượt thu hẹp (326 → 240 câu ở Qwen, 195 → 170 câu ở Gemma) chủ yếu vì có ít câu được kích hoạt hơn, còn tỷ lệ sửa đúng trong nhóm được kích hoạt gần như không đổi (mục 4.3.3).
+SFT sửa được một phần lỗi im lặng: trong 406 câu lỗi im lặng của Qwen gốc, Qwen-SFT trả lời đúng ngay 112 câu, ở Gemma là 68/395 câu. PHTT không chạm tới loại lỗi này, nên đây là phần đóng góp riêng của SFT.
 
-Kết hợp với Bảng 4.8, hai hướng cải thiện khác nhau về cách tác động. PHTT là một bộ lọc an toàn vì chỉ đụng tới câu có dấu hiệu lỗi, nên không làm sai câu nào, nhưng không với tới lỗi im lặng. SFT thay đổi chính cách mô hình viết SQL cho mọi câu, nên sửa được cả lỗi có dấu hiệu lẫn lỗi im lặng, nhưng cũng làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng, phần lớn trong số đó thành lỗi im lặng. Vì hai hướng sửa những câu khác nhau, dùng cả hai cho kết quả cao nhất. Nhưng khoảng một phần tư tập kiểm tra vẫn là lỗi im lặng sau cả hai.
+SFT cũng tạo ra lỗi im lặng mới. Mô hình SFT viết câu SQL chạy được với tên cột đúng, nhưng khi vẫn hiểu sai câu hỏi thì câu sai không còn báo lỗi và PHTT mất tín hiệu để sửa. 71 câu Qwen gốc trả lời đúng ngay thành lỗi im lặng sau SFT, và 73 câu trước đây có dấu hiệu lỗi (vòng sửa kích hoạt nhưng sửa trượt) nay chạy ra một kết quả sai mà không còn dấu hiệu gì. Ở Gemma, hai con số này là 44 và 35 câu. Ở Qwen, số lỗi im lặng có cùng kích thước với đáp án nhưng sai giá trị tăng từ 199 lên 227 câu.
+
+Nhóm kích hoạt nhưng sửa trượt thu hẹp (326 → 240 câu ở Qwen, 195 → 170 câu ở Gemma) chủ yếu vì có ít câu được kích hoạt hơn, còn tỷ lệ sửa đúng trong nhóm được kích hoạt gần như không đổi (mục 4.3.3).
+
+PHTT chỉ đụng tới câu có dấu hiệu lỗi, nên không làm sai câu nào nhưng không với tới lỗi im lặng. SFT thay đổi cách mô hình viết SQL cho mọi câu, nên sửa được cả lỗi có dấu hiệu lẫn lỗi im lặng, nhưng cũng làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng (Bảng 4.8), phần lớn thành lỗi im lặng. Vì hai hướng sửa những câu khác nhau, dùng cả hai cho kết quả cao nhất, nhưng khoảng một phần tư tập kiểm tra vẫn là lỗi im lặng sau cả hai.
 
 ### 4.4.3. Theo độ khó
 
@@ -345,9 +348,9 @@ PHTT tăng EX ở cả ba nhóm độ khó (Hình 4.10). Ở Qwen, mức tăng l
 
 Chạy lại hai mô hình gốc với câu hỏi và kiến thức ngoài tiếng Anh gốc của BIRD trên cùng 1.534 câu, với PHTT cơ bản (cấu hình duy nhất đã chạy bằng tiếng Anh), cho thấy câu hỏi tiếng Việt thấp hơn 6,45 điểm ở zero-shot và 7,17 điểm sau PHTT cơ bản ở Qwen, 2,61 và 2,28 điểm ở Gemma (Hình 4.11, p ≤ 0,013). Phản hồi tăng EX gần như nhau ở hai ngôn ngữ (tiếng Anh: +5,35 điểm ở Qwen, +4,43 điểm ở Gemma), nên không thu hẹp khoảng cách. So với Điều kiện A (5,21 và 3,13 điểm ở zero-shot, Phụ lục C), mô tả cột nới khoảng cách của Qwen và thu hẹp khoảng cách của Gemma. Gemma tiếng Việt sau PHTT (61,54%) đã vượt chính nó ở zero-shot tiếng Anh (56,78%).
 
-Để biết phần chênh lệch nằm ở loại lỗi nào, nhóm dùng các lượt chạy ở Điều kiện A, trước khi có đầu vào D, với PHTT cơ bản (L4). Bảng 4.14 so lần thử đầu của cùng mô hình khi câu hỏi bằng tiếng Việt và khi câu hỏi bằng tiếng Anh gốc.
+Để biết phần chênh lệch nằm ở loại lỗi nào, nhóm dùng các lượt chạy ở Điều kiện A, trước khi có đầu vào D, với PHTT cơ bản (L4). Bảng 4.15 so lần thử đầu của cùng mô hình khi câu hỏi bằng tiếng Việt và khi câu hỏi bằng tiếng Anh gốc.
 
-**Bảng 4.14.** Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
+**Bảng 4.15.** Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
 
 | Mô hình | Ngôn ngữ | Đúng | Lỗi hoặc quá hạn | Rỗng hoặc toàn NULL | Chạy ra dữ liệu nhưng sai | PHTT cơ bản sửa đúng / được kích hoạt |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|
@@ -379,9 +382,9 @@ Hệ quả là việc chọn cấu hình phản hồi trên tập kiểm định
 
 ### 4.5.2. So sánh với các công trình đã công bố
 
-Hiện chưa có nhiều kết quả công bố trên ViBIRD với mô hình mở cỡ nhỏ. Công trình gần nhất (Dinh & Tran, 2026) tập trung vào cách chọn ví dụ few-shot. Bảng 4.15 vì vậy đặt kết quả của đề tài cạnh các công trình trên BIRD dev tiếng Anh để tham khảo.
+Hiện chưa có nhiều kết quả công bố trên ViBIRD với mô hình mở cỡ nhỏ. Công trình gần nhất (Dinh & Tran, 2026) tập trung vào cách chọn ví dụ few-shot. Bảng 4.16 vì vậy đặt kết quả của đề tài cạnh các công trình trên BIRD dev tiếng Anh để tham khảo.
 
-**Bảng 4.15.** Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
+**Bảng 4.16.** Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
 
 | Công trình | Câu hỏi | Mô hình nền | Phương pháp | EX (%) |
 |:---|:---|:---|:---|:---:|
@@ -398,4 +401,4 @@ Hiện chưa có nhiều kết quả công bố trên ViBIRD với mô hình m�
 | Đề tài (đầu vào D) | Việt | Qwen2.5-Coder-7B | LoRA SFT + PHTT | 58,02 |
 | Đề tài (đầu vào D) | Việt | Gemma 4 E4B | LoRA SFT + PHTT | 63,89 |
 
-Các con số trong bảng không so sánh trực tiếp được, vì khác nhau về ngôn ngữ câu hỏi, cỡ mô hình, chế độ suy luận và cách lọc lược đồ. Bảng chỉ cho thấy vị trí tương đối. Với câu hỏi tiếng Anh, mô hình mở 4,5–7,6B tắt chế độ suy nghĩ cùng vòng phản hồi khoảng 1,2–1,3 lần gọi mỗi câu đạt 57,76–61,21%, cùng khoảng với các hệ thống dùng GPT-4 năm 2023 và với CodeS-7B. Với câu hỏi tiếng Việt, Gemma 4 E4B kèm PHTT đạt 61,54%, và 63,89% khi thêm SFT. Các hệ thống học tăng cường có suy luận dài vẫn cao hơn khoảng 3–7 điểm. Đây là hướng mở rộng được bàn ở phần Kết luận.
+Các con số trong bảng không so sánh trực tiếp được, vì khác nhau về ngôn ngữ câu hỏi, cỡ mô hình, chế độ suy luận và cách lọc lược đồ. Với câu hỏi tiếng Anh, mô hình mở 4,5–7,6B tắt chế độ suy nghĩ cùng vòng phản hồi khoảng 1,2–1,3 lần gọi mỗi câu đạt 57,76–61,21%, cùng khoảng với các hệ thống dùng GPT-4 năm 2023 và với CodeS-7B. Với câu hỏi tiếng Việt, Gemma 4 E4B kèm PHTT đạt 61,54%, và 63,89% khi thêm SFT. Các hệ thống học tăng cường có suy luận dài vẫn cao hơn khoảng 3–7 điểm.

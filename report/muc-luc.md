@@ -106,12 +106,13 @@ Mục lục của [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx). Mỗi chư
 - Bảng 4.7. EX và Soft F1 (%) của bốn cấu hình trên tập kiểm tra
 - Bảng 4.8. So sánh từng cặp cấu hình trên cùng câu hỏi của tập kiểm tra
 - Bảng 4.9. EX và Soft F1 (%) của thang phản hồi trên tập kiểm tra (mô hình gốc)
-- Bảng 4.10. Chi phí suy luận trung bình mỗi câu trên tập kiểm tra
-- Bảng 4.11. Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (mô hình gốc)
-- Bảng 4.12. Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, mô hình gốc)
-- Bảng 4.13. Nhóm của từng câu trước và sau SFT (tập kiểm tra)
-- Bảng 4.14. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
-- Bảng 4.15. Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
+- Bảng 4.10. Mức tăng EX (điểm) của SFT so với mô hình gốc theo độ khó trên tập kiểm tra
+- Bảng 4.11. Chi phí suy luận trung bình mỗi câu trên tập kiểm tra
+- Bảng 4.12. Trạng thái lần thử đầu và số câu PHTT sửa đúng trên tập kiểm tra (mô hình gốc)
+- Bảng 4.13. Câu còn sai sau PHTT theo hình dạng kết quả trả về (tập kiểm tra, mô hình gốc)
+- Bảng 4.14. Nhóm của từng câu trước và sau SFT (tập kiểm tra)
+- Bảng 4.15. Trạng thái lần thử đầu theo ngôn ngữ câu hỏi (tập kiểm tra, Điều kiện A)
+- Bảng 4.16. Kết quả của đề tài (tập kiểm tra) và một số công trình trên BIRD dev
 - Bảng 5.1. Các tham số vận hành mặc định của ViSQL
 - Bảng 5.2. Kết quả của ViSQL trên 30 câu của tập kiểm tra
 - Bảng B.1. Cấu hình phục vụ vLLM của 12 mô hình ứng viên

@@ -13,10 +13,6 @@ def build(media):
     H, P, B, T, F, Q = c.H, c.P, c.B, c.T, c.F, c.Q
 
     H(1, "CHƯƠNG 3: PHƯƠNG PHÁP")
-    P("Chương này mô tả hệ thống thực nghiệm, dữ liệu và cách xử lý dữ liệu (mục 3.2), rồi hai hướng cải thiện mô "
-      "hình mở cỡ nhỏ cho Text-to-SQL tiếng Việt: phản hồi thực thi lúc suy luận (mục 3.5) và tinh chỉnh có giám sát "
-      "bằng LoRA (mục 3.7). Hai hướng được thiết kế độc lập, nên có thể đo riêng từng hướng và đo khi kết hợp. Các "
-      "phương pháp đối chứng ở mục 3.6 dùng chung hạ tầng với phản hồi thực thi.")
 
     # 3.1 ----------------------------------------------------------------
     H(2, "3.1. TỔNG QUAN HỆ THỐNG")
@@ -35,8 +31,7 @@ def build(media):
       "**Lưu đủ nhật ký thô.** Mỗi lần gọi mô hình (prompt, câu trả lời, số token, thời gian) và mỗi lần chạy SQL "
       "(trạng thái, thông báo lỗi, số dòng, gợi ý đã gửi) đều được lưu, nên mọi phân tích ở Chương 4 tính lại "
       "được từ nhật ký mà không cần gọi lại mô hình. Câu nào thiếu dự đoán vẫn nằm trong mẫu số và bị tính sai.")
-    P("Bảng {T:steps} nêu mục tiêu, đầu vào và đầu ra của từng bước. Cách làm và lý do chọn của mỗi bước được "
-      "trình bày ở mục tương ứng.")
+    P("Bảng {T:steps} nêu mục tiêu, đầu vào và đầu ra của từng bước, kèm mục trình bày bước đó.")
     T("steps", "Các bước của quy trình, đầu vào và đầu ra",
       ["Bước", "Mục tiêu", "Đầu vào", "Đầu ra", "Mục"],
       [["1. Làm sạch và chia dữ liệu", "Bỏ câu không chấm được bằng thực thi, tạo ba tập",
@@ -55,9 +50,7 @@ def build(media):
        ["8. Chấm điểm", "Đo độ chính xác", "Câu SQL nộp, SQL chuẩn, cơ sở dữ liệu",
         "EX, khoảng tin cậy, kiểm định McNemar", "2.5, 4.1"]],
       [2000, 2100, 2000, 2071, 900], "llllc", sz=20)
-    P("Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đánh giá. Vòng lặp phản hồi ở dòng 10 "
-      "được trình bày chi tiết ở Thuật toán 3.2 (mục 3.5.3). Cấu hình phản hồi, checkpoint và hệ "
-      "số α đều đã được chọn trên tập kiểm định trước khi chạy tập kiểm tra.")
+    P("Thuật toán 3.1 ghép các bước thành quy trình cho một cấu hình đánh giá. Vòng lặp phản hồi ở dòng 10 được trình bày chi tiết ở Thuật toán 3.2 (mục 3.5.3).")
     c.ALG("Thuật toán 3.1. Quy trình thực nghiệm cho một cấu hình",
           "Đầu vào: phần train và dev của ViBIRD, mô hình gốc M, có dùng SFT hay không, có dùng PHTT hay không",
           [" 1  (Tr, Tu) ← làm sạch và chia phần train;  Te ← phần dev",
@@ -85,23 +78,20 @@ def build(media):
       "ba tên này. Bảng đối chiếu với tên gốc và tên trong mã nguồn nằm ở Phụ lục D.")
 
     H(3, "3.2.1. Đặc điểm dữ liệu")
-    P("Hình {F:profile} so ba tập theo nguồn dịch câu hỏi, việc có kiến thức ngoài hay không, và loại câu SQL chuẩn. "
-      "Ba tập có phân bố loại câu SQL gần như nhau, nhưng khác nhau rõ về nguồn dịch. Tập kiểm tra do mô hình mở dịch "
-      "toàn bộ, trong khi tập kiểm định có 23% câu do người dịch.")
+    P("Ba tập có phân bố loại câu SQL gần như nhau nhưng khác rõ về nguồn dịch: tập kiểm tra do mô hình mở dịch "
+      "toàn bộ, còn tập kiểm định có 23% câu do người dịch (Hình {F:profile}).")
     F("profile", HINH / "hinh-3-2-dac-diem-du-lieu.png", "Nguồn dịch, kiến thức ngoài và loại câu SQL của ba tập")
-    P("Ngoài ra có bốn điểm cần lưu ý khi đọc kết quả:")
-    B("**Thiếu kiến thức ngoài không phải do dịch.** Đối chiếu 545 câu thiếu thuộc các cơ sở dữ liệu dùng để huấn "
-      "luyện với BIRD gốc cho thấy chúng cũng thiếu ngay từ bản tiếng Anh.",
-      "**Tên cột viết tắt.** Ở tập kiểm tra, 300 câu (19,6%) dùng ít nhất một cột có tên khó đoán (chẳng hạn A2 là "
-      "tên quận) mà kiến thức ngoài không nêu. Đây là lý do prompt chính đưa toàn bộ mô tả cột vào (mục 3.4). Mô tả "
-      "cột có ở 3.052/3.272 cột của các cơ sở dữ liệu huấn luyện và 652/798 cột của tập kiểm tra.",
-      "**Độ khó.** Chỉ tập kiểm tra có nhãn độ khó: 925 câu dễ, 464 câu trung bình, 145 câu khó.",
-      "**Lỗi bản dịch và đáp án.** Bộ luật kiểm tra hình thức gắn cờ 20 câu của tập kiểm tra (1,30%), như lẫn chữ Hán "
-      "hoặc mất giá trị lọc. Ngoài ra, 7 câu có SQL chuẩn trả về tập dòng khác khi đổi thứ tự quét bảng.")
+    P("Các câu thiếu kiến thức ngoài không phải do dịch: đối chiếu 545 câu thiếu thuộc các cơ sở dữ liệu dùng để "
+      "huấn luyện với BIRD gốc cho thấy chúng cũng thiếu ngay từ bản tiếng Anh. Ở tập kiểm tra, 300 câu (19,6%) dùng "
+      "ít nhất một cột có tên khó đoán (chẳng hạn A2 là tên quận) mà kiến thức ngoài không nêu, nên prompt chính đưa "
+      "toàn bộ mô tả cột vào (mục 3.4). Mô tả cột có ở 3.052/3.272 cột của các cơ sở dữ liệu huấn luyện và 652/798 "
+      "cột của tập kiểm tra.")
+    P("Chỉ tập kiểm tra có nhãn độ khó (925 câu dễ, 464 câu trung bình, 145 câu khó). Bộ luật kiểm tra hình thức "
+      "gắn cờ 20 câu của tập kiểm tra (1,30%) có lỗi bản dịch, như lẫn chữ Hán hoặc mất giá trị lọc. Ngoài ra, 7 câu "
+      "có SQL chuẩn trả về tập dòng khác khi đổi thứ tự quét bảng.")
 
     H(3, "3.2.2. Làm sạch và chia tập")
-    P("Toàn bộ SQL chuẩn của phần train được chạy lại tự động, và 607 câu bị loại vì không chấm được một cách đáng tin "
-      "bằng thực thi (Hình {F:filtering}). Lớn nhất là 350 câu SQL chuẩn báo lỗi, 330 câu trong số đó thuộc "
+    P("Toàn bộ SQL chuẩn của phần train được chạy lại tự động, và 607 câu bị loại vì không chấm đáng tin được bằng thực thi (Hình {F:filtering}). Lớn nhất là 350 câu SQL chuẩn báo lỗi, 330 câu trong số đó thuộc "
       "retail_world, nơi SQL gọi bảng và cột không có trong tệp SQLite. 103 câu lọc theo giá trị không khớp dữ liệu, "
       "chẳng hạn 'Little Mermaid' trong khi cơ sở dữ liệu lưu 'The Little Mermaid'. Nhóm này được phát hiện khi thiết "
       "kế phản hồi thực thi (mục 4.2.2). Tập kiểm tra không bị loại câu nào. Nộp chính SQL chuẩn làm dự đoán đạt 100% "
@@ -171,15 +161,12 @@ def build(media):
     # 3.4 ----------------------------------------------------------------
     H(2, "3.5. PHẢN HỒI THỰC THI LÚC SUY LUẬN")
     P("Phương pháp thuộc nhóm tự sửa lỗi dựa trên phản hồi từ môi trường thực thi (Chen et al., 2024), với ba "
-      "điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD. Thứ nhất, vòng sửa được kích hoạt không chỉ khi SQLite báo "
-      "lỗi mà cả khi truy vấn chạy được nhưng trả về 0 dòng, toàn NULL, hoặc trả về kết quả đáng ngờ. Thứ hai, thông "
+      "điểm thiết kế riêng cho cơ sở dữ liệu kiểu BIRD. Thứ nhất, vòng sửa được kích hoạt khi SQLite báo lỗi và cả khi truy vấn chạy được nhưng trả về 0 dòng, toàn NULL, hoặc trả về kết quả đáng ngờ. Thứ hai, thông "
       "điệp phản hồi kèm gợi ý giá trị và gợi ý lược đồ lấy trực tiếp từ cơ sở dữ liệu. Thứ ba, hệ thống chẩn đoán "
       "nguyên nhân thất bại bằng các truy vấn thăm dò, chẳng hạn điều kiện lọc hay phép nối nào làm mất hết dòng. "
       "Phần tạo phản hồi hoàn toàn tất định, không gọi thêm mô hình và không đọc SQL chuẩn. Báo cáo gọi cấu hình "
       "cuối cùng, gồm đủ các thành phần trên, là **PHTT**.")
-    P("Việc chạy thử để sửa và việc tra giá trị đều có tiền lệ: tác tử Refiner của MAC-SQL (Wang et al., 2025) chạy thử SQL và sửa khi "
-      "gặp lỗi, còn CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) truy xuất giá trị lưu trong cơ sở dữ liệu "
-      "để đưa vào prompt trước khi sinh SQL. Khác biệt của đề tài là chỉ tra giá trị khi kết quả rỗng, toàn "
+    P("CodeS (Li et al., 2024) và CHESS (Talaei et al., 2024) tra giá trị trong cơ sở dữ liệu cho mọi câu, trước khi sinh SQL (mục 1.4). PHTT chỉ tra giá trị khi kết quả rỗng, toàn "
       "NULL hoặc đáng ngờ, và chỉ cho đúng các hằng chuỗi mô hình đã viết, nên prompt ban đầu giữ nguyên và chi phí chỉ phát sinh ở "
       "những câu cần sửa.")
 
@@ -291,7 +278,7 @@ def build(media):
       "tắc này chỉ dùng cờ thực thi, không dùng đáp án.")
 
     H(3, "3.5.4. Suy ra cấu hình con từ một lượt chạy")
-    P("Toàn bộ việc thiết kế được làm trên tập kiểm định, tập kiểm tra không được dùng cho tới khi chốt cấu hình. Vì thông điệp "
+    P("Vì thông điệp "
       "cho các trạng thái thất bại không phụ thuộc vào mức kích hoạt hay số vòng, với giải mã tham lam, một cấu "
       "hình yếu hơn đi trùng quỹ đạo với cấu hình mạnh nhất cho tới bước đầu tiên nó không kích hoạt rồi dừng. Nhờ "
       "tính chất này, được kiểm tra bằng unit test, chỉ cần một lượt chạy ở cấu hình rộng nhất (always, 5 dòng, "
@@ -338,9 +325,7 @@ def build(media):
 
     # 3.6 ----------------------------------------------------------------
     H(2, "3.7. TINH CHỈNH CÓ GIÁM SÁT BẰNG LORA")
-    P("Phản hồi thực thi chỉ thấy được lỗi có dấu hiệu: câu SQL lỗi, trả về rỗng, toàn NULL hoặc có kết quả đáng "
-      "ngờ. Câu SQL chạy bình thường nhưng sai nghĩa (lỗi im lặng) thì vòng sửa không biết để sửa. Muốn chạm tới "
-      "loại lỗi này phải thay đổi chính mô hình. Đề tài tinh chỉnh có giám sát (SFT) cả hai mô hình chính, "
+    P("Vòng sửa không thấy lỗi im lặng, nên muốn giảm loại lỗi này phải thay đổi chính mô hình. Đề tài tinh chỉnh có giám sát (SFT) cả hai mô hình chính, "
       "Qwen2.5-Coder-7B-Instruct và Gemma 4 E4B, bằng LoRA (Hu et al., 2022) trên trọng số gốc bf16. Mô hình học "
       "trực tiếp từ đầu vào D sang SQL chuẩn, không dùng quỹ đạo sửa lỗi hay dữ liệu tự sinh, để hai hướng cải thiện "
       "độc lập với nhau. Dữ liệu huấn luyện được mô tả ở mục 3.2.3. Hai mô hình sau tinh chỉnh được gọi là "
@@ -370,7 +355,7 @@ def build(media):
       "dài nhất để chắc không thiếu bộ nhớ.")
 
     H(3, "3.7.2. Chọn checkpoint, hệ số LoRA và điều kiện đánh giá")
-    P("Mọi lựa chọn đều làm trên tập kiểm định. Checkpoint được chọn theo EX, không theo loss, vì loss khi mô hình "
+    P("Checkpoint được chọn trên tập kiểm định theo EX, không theo loss, vì loss khi mô hình "
       "được mớm đáp án không phản ánh lỗi lúc tự sinh SQL. Sau khi chọn checkpoint trong hai checkpoint cuối epoch, "
       "hệ số α lúc suy luận được so giữa 32 (bằng lúc huấn luyện) và 16 (giảm một nửa mức tác động của adapter), cả "
       "hai trong cùng một lượt phục vụ. Kết quả chọn ở mục 4.2.4.")
