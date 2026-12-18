@@ -4,7 +4,11 @@ import json
 import math
 from pathlib import Path
 
+import matplotlib.colors as mcolors
+import matplotlib.legend_handler as mlegend_handler
+import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
 
@@ -1861,4 +1865,350 @@ def plot_error_budget(table, *, figure_dir, name="error_budget_d", figsize=None)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=4, fontsize=12)
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+# ---------------------------------------------------------------------------
+# Chapter 5 (input D, test set): one figure per question, every configuration in it.
+# ---------------------------------------------------------------------------
+CH5_MODEL_COLORS = {"Qwen2.5-Coder-7B": PALETTE["blue_main"], "Gemma 4 E4B": PALETTE["green"]}
+CH5_METHODS = ("Zero-shot", "PHTT", "SFT", "SFT + PHTT")
+CH5_TABLE_ROWS = ("Zero-shot", "Few-shot", "Tự xem lại", "PHTT", "SFT", "SFT + PHTT")
+# figures4papers ablation shading: the base model is gray, each method alone a light tint of
+# the model colour (SFT also hatched), the combination the full colour. (source, alpha, hatch)
+CH5_SHADES = {
+    "Zero-shot": ("neutral", 1.0, ""),
+    "PHTT": ("model", 0.5, ""),
+    "SFT": ("model", 0.5, "///"),
+    "SFT + PHTT": ("model", 1.0, ""),
+}
+CH5_EDGE = "#4D4D4D"
+CH5_BROKEN = "#E9A6A1"
+CH5_TRANSITIONS = (
+    ("Zero-shot", "PHTT"),
+    ("Zero-shot", "SFT"),
+    ("SFT", "SFT + PHTT"),
+    ("PHTT", "SFT + PHTT"),
+    ("Zero-shot", "SFT + PHTT"),
+)
+CH5_DIFFICULTY = (("simple", "Dễ"), ("moderate", "Trung bình"), ("challenging", "Khó"))
+
+
+def _ch5_face(model, method):
+    source, alpha, hatch = CH5_SHADES[method]
+    color = PALETTE["neutral"] if source == "neutral" else CH5_MODEL_COLORS[model]
+    return mcolors.to_rgba(color, alpha), hatch
+
+
+def _ch5_legend_handles(methods, models):
+    """One legend entry per method; each patch shows the method's shade for every model."""
+    handles = []
+    for method in methods:
+        parts = []
+        for model in models:
+            face, hatch = _ch5_face(model, method)
+            parts.append(
+                mpatches.Patch(facecolor=face, edgecolor=CH5_EDGE, hatch=hatch, linewidth=1)
+            )
+        handles.append(tuple(parts))
+    return handles
+
+
+def _tokens(cell):
+    return cell["prompt_tokens_per_example"] + cell["completion_tokens_per_example"]
+
+
+def _feedback_run(run):
+    """First attempt, chosen answer, analysis grid and analysis of one feedback run."""
+    first = {a["id"]: a for a in read_jsonl(run / "attempts.jsonl") if a["attempt"] == 0}
+    final = {r["id"]: r for r in read_jsonl(run / "results.jsonl")}
+    analysis = read_json(run / "analysis.json")
+    return first, final, analysis["grid"], analysis
+
+
+def load_ch5_runs(outputs_dir):
+    """Per-question rows, calls and tokens of every configuration compared on the test set.
+
+    Zero-shot and SFT are the first attempts of the PHTT and SFT + PHTT runs (one run each);
+    few-shot (3 random examples) and self-review are their own runs.
+    """
+    runs = {}
+    for model in D_MODELS:
+        base = d_run_dir(outputs_dir, model, D_FULL)
+        sft = d_run_dir(outputs_dir, model, D_SFT[model][1])
+        review = d_run_dir(outputs_dir, model, "always-review-r2")
+        few = d_run_dir(outputs_dir, model, "random-k3", method="few_shot")
+        if not all((r / "results.jsonl").is_file() for r in (base, sft, review, few)):
+            continue
+        b_first, b_final, b_grid, b_analysis = _feedback_run(base)
+        s_first, s_final, s_grid, s_analysis = _feedback_run(sft)
+        r_grid = read_json(review / "analysis.json")["grid"]
+        predictions = read_jsonl(few / "predictions.jsonl")
+        few_tokens = sum(
+            c["prompt_tokens"] + c["completion_tokens"] for p in predictions for c in p["calls"]
+        ) / len(predictions)
+        runs[model] = {
+            "Zero-shot": (b_first, 1.0, _tokens(b_grid[0])),
+            "Few-shot": (
+                {r["id"]: r for r in read_jsonl(few / "results.jsonl")},
+                1.0,
+                few_tokens,
+            ),
+            "Tự xem lại": (
+                {r["id"]: r for r in read_jsonl(review / "results.jsonl")},
+                r_grid[-1]["calls_per_example"],
+                _tokens(r_grid[-1]),
+            ),
+            "PHTT": (b_final, b_grid[-1]["calls_per_example"], _tokens(b_grid[-1])),
+            "SFT": (s_first, 1.0, _tokens(s_grid[0])),
+            "SFT + PHTT": (s_final, s_grid[-1]["calls_per_example"], _tokens(s_grid[-1])),
+            "difficulty": (
+                b_analysis["by_metadata"]["difficulty"],
+                s_analysis["by_metadata"]["difficulty"],
+            ),
+        }
+    return runs
+
+
+def ch5_main_table(runs):
+    """EX with Wilson interval, Soft F1, executable rate, calls and tokens per configuration."""
+    rows = []
+    for model, configs in runs.items():
+        for config in CH5_TABLE_ROWS:
+            answers, calls, tokens = configs[config]
+            n = len(answers)
+            k = sum(bool(r["correct"]) for r in answers.values())
+            low, high = wilson(k, n)
+            rows.append(
+                {
+                    "Mô hình": model,
+                    "Cấu hình": config,
+                    "Số câu đúng": k,
+                    "EX (%)": 100 * k / n,
+                    "CI thấp": low,
+                    "CI cao": high,
+                    # Older runs (Qwen few-shot) were scored before Soft F1 was stored.
+                    "Soft F1 (%)": 100 * sum(r["soft_f1"] for r in answers.values()) / n
+                    if all("soft_f1" in r for r in answers.values())
+                    else float("nan"),
+                    "Thực thi thành công (%)": 100
+                    * sum(bool(r["pred_executable"]) for r in answers.values())
+                    / n,
+                    "Lần gọi / câu": calls,
+                    "Token / câu": tokens,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def ch5_transitions(runs):
+    """Questions fixed and broken by each step between the four methods, exact McNemar p."""
+    rows = []
+    for model, configs in runs.items():
+        for old, new in CH5_TRANSITIONS:
+            before, after = configs[old][0], configs[new][0]
+            fixed = sum(after[q]["correct"] and not before[q]["correct"] for q in before)
+            broken = sum(before[q]["correct"] and not after[q]["correct"] for q in before)
+            rows.append(
+                {
+                    "Mô hình": model,
+                    "Bước": f"{old} → {new}",
+                    "Sửa đúng": fixed,
+                    "Làm sai": broken,
+                    "Chênh EX (điểm)": 100 * (fixed - broken) / len(before),
+                    "p": exact_mcnemar(fixed, broken),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def ch5_difficulty(runs):
+    """EX of the four methods per BIRD difficulty group."""
+    rows = []
+    for model, configs in runs.items():
+        base, sft = configs["difficulty"]
+        for key, label in CH5_DIFFICULTY:
+            n = base[key]["n"]
+            values = {
+                "Zero-shot": base[key]["initial"],
+                "PHTT": base[key]["final"],
+                "SFT": sft[key]["initial"],
+                "SFT + PHTT": sft[key]["final"],
+            }
+            for method, k in values.items():
+                rows.append(
+                    {
+                        "Mô hình": model,
+                        "Độ khó": label,
+                        "Số câu": n,
+                        "Cấu hình": method,
+                        "Số câu đúng": k,
+                        "EX (%)": 100 * k / n,
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def plot_ch5_transitions(table, *, figure_dir, figsize=(12.5, 4.6), name="ch5_transitions"):
+    """Questions fixed (right, model colour) and broken (left, red) by each step."""
+    models = list(dict.fromkeys(table["Mô hình"]))
+    steps = [f"{old} → {new}" for old, new in CH5_TRANSITIONS]
+    y = np.arange(len(steps))[::-1]
+    right = 1.3 * table["Sửa đúng"].max()
+    left = max(1.6 * table["Làm sai"].max(), 0.35 * right)
+    fig, axes = plt.subplots(1, len(models), figsize=figsize, sharey=True)
+    for ax, model in zip(np.atleast_1d(axes), models, strict=True):
+        rows = table[table["Mô hình"].eq(model)].set_index("Bước").reindex(steps)
+        fixed = rows["Sửa đúng"].to_numpy(dtype=int)
+        broken = rows["Làm sai"].to_numpy(dtype=int)
+        bar = {"height": 0.62, "edgecolor": CH5_EDGE, "linewidth": 1}
+        ax.barh(y, fixed, color=CH5_MODEL_COLORS[model], **bar)
+        ax.barh(y, -broken, color=CH5_BROKEN, **bar)
+        pad = 0.02 * (left + right)
+        for yi, f, b in zip(y, fixed, broken, strict=True):
+            ax.text(f + pad, yi, f"{f}", va="center", fontsize=12)
+            ax.text(-b - pad, yi, f"{b}", va="center", ha="right", fontsize=12)
+        ax.axvline(0, color="black", linewidth=1.5)
+        ax.set_xlim(-left, right)
+        ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{abs(v):.0f}"))
+        ax.set_title(model, fontsize=15)
+        ax.set_xlabel("Số câu")
+        ax.tick_params(axis="y", length=0)
+    np.atleast_1d(axes)[0].set_yticks(y, steps)
+    fixed_patch = tuple(
+        mpatches.Patch(facecolor=CH5_MODEL_COLORS[m], edgecolor=CH5_EDGE) for m in models
+    )
+    broken_patch = mpatches.Patch(facecolor=CH5_BROKEN, edgecolor=CH5_EDGE)
+    fig.legend(
+        [fixed_patch, broken_patch],
+        ["Sai → đúng", "Đúng → sai"],
+        handler_map={tuple: mlegend_handler.HandlerTuple(ndivide=None, pad=0)},
+        loc="lower center",
+        bbox_to_anchor=(0.55, -0.06),
+        ncol=2,
+        fontsize=13,
+        handlelength=2.6,
+    )
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+def plot_ch5_difficulty(table, *, figure_dir, figsize=(12.5, 6.2), name="ch5_difficulty"):
+    """EX of the four methods per difficulty group, horizontal bars, one panel per model."""
+    models = list(dict.fromkeys(table["Mô hình"]))
+    groups = [label for _, label in CH5_DIFFICULTY]
+    height = 0.2
+    fig, axes = plt.subplots(1, len(models), figsize=figsize, sharey=True)
+    for ax, model in zip(np.atleast_1d(axes), models, strict=True):
+        rows = table[table["Mô hình"].eq(model)]
+        centers = np.arange(len(groups))[::-1].astype(float)
+        for i, method in enumerate(CH5_METHODS):
+            part = rows[rows["Cấu hình"].eq(method)].set_index("Độ khó").reindex(groups)
+            values = part["EX (%)"].to_numpy(dtype=float)
+            ys = centers + (1.5 - i) * height
+            face, hatch = _ch5_face(model, method)
+            ax.barh(ys, values, height=height * 0.92, color=face, hatch=hatch,
+                    edgecolor=CH5_EDGE, linewidth=1)  # fmt: skip
+            for yi, v in zip(ys, values, strict=True):
+                ax.text(v + 0.8, yi, f"{v:.2f}", va="center", fontsize=10.5)
+        counts = rows.drop_duplicates("Độ khó").set_index("Độ khó").reindex(groups)["Số câu"]
+        ax.set_yticks(centers, [f"{g} (n={n})" for g, n in zip(groups, counts, strict=True)])
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlim(0, 80)
+        ax.set_title(model, fontsize=15)
+        ax.set_xlabel("EX trên tập kiểm tra (%)")
+    fig.legend(
+        _ch5_legend_handles(CH5_METHODS, models),
+        list(CH5_METHODS),
+        handler_map={tuple: mlegend_handler.HandlerTuple(ndivide=None, pad=0)},
+        loc="lower center",
+        bbox_to_anchor=(0.55, -0.05),
+        ncol=4,
+        fontsize=13,
+        handlelength=2.6,
+    )
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+# Marker, face ("neutral", "white", tint alpha) and label offset (points, ha, va) per config.
+CH5_POINTS = {
+    "Zero-shot": ("o", "neutral", (-12, 0, "right", "center")),
+    "Few-shot": ("v", "white", (12, -2, "left", "center")),
+    "Tự xem lại": ("X", "white", (0, 12, "center", "bottom")),
+    "PHTT": ("s", 0.5, (12, 0, "left", "center")),
+    "SFT": ("D", 0.5, (-12, 0, "right", "center")),
+    "SFT + PHTT": ("^", 1.0, (0, 12, "center", "bottom")),
+}
+
+
+def plot_ch5_cost(table, *, figure_dir, figsize=(12.5, 5.2), name="ch5_cost"):
+    """EX against tokens per question for every configuration, one panel per model."""
+    models = list(dict.fromkeys(table["Mô hình"]))
+    fig, axes = plt.subplots(1, len(models), figsize=figsize, sharey=True)
+    for ax, model in zip(np.atleast_1d(axes), models, strict=True):
+        rows = table[table["Mô hình"].eq(model)].set_index("Cấu hình")
+        color = CH5_MODEL_COLORS[model]
+        for config, (marker, face, (dx, dy, ha, va)) in CH5_POINTS.items():
+            row = rows.loc[config]
+            if face == "neutral":
+                fill, edge = PALETTE["neutral"], CH5_EDGE
+            elif face == "white":
+                fill, edge = "white", color
+            else:
+                fill, edge = mcolors.to_rgba(color, face), CH5_EDGE
+            width = 2 if face == "white" else 1.2
+            ax.scatter(row["Token / câu"], row["EX (%)"], marker=marker, s=190, color=fill,
+                       edgecolor=edge, linewidth=width, zorder=3)  # fmt: skip
+            ax.annotate(
+                f"{row['EX (%)']:.2f}",
+                (row["Token / câu"], row["EX (%)"]),
+                textcoords="offset points",
+                xytext=(dx, dy),
+                ha=ha,
+                va=va,
+                fontsize=11.5,
+            )
+        ax.set_xlim(0, 5800)
+        ax.set_ylim(40, 70)  # EX is a rate, not a count: zoom on the points
+        ax.set_title(model, fontsize=15)
+        ax.set_xlabel("Token / câu hỏi")
+    np.atleast_1d(axes)[0].set_ylabel("EX trên tập kiểm tra (%)")
+    handles = [
+        plt.Line2D([], [], marker=marker, linestyle="", markersize=11, color="#BDBDBD",
+                   markeredgecolor=CH5_EDGE, label=config)  # fmt: skip
+        for config, (marker, _, _) in CH5_POINTS.items()
+    ]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.06), ncol=6,
+               fontsize=13)  # fmt: skip
+    finalize_figure(fig, name, figure_dir=figure_dir)
+
+
+# ---------------------------------------------------------------------------
+# Appendix C: the SFT moves between error-budget parts, as a figure.
+# ---------------------------------------------------------------------------
+def plot_budget_transitions(tables, *, figure_dir, figsize=(13, 5.4), name="appc_sft_transitions"):
+    """Questions per (base part, SFT part) as annotated heatmaps, one panel per model."""
+    short = {
+        "Đúng ngay lần đầu": "Đúng ngay",
+        "PHTT sửa đúng": "PHTT sửa đúng",
+        "PHTT kích hoạt, sửa trượt": "Sửa trượt",
+        "Lỗi im lặng": "Lỗi im lặng",
+    }
+    fig, axes = plt.subplots(1, len(tables), figsize=figsize)
+    for ax, (model, table) in zip(np.atleast_1d(axes), tables.items(), strict=True):
+        values = table.to_numpy(dtype=float)
+        cmap = mcolors.LinearSegmentedColormap.from_list("m", ["white", CH5_MODEL_COLORS[model]])
+        ax.imshow(np.log1p(values), cmap=cmap, aspect="auto")
+        for (r, c), v in np.ndenumerate(values):
+            dark = np.log1p(v) > 0.6 * np.log1p(values.max())
+            color = "white" if dark and model == "Qwen2.5-Coder-7B" else "black"
+            ax.text(c, r, f"{int(v)}", ha="center", va="center", fontsize=13, color=color)
+        labels = [short[name] for name in table.index]
+        ax.set_xticks(range(len(labels)), labels, rotation=20, ha="right", fontsize=12)
+        ax.set_yticks(range(len(labels)), labels, fontsize=12)
+        ax.set_xlabel("Sau SFT")
+        ax.set_ylabel("Mô hình gốc")
+        ax.set_title(model, fontsize=15)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.tick_params(length=0)
     finalize_figure(fig, name, figure_dir=figure_dir)
