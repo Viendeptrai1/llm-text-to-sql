@@ -1,0 +1,157 @@
+# Mục lục báo cáo
+
+Đề mục, bảng và hình trong [báo cáo Markdown](bao-cao-hoan-chinh.md).
+
+- LỜI CẢM ƠN
+- TÓM TẮT
+- DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT
+- MỞ ĐẦU
+  - 1\. LÝ DO CHỌN ĐỀ TÀI
+  - 2\. MỤC TIÊU VÀ CÂU HỎI NGHIÊN CỨU
+  - 3\. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
+- CHƯƠNG 1: TỔNG QUAN LÝ THUYẾT
+  - 1.1. GIỚI THIỆU
+    - 1.1.1. Bài toán Text-to-SQL tiếng Việt
+    - 1.1.2. Các cách tiếp cận và lựa chọn của đề tài
+    - 1.1.3. Điểm khác của đề tài
+  - 1.2. CÁC CÔNG VIỆC LIÊN QUAN
+    - 1.2.1. Công nghệ nền tảng
+    - 1.2.2. Các bộ dữ liệu Text-to-SQL
+    - 1.2.3. Các công trình liên quan
+- CHƯƠNG 2: PHƯƠNG PHÁP ĐỀ XUẤT
+  - 2.1. BƯỚC 1: TINH CHỈNH MÔ HÌNH (SFT)
+    - 2.1.1. Mục tiêu, đầu vào và đầu ra
+    - 2.1.2. Cách tiếp cận và lý do chọn
+    - 2.1.3. Cách thực hiện
+  - 2.2. BƯỚC 2: SINH TRUY VẤN SQL
+    - 2.2.1. Mục tiêu, đầu vào và đầu ra
+    - 2.2.2. Cách tiếp cận và lý do chọn
+    - 2.2.3. Cách thực hiện
+  - 2.3. BƯỚC 3: PHẢN HỒI THỰC THI (PHTT)
+    - 2.3.1. Mục tiêu, đầu vào và đầu ra
+    - 2.3.2. Cách tiếp cận và lý do chọn
+    - 2.3.3. Cách thực hiện
+    - 2.3.4. Điểm cải tiến
+  - 2.4. MÃ GIẢ TOÀN BỘ QUY TRÌNH
+- CHƯƠNG 3: THỰC NGHIỆM PHƯƠNG PHÁP ĐỀ XUẤT
+  - 3.1. CHUẨN BỊ TẬP DỮ LIỆU
+    - 3.1.1. Bộ dữ liệu ViBIRD và làm sạch dữ liệu
+    - 3.1.2. Chia tập huấn luyện, kiểm định và kiểm tra
+    - 3.1.3. Dữ liệu huấn luyện SFT
+  - 3.2. THIẾT LẬP THỰC NGHIỆM
+    - 3.2.1. Lựa chọn mô hình và môi trường chạy
+    - 3.2.2. Lựa chọn siêu tham số của từng bước
+    - 3.2.3. Phương pháp so sánh
+    - 3.2.4. Thước đo đánh giá
+  - 3.3. KẾT QUẢ THỰC NGHIỆM
+    - 3.3.1. Kết quả của phương pháp đề xuất
+    - 3.3.2. So sánh với các phương pháp khác
+    - 3.3.3. Kết quả ablation
+    - 3.3.4. Phân tích lỗi và hạn chế
+- CHƯƠNG 4: XÂY DỰNG ỨNG DỤNG VISQL TỪ MÔ HÌNH ĐÃ HUẤN LUYỆN
+  - 4.1. THIẾT KẾ ỨNG DỤNG
+    - 4.1.1. Mục đích và chức năng
+    - 4.1.2. Kiến trúc tổng thể
+    - 4.1.3. Luồng xử lý từ câu hỏi đến câu trả lời
+  - 4.2. TÍCH HỢP MÔ HÌNH ĐÃ HUẤN LUYỆN
+    - 4.2.1. Đưa mô hình và PHTT vào ứng dụng
+    - 4.2.2. Quy trình dự đoán trên một câu hỏi
+  - 4.3. TRIỂN KHAI VÀ THỬ NGHIỆM ỨNG DỤNG
+    - 4.3.1. Môi trường và công nghệ triển khai
+    - 4.3.2. Giao diện người dùng
+    - 4.3.3. Chế độ nhà phát triển
+  - 4.4. ĐÁNH GIÁ KẾT QUẢ
+    - 4.4.1. Khả năng hoạt động của ứng dụng
+    - 4.4.2. Kết quả dự đoán trên dữ liệu thử nghiệm
+    - 4.4.3. Nhận xét và khả năng ứng dụng
+- CHƯƠNG 5: KẾT LUẬN
+  - 5.1. KẾT QUẢ ĐẠT ĐƯỢC
+  - 5.2. ƯU ĐIỂM VÀ NHƯỢC ĐIỂM
+  - 5.3. HƯỚNG PHÁT TRIỂN
+- DANH MỤC TÀI LIỆU THAM KHẢO
+- PHỤ LỤC
+  - PHỤ LỤC A. PROMPT VÀ VÍ DỤ VẾT PHẢN HỒI
+    - A.1. Prompt sinh truy vấn
+    - A.2. Lời nhắc của cấu hình tự xem lại
+    - A.3. Hai vết phản hồi trên tập kiểm tra
+    - A.4. Quy tắc tra cứu và chẩn đoán lỗi
+    - A.5. Khảo sát cấu hình phản hồi trên tập kiểm định
+    - A.6. Khảo sát few-shot trên tập kiểm định
+  - PHỤ LỤC B. CẤU HÌNH MÔ HÌNH VÀ HUẤN LUYỆN
+  - PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
+    - C.1. Kết quả với prompt không có mô tả cột
+    - C.2. Chi tiết của phản hồi thực thi và lỗi im lặng
+  - PHỤ LỤC D. CHI TIẾT VỀ DỮ LIỆU
+  - PHỤ LỤC E. CÔNG THỨC THỐNG KÊ
+    - E.1. Khoảng tin cậy Wilson
+    - E.2. Kiểm định McNemar
+
+## Danh mục bảng
+
+- Bảng 1.1. Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
+- Bảng 1.2. Các cách cải thiện kết quả Text-to-SQL và vai trò trong đề tài
+- Bảng 1.3. So sánh các bộ dữ liệu Text-to-SQL liên quan
+- Bảng 1.4. Các công trình liên quan và phần đề tài kế thừa
+- Bảng 2.1. Phân loại kết quả thực thi và điều kiện kích hoạt phản hồi
+- Bảng 2.2. Thông báo gửi cho mô hình theo trạng thái thực thi
+- Bảng 2.3. Các điều kiện dừng vòng sửa
+- Bảng 2.4. Số dòng trả về khi kiểm tra từng điều kiện lọc của mẫu `bird-dev-01429`
+- Bảng 3.1. Quy mô và vai trò của các tập dữ liệu
+- Bảng 3.2. Số câu theo loại truy vấn SQL ở ba tập dữ liệu
+- Bảng 3.3. Hai loại prompt trong thực nghiệm
+- Bảng 3.4. Cấu hình huấn luyện LoRA dùng chung cho Qwen và Gemma
+- Bảng 3.5. EX (%) trên tập kiểm định theo checkpoint và hệ số $\alpha$
+- Bảng 3.6. Cấu hình PHTT được chọn cho thực nghiệm chính
+- Bảng 3.7. Phép so sánh dùng để trả lời từng câu hỏi nghiên cứu
+- Bảng 3.8. Kết quả của các cấu hình trên tập kiểm tra
+- Bảng 3.9. So sánh với một số công trình trên BIRD dev
+- Bảng 3.10. EX và Soft F1 (%) theo thành phần phản hồi trên tập kiểm tra (mô hình gốc)
+- Bảng 4.1. Các lần sinh SQL cho câu bird-dev-00542
+- Bảng 4.2. Các tham số vận hành của ViSQL
+- Bảng 4.3. Kết quả của ViSQL trên 30 câu của tập kiểm tra
+- Bảng 4.4. Một số dự đoán của ViSQL với Gemma-SFT
+- Bảng A.1. Thông tin gợi ý lược đồ theo từng loại lỗi SQLite
+- Bảng A.2. Các mã chẩn đoán và bằng chứng gửi cho mô hình
+- Bảng A.3. Các lựa chọn đã thử khi thiết kế PHTT
+- Bảng A.4. EX theo thời điểm gửi phản hồi và gợi ý giá trị (tập kiểm định, prompt không có mô tả cột)
+- Bảng A.5. EX theo cảnh báo và chẩn đoán (tập kiểm định, prompt có mô tả cột)
+- Bảng A.6. EX theo cách chọn ví dụ few-shot (tập kiểm định, prompt không có mô tả cột)
+- Bảng B.1. Phiên bản và cấu hình phục vụ của 12 mô hình ứng viên
+- Bảng B.2. Cấu hình huấn luyện LoRA đầy đủ
+- Bảng C.1. EX (%) theo thông tin gửi cho mô hình (tập kiểm tra, prompt không có mô tả cột)
+- Bảng C.2. Số câu sửa đúng trên số câu sai có dấu hiệu, theo trạng thái ban đầu (tập kiểm tra, prompt có mô tả cột)
+- Bảng C.3. Câu còn sai sau PHTT theo kết quả thực thi (tập kiểm tra, mô hình gốc)
+- Bảng D.1. Các câu bị loại khỏi phần train của ViBIRD
+- Bảng E.1. Kết quả theo cặp của hai cấu hình A và B
+
+## Danh mục thuật toán
+
+- Thuật toán 2.1. Quy trình kết hợp tinh chỉnh có giám sát và phản hồi thực thi
+- Thuật toán 2.2. Vòng lặp phản hồi thực thi cho một câu hỏi
+
+## Danh mục hình
+
+- Hình 2.1. Kiến trúc tổng thể của hệ thống Text-to-SQL kết hợp SFT và PHTT
+- Hình 2.2. Tinh chỉnh có giám sát bằng LoRA
+- Hình 2.3. Hai nhánh tính toán của một lớp tuyến tính sử dụng LoRA
+- Hình 2.4. Mã hóa đầu vào và tạo nhãn huấn luyện cho mẫu `bird-train-05001`
+- Hình 2.5. Cơ chế Causal Mask khi dự đoán token tiếp theo
+- Hình 2.6. Tính hàm mất mát và cập nhật LoRA
+- Hình 2.7. Quy trình sinh và chạy thử truy vấn SQL
+- Hình 2.8. Quy trình phản hồi thực thi và lựa chọn truy vấn cuối cùng
+- Hình 3.1. Các bước sàng lọc và phân chia dữ liệu từ phần train của ViBIRD
+- Hình 3.2. EX zero-shot của 12 mô hình trên tập kiểm định
+- Hình 3.3. Hàm mất mát trên tập huấn luyện và tập kiểm định theo bước cập nhật
+- Hình 3.4. EX trên tập kiểm định theo cấu hình phản hồi (trái) và theo số lượt sửa tối đa (phải)
+- Hình 3.5. EX theo độ khó của câu hỏi ở bốn cấu hình
+- Hình 3.6. Số câu sửa đúng và làm sai qua từng bước chuyển trên tập kiểm tra
+- Hình 3.7. Phân bố kết quả trước và sau vòng sửa ở mô hình gốc và mô hình SFT
+- Hình 3.8. EX zero-shot với câu hỏi tiếng Việt và tiếng Anh gốc trên tập kiểm tra
+- Hình 4.1. Kiến trúc tổng thể của ViSQL
+- Hình 4.2. Luồng xử lý một tin nhắn trong ViSQL
+- Hình 4.3. Chế độ người dùng: một cuộc trò chuyện nhiều lượt
+- Hình 4.4. Sơ đồ lược đồ của cơ sở dữ liệu Cửa hàng bán lẻ
+- Hình 4.5. Nhật ký thực thi: ba lần sinh SQL và chẩn đoán đã gửi cho mô hình
+- Hình C.1. Số câu chuyển giữa các nhóm kết quả sau SFT trên tập kiểm tra
+- Hình D.1. Khoảng cách biến phân toàn phần của 200 cách chọn tập kiểm định
+- Hình D.2. Nguồn dịch, kiến thức ngoài và loại truy vấn SQL của ba tập dữ liệu

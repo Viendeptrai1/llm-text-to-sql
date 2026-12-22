@@ -1,0 +1,44 @@
+Kết quả
+So sánh SQL
+Nhật ký thực thi
+4,38 giây · 3 lượt gọi · prompt đầu 2.087 token
+Lần thử đầu
+Kết quả chỉ có NULL
+1 dòng
+
+2.087 token vào · 25 token ra · 0,93 giây
+
+SELECT OwnerDisplayName FROM posts WHERE FavoriteCount = ( SELECT MAX(FavoriteCount) FROM posts )
+
+Kích hoạt vòng sửa vì kết quả chỉ có NULL.
+
+Chẩn đoán đã gửi (null_column)
+posts.OwnerDisplayName is NULL in the rows the query selects (it has a value in 2509 of 91966 rows).
+Toàn văn phản hồi thực thi đã gửi
+Lần thử 2 (sau vòng sửa 1)
+Kết quả chỉ có NULL
+1 dòng
+
+2.225 token vào · 45 token ra · 1,12 giây
+
+SELECT T1.OwnerDisplayName FROM posts AS T1 INNER JOIN users AS T2 ON T1.OwnerUserId = T2.Id ORDER BY T1.FavoriteCount DESC LIMIT 1
+
+Kích hoạt vòng sửa vì kết quả chỉ có NULL.
+
+Chẩn đoán đã gửi (null_column)
+posts.OwnerDisplayName is NULL in the rows the query selects (it has a value in 2509 of 91966 rows).
+Toàn văn phản hồi thực thi đã gửi
+Lần thử 3 (sau vòng sửa 2)
+Đã thực thi
+1 dòng
+Được nộp
+
+2.383 token vào · 44 token ra · 1,11 giây
+
+SELECT T2.DisplayName FROM posts AS T1 INNER JOIN users AS T2 ON T1.OwnerUserId = T2.Id ORDER BY T1.FavoriteCount DESC LIMIT 1
+
+Không kích hoạt vòng sửa: truy vấn chạy được và có dữ liệu.
+
+Hoàn tất thực thi
+
+Xem đầu vào và phản hồi của mô hình

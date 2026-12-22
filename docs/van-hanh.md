@@ -70,6 +70,30 @@ uv run --group modal modal app stop vits-gemma-4-e4b-sft --profile kotorikotorii
 
 `--tag` thay tên cấu hình phản hồi trong tên thư mục; các cờ vẫn được ghi đủ trong `run_config.json`. Tắt server ngay khi lượt chạy chuyển sang bước `evaluate` (không còn gọi mô hình). Tổng chi phí cả hai mô hình lần này khoảng 0,6 USD trên L40S.
 
+### Chạy ViSQL với Gemma-SFT trên GPU thuê (18/12/2026)
+
+Dùng để demo hoặc chụp ảnh Chương 4. Cần một GPU có bf16, từ 22 GB VRAM, Max CUDA từ 13.0 trở lên, ổ đĩa 60 GB. Lần chạy ngày 18/12/2026 dùng RTX PRO 4000 trên vast.ai, khoảng 0,24 USD/giờ, template **NVIDIA CUDA**, loại On-Demand. Từ lúc bấm thuê tới lúc mô hình sẵn sàng mất khoảng 16 phút.
+
+1. Tạo key bằng `ssh-keygen -t ed25519 -f ~/.ssh/vast_ed25519`, rồi dán tệp `.pub` vào mục **Keys** trên vast.ai trước khi thuê.
+2. Lấy `IP` và `PORT` ở nút SSH của máy thuê, chép script lên và chạy. Script cài vLLM 0.34.0, tải Gemma và adapter công khai, rồi phục vụ tên `gemma-sft` tại `127.0.0.1:8000` của máy thuê:
+
+   ```bash
+   scp -i ~/.ssh/vast_ed25519 -P PORT scripts/serve_gemma_sft.sh root@IP:/workspace/setup.sh
+   ssh -f -i ~/.ssh/vast_ed25519 -p PORT root@IP 'cd /workspace && nohup setsid bash setup.sh > setup.log 2>&1 < /dev/null'
+   ssh -i ~/.ssh/vast_ed25519 -p PORT root@IP 'tail -5 /workspace/setup.log'   # chờ "Application startup complete"
+   ```
+
+3. Nối cổng về máy mình và mở ViSQL (`VITS_DATA_DIR` chỉ cần khi dữ liệu nằm ngoài repo, và phải có `processed/vibird_sft_vi/metadata.jsonl`):
+
+   ```bash
+   ssh -f -N -i ~/.ssh/vast_ed25519 -p PORT -L 18000:127.0.0.1:8000 root@IP
+   VISQL_MODEL_URL=http://127.0.0.1:18000/v1 VISQL_MODEL=gemma-sft VISQL_MODEL_LABEL="Gemma 4 E4B (SFT)" \
+     VISQL_MODEL_API_KEY=none uv run --frozen python -m demo --port 8770
+   ```
+
+4. Chụp lại ảnh Chương 4 (cần Google Chrome): `uv run --no-project --with playwright python report2/scripts/chup_visql.py <thư mục>`.
+5. Xong việc, bấm **Destroy** trên vast.ai. Nếu chỉ **Stop**, tiền ổ đĩa vẫn bị tính.
+
 ## 2. Huấn luyện LoRA
 
 Recipe là LoRA trên mô hình bf16, dùng chung cho Qwen và Gemma 4 E4B ([`notebooks/sft/configs/shared_sft_lora_bf16.yaml`](../notebooks/sft/configs/shared_sft_lora_bf16.yaml), chọn mô hình bằng `--model`). Cả hai đã huấn luyện đủ 1.022 bước ngày 02/12/2026 và đã chọn checkpoint trên tune (Qwen 511, Gemma 1.022); quy trình và kết quả ở [notebooks/sft/](../notebooks/sft/README.md). Không gửi job GPU chỉ để kiểm tra cấu trúc dự án.

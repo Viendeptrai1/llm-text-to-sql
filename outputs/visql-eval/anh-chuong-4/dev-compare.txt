@@ -1,0 +1,19 @@
+Kết quả
+So sánh SQL
+Nhật ký thực thi
+4,38 giây · 3 lượt gọi · prompt đầu 2.087 token
+
+Hai nhánh dùng chung SQL ban đầu. Nhánh có phản hồi tiếp tục chạy vòng sửa.
+
+Một lần sinh SQL
+Kết quả chỉ có NULL
+1 dòng
+SELECT OwnerDisplayName FROM posts WHERE FavoriteCount = ( SELECT MAX(FavoriteCount) FROM posts )
+OwnerDisplayName
+NULL
+PHTT (bản cuối)
+Đã thực thi
+1 dòng
+SELECT T2.DisplayName FROM posts AS T1 INNER JOIN users AS T2 ON T1.OwnerUserId = T2.Id ORDER BY T1.FavoriteCount DESC LIMIT 1
+DisplayName
+Fabian Fagerholm

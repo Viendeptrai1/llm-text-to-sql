@@ -1,0 +1,28 @@
+Có bao nhiêu siêu anh hùng có mắt màu xanh dương?
+
+Có 234 siêu anh hùng có mắt màu xanh dương.
+
+Đã tự sửa truy vấn 1 lần sau khi chạy thử · 2,88 giây · Gemma 4 E4B (SFT)
+
+Xem câu SQL
+Trong số đó có bao nhiêu người là nữ?
+
+Đã hiểu là: Trong số 234 siêu anh hùng có mắt màu xanh dương, có bao nhiêu người là nữ?
+
+Trong số 234 siêu anh hùng có mắt màu xanh dương, có 77 người là nữ.
+
+Đã tự sửa truy vấn 1 lần sau khi chạy thử · 3,43 giây · Gemma 4 E4B (SFT)
+
+Xem câu SQL
+Câu SQL vừa rồi lọc theo những cột nào?
+
+Câu SQL vừa rồi đã lọc theo các cột sau:
+
+T3.colour = 'Blue': Lọc các siêu anh hùng có màu mắt là 'Blue' (Xanh dương) bằng cách sử dụng bảng colour (T3).
+T2.gender = 'Female': Lọc các siêu anh hùng có giới tính là 'Female' (Nữ) bằng cách sử dụng bảng gender (T2).
+
+Nó kết hợp thông tin từ 3 bảng: superhero (T1), gender (T2), và colour (T3).
+
+Truy vấn dữ liệu cho câu này
+
+Gemma 4 E4B (SFT)
