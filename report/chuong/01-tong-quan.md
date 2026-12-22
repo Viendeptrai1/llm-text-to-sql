@@ -2,9 +2,7 @@
 
 ## 1.1. GIỚI THIỆU
 
-Trong bài toán Text-to-SQL, hệ thống nhận câu hỏi của người dùng cùng với lược đồ cơ sở dữ liệu, tức thông tin về các bảng, các cột và quan hệ giữa chúng. Một số câu hỏi còn đi kèm kiến thức ngoài để giải thích quy ước lưu trữ dữ liệu. Hệ thống cần sinh một truy vấn SQL sao cho kết quả thực thi trả lời đúng câu hỏi.
-
-Trong ví dụ ở Bảng 1.1, thông tin về điểm thi và hình thức học của trường nằm ở hai bảng khác nhau.
+Đầu vào của hệ thống Text-to-SQL gồm câu hỏi và lược đồ cơ sở dữ liệu. Khi có quy ước lưu trữ riêng, hệ thống cũng nhận phần kiến thức ngoài để giải thích quy ước đó. Đầu ra là truy vấn SQL có kết quả trả lời câu hỏi. Trong mẫu ở Bảng 1.1, hệ thống cần lấy điểm SAT và hình thức học từ hai bảng khác nhau.
 
 **Bảng 1.1.** Một mẫu Text-to-SQL tiếng Việt trong ViBIRD (cơ sở dữ liệu california_schools)
 
@@ -15,50 +13,42 @@ Trong ví dụ ở Bảng 1.1, thông tin về điểm thi và hình thức họ
 | Lược đồ rút gọn | `satscores(cds, AvgScrMath, ...), schools(CDSCode, School, Virtual, ...)` |
 | SQL chuẩn | `SELECT COUNT(DISTINCT T2.School) FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Virtual = 'F' AND T1.AvgScrMath > 400` |
 
-Để đếm số trường thỏa mãn yêu cầu, hệ thống cần giải quyết ba vấn đề.
+Cụm “điểm trung bình môn Toán” tương ứng với cột `AvgScrMath` của bảng `satscores`. Hình thức học nằm ở cột `Virtual` của bảng `schools`. Việc xác định các cột này là liên kết lược đồ (*schema linking*). Từ kiến thức ngoài, mô hình còn phải nhận ra quy ước `Virtual = 'F'` dùng cho trường chỉ dạy trực tuyến. Đây là bước khớp giá trị (*value grounding*). Truy vấn nối hai bảng theo mã trường, lọc các trường chỉ dạy trực tuyến có điểm Toán trung bình trên 400 rồi đếm số tên trường khác nhau.
 
-- **Liên kết lược đồ (schema linking).** Hệ thống cần xác định “điểm trung bình môn Toán” tương ứng với cột `AvgScrMath` trong bảng `satscores`, còn hình thức học được lưu ở cột `Virtual` trong bảng `schools`.
-- **Khớp giá trị (value grounding).** Theo quy ước trong phần kiến thức ngoài, điều kiện trường chỉ dạy trực tuyến được biểu diễn bằng `Virtual = 'F'`.
-- **Xây dựng cấu trúc truy vấn.** Truy vấn nối hai bảng theo mã trường, lọc các trường chỉ dạy trực tuyến có điểm Toán trung bình trên 400 rồi đếm số tên trường khác nhau.
+Có thể hỗ trợ mô hình bằng ví dụ trong prompt, bằng kết quả chạy thử hoặc bằng dữ liệu tinh chỉnh. Nhóm chọn phản hồi thực thi để chỉ yêu cầu sửa khi truy vấn có dấu hiệu lỗi. Với các câu vòng sửa bỏ qua, nhóm kiểm tra khả năng cải thiện ở lần sinh đầu bằng SFT trên dữ liệu tiếng Việt. LoRA giảm số tham số phải cập nhật, phù hợp với điều kiện huấn luyện trên một GPU.
 
-Để cải thiện khả năng sinh SQL của mô hình ngôn ngữ lớn, có thể bổ sung ví dụ vào lời nhắc, sử dụng kết quả chạy thử để sửa truy vấn hoặc tinh chỉnh mô hình trên các cặp câu hỏi và SQL chuẩn.
-
-Nhóm lựa chọn phản hồi thực thi vì hệ thống có thể chạy thử truy vấn ngay trên cơ sở dữ liệu và chỉ yêu cầu mô hình sửa khi phát hiện dấu hiệu lỗi. Với lỗi im lặng, kết quả chạy thử không cung cấp tín hiệu để kích hoạt vòng sửa. Vì vậy, nhóm khảo sát thêm khả năng giảm loại lỗi này bằng cách tinh chỉnh mô hình trên dữ liệu tiếng Việt. Kỹ thuật LoRA giúp giảm số tham số cần cập nhật, phù hợp với điều kiện huấn luyện trên một GPU.
-
-Điểm khác biệt của đề tài trong phạm vi các công trình đã khảo sát nằm ở cách đánh giá hai phương pháp trên ViBIRD. Trên cùng một tập câu hỏi tiếng Việt, nhóm đo đóng góp của từng thành phần phản hồi và đối chiếu các truy vấn mà mô hình sửa được trước và sau khi tinh chỉnh. Qua đó, nhóm xác định hai phương pháp có thể bổ sung cho nhau ở những loại lỗi nào.
+Trên ViBIRD, nhóm đo phần đóng góp của từng thành phần phản hồi và theo dõi các câu hỏi được sửa đúng hoặc bị làm sai trước và sau tinh chỉnh. So sánh theo từng câu cho phép xác định hai phương pháp bổ sung cho nhau ở nhóm lỗi nào.
 
 ## 1.2. CÁC NGHIÊN CỨU LIÊN QUAN
 
 ### 1.2.1. Các bộ dữ liệu Text-to-SQL
 
-**Spider** (Yu et al., 2018) chia dữ liệu theo cơ sở dữ liệu để đánh giá khả năng sinh SQL trên những lược đồ chưa xuất hiện trong tập huấn luyện. **BIRD** (Li et al., 2023) đặt ra thêm khó khăn khi tên cột viết tắt hoặc giá trị lưu trữ chưa được chuẩn hóa. Nhiều câu hỏi trong BIRD đi kèm kiến thức ngoài để giải thích các quy ước này.
+Spider (Yu et al., 2018) chia dữ liệu theo cơ sở dữ liệu để kiểm tra khả năng viết SQL trên lược đồ chưa thấy khi huấn luyện. BIRD (Li et al., 2023) có thêm tên cột viết tắt và giá trị lưu trữ chưa chuẩn hóa. Nhiều câu hỏi vì thế đi kèm kiến thức ngoài giải thích cách dữ liệu được lưu.
 
-Hai bộ dữ liệu tiếng Việt trong Bảng 1.2 khác nhau ở cách xử lý lược đồ. Với **ViText2SQL** (Nguyen et al., 2020), nhóm tác giả dịch thủ công cả câu hỏi và tên bảng, tên cột của Spider sang tiếng Việt. Với **ViBIRD** (hoadm/vibird), nhóm tác giả dịch câu hỏi và kiến thức ngoài của BIRD sang tiếng Việt, đồng thời giữ nguyên lược đồ, giá trị và mô tả cột.
+ViText2SQL (Nguyen et al., 2020) dịch thủ công cả câu hỏi và tên bảng, tên cột của Spider sang tiếng Việt. ViBIRD (hoadm/vibird) dịch câu hỏi và kiến thức ngoài từ BIRD. Lược đồ, giá trị lưu và mô tả cột vẫn dùng bản gốc.
 
 **Bảng 1.2.** So sánh các bộ dữ liệu Text-to-SQL liên quan
 
 | Bộ dữ liệu | Ngôn ngữ câu hỏi | Ngôn ngữ lược đồ | Train / Dev | Số cơ sở dữ liệu | Kiến thức ngoài |
 |:---|:---|:---|:---:|:---:|:---:|
 | Spider | Anh | Anh | 8.659 / 1.034 | 200 | Không |
-| ViText2SQL | Việt | Việt | 6.831 / 954 | 200 | Không |
+| ViText2SQL | Việt | Việt | 6.831 / 954 | 166 | Không |
 | BIRD | Anh | Anh | 9.428 / 1.534 | 95 | Có |
 | ViBIRD | Việt | Anh | 9.428 / 1.534 | 80 | Có |
 
 *Trong 95 cơ sở dữ liệu của BIRD, 80 cơ sở dữ liệu được công bố thuộc phần train và dev. ViBIRD sử dụng 80 cơ sở dữ liệu này.*
 
-Đề tài chọn ViBIRD để khảo sát khả năng liên kết câu hỏi tiếng Việt với lược đồ tiếng Anh. Việc dùng chung cơ sở dữ liệu với BIRD còn cho phép nhóm so sánh kết quả trên từng cặp đầu vào tiếng Việt và tiếng Anh tương ứng.
+ViBIRD phù hợp với câu hỏi nghiên cứu về liên kết giữa câu hỏi tiếng Việt và lược đồ tiếng Anh. BIRD và ViBIRD dùng chung cơ sở dữ liệu, nên nhóm có thể ghép từng câu tiếng Việt với câu tiếng Anh tương ứng khi đánh giá.
 
 ### 1.2.2. Các phương pháp Text-to-SQL
 
-DIN-SQL (Pourreza & Rafiei, 2023) chia quá trình sinh SQL thành nhiều bước, trong đó có bước tự sửa. DAIL-SQL (Gao et al., 2024) khảo sát cách biểu diễn câu hỏi và lựa chọn ví dụ đưa vào lời nhắc (few-shot). Với tiếng Việt, Dinh và Tran (2026) đề xuất ViR², phương pháp chọn ví dụ qua hai giai đoạn trên ViBIRD. Nhóm sử dụng ViBIRD làm dữ liệu thực nghiệm và xây dựng cấu hình few-shot để so sánh hiệu quả của việc cung cấp ví dụ trước khi sinh SQL với việc cung cấp phản hồi sau khi chạy thử.
+DIN-SQL (Pourreza & Rafiei, 2023) chia việc sinh SQL thành nhiều bước và cho mô hình tự sửa. DAIL-SQL (Gao et al., 2024) khảo sát cách biểu diễn câu hỏi và chọn ví dụ cho prompt. Trên ViBIRD, ViR² của Dinh và Tran (2026) chọn ví dụ qua hai giai đoạn. Đề tài dùng few-shot làm đối chứng để so sánh việc đưa ví dụ trước khi sinh SQL với việc gửi thông tin sau khi chạy thử.
 
-CodeS (Li et al., 2024) tiếp tục tiền huấn luyện mô hình mở trên dữ liệu SQL rồi tinh chỉnh có giám sát. Đề tài vận dụng bước tinh chỉnh có giám sát để mô hình học từ các cặp câu hỏi tiếng Việt và truy vấn SQL chuẩn. CodeS và CHESS (Talaei et al., 2024) còn tra cứu giá trị trong cơ sở dữ liệu để bổ sung vào lời nhắc trước khi sinh SQL. Nhóm điều chỉnh thời điểm tra cứu, chỉ tìm giá trị gợi ý khi truy vấn trả về kết quả rỗng, toàn NULL hoặc có dấu hiệu bất thường.
+CodeS (Li et al., 2024) tiền huấn luyện tiếp trên dữ liệu SQL rồi tinh chỉnh có giám sát. Đề tài vận dụng bước tinh chỉnh có giám sát cho các cặp câu hỏi tiếng Việt và truy vấn chuẩn. CodeS và CHESS (Talaei et al., 2024) tra cứu giá trị trước khi sinh SQL. Trong quy trình của đề tài, hệ thống tìm giá trị gợi ý ở bước sửa, khi truy vấn trả về kết quả rỗng, toàn NULL hoặc có dấu hiệu bất thường.
 
-Các phương pháp khai thác kết quả thực thi khác nhau ở thời điểm và cách sử dụng thông tin. Wang et al. (2018) chạy thử từng phần của truy vấn trong quá trình sinh SQL để loại sớm các phương án có dấu hiệu lỗi. MBR-Exec (Shi et al., 2022) thực thi nhiều truy vấn rồi chọn theo mức độ đồng thuận giữa các kết quả. Trong huấn luyện, SQL-R1 (Ma et al., 2025) và Arctic-Text2SQL-R1 (Yao et al., 2025) dùng kết quả thực thi để tính phần thưởng cho học tăng cường.
+Kết quả thực thi còn được dùng ở những thời điểm khác. Wang et al. (2018) chạy thử từng phần của truy vấn để loại sớm các phương án có dấu hiệu lỗi. MBR-Exec (Shi et al., 2022) chạy nhiều truy vấn và chọn theo mức đồng thuận của kết quả. SQL-R1 (Ma et al., 2025) và Arctic-Text2SQL-R1 (Yao et al., 2025) dùng kết quả chạy để tính phần thưởng khi huấn luyện bằng học tăng cường.
 
-Self-Debugging (Chen et al., 2024) sử dụng thông báo lỗi hoặc kết quả chạy để mô hình tự sửa câu SQL. Trong MAC-SQL (Wang et al., 2025), tác tử Refiner chạy thử truy vấn và yêu cầu sửa khi gặp lỗi. Từ hai công trình này, nhóm xây dựng vòng lặp phản hồi thực thi. Khi phát hiện dấu hiệu lỗi, hệ thống gửi cho mô hình thông tin từ lần chạy thử kèm gợi ý về lược đồ hoặc giá trị dữ liệu nếu có, sau đó chạy lại truy vấn đã sửa.
-
-Huang et al. (2024) khảo sát khả năng tự sửa của mô hình khi thiếu tín hiệu kiểm chứng từ bên ngoài. Dựa trên nghiên cứu này, nhóm xây dựng cấu hình đối chứng cho phép mô hình tự xem lại truy vấn mà không nhận kết quả chạy thử. Nhóm so sánh độ chính xác của hai cấu hình để đánh giá mức đóng góp của thông tin thực thi khi mô hình có thêm lượt sửa truy vấn.
+Self-Debugging (Chen et al., 2024) cho mô hình tự sửa SQL từ thông báo lỗi hoặc dữ liệu trả về. MAC-SQL (Wang et al., 2025) giao việc chạy thử và phát hiện lỗi cho tác tử Refiner. Dựa vào hai công trình này, nhóm xây dựng vòng chạy thử, gửi phản hồi kèm gợi ý lược đồ hoặc giá trị nếu có, rồi thực thi truy vấn đã sửa. Nghiên cứu của Huang et al. (2024) về tự sửa khi thiếu thông tin kiểm chứng là cơ sở cho cấu hình đối chứng tự xem lại truy vấn mà không nhận kết quả thực thi.
 
 **Bảng 1.3.** Các công trình liên quan và phần đề tài kế thừa
 
@@ -78,6 +68,6 @@ Huang et al. (2024) khảo sát khả năng tự sửa của mô hình khi thi�
 
 ### 1.2.3. Khoảng trống nghiên cứu
 
-Trong các công trình đã khảo sát, ViR² tập trung vào cách chọn ví dụ cho câu hỏi tiếng Việt trên ViBIRD, còn các nghiên cứu về tự sửa truy vấn chủ yếu sử dụng dữ liệu tiếng Anh. Với câu hỏi tiếng Việt và lược đồ tiếng Anh, vẫn chưa rõ từng loại thông tin phản hồi giúp mô hình mở cỡ nhỏ sửa được những lỗi nào và hiệu quả ra sao so với khi mô hình tự xem lại truy vấn.
+Trong các công trình nhóm khảo sát, ViR² nghiên cứu cách chọn ví dụ trên ViBIRD. Các nghiên cứu về tự sửa SQL chủ yếu dùng dữ liệu tiếng Anh. Với câu hỏi tiếng Việt và lược đồ tiếng Anh, cần kiểm tra xem từng thành phần phản hồi giúp mô hình nhỏ sửa được lỗi nào và kết quả khác ra sao so với khi mô hình tự xem lại truy vấn.
 
-Một vấn đề khác là liệu phản hồi thực thi còn giúp ích sau khi mô hình đã được tinh chỉnh trên dữ liệu tiếng Việt hay không. Hai cấu hình có thể đạt độ chính xác tương đương nhưng trả lời sai những câu hỏi khác nhau. Vì vậy, cần xem xét cả những lỗi được khắc phục và những lỗi mới phát sinh, đặc biệt là các lỗi im lặng.
+Nhóm cũng kiểm tra mức tăng EX khi áp dụng phản hồi thực thi sau SFT. Một giá trị EX tổng hợp có thể che khuất việc hai cấu hình trả lời sai những câu khác nhau. Vì vậy, phép so sánh xét cả các câu được sửa đúng, các câu đúng bị làm sai và những thay đổi trong nhóm lỗi im lặng.

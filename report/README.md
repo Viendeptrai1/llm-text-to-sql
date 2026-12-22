@@ -2,7 +2,7 @@
 
 **Đề tài:** Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi.
 
-Báo cáo có hai bản, cùng sinh từ các module nội dung trong [scripts/](scripts/) nên chữ và số liệu khớp nhau:
+Báo cáo có hai bản cùng nội dung. Từ bản 6 chương (18/12/2026), hai bản được sửa riêng, nên khi sửa một bản cần sửa cả bản kia:
 
 - **[bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx)**: bản chính, theo Mẫu 5 Khoa CNTT HCMUTE (khoảng 25.000 từ, 31 bảng, 15 hình, 24 tài liệu tham khảo). Khi mở bằng Word, chọn **Yes** để cập nhật mục lục và số trang.
 - **Các tệp Markdown** trong thư mục này: bản đọc nhanh của cùng nội dung.
@@ -16,11 +16,11 @@ Lịch sử: ngày 28/11/2026 bản Word được rút gọn từ khoảng 36.00
 | [bao-cao-hoan-chinh.docx](bao-cao-hoan-chinh.docx) | Bản Word hoàn chỉnh: bìa, phiếu nhận xét, Lời cảm ơn, Tóm tắt, mục lục tự động, Times New Roman 13 pt, giãn dòng 1,5, lề 2–2–3–2 cm |
 | [bao-cao-hoan-chinh.md](bao-cao-hoan-chinh.md) | Bản Markdown ghép đủ, từ Lời cảm ơn đến hết Phụ lục D |
 | [muc-luc.md](muc-luc.md) | Mục lục, danh mục bảng và danh mục hình |
-| [chuong/](chuong/) | Từng phần rời: `00a-phan-dau.md` (Lời cảm ơn, Tóm tắt, Danh mục ký hiệu), `00-mo-dau.md` đến `06-ket-luan.md`, `phu-luc.md` |
+| [chuong/](chuong/) | Từng phần rời: `00a-phan-dau.md` (Lời cảm ơn, Tóm tắt, Danh mục ký hiệu), `00-mo-dau.md` đến `07-ket-luan.md`, `phu-luc.md`. Sửa Markdown ở đây rồi chạy, từ gốc repo, `python3 report/scripts/ghep_markdown.py` để ghép lại `bao-cao-hoan-chinh.md` |
 | [tai-lieu-tham-khao.md](tai-lieu-tham-khao.md) | 24 tài liệu tham khảo |
 | [thuat-ngu.md](thuat-ngu.md) | Quy ước dịch thuật ngữ dùng khi viết |
 | [hinh/](hinh/) | Hình của báo cáo (xem dưới) |
-| [scripts/](scripts/) | Nguồn của báo cáo: nội dung từng chương (`*_content.py`), danh mục tham khảo (`references_content.py`), `build_docx.py` dựng bản Word, `build_markdown.py` sinh Markdown (cần pandoc) và `discussion_stats.py` tính số liệu cho mục 4.6. Sửa nội dung trong các module rồi chạy, từ gốc repo, `python3 report/scripts/build_docx.py && python3 report/scripts/build_markdown.py` |
+| [scripts/](scripts/) | `ghep_markdown.py` ghép các tệp con thành `bao-cao-hoan-chinh.md`. `ve_bieu_do_chuong_3.py` và `ve_bieu_do_chuong_5.py` vẽ biểu đồ. `*_content.py`, `build_docx.py` và `build_markdown.py` thuộc bản 5 chương cũ: **không chạy hai script build này**, vì chúng ghi đè bản 6 chương |
 
 ## Hình
 

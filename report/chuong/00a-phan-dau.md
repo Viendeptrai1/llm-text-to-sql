@@ -1,16 +1,12 @@
 # LỜI CẢM ƠN
 
-Để hoàn thành tiểu luận chuyên ngành với đề tài *"Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi"*, nhóm chúng em xin bày tỏ lòng biết ơn chân thành và sâu sắc đến tất cả quý thầy cô, bạn bè và gia đình đã luôn đồng hành, hỗ trợ trong suốt quá trình thực hiện.
+Nhóm chúng em xin cảm ơn TS. Phan Thị Huyền Trang đã hướng dẫn đề tài *"Cải thiện khả năng suy luận của LLM trong bài toán Text-to-SQL tiếng Việt bằng phản hồi thực thi"*. Những góp ý của cô về thiết kế thực nghiệm, kiểm định thống kê và cách trình bày đã giúp nhóm hoàn thành báo cáo.
 
-Trước hết, nhóm xin gửi lời cảm ơn trân trọng nhất đến **TS. Phan Thị Huyền Trang**, giảng viên hướng dẫn trực tiếp của đề tài. Cô đã tận tình định hướng nghiên cứu, góp ý cho nhóm về phương pháp thực nghiệm, kiểm định thống kê và cách trình bày báo cáo.
+Nhóm cảm ơn các thầy cô Bộ môn Trí tuệ Nhân tạo, Khoa Công nghệ Thông tin, Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh đã trang bị kiến thức về khoa học máy tính, học sâu và xử lý ngôn ngữ tự nhiên. Nhóm cũng cảm ơn các tác giả của BIRD, ViBIRD và những người đã công bố các mô hình trọng số mở cùng các công cụ mà đề tài sử dụng.
 
-Nhóm xin chân thành cảm ơn quý thầy cô **Bộ môn Trí tuệ Nhân tạo**, **Khoa Công nghệ Thông tin** và **Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh** đã truyền đạt nền tảng kiến thức vững chắc về khoa học máy tính, học sâu và xử lý ngôn ngữ tự nhiên trong suốt quá trình học tập tại trường.
+Nhóm xin cảm ơn gia đình và bạn bè đã động viên, hỗ trợ trong quá trình thực hiện tiểu luận.
 
-Nhóm cũng xin cảm ơn các tác giả của bộ dữ liệu BIRD, ViBIRD cùng cộng đồng nghiên cứu mã nguồn mở đã công bố dữ liệu, mô hình trọng số mở và các công cụ huấn luyện và suy luận mà đề tài sử dụng.
-
-Cuối cùng, nhóm xin gửi lời cảm ơn đến gia đình và bạn bè đã luôn động viên, tạo điều kiện thuận lợi để nhóm hoàn thành tốt tiểu luận chuyên ngành này. Dù đã nỗ lực tối đa trong quá trình nghiên cứu và kiểm chứng, báo cáo khó tránh khỏi những thiếu sót nhất định. Nhóm rất mong nhận được những ý kiến đóng góp quý báu từ quý thầy cô trong hội đồng để hoàn thiện hơn trong các nghiên cứu tiếp theo.
-
-*TP. Hồ Chí Minh, tháng 11 năm 2026*
+*TP. Hồ Chí Minh, tháng 12 năm 2026*
 
 **Nhóm sinh viên thực hiện**
 
@@ -18,15 +14,11 @@ Phan Quốc Viễn – Nghiêm Quang Huy
 
 # TÓM TẮT
 
-Text-to-SQL là bài toán chuyển câu hỏi bằng ngôn ngữ tự nhiên thành câu lệnh SQL để truy vấn cơ sở dữ liệu. Đề tài nghiên cứu bài toán này với câu hỏi tiếng Việt, trên bộ dữ liệu ViBIRD, dùng các mô hình ngôn ngữ lớn mã nguồn mở cỡ nhỏ (dưới khoảng 10 tỉ tham số) chạy được trên một GPU.
+Đề tài đánh giá hai cách cải thiện kết quả Text-to-SQL tiếng Việt trên ViBIRD với các mô hình trọng số mở dưới khoảng 10 tỉ tham số, có thể chạy trên một GPU. Với phản hồi thực thi (PHTT), hệ thống chạy thử SQL và yêu cầu mô hình sửa khi phát hiện dấu hiệu như lỗi thực thi, kết quả rỗng, toàn NULL hoặc kết quả bất thường. Với tinh chỉnh có giám sát (SFT), nhóm dùng LoRA để huấn luyện mô hình trên 8.162 cặp câu hỏi tiếng Việt và truy vấn chuẩn.
 
-Câu SQL sai có hai loại. Loại thứ nhất có dấu hiệu khi chạy: báo lỗi, không trả về dòng nào, trả về NULL, hoặc ra kết quả bất thường. Loại thứ hai chạy bình thường và ra một kết quả trông hợp lý, nhưng không đúng điều người dùng hỏi. Báo cáo gọi đây là **lỗi im lặng**. Đề tài đánh giá hai cách cải thiện. Cách thứ nhất là phản hồi thực thi (PHTT): chạy thử câu SQL, nếu thấy dấu hiệu lỗi thì gửi lại cho mô hình thông báo lỗi và các gợi ý lấy từ cơ sở dữ liệu để mô hình sửa. Cách này chỉ sửa được loại thứ nhất. Cách thứ hai là tinh chỉnh mô hình bằng LoRA trên 8.162 câu hỏi tiếng Việt có đáp án, nhằm giúp mô hình hiểu câu hỏi tốt hơn ngay từ đầu, kể cả những câu dễ mắc lỗi im lặng.
+Trên 1.534 câu kiểm tra, PHTT nâng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 46,28% lên 52,28% và của Gemma 4 E4B từ 54,24% lên 61,54%. Các câu đúng ban đầu vẫn giữ kết quả đúng trong thực nghiệm này. Cấu hình tự xem lại truy vấn đạt EX thấp hơn PHTT trên cả hai mô hình. Sau SFT, EX đạt 53,46% ở Qwen và 57,56% ở Gemma. Tuy số câu đúng tăng, hai mô hình lần lượt trả lời sai 109 và 75 câu vốn đúng. Khi kết hợp SFT và PHTT, EX đạt 58,02% ở Qwen và 63,89% ở Gemma, cao nhất trong các cấu hình đã thử.
 
-Trên tập kiểm tra (1.534 câu), PHTT tăng độ chính xác thực thi (EX) của Qwen2.5-Coder-7B từ 46,28% lên 52,28% và của Gemma 4 E4B từ 54,24% lên 61,54%, không làm sai câu nào vốn đúng. Cho mô hình tự xem lại câu SQL mà không chạy thử thì không tăng được như vậy, nên điều quyết định là thông tin lấy từ việc chạy thử. Tinh chỉnh đưa EX lên 53,46% (Qwen) và 57,56% (Gemma), nhưng không chọn lọc như PHTT. Mô hình sau tinh chỉnh trả lời đúng thêm nhiều câu, đồng thời làm sai 109 câu (Qwen) và 75 câu (Gemma) vốn đúng. Dùng cả hai cách cho kết quả cao nhất: 58,02% và 63,89%.
-
-Ở cả hai mô hình, trước và sau tinh chỉnh, khoảng 25–26% câu hỏi là lỗi im lặng. Tinh chỉnh sửa được một phần lỗi im lặng cũ nhưng cũng sinh ra lỗi im lặng mới, nên tỷ lệ này gần như không đổi. Vì vậy, dù sửa hoàn hảo mọi câu có dấu hiệu lỗi, EX cũng chỉ đạt tối đa khoảng 73–75%.
-
-Cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đúng hơn 2–7 điểm, chủ yếu vì câu hỏi tiếng Việt khó nối với tên cột và giá trị tiếng Anh. Đề tài cũng xây dựng ứng dụng minh họa ViSQL.
+Khoảng 25 đến 26% câu hỏi gặp lỗi im lặng trước và sau tinh chỉnh. Ở những câu này, truy vấn đầu tiên cho kết quả sai mà hệ thống không phát hiện dấu hiệu để yêu cầu sửa. SFT khắc phục một số lỗi im lặng và tạo thêm các lỗi mới cùng loại. Với các quy tắc kích hoạt hiện tại, ngay cả khi sửa đúng mọi truy vấn được yêu cầu sửa, EX cũng chỉ đạt khoảng 73 đến 75%. Trong phép đối chiếu với tiếng Anh gốc, đầu vào tiếng Việt cho EX thấp hơn khoảng 2 đến 7 điểm phần trăm. Nhóm đưa quy trình sinh và sửa SQL vào ứng dụng minh họa ViSQL.
 
 # DANH MỤC KÝ HIỆU VÀ CHỮ VIẾT TẮT
 
@@ -34,7 +26,6 @@ Cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đ�
 |:---|:---|:---|
 | BF16 | Brain Floating Point 16-bit | Định dạng dấu phẩy động 16-bit |
 | BIRD | Big Bench for Large-Scale Database Grounded Text-to-SQL | Bộ chuẩn đánh giá Text-to-SQL quy mô lớn |
-| CSDL | Database | Cơ sở dữ liệu |
 | DDL | Data Definition Language | Ngôn ngữ định nghĩa dữ liệu (CREATE TABLE, khóa ngoại) |
 | EX | Execution Accuracy | Độ chính xác thực thi (so tập hợp dòng theo chuẩn BIRD) |
 | GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
@@ -46,14 +37,11 @@ Cùng câu hỏi nhưng viết bằng tiếng Anh thì mô hình trả lời đ�
 | NLL | Negative Log-Likelihood | Hàm mất mát âm log-hợp lý |
 | PEFT | Parameter-Efficient Fine-Tuning | Tinh chỉnh hiệu quả tham số |
 | PHTT | Execution Feedback | Phản hồi thực thi (phương pháp chính của đề tài) |
-| QLoRA | Quantized Low-Rank Adaptation | Tinh chỉnh LoRA trên mô hình lượng tử hóa 4-bit |
-| RAM / VRAM | Random Access Memory / Video RAM | Bộ nhớ hệ thống / Bộ nhớ đồ họa GPU |
 | RQ1–RQ4 | Research Questions 1 to 4 | Bốn câu hỏi nghiên cứu của đề tài |
 | SFT | Supervised Fine-Tuning | Tinh chỉnh có giám sát |
 | SQL | Structured Query Language | Ngôn ngữ truy vấn có cấu trúc |
-| STaR | Self-Taught Reasoner | Phương pháp tự huấn luyện suy luận có lọc |
 | TF-IDF | Term Frequency – Inverse Document Frequency | Trọng số tần suất từ – nghịch đảo tần suất văn bản |
 | ViBIRD | Vietnamese BIRD | Phiên bản tiếng Việt của bộ dữ liệu BIRD (hoadm/vibird) |
 | vLLM | (tên riêng, không viết tắt) | Thư viện phục vụ suy luận LLM hiệu năng cao (PagedAttention) |
-| d<sub>TV</sub> | Total Variation Distance | Khoảng cách biến thiên toàn phần giữa hai phân bố |
+| d<sub>TV</sub> | Total Variation Distance | Khoảng cách biến phân toàn phần giữa hai phân bố |
 | p | p-value | Giá trị p của kiểm định thống kê McNemar hai phía |

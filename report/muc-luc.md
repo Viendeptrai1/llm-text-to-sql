@@ -163,7 +163,7 @@
 - Hình 2.1. Hai nhánh tính toán của một lớp tuyến tính sử dụng LoRA
 - Hình 3.1. Các bước sàng lọc và phân chia dữ liệu từ phần train của ViBIRD
 - Hình 3.2. Số câu bị loại theo lý do ở bước làm sạch phần train (A) và bước chuẩn bị dữ liệu SFT (B)
-- Hình 3.3. Khoảng cách biến phân toàn phần giữa tập kiểm định và phần còn lại của 200 cách chia theo cơ sở dữ liệu
+- Hình 3.3. Khoảng cách biến phân toàn phần giữa tập kiểm định và toàn bộ phần train của 200 cách chia theo cơ sở dữ liệu
 - Hình 3.4. Phân bố loại truy vấn SQL của tập huấn luyện và tập kiểm định sau khi làm sạch
 - Hình 3.5. Nguồn dịch, kiến thức ngoài và loại truy vấn SQL của ba tập dữ liệu
 - Hình 4.1. Kiến trúc tổng thể của hệ thống Text-to-SQL kết hợp SFT và PHTT

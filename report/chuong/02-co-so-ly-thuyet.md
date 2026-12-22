@@ -4,48 +4,46 @@
 
 ### 2.1.1. Khái niệm mô hình ngôn ngữ lớn
 
-Mô hình ngôn ngữ lớn (Large Language Model, LLM) là mô hình học sâu có nhiều tham số, được huấn luyện trên một lượng lớn văn bản. Trong quá trình tiền huấn luyện (*pre-training*), mô hình học các quy luật ngôn ngữ và mối quan hệ giữa các từ trong ngữ cảnh.
+Mô hình ngôn ngữ lớn (Large Language Model, LLM) là mô hình học sâu có nhiều tham số. Khi tiền huấn luyện (*pre-training*) trên lượng lớn văn bản, mô hình học cách các từ xuất hiện và liên hệ với nhau trong ngữ cảnh. Nhiều LLM dựa trên kiến trúc Transformer (Vaswani và cộng sự, 2017), trong đó cơ chế tự chú ý (*self-attention*) kết hợp thông tin từ các vị trí khác nhau trong chuỗi.
 
-Nhiều mô hình ngôn ngữ lớn hiện nay dựa trên kiến trúc Transformer do Vaswani và cộng sự (2017) đề xuất. Cơ chế tự chú ý (*self-attention*) cho phép mô hình kết hợp thông tin từ các vị trí khác nhau trong chuỗi khi biểu diễn từng đơn vị văn bản.
-
-Tinh chỉnh theo chỉ dẫn (*instruction tuning*) giúp mô hình học cách thực hiện các yêu cầu diễn đạt bằng ngôn ngữ tự nhiên. Trong quá trình này, mô hình được huấn luyện tiếp trên các ví dụ gồm chỉ dẫn và câu trả lời tương ứng (Wei et al., 2022).
+Sau tiền huấn luyện, có thể dùng các cặp chỉ dẫn và câu trả lời để mô hình học cách đáp ứng yêu cầu bằng ngôn ngữ tự nhiên. Wei et al. (2022) gọi cách làm này là tinh chỉnh theo chỉ dẫn (*instruction tuning*).
 
 ### 2.1.2. Token và cơ chế sinh văn bản
 
-Trước khi xử lý văn bản, bộ tách token (tokenizer) chia văn bản thành các đơn vị gọi là *token* và ánh xạ mỗi đơn vị sang một mã số. Một token có thể biểu diễn một từ, một phần của từ hoặc một ký hiệu. Cùng một tên cột có thể được tách thành số token khác nhau tùy theo bộ tách của từng mô hình.
+Bộ tách token (*tokenizer*) chia văn bản thành các token rồi ánh xạ mỗi token sang một mã số. Token có thể là một từ, một phần của từ hoặc một ký hiệu. Hai mô hình có thể tách cùng một tên cột thành số token khác nhau.
 
-Trong kiến trúc Transformer chỉ gồm bộ giải mã (*decoder-only*), mô hình sinh văn bản lần lượt từng token. Sau mỗi bước, token vừa chọn được thêm vào ngữ cảnh để dự đoán token tiếp theo. Gọi $x_t$ là token tại vị trí $t$, $x_{<t}$ là chuỗi token đứng trước vị trí đó và $\theta$ là các tham số của mô hình. Xác suất của chuỗi gồm $T$ token được phân tích thành tích các xác suất có điều kiện
+Transformer chỉ có bộ giải mã (*decoder-only*) sinh từng token và đưa token vừa chọn vào ngữ cảnh cho bước kế tiếp. Gọi $x_t$ là token ở vị trí $t$, $x_{<t}$ là các token trước đó và $\theta$ là tham số của mô hình. Xác suất của chuỗi $T$ token là tích các xác suất dự đoán ở từng bước.
 
 $$
 P_\theta(x_1,\ldots,x_T)=\prod_{t=1}^{T}P_\theta(x_t\mid x_{<t}).
 $$
 
-Trong Text-to-SQL, ngữ cảnh ban đầu là lời nhắc (prompt) chứa yêu cầu của người dùng và thông tin cần thiết để viết truy vấn. Khi mô hình sinh đến mệnh đề `WHERE`, ngữ cảnh còn bao gồm cả phần SQL đã sinh trước đó.
+Khi sinh SQL, mô hình bắt đầu từ prompt chứa yêu cầu và thông tin về cơ sở dữ liệu. Đến lúc sinh mệnh đề `WHERE`, phần truy vấn đã viết cũng nằm trong ngữ cảnh.
 
 ### 2.1.3. Phương pháp giải mã
 
-Ở mỗi bước sinh, mô hình ước lượng phân phối xác suất của token tiếp theo trên bộ từ vựng $V$. Phương pháp giải mã quy định cách chọn token tiếp theo từ phân phối này. Với phương pháp lấy mẫu, xác suất của mỗi token ảnh hưởng đến khả năng token đó được chọn. Với giải mã tham lam (greedy decoding), mô hình chọn token có xác suất cao nhất ở từng bước
+Ở mỗi bước, mô hình ước lượng xác suất của các token trong bộ từ vựng $V$. Bộ giải mã có thể lấy mẫu dựa trên phân phối này. Giải mã tham lam (*greedy decoding*) chọn token có xác suất cao nhất tại từng bước.
 
 $$
 \hat{x}_t=\operatorname*{arg\,max}_{v\in V}P_\theta(v\mid x_{<t}).
 $$
 
-Ví dụ, nếu `COUNT` có xác suất cao nhất sau `SELECT`, bộ giải mã tham lam sẽ chọn `COUNT` rồi tiếp tục sinh truy vấn dựa trên lựa chọn đó. Lựa chọn có xác suất cao nhất ở từng bước vẫn có thể dẫn đến một truy vấn sai nghĩa.
+Nếu `COUNT` có xác suất cao nhất sau `SELECT`, bộ giải mã tham lam chọn `COUNT` rồi dùng nó làm ngữ cảnh cho bước sau. Một chuỗi gồm các lựa chọn có xác suất cao nhất ở từng bước vẫn có thể biểu diễn sai yêu cầu của người dùng.
 
 ## 2.2. KỸ THUẬT PROMPT TRONG TEXT-TO-SQL
 
 ### 2.2.1. Các thành phần của prompt
 
-Prompt cung cấp thông tin để mô hình diễn giải yêu cầu của người dùng và xác định cách biểu diễn yêu cầu đó bằng SQL. Mỗi thành phần của prompt có một vai trò riêng.
+Một prompt Text-to-SQL có các thành phần sau.
 
-- **Chỉ dẫn và câu hỏi** xác định nhiệm vụ, thông tin cần truy vấn và định dạng đầu ra.
-- **Lược đồ cơ sở dữ liệu** cho biết tên bảng, tên cột, kiểu dữ liệu và quan hệ giữa các bảng. Các câu lệnh `CREATE TABLE` trong ngôn ngữ định nghĩa dữ liệu (DDL) có thể biểu diễn cả khóa chính và khóa ngoại.
-- **Mô tả cột** giải thích ý nghĩa, đơn vị hoặc cách mã hóa của từng trường dữ liệu. Ví dụ, tên cột `A2` khó diễn giải nếu thiếu mô tả cho biết cột này lưu tên quận.
-- **Kiến thức ngoài** giải thích quy ước hoặc công thức liên quan đến một câu hỏi cụ thể. Trong Bảng 1.1, điều kiện trường chỉ dạy trực tuyến tương ứng với `Virtual = 'F'`.
+- Chỉ dẫn nêu nhiệm vụ và định dạng đầu ra. Câu hỏi cho biết thông tin người dùng muốn truy vấn.
+- Lược đồ mô tả bảng, cột, kiểu dữ liệu và quan hệ giữa các bảng. Các câu lệnh `CREATE TABLE` trong ngôn ngữ định nghĩa dữ liệu (DDL) có thể biểu diễn cả khóa chính và khóa ngoại.
+- Mô tả cột giúp diễn giải tên, đơn vị hoặc cách mã hóa. Chẳng hạn, mô tả của `A2` có thể cho biết cột này lưu tên quận.
+- Kiến thức ngoài giải thích quy ước hoặc công thức riêng của câu hỏi. Trong Bảng 1.1, trường chỉ dạy trực tuyến được biểu diễn bằng `Virtual = 'F'`.
 
 ### 2.2.2. Zero-shot và Few-shot Prompting
 
-Với zero-shot, mô hình nhận yêu cầu cần giải quyết cùng thông tin về cơ sở dữ liệu. Với few-shot, prompt còn chứa một số câu hỏi mẫu kèm truy vấn SQL tương ứng. Chẳng hạn, một ví dụ về cách đếm số trường có thể minh họa cách sử dụng `COUNT(DISTINCT ...)`.
+Ở chế độ zero-shot, prompt gồm câu hỏi cần xử lý và thông tin về cơ sở dữ liệu. Few-shot bổ sung một số câu hỏi mẫu kèm SQL. Một ví dụ đếm số trường có thể giúp mô hình nhận ra khi nào dùng `COUNT(DISTINCT ...)`.
 
 **Bảng 2.1.** So sánh hai cách xây dựng prompt
 
@@ -56,37 +54,31 @@ Với zero-shot, mô hình nhận yêu cầu cần giải quyết cùng thông t
 | Lựa chọn ví dụ | Không cần | Cần |
 | Cập nhật trọng số khi suy luận | Không | Không |
 
-Hiệu quả của few-shot phụ thuộc vào mức độ phù hợp của ví dụ với câu hỏi cần giải quyết. Khi ví dụ thuộc một cơ sở dữ liệu khác, mô hình cần vận dụng cấu trúc truy vấn của ví dụ với tên bảng và tên cột của lược đồ đang xét.
+Khi ví dụ lấy từ cơ sở dữ liệu khác, mô hình phải vận dụng cấu trúc truy vấn vào các bảng và cột của lược đồ hiện tại. Mức độ phù hợp của ví dụ ảnh hưởng đến hiệu quả của few-shot.
 
 ## 2.3. PHẢN HỒI THỰC THI TRONG TEXT-TO-SQL
 
-Phản hồi thực thi (*execution feedback*) là thông tin thu được khi chạy thử một truy vấn SQL trên cơ sở dữ liệu. Dựa vào thông báo lỗi hoặc kết quả trả về, mô hình có thể xem xét và sửa truy vấn đã sinh (Chen et al., 2024).
+Phản hồi thực thi (*execution feedback*) cung cấp cho mô hình thông báo lỗi hoặc dữ liệu từ lần chạy thử, để mô hình xem xét và sửa SQL đã sinh (Chen et al., 2024).
 
-Chẳng hạn, với câu hỏi “Trường nào có nhiều học sinh nhất?”, nếu mô hình dùng tên cột không tồn tại, hệ quản trị cơ sở dữ liệu sẽ báo lỗi. Dựa vào thông báo này, mô hình có thể đối chiếu với lược đồ cơ sở dữ liệu để sửa tên cột.
-
-Nếu mô hình xếp hạng các trường theo số giáo viên thay vì số học sinh, truy vấn vẫn có thể trả về tên một trường. Đây là một ví dụ về *lỗi im lặng*, tức là truy vấn cho kết quả sai nhưng hệ thống không phát hiện dấu hiệu nào để yêu cầu sửa.
+Xét câu hỏi “Trường nào có nhiều học sinh nhất?”. Nếu truy vấn dùng một cột không tồn tại, thông báo lỗi giúp mô hình tra lại tên cột trong lược đồ. Nếu truy vấn xếp hạng theo số giáo viên, cơ sở dữ liệu vẫn có thể trả về tên một trường. Trường hợp truy vấn sai mà hệ thống không phát hiện dấu hiệu để yêu cầu sửa được gọi là *lỗi im lặng*.
 
 ## 2.4. TINH CHỈNH CÓ GIÁM SÁT MÔ HÌNH NGÔN NGỮ LỚN
 
 ### 2.4.1. Supervised Fine-Tuning (SFT)
 
-Tinh chỉnh có giám sát (*Supervised Fine-Tuning*, SFT) là quá trình huấn luyện tiếp một mô hình trên các cặp đầu vào và đầu ra mẫu. Trong nghiên cứu về InstructGPT, Ouyang và cộng sự (2022) sử dụng SFT để huấn luyện mô hình sinh câu trả lời theo các ví dụ do con người biên soạn.
+Tinh chỉnh có giám sát (*Supervised Fine-Tuning*, SFT) huấn luyện tiếp mô hình trên các cặp đầu vào và đầu ra mẫu. Với InstructGPT, Ouyang và cộng sự (2022) dùng các câu trả lời do con người biên soạn làm đầu ra mẫu.
 
-Trong Text-to-SQL, mỗi mẫu huấn luyện gồm một prompt chứa câu hỏi và thông tin về cơ sở dữ liệu, kèm theo truy vấn SQL chuẩn. Khi dự đoán từng token của truy vấn, mô hình nhận prompt và các token đứng trước trong đáp án chuẩn. Cách huấn luyện này gọi là *teacher forcing*.
-
-Khi suy luận, mô hình dựa vào các token do chính nó sinh ra. Một lựa chọn sai ở đầu truy vấn vì thế có thể ảnh hưởng đến những bước tiếp theo.
+Với Text-to-SQL, đầu vào gồm câu hỏi và thông tin cơ sở dữ liệu, còn đầu ra mẫu là truy vấn chuẩn. Khi học dự đoán một token SQL, mô hình nhận prompt và các token chuẩn đứng trước nó. Cách huấn luyện này gọi là *teacher forcing*. Lúc suy luận, mô hình phải dựa vào các token do chính nó sinh, nên một lỗi ở đầu truy vấn có thể ảnh hưởng đến các bước sau.
 
 ### 2.4.2. Hàm mất mát Cross-Entropy
 
-Ở mỗi bước dự đoán, mô hình gán một xác suất cho từng token trong bộ từ vựng $V$. Hàm mất mát cross-entropy đo mức độ sai lệch giữa phân phối xác suất dự đoán và phân phối đích tại bước đó.
-
-Gọi $x_i$ là prompt của mẫu thứ $i$, $y_{i,t}$ là token chuẩn tại vị trí $t$ và $y_{i,<t}$ là các token chuẩn đứng trước vị trí này. Với mỗi token $v \in V$, xác suất dự đoán của mô hình có tham số $\theta$ là
+Cross-entropy đo sai lệch giữa phân phối xác suất của mô hình và phân phối đích. Với mẫu $i$, gọi $x_i$ là prompt, $y_{i,t}$ là token chuẩn tại vị trí $t$ và $y_{i,<t}$ là các token chuẩn đứng trước. Mô hình có tham số $\theta$ dự đoán xác suất cho mỗi token $v \in V$ theo công thức sau.
 
 $$
 p_{i,t}(v)=P_\theta(v\mid x_i,y_{i,<t}).
 $$
 
-Trong truy vấn chuẩn, mỗi vị trí có một token đích. Phân phối đích $q_{i,t}$ nhận giá trị 1 tại token đó và 0 tại các token còn lại. Vì vậy, trong tổng tính cross-entropy, các số hạng ứng với token khác đều bằng 0. Mất mát tại vị trí $t$ do đó bằng giá trị âm của logarit xác suất gán cho token đích.
+Tại mỗi vị trí, phân phối đích $q_{i,t}$ có giá trị 1 ở token chuẩn và 0 ở các token còn lại. Khi tính cross-entropy, chỉ số hạng của token chuẩn khác 0. Mất mát là âm logarit của xác suất mà mô hình gán cho token đó.
 
 $$
 \ell_{i,t}
@@ -94,9 +86,9 @@ $$
 =-\log p_{i,t}(y_{i,t}).
 $$
 
-Mô hình gán xác suất càng thấp cho token chuẩn thì mất mát tại vị trí đó càng lớn. Chẳng hạn, nếu token cần dự đoán sau `SELECT` là `COUNT`, giá trị mất mát tại bước này phụ thuộc vào xác suất mà mô hình gán cho `COUNT`.
+Nếu token chuẩn sau `SELECT` là `COUNT`, mất mát tăng khi xác suất của `COUNT` giảm.
 
-Khi chỉ tính mất mát trên phần trả lời, các token của prompt cung cấp ngữ cảnh cho dự đoán. Gọi $T_i$ là tập vị trí có nhãn trong phần trả lời của mẫu $i$, gồm các token của truy vấn chuẩn và token kết thúc lượt. Với một lô mẫu $\mathcal{B}$, hàm mất mát trung bình trên các token có nhãn là
+Khi chỉ tính mất mát trên câu trả lời, prompt vẫn cung cấp ngữ cảnh cho mô hình. Gọi $T_i$ là tập vị trí có nhãn trong phần trả lời của mẫu $i$, gồm các token của truy vấn chuẩn và token kết thúc lượt. Với lô $\mathcal{B}$, lấy tổng mất mát chia cho số token có nhãn.
 
 $$
 \mathcal{L}(\theta)
@@ -105,27 +97,27 @@ $$
 \log P_\theta(y_{i,t}\mid x_i,y_{i,<t}).
 $$
 
-Mẫu số là tổng số token có nhãn trong cả lô. Cách lấy trung bình này cho mỗi token cùng một trọng số, nên truy vấn dài đóng góp nhiều số hạng hơn truy vấn ngắn. Bộ tối ưu sử dụng gradient của $\mathcal{L}$ để cập nhật các tham số được phép thay đổi.
+Mỗi token có nhãn nhận cùng trọng số. Truy vấn dài có nhiều token hơn và đóng góp nhiều số hạng hơn vào tổng. Bộ tối ưu dùng gradient của $\mathcal{L}$ để cập nhật các tham số được phép thay đổi.
 
 ### 2.4.3. Tinh chỉnh hiệu quả tham số bằng LoRA
 
-Khi tinh chỉnh toàn bộ mô hình, việc lưu gradient và trạng thái của bộ tối ưu cho tất cả các tham số có thể chiếm nhiều bộ nhớ. Các phương pháp tinh chỉnh hiệu quả tham số (*Parameter-Efficient Fine-Tuning*, PEFT) giảm nhu cầu bộ nhớ bằng cách giới hạn số tham số cần cập nhật. LoRA (*Low-Rank Adaptation*) do Hu và cộng sự (2022) đề xuất là một trong những phương pháp này.
+Tinh chỉnh toàn bộ mô hình đòi hỏi bộ nhớ cho gradient và trạng thái bộ tối ưu của tất cả tham số. Các phương pháp PEFT (*Parameter-Efficient Fine-Tuning*) giới hạn số tham số cập nhật để giảm nhu cầu này. LoRA (*Low-Rank Adaptation*) là một phương pháp PEFT do Hu và cộng sự (2022) đề xuất.
 
-Xét một lớp tuyến tính có ma trận trọng số gốc $W_0 \in \mathbb{R}^{d\times k}$, với $k$ là số chiều đầu vào và $d$ là số chiều đầu ra. LoRA giữ cố định $W_0$ và học phần điều chỉnh thông qua hai ma trận $A \in \mathbb{R}^{r\times k}$ và $B \in \mathbb{R}^{d\times r}$. Ma trận trọng số sau khi điều chỉnh có dạng
+Xét lớp tuyến tính có ma trận gốc $W_0 \in \mathbb{R}^{d\times k}$, với $k$ chiều đầu vào và $d$ chiều đầu ra. LoRA giữ cố định $W_0$ và học hai ma trận $A \in \mathbb{R}^{r\times k}$, $B \in \mathbb{R}^{d\times r}$. Trọng số sau điều chỉnh là
 
 $$
 W=W_0+\frac{\alpha}{r}BA.
 $$
 
-Tích $BA$ có cùng kích thước với $W_0$ và có hạng tối đa là $r$. Khi $r$ nhỏ hơn nhiều so với $d$ và $k$, số tham số cần huấn luyện giảm từ $dk$ xuống $rk+dr=r(d+k)$. Hệ số $\alpha/r$ quy định mức đóng góp của phần điều chỉnh vào đầu ra.
+Tích $BA$ có cùng kích thước với $W_0$ và hạng tối đa là $r$. Khi $r$ nhỏ so với $d$ và $k$, số tham số cần huấn luyện giảm từ $dk$ xuống $rk+dr=r(d+k)$. Hệ số $\alpha/r$ điều chỉnh độ lớn của phần bổ sung.
 
-Với đầu vào $x$, nhánh gốc tính $W_0x$, còn nhánh LoRA lần lượt biến đổi $x$ qua $A$ và $B$. Đầu ra của lớp là
+Với đầu vào $x$, nhánh gốc tính $W_0x$. Nhánh LoRA chiếu $x$ lần lượt qua $A$ và $B$ rồi cộng phần điều chỉnh đã nhân hệ số vào đầu ra.
 
 $$
 h=W_0x+\frac{\alpha}{r}B(Ax).
 $$
 
-Hình 2.1 minh họa trường hợp $k=d$. Khối màu xanh biểu diễn trọng số gốc $W_0$ (ký hiệu $W$ trong hình). Hai khối màu cam biểu diễn các ma trận $A$ và $B$. Khi khởi tạo $B$ bằng ma trận không, đầu ra ban đầu của lớp vẫn là $W_0x$.
+Hình 2.1 minh họa trường hợp $k=d$. Ma trận gốc $W_0$ được ký hiệu là $W$ ở khối xanh. Hai khối cam là $A$ và $B$. Khi khởi tạo $B$ bằng 0, phần điều chỉnh ban đầu bằng 0 và đầu ra của lớp bằng $W_0x$.
 
 <p align="center">
   <img src="../hinh/hinh-2-1-lora.png" width="360" alt="Hình 2.1. Hai nhánh tính toán của một lớp tuyến tính sử dụng LoRA">
@@ -139,27 +131,23 @@ Hình 2.1 minh họa trường hợp $k=d$. Khối màu xanh biểu diễn trọ
 
 ### 2.5.1. Độ chính xác thực thi (EX)
 
-Nhiều truy vấn SQL có thể biểu diễn cùng một yêu cầu bằng các cách viết khác nhau. Độ chính xác thực thi (Execution Accuracy, EX) đánh giá sự trùng khớp giữa kết quả của truy vấn dự đoán và truy vấn chuẩn khi chạy trên cùng cơ sở dữ liệu.
+Nhiều câu SQL có thể trả lời cùng một yêu cầu. Độ chính xác thực thi (Execution Accuracy, EX) so sánh kết quả khi chạy SQL dự đoán và SQL chuẩn trên cùng cơ sở dữ liệu.
 
-Theo cách chấm của BIRD (Li et al., 2023), $EX_i$ bằng 1 nếu cả hai truy vấn của câu hỏi thứ $i$ chạy thành công và trả về cùng tập dòng. Các trường hợp còn lại nhận điểm 0. Phép so sánh bỏ qua thứ tự dòng và các dòng trùng lặp nhưng giữ thứ tự cột.
-
-Với $N$ câu hỏi, độ chính xác thực thi là tỷ lệ câu hỏi có kết quả dự đoán trùng với kết quả chuẩn.
+Theo cách chấm của BIRD (Li et al., 2023), $EX_i=1$ khi cả hai truy vấn của câu thứ $i$ chạy thành công và trả về cùng tập dòng. Các trường hợp còn lại nhận 0. Phép so sánh bỏ qua dòng trùng và thứ tự dòng, đồng thời giữ thứ tự cột. Với $N$ câu hỏi, EX là trung bình của các điểm $EX_i$.
 
 $$
 \mathrm{EX}=\frac{1}{N}\sum_{i=1}^{N}EX_i.
 $$
 
-Mẫu số bao gồm cả những câu hỏi thiếu dự đoán hoặc có truy vấn gặp lỗi hay quá thời gian cho phép. Vì phép so sánh dựa trên dữ liệu hiện có, hai truy vấn khác nghĩa vẫn có thể tình cờ trả về cùng kết quả.
+Mẫu số $N$ tính cả các câu thiếu dự đoán hoặc có truy vấn lỗi hay quá hạn. Hai truy vấn khác nghĩa vẫn có thể tình cờ khớp kết quả trên dữ liệu hiện có.
 
 ### 2.5.2. Soft F1
 
-Một truy vấn trả về đúng tên trường nhưng sai số học sinh vẫn nhận điểm EX bằng 0. Soft F1 cho phép đánh giá phần kết quả trùng khớp với đáp án.
+Một kết quả có thể đúng tên trường và sai số học sinh. EX chấm trường hợp này bằng 0, còn Soft F1 đo phần trùng khớp.
 
-Theo cách tính của BIRD Mini-Dev, các dòng trùng lặp trong mỗi kết quả được loại bỏ, chỉ giữ lại lần xuất hiện đầu tiên. Các dòng dự đoán và dòng chuẩn được ghép theo thứ tự xuất hiện. Trong từng cặp dòng, các giá trị được đối chiếu mà không xét thứ tự cột.
+Theo cách tính của BIRD Mini-Dev, với mỗi kết quả, bộ đánh giá bỏ các dòng trùng sau lần xuất hiện đầu tiên. Sau đó, bộ đánh giá ghép dòng dự đoán với dòng chuẩn theo thứ tự xuất hiện và so sánh các giá trị trong từng cặp, bỏ qua thứ tự cột.
 
-Gọi $TP$, $FP$ và $FN$ lần lượt là tổng số giá trị khớp, thừa và thiếu sau khi chuẩn hóa. Với mỗi cặp dòng, từng số đếm được chia cho số cột của dòng chuẩn trước khi cộng vào tổng tương ứng. Mỗi dòng dự đoán thừa làm tăng $FP$ thêm 1, còn mỗi dòng chuẩn bị bỏ sót làm tăng $FN$ thêm 1.
-
-Độ chính xác (*precision*, $P$) phản ánh mức độ đúng của các giá trị dự đoán. Độ bao phủ (*recall*, $R$) phản ánh mức độ đầy đủ của kết quả so với đáp án. Soft F1 là trung bình điều hòa của hai đại lượng này.
+Gọi $TP$, $FP$ và $FN$ là tổng số giá trị khớp, thừa và thiếu sau khi chuẩn hóa. Trong từng cặp dòng, bộ đánh giá chia từng số đếm cho số cột của dòng chuẩn rồi cộng vào tổng. Một dòng dự đoán thừa cộng 1 vào $FP$, một dòng chuẩn bị bỏ sót cộng 1 vào $FN$. Precision $P$ đo mức độ chính xác của các giá trị dự đoán. Recall $R$ đo mức độ bao phủ các giá trị trong đáp án. Soft F1 là trung bình điều hòa của $P$ và $R$.
 
 $$
 P=\frac{TP}{TP+FP},\qquad
@@ -167,57 +155,40 @@ R=\frac{TP}{TP+FN},\qquad
 \mathrm{Soft\ F1}=\frac{2PR}{P+R}.
 $$
 
-Trong ví dụ trên, giả sử mỗi kết quả chỉ có một dòng gồm tên trường và số học sinh. Vì chỉ tên trường trùng khớp nên mỗi dòng có một giá trị khớp trong hai giá trị. Khi đó $TP=FP=FN=0{,}5$, nên $P$, $R$ và Soft F1 đều bằng $0{,}5$.
+Giả sử kết quả dự đoán và kết quả chuẩn đều có một dòng gồm tên trường và số học sinh, chỉ khớp tên trường. Khi đó $TP=FP=FN=0{,}5$, và $P$, $R$, Soft F1 đều bằng $0{,}5$.
 
-Nếu hai truy vấn chạy thành công và cùng trả về kết quả rỗng, Soft F1 bằng 1. Nếu một truy vấn gặp lỗi hoặc quá hạn, điểm bằng 0. Trong các trường hợp còn lại, phân số có mẫu số bằng 0 được quy ước bằng 0. Điểm Soft F1 trên toàn tập là trung bình cộng điểm của từng câu hỏi.
+Hai truy vấn chạy thành công và cùng trả về kết quả rỗng được tính Soft F1 bằng 1. Nếu một truy vấn lỗi hoặc quá hạn, điểm bằng 0. Ở các trường hợp còn lại, phân số có mẫu số bằng 0 được quy ước bằng 0. Soft F1 của toàn tập là trung bình cộng theo câu hỏi.
 
 ### 2.5.3. Tỷ lệ truy vấn thực thi thành công
 
-Một truy vấn được xem là thực thi thành công khi hệ quản trị cơ sở dữ liệu hoàn tất việc chạy câu lệnh và trả về kết quả trong thời gian cho phép mà không phát sinh lỗi. Tiêu chí này chỉ xét khả năng thực thi của truy vấn. Việc kết quả có trả lời đúng câu hỏi hay không được đánh giá bằng cách đối chiếu với kết quả chuẩn.
+Truy vấn thực thi thành công khi hệ quản trị chạy xong trong thời gian cho phép, trả về kết quả và không báo lỗi. Kết quả rỗng hoặc toàn `NULL` vẫn thỏa điều kiện này. Để biết truy vấn có trả lời đúng câu hỏi hay không, bộ đánh giá đối chiếu với kết quả chuẩn.
 
-Với câu hỏi thứ $i$, gọi $S_i$ là biến chỉ báo trạng thái thực thi của truy vấn dự đoán cuối cùng.
-
-$$
-S_i=
-\begin{cases}
-1 & \text{nếu truy vấn thực thi thành công},\\
-0 & \text{nếu thiếu truy vấn, xảy ra lỗi hoặc quá thời gian}.
-\end{cases}
-$$
-
-Chẳng hạn, nếu truy vấn tham chiếu đến một cột không tồn tại, hệ quản trị báo lỗi và $S_i=0$. Nếu truy vấn chạy xong nhưng không có dòng nào thỏa mãn điều kiện lọc, $S_i$ vẫn bằng 1. Quy tắc này cũng áp dụng khi kết quả chỉ chứa giá trị `NULL`.
-
-Gọi $N$ là tổng số câu hỏi được đánh giá và $N_{\text{thành công}}$ là số câu hỏi có truy vấn thực thi thành công. Tỷ lệ thực thi thành công $S$ được tính bằng
+Gọi $N$ là số câu được đánh giá và $N_{\text{thành công}}$ là số câu có truy vấn chạy thành công. Tỷ lệ $S$ được tính theo công thức sau.
 
 $$
-S=\frac{1}{N}\sum_{i=1}^{N}S_i
-=\frac{N_{\text{thành công}}}{N}.
+S=\frac{N_{\text{thành công}}}{N}.
 $$
 
-Mỗi câu hỏi được tính một lần, kể cả khi mô hình đã sửa truy vấn nhiều lần hoặc không sinh được câu lệnh SQL. Khi biểu diễn theo phần trăm, tỷ lệ này bằng $S\times 100\%$.
-
-Ví dụ, nếu người dùng hỏi trường có nhiều học sinh nhất nhưng truy vấn lại xếp hạng theo số giáo viên, truy vấn vẫn có thể chạy thành công. Nếu tên trường trả về khác đáp án chuẩn thì $S_i=1$ và $EX_i=0$. Trên cùng tập câu hỏi, hiệu $S-\mathrm{EX}$ cho biết tỷ lệ câu hỏi có truy vấn chạy thành công nhưng không đạt tiêu chí EX.
+Mỗi câu hỏi được tính một lần, theo truy vấn cuối cùng. Câu không có SQL được tính là không thành công. Chẳng hạn, truy vấn xếp hạng các trường theo số giáo viên có thể chạy thành công dù câu hỏi yêu cầu xếp theo số học sinh. Trên cùng tập câu hỏi, $S-\mathrm{EX}$ là tỷ lệ truy vấn chạy được nhưng không khớp kết quả chuẩn.
 
 ### 2.5.4. Chi phí tính toán
 
-Thời gian huấn luyện và dung lượng bộ nhớ cần thiết phản ánh chi phí tinh chỉnh mô hình. Khi suy luận, có thể ước lượng khối lượng xử lý qua số lần gọi mô hình và số token trên mỗi câu hỏi.
+Chi phí tinh chỉnh được đo qua thời gian huấn luyện và bộ nhớ cần dùng. Ở bước suy luận, số lần gọi mô hình và số token mỗi câu phản ánh lượng xử lý.
 
-Gọi $c_i$ là số lần gọi mô hình để xử lý câu hỏi thứ $i$, tính cả lần sinh truy vấn đầu tiên và các lần sửa. Gọi $u_{ij}$ là tổng số token đầu vào và đầu ra của lần gọi thứ $j$ cho câu hỏi đó. Trên $N$ câu hỏi, số lần gọi trung bình $\bar{c}$ và số token trung bình $\bar{u}$ được tính như sau.
+Gọi $c_i$ là số lần gọi ở câu $i$, tính cả lần sinh đầu tiên và các lần sửa. Gọi $u_{ij}$ là tổng token đầu vào và đầu ra ở lần gọi thứ $j$. Trên $N$ câu hỏi, số lần gọi trung bình $\bar{c}$ và số token trung bình $\bar{u}$ lần lượt là
 
 $$
 \bar{c}=\frac{1}{N}\sum_{i=1}^{N}c_i,\qquad
 \bar{u}=\frac{1}{N}\sum_{i=1}^{N}\sum_{j=1}^{c_i}u_{ij}.
 $$
 
-Few-shot làm tăng số token đầu vào ngay từ lần gọi đầu tiên. Phản hồi thực thi có thể làm tăng số lần gọi khi truy vấn cần sửa. Vì các bộ tách token có thể chia cùng một văn bản theo những cách khác nhau, số token phù hợp nhất để so sánh các phương pháp trên cùng một mô hình.
+Few-shot thêm token vào prompt ban đầu. PHTT có thể cần thêm lượt gọi nếu truy vấn cần sửa. Do các mô hình dùng tokenizer khác nhau, số token phù hợp nhất để so sánh các phương pháp chạy trên cùng một mô hình.
 
 ## 2.6. PHƯƠNG PHÁP THỐNG KÊ
 
 ### 2.6.1. Khoảng tin cậy Wilson
 
-Khoảng tin cậy Wilson (Wilson, 1927) biểu thị độ bất định khi ước lượng một tỷ lệ từ mẫu. Chẳng hạn, nếu có $k$ truy vấn đúng trong $n$ câu hỏi thì tỷ lệ quan sát được là $\hat{p}=k/n$.
-
-Gọi $z$ là giá trị tới hạn của phân phối chuẩn tắc ứng với mức tin cậy đã chọn. Cận dưới và cận trên của khoảng Wilson được tính bằng
+Khoảng tin cậy Wilson (Wilson, 1927) biểu thị độ bất định khi ước lượng một tỷ lệ. Nếu có $k$ truy vấn đúng trong $n$ câu, tỷ lệ quan sát là $\hat{p}=k/n$. Gọi $z$ là giá trị tới hạn của phân phối chuẩn tắc ở mức tin cậy đã chọn. Hai cận Wilson được tính theo công thức sau.
 
 $$
 \frac{\hat{p}+\frac{z^2}{2n}
@@ -225,11 +196,11 @@ $$
 {1+\frac{z^2}{n}}.
 $$
 
-Dấu trừ cho cận dưới, dấu cộng cho cận trên. Cả hai cận đều nằm trong khoảng từ 0 đến 1. Với cùng tỷ lệ quan sát và mức tin cậy, số câu hỏi càng ít thì khoảng tin cậy càng rộng.
+Dùng dấu trừ cho cận dưới và dấu cộng cho cận trên. Cả hai cận đều nằm trong khoảng từ 0 đến 1. Với cùng tỷ lệ quan sát và mức tin cậy, mẫu nhỏ hơn cho khoảng rộng hơn.
 
 ### 2.6.2. Kiểm định McNemar
 
-Khi hai cấu hình A và B cùng trả lời một tập câu hỏi, mỗi câu hỏi cung cấp một cặp kết quả đúng hoặc sai. Kiểm định McNemar (McNemar, 1947) sử dụng các cặp có kết quả khác nhau để đánh giá chênh lệch giữa hai tỷ lệ trả lời đúng.
+Khi A và B trả lời cùng một tập câu hỏi, mỗi câu cho một cặp kết quả đúng hoặc sai. Kiểm định McNemar (McNemar, 1947) xét các câu mà hai cấu hình cho kết quả khác nhau.
 
 **Bảng 2.2.** Kết quả theo cặp của hai cấu hình A và B
 
@@ -238,15 +209,13 @@ Khi hai cấu hình A và B cùng trả lời một tập câu hỏi, mỗi câu
 | A đúng | a | c |
 | A sai | b | d |
 
-Nếu A là cấu hình ban đầu, $b$ là số câu chuyển từ sai sang đúng và $c$ là số câu chuyển từ đúng sang sai khi chuyển sang B. Hai nhóm còn lại có cùng kết quả ở cả hai cấu hình. Với $N=a+b+c+d$, chênh lệch $\mathrm{EX}_B-\mathrm{EX}_A$ bằng $(b-c)/N$.
+Từ A sang B, $b$ đếm số câu từ sai thành đúng và $c$ đếm số câu từ đúng thành sai. Các câu thuộc $a$ và $d$ giữ nguyên kết quả. Với $N=a+b+c+d$, chênh lệch $\mathrm{EX}_B-\mathrm{EX}_A$ bằng $(b-c)/N$.
 
-Giả thuyết $H_0$ phát biểu rằng xác suất chuyển từ sai sang đúng bằng xác suất chuyển từ đúng sang sai. Khi cố định tổng số cặp bất đồng $m=b+c$, dưới giả thuyết $H_0$, số cặp chuyển từ sai sang đúng tuân theo phân phối nhị thức với $m$ phép thử và xác suất thành công $1/2$.
-
-Kiểm định McNemar chính xác hai phía tính giá trị $p$ bằng cách cộng xác suất ở phía có ít cặp hơn rồi nhân đôi, với giới hạn trên là 1.
+Giả thuyết $H_0$ cho rằng hai chiều thay đổi có cùng xác suất. Với $m=b+c$ cặp bất đồng cố định, số câu từ sai thành đúng có phân phối nhị thức với $m$ phép thử và xác suất $1/2$. Kiểm định chính xác hai phía cộng xác suất từ 0 đến số đếm nhỏ hơn trong hai chiều, nhân đôi rồi giới hạn kết quả ở 1.
 
 $$
 p=\min\left(1,\ 2\sum_{j=0}^{\min(b,c)}
 \binom{m}{j}\left(\frac{1}{2}\right)^m\right).
 $$
 
-Giá trị $p$ càng nhỏ thì mức chênh lệch quan sát được giữa $b$ và $c$ càng khó giải thích theo giả thuyết $H_0$. Độ lớn và chiều thay đổi của EX được thể hiện qua $(b-c)/N$. Hai cấu hình có thể đạt cùng EX khi $b=c$ dù trả lời đúng những câu hỏi khác nhau.
+Giá trị $p$ nhỏ cho biết mức mất cân bằng giữa $b$ và $c$ khó xảy ra theo $H_0$. Hiệu $(b-c)/N$ cho biết EX thay đổi bao nhiêu và theo chiều nào. Khi $b=c$, hai cấu hình có cùng EX dù có thể sai ở những câu khác nhau.

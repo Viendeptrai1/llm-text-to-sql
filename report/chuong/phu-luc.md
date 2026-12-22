@@ -2,81 +2,70 @@
 
 ## PHỤ LỤC A. PROMPT VÀ VÍ DỤ VẾT PHẢN HỒI
 
-### A.1. Prompt ở Điều kiện A
+### A.1. Prompt sinh truy vấn
 
-Tin nhắn hệ thống, dùng chung cho mọi mô hình:
+Mục 4.3.1 trình bày tin nhắn hệ thống và một ví dụ rút gọn của prompt đầu vào D. Các mẫu dưới đây tập trung vào tin nhắn người dùng.
 
-```text
-You are an expert in SQLite. Given a database schema and a question, write one SQLite query that answers the question. The question may be in Vietnamese; table names, column names and stored values are in their original language, so use them exactly as they appear in the schema. Return only the SQL query inside a ```sql code block.
-```
-
-Tin nhắn người dùng ở chế độ zero-shot:
+Với zero-shot, nhóm dùng đầu vào D để tạo dữ liệu SFT và thu kết quả chính trên tập kiểm tra ở Chương 5.
 
 ```text
 Database schema:
-<DDL các bảng và khóa ngoại đọc từ sqlite_master>
+<câu lệnh CREATE TABLE của các bảng, kèm khóa ngoại>
 
-External knowledge: <kiến thức ngoài tiếng Việt (bỏ qua dòng này nếu rỗng)>
+Column descriptions:
+<mô tả tiếng Anh của từng cột>
+
+External knowledge: <kiến thức ngoài, hoặc "Không có thông tin." / "Not provided." nếu trống>
 
 Question: <câu hỏi tiếng Việt>
 ```
 
-Tin nhắn người dùng ở chế độ few-shot (3 ví dụ ngẫu nhiên). Lược đồ được đặt lên đầu để tận dụng bộ nhớ đệm tiền tố của vLLM:
+Với few-shot, nhóm đặt ba ví dụ lấy từ tập huấn luyện giữa lược đồ và câu hỏi hiện tại. Mỗi ví dụ gồm câu hỏi và SQL chuẩn, kèm kiến thức ngoài nếu có. Các ví dụ không kèm lược đồ. Lược đồ của cơ sở dữ liệu đang truy vấn nằm ở đầu prompt để các câu hỏi trên cùng cơ sở dữ liệu dùng chung tiền tố trong bộ nhớ đệm của vLLM.
 
 ```text
 Database schema:
-<DDL cơ sở dữ liệu hiện tại>
+<lược đồ của cơ sở dữ liệu hiện tại, kèm mô tả cột ở đầu vào D>
 
 Examples of questions and their SQL queries, on other databases:
 
 Question: <câu hỏi mẫu 1>
-External knowledge: <kiến thức ngoài mẫu 1 (nếu có)>
+External knowledge: <kiến thức ngoài mẫu 1, nếu có>
 SQL: <SQL chuẩn mẫu 1>
 
-... (tổng cộng 3 ví dụ) ...
+[… tổng cộng 3 ví dụ …]
 
 Now write the query for the database above.
 
-External knowledge: <kiến thức ngoài hiện tại (nếu có)>
+External knowledge: <kiến thức ngoài của câu hỏi hiện tại>
 
 Question: <câu hỏi hiện tại>
 ```
 
-### A.2. Prompt đầu vào D
+Điều kiện A dùng tin nhắn hệ thống và tin nhắn người dùng như ở đầu vào D, với các điều chỉnh sau.
 
-Đầu vào D dùng cho mọi kết quả trên tập kiểm tra và cho dữ liệu SFT. So với Điều kiện A, tin nhắn hệ thống bỏ câu “The question may be in Vietnamese;”, và tin nhắn người dùng có thêm khối mô tả cột cùng dòng kiến thức ngoài luôn hiện diện:
+- Tin nhắn hệ thống thêm cụm “The question may be in Vietnamese;” trước phần nói về tên bảng, tên cột và giá trị lưu trong cơ sở dữ liệu.
+- Tin nhắn người dùng bỏ khối `Column descriptions`.
+- Nếu mẫu thiếu kiến thức ngoài, hệ thống bỏ cả dòng `External knowledge`.
 
-```text
-Database schema:
-<DDL các bảng và khóa ngoại đọc từ sqlite_master>
+### A.2. Lời nhắc của cấu hình tự xem lại
 
-Column descriptions:
-<mô tả tiếng Anh cho từng bảng.cột đã xác thực từ metadata.jsonl>
+Ở cấu hình tự xem lại, mô hình nhận cùng một lời nhắc cho mọi câu. Lời nhắc này không chứa kết quả chạy thử.
 
-External knowledge: <kiến thức ngoài hoặc "Not provided." / "Không có thông tin.">
-
-Question: <câu hỏi tiếng Việt>
-```
-
-### A.3. Thông điệp của các cấu hình
-
-Mọi thông điệp đều tất định, không dùng thêm mô hình và không đọc SQL chuẩn. Cấu hình tự xem lại gửi cùng một lời nhắc rà soát cho mọi câu, không kèm kết quả chạy:
-
-```text
+````text
 Review your query against the question and the database schema: the tables and columns it uses, the joins, the filter values, and the columns it returns. If the query is correct, return the same query unchanged. If it is not, return a corrected query. Return only the SQL query inside a ```sql code block.
-```
+````
 
-Các cấu hình PHTT dựng thông điệp theo trạng thái của lần chạy. Cấu hình + báo lỗi/rỗng gửi phần mô tả trạng thái, cấu hình + gợi ý giá trị thêm khối gợi ý giá trị, và PHTT đầy đủ thêm khối gợi ý lược đồ:
+Với PHTT, hệ thống dùng trạng thái thực thi để soạn phần mở đầu theo Bảng 4.7 rồi thêm các khối gợi ý và bằng chứng theo mục 4.4.3. Quy tắc soạn thông điệp chỉ dùng thông tin đã có và không cần gọi mô hình hay đọc truy vấn chuẩn.
 
-- Khi lỗi: “I executed your query on the database and it failed: <lỗi SQLite>”, kèm khối gợi ý lược đồ nếu lỗi liên quan đến tên, rồi yêu cầu sửa câu SQL.
-- Khi quá hạn: “I executed your query on the database and it did not finish within 30 seconds. Write a more efficient query.”
-- Khi rỗng hoặc toàn NULL: “It ran but returned 0 rows.” (hoặc “returned only NULL”), kèm khối gợi ý giá trị nếu có, rồi yêu cầu kiểm tra giá trị lọc và phép nối, cho phép giữ nguyên câu cũ nếu chắc chắn đáp án rỗng.
+### A.3. Hai vết phản hồi trên tập kiểm tra
 
-### A.4. Hai vết phản hồi trên tập kiểm tra
+Hai ví dụ lấy từ lượt chạy Qwen2.5-Coder-7B với PHTT cơ bản trên tập kiểm tra ở Điều kiện A. Mỗi ví dụ ghi lại truy vấn đầu tiên, phản hồi hệ thống gửi và truy vấn sau sửa.
 
-Hai ví dụ dưới đây lấy từ nhật ký của Qwen2.5-Coder-7B với PHTT đầy đủ trên tập kiểm tra, trong đợt chạy với prompt chưa có mô tả cột.
+**Ví dụ 1. Gợi ý giá trị** (`bird-dev-00011`, cơ sở dữ liệu `california_schools`)
 
-**Ví dụ 1: gợi ý giá trị** (bird-dev-00011, california_schools). Câu hỏi: “Đối với trường có điểm trung bình cao nhất trong bài kiểm tra SAT ở môn Reading, số lượng FRPM cho học sinh từ 5 đến 17 tuổi là bao nhiêu?”. Lần thử đầu trả về 0 dòng vì cột rtype không lưu chuỗi 'Reading':
+Mô hình nhận câu hỏi “Đối với trường có điểm trung bình cao nhất trong bài kiểm tra SAT ở môn Reading, số lượng FRPM cho học sinh từ 5 đến 17 tuổi là bao nhiêu?”
+
+Ở lần thử đầu, truy vấn trả về 0 dòng vì cột `rtype` không lưu chuỗi `'Reading'`.
 
 ```text
 SELECT T1.`FRPM Count (Ages 5-17)` FROM frpm AS T1
@@ -84,18 +73,18 @@ INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds
 WHERE T2.rtype = 'Reading' ORDER BY T2.AvgScrRead DESC LIMIT 1
 ```
 
-Thông điệp phản hồi gửi lại mô hình:
+Phản hồi nêu rằng chuỗi lọc không có trong cột và liệt kê các giá trị được lưu.
 
-```text
+````text
 I executed your query on the database. It ran but returned 0 rows.
 
 Literals in your query that do not match the stored values:
 - satscores.rtype has no value 'Reading'. Stored values include: 'D', 'S'.
 
 Check the filter values and the joins, and fix the query so that it answers the question. If you are sure this result is the correct answer, return the same query unchanged. Return only the SQL query inside a ```sql code block.
-```
+````
 
-Lần thử thứ hai chạy được, trả về 1 dòng và khớp SQL chuẩn:
+Ở lần thử thứ hai, mô hình dùng giá trị `'S'`. Truy vấn trả về 1 dòng và khớp với truy vấn chuẩn.
 
 ```text
 SELECT T1.`FRPM Count (Ages 5-17)` FROM frpm AS T1
@@ -103,16 +92,20 @@ INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds
 WHERE T2.rtype = 'S' ORDER BY T2.AvgScrRead DESC LIMIT 1
 ```
 
-**Ví dụ 2: gợi ý lược đồ** (bird-dev-00012, california_schools). Câu hỏi: “Vui lòng liệt kê các mã trường có tổng số học sinh vượt quá 500.”, với kiến thức ngoài cho biết tổng số học sinh là `Enrollment (K-12)` + `Enrollment (Ages 5-17)`. Ở lần thử đầu, mô hình tự thay khoảng trắng và dấu ngoặc bằng dấu gạch dưới:
+**Ví dụ 2. Gợi ý lược đồ** (`bird-dev-00012`, cơ sở dữ liệu `california_schools`)
+
+Mô hình nhận câu hỏi “Vui lòng liệt kê các mã trường có tổng số học sinh vượt quá 500.” Phần kiến thức ngoài định nghĩa tổng số học sinh là `Enrollment (K-12)` + `Enrollment (Ages 5-17)`.
+
+Truy vấn đầu tiên báo lỗi vì mô hình thay khoảng trắng và dấu ngoặc trong tên cột bằng dấu gạch dưới.
 
 ```text
 SELECT CDSCode FROM frpm
 WHERE Enrollment_K_12 + Enrollment_Ages_5_17 > 500
 ```
 
-Thông điệp phản hồi gửi lại mô hình:
+Phản hồi chỉ ra tên cột không tồn tại và đưa ra các tên gần giống trong lược đồ.
 
-```text
+````text
 I executed your query on the database and it failed:
 OperationalError: no such column: Enrollment_K_12
 
@@ -120,21 +113,18 @@ About the names in the error, from the database schema:
 - No table has a column named Enrollment_K_12. Similar names: Enrollment (K-12) (frpm); enroll12 (satscores).
 
 Fix the query so that it answers the question. Return only the SQL query inside a ```sql code block.
-```
+````
 
-Lần thử thứ hai chạy được và khớp SQL chuẩn:
+Ở lần thử thứ hai, mô hình dùng tên cột trong lược đồ. Truy vấn chạy được và cho cùng kết quả với truy vấn chuẩn.
 
 ```text
 SELECT CDSCode FROM frpm
 WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500
 ```
 
-### A.5. Quy tắc tra cứu và chẩn đoán lỗi
+### A.4. Quy tắc tra cứu và chẩn đoán lỗi
 
-**Gợi ý giá trị.** Mỗi truy vấn thăm dò có giới hạn 5 giây.
-
-- Tìm tối đa 5 hằng chuỗi trong các phép so sánh với cột (=, !=, LIKE không có ký tự đại diện, phần tử đầu của IN) và xác định cột tương ứng, kể cả khi cột viết qua bí danh bảng.
-- Nếu chuỗi đã có trong cột thì bỏ qua. Nếu không, tìm giá trị gần nhất theo thứ tự: trùng khi bỏ qua hoa/thường và khoảng trắng, rồi giá trị chứa chuỗi đó, rồi giá trị gần giống về ký tự. Nếu vẫn không có, đưa tối đa 5 giá trị mẫu của cột để mô hình thấy cách mã hóa.
+Để gợi ý giá trị, hệ thống xét tối đa 5 hằng chuỗi trong các phép so sánh với cột (`=`, `!=`, `LIKE` không có ký tự đại diện và phần tử đầu của `IN`). Quy tắc cũng áp dụng khi truy vấn tham chiếu cột qua bí danh bảng. Mỗi truy vấn thăm dò chạy tối đa 5 giây. Nếu chưa tìm được giá trị đủ gần theo thứ tự ở mục 4.4.2, hệ thống gửi tối đa 5 giá trị mẫu của cột.
 
 **Bảng A.1.** Thông tin gợi ý lược đồ theo từng loại lỗi SQLite
 
@@ -164,149 +154,188 @@ WHERE `Enrollment (K-12)` + `Enrollment (Ages 5-17)` > 500
 |  | divide_by_zero | Mẫu số bằng 0 (SQLite trả NULL thay vì báo lỗi) |
 |  | null_column | Cột được chọn để trống ở các dòng khớp |
 
-Các lỗi về tên bảng hoặc cột đã có gợi ý lược đồ nên hệ thống chỉ lưu mã chẩn đoán tương ứng. Thông điệp lần lượt gồm trạng thái thực thi, gợi ý lược đồ, bằng chứng chẩn đoán, gợi ý giá trị và yêu cầu sửa truy vấn. Các phần không có thông tin được bỏ qua.
+Với lỗi tên bảng hoặc tên cột, hệ thống đã có gợi ý lược đồ và chỉ lưu thêm mã chẩn đoán. Phản hồi nêu trạng thái thực thi trước, tiếp đến là gợi ý lược đồ, bằng chứng chẩn đoán, gợi ý giá trị và yêu cầu sửa. Nếu một phần thiếu thông tin, hệ thống bỏ qua phần đó.
 
-### A.6. Khảo sát cấu hình phản hồi từ nhật ký
+### A.5. Khảo sát cấu hình phản hồi trên tập kiểm định
 
-**Bảng A.3.** Các lựa chọn khảo sát trên tập kiểm định
+Nhóm thử các cấu hình PHTT trên 551 câu của tập kiểm định. Mục 5.3.1 giải thích lý do chọn từng thành phần.
 
-| Thành phần | Các giá trị đã thử | Cấu hình được chọn |
+**Bảng A.3.** Các lựa chọn đã thử khi thiết kế PHTT
+
+| Thành phần | Các lựa chọn đã thử | Lựa chọn cuối cùng |
 |:---|:---|:---|
-| Điều kiện kích hoạt | error ⊂ empty ⊂ always | empty (lỗi, quá hạn, rỗng, toàn NULL) |
-| Gợi ý giá trị | bật / tắt | bật |
-| Gợi ý lược đồ | bật / tắt | bật |
-| Kết quả đáng ngờ | tắt / một số 0 / chuỗi tiếng Việt / chia số nguyên | một số 0 và chuỗi tiếng Việt |
-| Chẩn đoán nguyên nhân | bật / tắt | bật |
-| Số dòng kết quả gửi kèm | 0–5 | 0 |
-| Số vòng sửa tối đa | 0–4 | 2 |
+| Khi nào gửi phản hồi | Chỉ khi truy vấn lỗi hoặc quá hạn, thêm cả khi kết quả rỗng hoặc toàn NULL, hoặc với mọi truy vấn | Khi truy vấn lỗi, quá hạn, rỗng hoặc toàn NULL |
+| Gợi ý giá trị | Có hoặc không | Có |
+| Gợi ý lược đồ | Có hoặc không | Có |
+| Cảnh báo kết quả bất thường | Không dùng, kết quả chỉ là số 0, chuỗi tiếng Việt không có trong cột, phép chia số nguyên | Kết quả chỉ là số 0 và chuỗi tiếng Việt không có trong cột |
+| Chẩn đoán nguyên nhân | Có hoặc không | Có |
+| Số dòng kết quả gửi kèm phản hồi | Từ 0 đến 5 dòng | 0 dòng |
+| Số lượt sửa tối đa | Từ 0 đến 4 lượt | 2 lượt |
 
-Ở mức error, hệ thống chỉ yêu cầu sửa khi truy vấn lỗi hoặc quá hạn. Mức empty bổ sung trường hợp kết quả rỗng và toàn NULL. Mức always còn yêu cầu mô hình xem lại các truy vấn có trạng thái ok.
+Khi hai cấu hình chỉ khác thời điểm dừng và gửi cùng thông điệp trước thời điểm đó, nhóm dùng nhật ký của cấu hình cho phép tiếp tục để tính kết quả cho cấu hình dừng sớm hơn. Chẳng hạn, ở câu có kết quả rỗng ngay lần đầu, cấu hình chỉ sửa khi lỗi sẽ dừng, còn cấu hình sửa cả kết quả rỗng sẽ gọi mô hình tiếp. Lượt chạy rộng nhất ở Điều kiện A yêu cầu xem lại mọi truy vấn, gửi tối đa 5 dòng kết quả và cho phép 4 lượt sửa. Nhóm kiểm tra cách truy lại kết quả bằng kiểm thử đơn vị. Nếu thay đổi nội dung phản hồi, nhóm chạy riêng cấu hình mới.
 
-Khi các cấu hình chỉ khác điều kiện dừng và có cùng thông điệp cho mọi lượt trước khi dừng, nhóm có thể đánh giá cấu hình hẹp hơn từ nhật ký của cấu hình rộng hơn. Chẳng hạn, nếu lần đầu truy vấn trả về 0 dòng, cấu hình error dừng ngay ở lần này dù cấu hình empty tiếp tục sửa. Với giới hạn ít lượt sửa hơn, nhóm áp dụng lại quy tắc chọn truy vấn cuối cùng trên phần nhật ký tương ứng.
+Ở biểu đồ bên trái Hình 5.2, yêu cầu xem lại mọi truy vấn làm số lần gọi tăng gấp đôi mà EX không tăng. Bảng A.4 ghi kết quả của từng cấu hình trong phép so sánh này.
 
-Ở Điều kiện A, cấu hình rộng nhất dùng mức always, tối đa 5 dòng kết quả và 4 lượt sửa. Nhóm kiểm tra quy tắc suy ra cấu hình con bằng kiểm thử đơn vị. Phép phân tích này dùng lại các dự đoán đã ghi nhận trong cùng lượt chạy. Hai lượt chạy độc lập vẫn có thể cho kết quả khác nhau (mục 4.1). Khi thay đổi nội dung phản hồi hoặc bổ sung điều kiện có thể tạo ra một lượt sửa mới, nhóm chạy riêng cấu hình đó.
+**Bảng A.4.** EX theo thời điểm gửi phản hồi và gợi ý giá trị (tập kiểm định, Điều kiện A)
+
+| Khi nào gửi phản hồi | Gợi ý giá trị | Qwen EX (%) | Gemma EX (%) | Lần gọi mỗi câu |
+|:---|:---:|:---:|:---:|:---:|
+| Không sửa (lần sinh đầu) | — | 58,44 | 53,90 | 1,00 |
+| Khi lỗi hoặc quá hạn | — | 60,44 | 55,54 | 1,04–1,10 |
+| Thêm khi rỗng hoặc toàn NULL | Không | 60,62 | 56,99 | 1,19–1,21 |
+| Thêm khi rỗng hoặc toàn NULL | Có | **60,98** | **57,89** | 1,19–1,20 |
+| Mọi truy vấn | Có | 59,17 | 57,53 | 2,22–2,42 |
+
+*Cột cuối ghi khoảng giữa hai mô hình. Dòng không dùng gợi ý giá trị thuộc một lượt chạy riêng, có lần sinh đầu đạt 58,62% ở Qwen và 54,08% ở Gemma.*
+
+Nhóm đánh giá gợi ý lược đồ trong một lượt chạy đối chứng riêng, tương ứng với cột cuối ở biểu đồ bên trái Hình 5.2. Khi thêm gợi ý, EX của Qwen tăng từ 60,80% lên 62,43% ($p=0{,}004$). Với Gemma, EX lần lượt là 57,89% và 57,71% ($p=1{,}000$).
+
+Với đầu vào D, nhóm so sánh PHTT cơ bản với ba biến thể có cảnh báo, có chẩn đoán hoặc có cả hai (Bảng A.5). Mục 5.3.1 ghi số truy vấn được gắn cờ theo từng quy tắc.
+
+**Bảng A.5.** EX theo cảnh báo và chẩn đoán (tập kiểm định, đầu vào D)
+
+| Cấu hình | Qwen EX (%) | Gemma EX (%) | Lần gọi mỗi câu |
+|:---|:---:|:---:|:---:|
+| PHTT cơ bản | 61,89 | 57,53 | 1,19–1,20 |
+| Thêm chẩn đoán | 61,71 | 57,35 | 1,19 |
+| Thêm cảnh báo | 63,52 | **60,25** | 1,24–1,28 |
+| Thêm cả hai (PHTT đầy đủ) | **64,07** | 60,07 | 1,25–1,29 |
+
+*Mỗi cấu hình là một lượt chạy riêng. Lần sinh đầu của các lượt đạt 57,53–58,26% ở Qwen và 52,99–53,36% ở Gemma.*
+
+Khi đối chiếu các câu vẫn sai sau khi sửa, nhóm phát hiện 9 truy vấn chuẩn dùng giá trị lọc không khớp với dữ liệu. Các câu này được loại theo tiêu chí ở mục 3.2.
+
+### A.6. Khảo sát few-shot trên tập kiểm định
+
+**Bảng A.6.** EX theo cách chọn ví dụ few-shot (tập kiểm định, Điều kiện A)
+
+| Cách chọn ví dụ | Qwen EX (%) | Gemma EX (%) |
+|:---|:---:|:---:|
+| Không dùng ví dụ (zero-shot) | **58,80** | 54,08 |
+| 3 ví dụ ngẫu nhiên | 57,71 | 51,91 |
+| 3 ví dụ gần nhất theo TF-IDF | 54,08 | 53,18 |
+| 5 ví dụ gần nhất theo TF-IDF | 54,45 | **54,26** |
+
+Ở Qwen, EX giảm ở cả ba cách chọn ví dụ trong Bảng A.6. Ở Gemma, cách chọn năm ví dụ gần nhất theo TF-IDF chỉ thêm một câu đúng so với zero-shot ($p=1{,}000$).
+
+Đợt khảo sát ban đầu dùng EX trung bình của Qwen và Gemma trên hai tập kiểm định ViBIRD và ViSpider làm tiêu chí chọn ví dụ. Ba ví dụ ngẫu nhiên cho EX trung bình 66,12%. Hai cấu hình dùng ba và năm ví dụ gần nhất lần lượt đạt 65,62% và 65,48%. Nhóm dùng ba ví dụ ngẫu nhiên cho tập kiểm tra.
 
 ## PHỤ LỤC B. CẤU HÌNH 12 MÔ HÌNH ỨNG VIÊN
 
-Cả 12 mô hình được ghim phiên bản trọng số, chạy bằng vLLM 0.34.0 (bf16) trên một GPU NVIDIA L4 24 GB, giải mã tham lam với tối đa 1.024 token và tắt chế độ suy nghĩ ở mọi mô hình có hỗ trợ.
+Nhóm cố định phiên bản trọng số của 12 mô hình và chạy bằng vLLM 0.34.0 (BF16) trên một GPU NVIDIA L4 24 GB. Các lượt chạy dùng giải mã tham lam, tối đa 1.024 token. Nhóm tắt chế độ suy nghĩ ở những mô hình có hỗ trợ. Bảng B.1 ghi phiên bản trọng số và cấu hình cần thiết để chạy từng mô hình trên L4.
 
-**Bảng B.1.** Cấu hình phục vụ vLLM của 12 mô hình ứng viên
+**Bảng B.1.** Phiên bản và cấu hình phục vụ của 12 mô hình ứng viên
 
-| Tên mô hình | Hugging Face ID | Revision | Ngữ cảnh tối đa | Cờ vLLM / tham số request riêng | Ghi chú điều chỉnh kỹ thuật |
-|:---|:---|:---|:---:|:---|:---|
-| qwen2.5-coder-7b | Qwen/Qwen2.5-Coder-7B-Instruct | c03e6d3582 | 16.384 | Mặc định | Chạy trực tiếp, không cần điều chỉnh |
-| gemma-4-e4b | google/gemma-4-E4B-it | 4ecc2ba63b | 8.192 | --language-model-only, --max-num-seqs 64, --max-num-batched-tokens 2048, --kv-cache-memory-bytes 3221225472, enable_thinking: false | Cấp cố định 3 GiB KV cache để tránh profiler giữ 5,2 GB. Sửa regex extract_sql khớp ```sqlite trước ```sql |
-| qwen3.5-9b | Qwen/Qwen3.5-9B | c202236235 | 16.384 | --reasoning-parser qwen3, --language-model-only, --max-num-seqs 64, enable_thinking: false | Kiến trúc lai linear-attention giới hạn số chuỗi đồng thời trên 24 GB |
-| qwen3-8b | Qwen/Qwen3-8B | b968826d9c | 16.384 | enable_thinking: false | Tắt suy nghĩ qua chat_template_kwargs |
-| seed-coder-8b | ByteDance-Seed/Seed-Coder-8B-Instruct | 1c5af72afa | 16.384 | Mặc định | Chạy trực tiếp, không cần điều chỉnh |
-| gemma-2-9b | google/gemma-2-9b-it | 11c9b309ab | 3.072 | gpu_memory_utilization: 0.97, --max-num-seqs 64, --max-num-batched-tokens 2048, merge_system: true | 9,2B bf16 còn ít VRAM cho KV cache. Template không nhận vai system nên ghép vào đầu user |
-| ministral-3-8b | mistralai/Ministral-3-8B-Instruct-2512-BF16 | f6fae97957 | 16.384 | --language-model-only | Phục vụ chỉ nhánh ngôn ngữ của bản đa phương thức |
-| granite-4.2-8b | ibm-granite/granite-4.2-8b | a704214412 | 16.384 | gpu_memory_utilization: 0.95, enable_thinking: false | Tăng tỷ lệ VRAM lên 0,95 để đủ 2,5 GB KV cache cho ngữ cảnh 16k |
-| nemotron-nano-9b-v2 | nvidia/NVIDIA-Nemotron-Nano-9B-v2 | 6533e8de2c | 16.384 | --trust-remote-code, --mamba-ssm-cache-dtype float32, --max-num-seqs 64, system_suffix: " /no_think" | Template bỏ qua enable_thinking, cần gắn thẻ /no_think vào cuối tin nhắn hệ thống |
-| exaone-3.5-7.8b | LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct | 553ea250b9 | 16.384 | --trust-remote-code | Cần cho phép mã kiến trúc tùy biến của LG AI Research |
-| olmo-3-7b | allenai/Olmo-3-7B-Instruct | 6e5971d9eb | 16.384 | Mặc định | Thay thế Llama 3.1 8B (repo gated). Ghi nhận 3 câu bị cắt ở 1.024 token |
-| phi-4-mini | microsoft/Phi-4-mini-instruct | cfbefacb99 | 16.384 | Mặc định | Mô hình nhỏ nhất (3,8B), tốc độ sinh cao nhất trên L4 |
+| Mô hình | Hugging Face ID | Tham số (tỉ) | Revision | Ngữ cảnh (token) | Điều chỉnh khi phục vụ |
+|:---|:---|:---:|:---|:---:|:---|
+| Qwen2.5-Coder-7B-Instruct | Qwen/Qwen2.5-Coder-7B-Instruct | 7,6 | c03e6d3582 | 16.384 | Không |
+| Gemma 4 E4B-it | google/gemma-4-E4B-it | 8,0 | 4ecc2ba63b | 8.192 | Chỉ nạp phần ngôn ngữ, cố định 3 GiB bộ nhớ KV cache |
+| Qwen3.5-9B | Qwen/Qwen3.5-9B | 9,7 | c202236235 | 16.384 | Chỉ nạp phần ngôn ngữ, tối đa 64 chuỗi đồng thời |
+| Qwen3-8B | Qwen/Qwen3-8B | 8,2 | b968826d9c | 16.384 | Không |
+| Seed-Coder-8B-Instruct | ByteDance-Seed/Seed-Coder-8B-Instruct | 8,2 | 1c5af72afa | 16.384 | Không |
+| Gemma 2 9B-it | google/gemma-2-9b-it | 9,2 | 11c9b309ab | 3.072 | Ghép tin nhắn hệ thống vào tin nhắn người dùng, dùng 97% bộ nhớ GPU |
+| Ministral 3 8B Instruct | mistralai/Ministral-3-8B-Instruct-2512-BF16 | 8,9 | f6fae97957 | 16.384 | Chỉ nạp phần ngôn ngữ |
+| Granite 4.2 8B | ibm-granite/granite-4.2-8b | 8,8 | a704214412 | 16.384 | Dùng 95% bộ nhớ GPU |
+| Nemotron Nano 9B v2 | nvidia/NVIDIA-Nemotron-Nano-9B-v2 | 8,9 | 6533e8de2c | 16.384 | Tắt suy nghĩ bằng thẻ `/no_think` ở cuối tin nhắn hệ thống, cho phép mã kiến trúc tùy biến |
+| EXAONE 3.5 7.8B | LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct | 7,8 | 553ea250b9 | 16.384 | Cho phép mã kiến trúc tùy biến |
+| Olmo 3 7B Instruct | allenai/Olmo-3-7B-Instruct | 7,3 | 6e5971d9eb | 16.384 | Không |
+| Phi-4-mini-instruct | microsoft/Phi-4-mini-instruct | 3,8 | cfbefacb99 | 16.384 | Không |
 
-## PHỤ LỤC C. KẾT QUẢ Ở ĐIỀU KIỆN A VÀ KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
+*Revision là 10 ký tự đầu của mã phiên bản trên Hugging Face. Olmo 3 7B được dùng thay Llama 3.1 8B vì kho trọng số của Llama bị giới hạn truy cập.*
 
-Trước khi có đầu vào D, hai mô hình gốc được đánh giá trên tập kiểm tra ở Điều kiện A (prompt không có mô tả cột, vLLM bf16 trên L4, giới hạn 30 giây khi chạy) theo thang thông tin L0–L4. L0 là zero-shot. L1 gọi lại mọi câu với lời nhắc tự xem lại. L2 gọi lại chỉ những câu lỗi, rỗng hoặc toàn NULL với cùng lời nhắc. L3 báo cho mô hình biết câu đó có vấn đề mà không nêu chi tiết. L4 là PHTT cơ bản (lỗi SQLite, gợi ý giá trị, gợi ý lược đồ). Các lượt này được chấm lại như mọi kết quả trên tập kiểm tra (mục 4.1). Bảng C.1 giữ lại các kết quả này, Bảng C.2 tóm tắt các kết quả phụ khác ở Điều kiện A. Các kết luận rút ra từ chúng trùng với kết quả chính ở mục 4.3: phần quyết định là nội dung thông điệp, few-shot không giúp, và câu hỏi tiếng Việt thấp hơn tiếng Anh.
+## PHỤ LỤC C. KẾT QUẢ CHI TIẾT TRÊN TẬP KIỂM TRA
 
-**Bảng C.1.** EX (%) trên tập kiểm tra theo thang thông tin L0–L4 (Điều kiện A)
+Các lượt chạy ở Điều kiện A dùng prompt chưa có mô tả cột. Các lượt chạy theo đầu vào D ở mục C.2 bổ sung số liệu cho các mục 5.3.3 và 5.6.1. Hai nhóm kết quả được chấm theo cùng giới hạn thời gian ở mục 5.1.5.
 
-| Mô hình | L0 | L1 | L2 | L3 | L4 | L4 − L0 | Gọi/câu (L4) |
-|:---|:---:|:---:|:---:|:---:|:---:|---:|:---:|
-| Qwen2.5-Coder-7B | 47,59 | 46,61<br>(18/34) | 48,50<br>(13/0) | 49,15<br>(23/0) | 51,63<br>(60/0) | +4,04 | 1,30 |
-| Gemma 4 E4B | 51,43 | 53,52<br>(58/24) | 53,32<br>(31/0) | 54,69<br>(50/0) | 56,65<br>(84/0) | +5,22 | 1,24 |
+### C.1. Kết quả ở Điều kiện A
 
-*Trong ngoặc: số câu sửa đúng / số câu làm sai so với lần thử đầu trong cùng lượt chạy. Ở Điều kiện A, L0 là một lượt chạy zero-shot riêng. L1 tốn 2,10–2,28 lần gọi mỗi câu, L2–L4 tốn 1,19–1,30.*
+Các số liệu ở mục C.1 chỉ được so sánh trong Điều kiện A để giữ nhất quán về prompt.
 
-**Bảng C.2.** Các kết quả phụ trên tập kiểm tra ở Điều kiện A, EX (%)
+Cả hai mô hình có EX cao hơn khi câu hỏi và kiến thức ngoài dùng tiếng Anh gốc. Với zero-shot, chênh lệch giữa hai ngôn ngữ là 5,22 điểm phần trăm ở Qwen và 3,13 điểm ở Gemma. Với PHTT cơ bản, chênh lệch lần lượt là 5,74 và 2,87 điểm.
 
-| So sánh | Qwen2.5-Coder-7B | Gemma 4 E4B |
-|:---|:---:|:---:|
-| Few-shot (3 ví dụ ngẫu nhiên) / L0 | 44,78 / 47,59 (p = 0,005) | 48,63 / 51,43 (p = 0,004) |
-| Few-shot + L4 / L4 | 50,78 / 51,63 (p = 0,39) | 55,87 / 56,65 (p = 0,43) |
-| Tiếng Anh / tiếng Việt, L0 | 52,80 / 47,59 | 54,56 / 51,43 |
-| Tiếng Anh / tiếng Việt, L4 | 57,37 / 51,63 | 59,52 / 56,65 |
-| L4 chỉ báo lỗi/rỗng, so với L0 (cùng phiên) | +2,80 điểm | +3,85 điểm |
-| Thêm gợi ý giá trị (cùng phiên) | +1,04 điểm (p = 0,002) | +1,17 điểm (p = 0,003) |
-| Thêm gợi ý lược đồ (cùng phiên) | khoảng +0,5 điểm (p = 0,077) | khoảng +0,5 điểm (p = 0,057) |
+**Bảng C.1.** EX (%) với câu hỏi tiếng Việt và tiếng Anh (tập kiểm tra, Điều kiện A)
 
-Các bảng C.3–C.5 phân rã EX (%) trên 1.534 câu của tập kiểm tra ở Điều kiện A. “Qwen” và “Gemma” là Qwen2.5-Coder-7B và Gemma 4 E4B với câu hỏi tiếng Việt (vi) hoặc tiếng Anh gốc (en). Ở các bảng này, L0 là lượt chạy zero-shot riêng. Phân rã theo độ khó và theo loại câu SQL với đầu vào D ở mục 4.4.3 và 4.4.1.
+| Cấu hình | Qwen: tiếng Việt | Qwen: tiếng Anh | Gemma: tiếng Việt | Gemma: tiếng Anh |
+|:---|:---:|:---:|:---:|:---:|
+| Zero-shot | 47,59 | 52,80 | 51,43 | 54,56 |
+| PHTT cơ bản | 51,63 | 57,37 | 56,65 | 59,52 |
 
-**Bảng C.3.** EX (%) theo loại câu SQL trên tập kiểm tra (Điều kiện A)
+Năm mức ở Bảng C.2 dùng câu hỏi tiếng Việt. L2 và L4 cùng điều kiện kích hoạt vòng sửa. L2 chỉ gửi lời nhắc tự xem lại, còn L4 dùng PHTT cơ bản. Khi thêm thông tin chạy thử ở L4, EX tăng 3,13 điểm phần trăm ở Qwen và 3,32 điểm ở Gemma so với L2. Chỉ ở L1, tức tự xem lại mọi câu, mô hình mới làm sai một số câu vốn đúng, gồm 34 câu ở Qwen và 24 câu ở Gemma.
 
-| Loại câu SQL | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| JOIN | 843 | 49,11 | 53,38 | 54,80 | 60,38 | 52,19 | 57,30 | 57,89 | 63,23 |
-| JOIN_ORDER | 160 | 40,62 | 45,62 | 48,75 | 53,12 | 45,62 | 55,62 | 41,88 | 49,38 |
-| AGG_ONLY | 150 | 64,00 | 66,00 | 66,67 | 70,00 | 61,33 | 63,33 | 66,67 | 67,33 |
-| NESTED | 123 | 34,96 | 37,40 | 38,21 | 39,02 | 39,02 | 44,72 | 37,40 | 42,28 |
-| SELECT_WHERE | 119 | 51,26 | 57,14 | 53,78 | 61,34 | 59,66 | 66,39 | 62,18 | 68,91 |
-| GROUP_BY | 76 | 32,89 | 35,53 | 36,84 | 36,84 | 43,42 | 46,05 | 42,11 | 44,74 |
-| ORDER_LIMIT | 49 | 44,90 | 48,98 | 51,02 | 53,06 | 55,10 | 57,14 | 48,98 | 53,06 |
-| GROUP_HAVING | 11 | 27,27 | 36,36 | 45,45 | 45,45 | 36,36 | 36,36 | 45,45 | 45,45 |
-| SET_OP | 3 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 | 33,33 |
-| **Tổng** | **1.534** | **47,59** | **51,63** | **52,80** | **57,37** | **51,43** | **56,65** | **54,56** | **59,52** |
+**Bảng C.2.** EX (%) theo mức thông tin phản hồi (tập kiểm tra, Điều kiện A)
 
-**Bảng C.4.** EX (%) theo cơ sở dữ liệu trên tập kiểm tra (Điều kiện A)
+| Mức | Thông tin gửi cho mô hình | Qwen | Gemma |
+|:---:|:---|:---:|:---:|
+| L0 | Không có lượt sửa (zero-shot) | 47,59 | 51,43 |
+| L1 | Lời nhắc tự xem lại cho mọi câu | 46,61 | 53,52 |
+| L2 | Lời nhắc tự xem lại cho câu lỗi, rỗng hoặc toàn NULL | 48,50 | 53,32 |
+| L3 | Chỉ báo câu có vấn đề, không nêu chi tiết | 49,15 | 54,69 |
+| L4 | PHTT cơ bản | 51,63 | 56,65 |
 
-| Cơ sở dữ liệu (db_id) | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| california_schools | 89 | 24,72 | 30,34 | 34,83 | 38,20 | 25,84 | 32,58 | 25,84 | 33,71 |
-| card_games | 191 | 43,46 | 47,64 | 50,26 | 56,02 | 44,50 | 50,26 | 50,26 | 57,07 |
-| codebase_community | 186 | 54,84 | 58,60 | 57,53 | 61,83 | 54,30 | 60,75 | 60,22 | 66,67 |
-| debit_card_specializing | 64 | 34,38 | 39,06 | 46,88 | 50,00 | 57,81 | 62,50 | 56,25 | 62,50 |
-| european_football_2 | 129 | 57,36 | 61,24 | 66,67 | 67,44 | 62,02 | 65,89 | 62,02 | 64,34 |
-| financial | 106 | 38,68 | 42,45 | 38,68 | 43,40 | 42,45 | 53,77 | 40,57 | 47,17 |
-| formula_1 | 174 | 40,80 | 45,98 | 44,25 | 50,57 | 45,40 | 48,85 | 45,98 | 50,57 |
-| student_club | 158 | 66,46 | 68,99 | 70,89 | 74,68 | 63,29 | 65,82 | 68,35 | 70,25 |
-| superhero | 129 | 79,07 | 85,27 | 78,29 | 85,27 | 76,74 | 84,50 | 80,62 | 86,82 |
-| thrombosis_prediction | 163 | 34,36 | 38,65 | 42,94 | 47,85 | 47,85 | 52,15 | 57,67 | 60,12 |
-| toxicology | 145 | 35,86 | 37,24 | 40,69 | 44,83 | 42,76 | 45,52 | 42,07 | 46,90 |
+### C.2. Chi tiết của phản hồi thực thi và lỗi im lặng
 
-**Bảng C.5.** EX (%) theo độ khó trên tập kiểm tra (Điều kiện A)
+Bảng C.3 trình bày số câu sửa đúng và tổng số câu sai kích hoạt PHTT ở từng trạng thái. Hình 5.3 dùng các số liệu này để tính tỷ lệ sửa đúng.
 
-| Mức độ khó | Số câu | Qwen<br>vi L0 | Qwen<br>vi L4 | Qwen<br>en L0 | Qwen<br>en L4 | Gemma<br>vi L0 | Gemma<br>vi L4 | Gemma<br>en L0 | Gemma<br>en L4 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| simple | 925 | 55,14 | 59,03 | 60,76 | 65,30 | 57,30 | 62,05 | 59,68 | 64,11 |
-| moderate | 464 | 37,28 | 40,52 | 42,67 | 46,34 | 44,61 | 49,78 | 46,98 | 53,02 |
-| challenging | 145 | 32,41 | 40,00 | 34,48 | 42,07 | 35,86 | 44,14 | 46,21 | 51,03 |
+**Bảng C.3.** Số câu sửa đúng trên số câu sai kích hoạt PHTT theo trạng thái ban đầu (tập kiểm tra, đầu vào D)
+
+| Trạng thái ban đầu | Qwen | Gemma |
+|:---|---:|---:|
+| SQLite báo lỗi | 43/180 | 29/82 |
+| Quá hạn | 0/1 | 0/7 |
+| Kết quả rỗng | 24/128 | 42/126 |
+| Kết quả toàn `NULL` | 9/35 | 15/29 |
+| Có dữ liệu nhưng bị cảnh báo | 16/74 | 26/63 |
+| **Tổng** | **92/418 (22,0%)** | **112/307 (36,5%)** |
+
+*Trạng thái được ghi nhận trong vòng sửa với giới hạn 30 giây. Khi chấm điểm với giới hạn 300 giây, 6 trong 7 truy vấn ban đầu quá hạn của Gemma chạy xong.*
+
+Hình C.1 theo dõi từng câu hỏi khi cả mô hình gốc lẫn mô hình sau SFT đều dùng PHTT. Hàng ghi nhóm kết quả ở mô hình gốc, cột ghi nhóm sau SFT. Ô nằm trên đường chéo là những câu không đổi nhóm. Màu đậm hơn tương ứng với nhiều câu hơn.
+
+![Hình C.1. Số câu chuyển giữa các nhóm kết quả sau SFT trên tập kiểm tra](../hinh/phu-luc-c-chuyen-nhom-sft.png)
+
+*Hình C.1. Số câu chuyển giữa các nhóm kết quả sau SFT trên tập kiểm tra*
+
+Trong các nhóm đổi trạng thái, nhóm đông nhất là lỗi im lặng ở mô hình gốc chuyển sang đúng ngay sau SFT, với 112 câu của Qwen và 68 câu của Gemma. Ở chiều ngược lại, 71 câu Qwen và 44 câu Gemma vốn đúng ngay trở thành lỗi im lặng. Các thay đổi theo hai chiều khiến tỷ lệ lỗi im lặng gần như giữ nguyên (mục 5.6.1).
+
+Bảng C.4 phân loại các câu còn sai sau khi dùng PHTT trên mô hình gốc. Trong các lượt chạy này, mọi truy vấn sai không kích hoạt vòng sửa đều chạy được và trả về dữ liệu. Vì vậy, hai dòng đầu của cột “không kích hoạt” có giá trị 0.
+
+**Bảng C.4.** Câu còn sai sau PHTT theo kết quả thực thi (tập kiểm tra, mô hình gốc)
+
+| Kết quả so với đáp án | Qwen: không kích hoạt | Qwen: kích hoạt, sửa trượt | Gemma: không kích hoạt | Gemma: kích hoạt, sửa trượt |
+|:---|:---:|:---:|:---:|:---:|
+| Không chạy được | 0 | 26 | 0 | 10 |
+| Rỗng | 0 | 75 | 0 | 39 |
+| Sai số cột | 87 | 26 | 73 | 22 |
+| Đúng số cột, sai số dòng | 120 | 47 | 126 | 38 |
+| Cùng kích thước, sai giá trị | 199 | 152 | 196 | 86 |
+| **Tổng** | **406** | **326** | **395** | **195** |
 
 ## PHỤ LỤC D. TÊN CÁC TẬP DỮ LIỆU VÀ CÁC CÂU BỊ LOẠI
 
-Bảng D.1 đối chiếu tên các tập trong báo cáo với tên gốc của ViBIRD và tên dùng trong mã nguồn, thư mục kết quả. Mọi bước loại câu chỉ áp dụng trên phần train của ViBIRD (mục 3.2), còn tập kiểm tra giữ nguyên. Danh sách từng câu và lý do được lưu trong kho mã nguồn (splits/vibird_train.json và tệp loại trừ của dữ liệu SFT).
+Nhóm chia phần train của ViBIRD thành tập huấn luyện và tập kiểm định. Toàn bộ phần dev của ViBIRD được dùng làm tập kiểm tra của đề tài.
 
 **Bảng D.1.** Tên các tập dữ liệu
 
-| Tên trong báo cáo | Tên gốc trong ViBIRD | Tên trong mã nguồn | Số câu | Số CSDL |
-|:---|:---|:---|:---:|:---:|
-| Tập huấn luyện | train (một phần) | fit (dữ liệu SFT: vibird_sft_vi) | 8.270 (8.162 cho SFT) | 62 |
-| Tập kiểm định | train (một phần) | tune, thư mục vibird-train.tune-* | 551 | 7 |
-| Tập kiểm tra | dev | dev, thư mục vibird-dev-* | 1.534 | 11 |
-| (bị loại, mục 3.2.2) | train (một phần) | excluded trong splits/vibird_train.json | 607 | — |
+| Tên trong báo cáo | Lấy từ ViBIRD | Số câu | Số cơ sở dữ liệu |
+|:---|:---|:---:|:---:|
+| Tập huấn luyện | train | 8.270 | 62 |
+| Tập kiểm định | train | 551 | 7 |
+| Tập kiểm tra | dev | 1.534 | 11 |
 
-**Bảng D.2.** Các câu bị loại khỏi phần train trước khi chia tập huấn luyện và tập kiểm định
+Nhóm chọn cách chia trên phần train gốc rồi loại 607 câu khỏi hai tập (mục 3.3). Khi chuẩn bị dữ liệu cho SFT, nhóm loại thêm 108 câu khỏi tập huấn luyện và giữ lại 8.162 mẫu. Tập kiểm tra giữ nguyên số câu. Bảng D.2 ghi lý do loại ở từng bước.
 
-| Nhóm lý do loại | Số câu | Tỷ lệ trên tập nguồn (%) | Đặc điểm chính |
-|:---|:---:|:---:|:---|
-| SQL chuẩn báo lỗi thực thi SQLite (OperationalError) | 350 | 3,71 | Tập trung 330 câu tại retail_world (sai tên bảng Order Details, EmployeeTerritories hoặc sai tên cột CompanyName, Salary) |
-| SQL chuẩn vượt quá thời gian 30 giây (timeout) | 125 | 1,33 | Truy vấn ghép bảng lớn hoặc thiếu chỉ mục làm mất ổn định đánh giá |
-| Giá trị lọc trong SQL chuẩn lệch định dạng lưu trữ | 103 | 1,09 | Chênh chữ hoa/thường ('Russell' vs 'RUSSELL'), thiếu hậu tố .0 ở mốc thời gian, hoặc thiếu dấu \ trong đường dẫn |
-| SQL chuẩn đọc bảng không có dòng dữ liệu nào | 25 | 0,27 | Chủ yếu bảng mountain (22 câu) và Customer (3 câu) rỗng |
-| Chạy lại SQL chuẩn không ổn định (timeout lần hai) | 4 | 0,04 | Không đảm bảo kết quả tham chiếu tái lập |
-| **Tổng số câu bị loại bước chia tập** | **607** | **6,44** | **Còn lại 8.821 câu hợp lệ (551 câu kiểm định + 8.270 câu huấn luyện)** |
+**Bảng D.2.** Các câu bị loại khỏi phần train của ViBIRD
 
-**Bảng D.3.** Các câu bị loại thêm khi đóng gói dữ liệu SFT
-
-| Giai đoạn kiểm tra | Lý do loại | Số câu |
+| Bước | Lý do | Số câu |
 |:---|:---|:---:|
-| Sàng lọc SQL nguồn | Câu hỏi và SQL có điểm cần xác minh ngữ nghĩa/cấu trúc | 66 |
-| Sàng lọc SQL nguồn | Giá trị hằng trong SQL chưa có căn cứ từ câu hỏi hoặc kiến thức ngoài | 18 |
-| Sàng lọc SQL nguồn | Kiến thức ngoài (evidence) tiếng Anh không hợp lệ | 12 |
-| Sàng lọc SQL nguồn | Trùng hoàn toàn cả đầu vào và SQL chuẩn | 4 |
-| Sàng lọc SQL nguồn | Cùng đầu vào tiếng Anh nhưng gán SQL chuẩn khác nhau | 2 |
-| Sàng lọc SQL nguồn | Chưa xác nhận lại được SQL chuẩn khi chạy lại (kết quả rỗng) | 1 |
-| Sàng lọc SQL nguồn | Chưa xác nhận lại được SQL chuẩn khi chạy lại (lệch tập kết quả) | 1 |
-| Kiểm tra bản tiếng Việt | Cùng đầu vào tiếng Việt nhưng gán SQL chuẩn khác nhau | 4 |
-| **Tổng số câu bị loại bước đóng gói SFT** | **8 lý do tự động kiểm chứng** | **108** |
+| Làm sạch dữ liệu (mục 3.2) | Truy vấn chuẩn báo lỗi khi chạy | 350 |
+|  | Truy vấn chuẩn chạy quá 30 giây hoặc thời gian chạy không ổn định | 129 |
+|  | Giá trị lọc không khớp với dữ liệu | 103 |
+|  | Truy vấn chuẩn đọc bảng rỗng | 25 |
+|  | Tổng | 607 |
+| Đóng gói SFT (mục 3.4) | Câu hỏi và truy vấn chuẩn không khớp | 66 |
+|  | Giá trị lọc thiếu căn cứ trong câu hỏi hoặc kiến thức ngoài | 18 |
+|  | Kiến thức ngoài không hợp lệ | 12 |
+|  | Trùng hoặc xung đột đầu vào | 10 |
+|  | Không xác nhận lại được kết quả khi chạy lại | 2 |
+|  | Tổng | 108 |

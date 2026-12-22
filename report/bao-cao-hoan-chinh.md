@@ -6,7 +6,7 @@ Nhóm cảm ơn các thầy cô Bộ môn Trí tuệ Nhân tạo, Khoa Công ngh
 
 Nhóm xin cảm ơn gia đình và bạn bè đã động viên, hỗ trợ trong quá trình thực hiện tiểu luận.
 
-*TP. Hồ Chí Minh, tháng 11 năm 2026*
+*TP. Hồ Chí Minh, tháng 12 năm 2026*
 
 **Nhóm sinh viên thực hiện**
 
@@ -26,7 +26,6 @@ Khoảng 25 đến 26% câu hỏi gặp lỗi im lặng trước và sau tinh ch
 |:---|:---|:---|
 | BF16 | Brain Floating Point 16-bit | Định dạng dấu phẩy động 16-bit |
 | BIRD | Big Bench for Large-Scale Database Grounded Text-to-SQL | Bộ chuẩn đánh giá Text-to-SQL quy mô lớn |
-| CSDL | Database | Cơ sở dữ liệu |
 | DDL | Data Definition Language | Ngôn ngữ định nghĩa dữ liệu (CREATE TABLE, khóa ngoại) |
 | EX | Execution Accuracy | Độ chính xác thực thi (so tập hợp dòng theo chuẩn BIRD) |
 | GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
@@ -38,16 +37,13 @@ Khoảng 25 đến 26% câu hỏi gặp lỗi im lặng trước và sau tinh ch
 | NLL | Negative Log-Likelihood | Hàm mất mát âm log-hợp lý |
 | PEFT | Parameter-Efficient Fine-Tuning | Tinh chỉnh hiệu quả tham số |
 | PHTT | Execution Feedback | Phản hồi thực thi (phương pháp chính của đề tài) |
-| QLoRA | Quantized Low-Rank Adaptation | Tinh chỉnh LoRA trên mô hình lượng tử hóa 4-bit |
-| RAM / VRAM | Random Access Memory / Video RAM | Bộ nhớ hệ thống / Bộ nhớ đồ họa GPU |
 | RQ1–RQ4 | Research Questions 1 to 4 | Bốn câu hỏi nghiên cứu của đề tài |
 | SFT | Supervised Fine-Tuning | Tinh chỉnh có giám sát |
 | SQL | Structured Query Language | Ngôn ngữ truy vấn có cấu trúc |
-| STaR | Self-Taught Reasoner | Phương pháp tự huấn luyện suy luận có lọc |
 | TF-IDF | Term Frequency – Inverse Document Frequency | Trọng số tần suất từ – nghịch đảo tần suất văn bản |
 | ViBIRD | Vietnamese BIRD | Phiên bản tiếng Việt của bộ dữ liệu BIRD (hoadm/vibird) |
 | vLLM | (tên riêng, không viết tắt) | Thư viện phục vụ suy luận LLM hiệu năng cao (PagedAttention) |
-| d<sub>TV</sub> | Total Variation Distance | Khoảng cách biến thiên toàn phần giữa hai phân bố |
+| d<sub>TV</sub> | Total Variation Distance | Khoảng cách biến phân toàn phần giữa hai phân bố |
 | p | p-value | Giá trị p của kiểm định thống kê McNemar hai phía |
 
 ---
@@ -73,7 +69,7 @@ Khi truy vấn sai, hệ quản trị đôi khi báo lỗi hoặc trả về k�
 
 ## 3. ĐỐI TƯỢNG VÀ PHẠM VI NGHIÊN CỨU
 
-Nhóm khảo sát 12 mô hình ngôn ngữ mở phát hành từ năm 2024 đến năm 2026, có quy mô tối đa khoảng 10 tỉ tham số. Nhóm chọn Qwen2.5-Coder-7B-Instruct (Qwen) và Gemma 4 E4B-it (Gemma) để tinh chỉnh và đánh giá đầy đủ.
+Nhóm khảo sát 12 mô hình ngôn ngữ mở phát hành từ năm 2024 đến năm 2026, có quy mô tối đa khoảng 10 tỉ tham số. Nhóm chọn Qwen2.5-Coder-7B-Instruct (Hui et al., 2024) và Gemma 4 E4B-it (Gemma Team, 2026), gọi tắt là Qwen và Gemma, để tinh chỉnh và đánh giá đầy đủ.
 
 Thực nghiệm chính xét truy vấn một lượt trên các cơ sở dữ liệu SQLite của ViBIRD. Nhóm đối chiếu với câu hỏi tiếng Anh tương ứng trong BIRD. Mô hình thương mại đóng, học tăng cường và hội thoại nhiều lượt nằm ngoài phạm vi thực nghiệm chính.
 
@@ -127,7 +123,7 @@ ViText2SQL (Nguyen et al., 2020) dịch thủ công cả câu hỏi và tên b�
 | Bộ dữ liệu | Ngôn ngữ câu hỏi | Ngôn ngữ lược đồ | Train / Dev | Số cơ sở dữ liệu | Kiến thức ngoài |
 |:---|:---|:---|:---:|:---:|:---:|
 | Spider | Anh | Anh | 8.659 / 1.034 | 200 | Không |
-| ViText2SQL | Việt | Việt | 6.831 / 954 | 200 | Không |
+| ViText2SQL | Việt | Việt | 6.831 / 954 | 166 | Không |
 | BIRD | Anh | Anh | 9.428 / 1.534 | 95 | Có |
 | ViBIRD | Việt | Anh | 9.428 / 1.534 | 80 | Có |
 
@@ -334,26 +330,13 @@ Hai truy vấn chạy thành công và cùng trả về kết quả rỗng đư�
 
 Truy vấn thực thi thành công khi hệ quản trị chạy xong trong thời gian cho phép, trả về kết quả và không báo lỗi. Kết quả rỗng hoặc toàn `NULL` vẫn thỏa điều kiện này. Để biết truy vấn có trả lời đúng câu hỏi hay không, bộ đánh giá đối chiếu với kết quả chuẩn.
 
-Với câu thứ $i$, gọi $S_i$ là biến chỉ báo cho trạng thái thực thi của truy vấn dự đoán cuối cùng.
+Gọi $N$ là số câu được đánh giá và $N_{\text{thành công}}$ là số câu có truy vấn chạy thành công. Tỷ lệ $S$ được tính theo công thức sau.
 
 $$
-S_i=
-\begin{cases}
-1 & \text{nếu truy vấn thực thi thành công},\\
-0 & \text{nếu thiếu truy vấn, xảy ra lỗi hoặc quá thời gian}.
-\end{cases}
+S=\frac{N_{\text{thành công}}}{N}.
 $$
 
-Nếu truy vấn tham chiếu đến cột không tồn tại, hệ quản trị báo lỗi và $S_i=0$. Gọi $N$ là số câu được đánh giá và $N_{\text{thành công}}$ là số câu có truy vấn chạy thành công. Tỷ lệ $S$ được tính theo công thức sau.
-
-$$
-S=\frac{1}{N}\sum_{i=1}^{N}S_i
-=\frac{N_{\text{thành công}}}{N}.
-$$
-
-Bộ đánh giá tính mỗi câu hỏi một lần, kể cả khi mô hình đã sửa nhiều lần hoặc không sinh được SQL. Kết quả biểu diễn theo phần trăm là $S\times 100\%$.
-
-Chẳng hạn, truy vấn xếp hạng các trường theo số giáo viên có thể chạy thành công dù câu hỏi yêu cầu xếp theo số học sinh. Nếu trường trả về khác đáp án, câu đó có $S_i=1$ và $EX_i=0$. Trên cùng tập câu hỏi, $S-\mathrm{EX}$ là tỷ lệ truy vấn chạy được nhưng không khớp kết quả chuẩn.
+Mỗi câu hỏi được tính một lần, theo truy vấn cuối cùng. Câu không có SQL được tính là không thành công. Chẳng hạn, truy vấn xếp hạng các trường theo số giáo viên có thể chạy thành công dù câu hỏi yêu cầu xếp theo số học sinh. Trên cùng tập câu hỏi, $S-\mathrm{EX}$ là tỷ lệ truy vấn chạy được nhưng không khớp kết quả chuẩn.
 
 ### 2.5.4. Chi phí tính toán
 
@@ -437,7 +420,7 @@ Sau bước này, phần train còn 8.821 câu. Khi chuẩn bị dữ liệu SFT
 
 Nhóm chia theo cơ sở dữ liệu để tập kiểm định có lược đồ chưa xuất hiện trong huấn luyện. Tập kiểm định dự kiến khoảng 500 câu, đủ để so sánh cấu hình trong giới hạn tài nguyên và còn phần lớn dữ liệu cho SFT. Các cơ sở dữ liệu đủ điều kiện đưa vào tập kiểm định có tối đa 120 câu.
 
-Trong 200 cách chia ngẫu nhiên, nhóm chọn cách có phân bố loại SQL trên tập kiểm định gần nhất với phần train đã làm sạch. Gọi $P(c)$ và $Q(c)$ là tỷ lệ truy vấn loại $c$ ở hai tập. Nhóm đo độ chênh giữa hai phân bố bằng khoảng cách biến phân toàn phần.
+Trong 200 cách chia ngẫu nhiên, nhóm chọn cách có phân bố loại SQL trên tập kiểm định gần nhất với toàn bộ phần train ban đầu, trước khi làm sạch. Gọi $P(c)$ và $Q(c)$ là tỷ lệ truy vấn loại $c$ ở hai tập. Nhóm đo độ chênh giữa hai phân bố bằng khoảng cách biến phân toàn phần.
 
 $$
 d_{\mathrm{TV}}(P,Q)=\frac{1}{2}\sum_c |P(c)-Q(c)|.
@@ -445,9 +428,9 @@ $$
 
 Hình 3.3 xếp 200 cách chia theo khoảng cách này. Trung vị là 6,92% và cách chia xấu nhất lệch tới 16,88%, tức một lần rút ngẫu nhiên khoảng 7 cơ sở dữ liệu có thể làm tập kiểm định lệch hẳn về một vài loại truy vấn. Cách chia seed 123 có khoảng cách nhỏ nhất, 2,19%, nên được chọn. Tập kiểm định gồm 7 cơ sở dữ liệu: `disney`, `law_episode`, `menu`, `food_inspection`, `college_completion`, `human_resources` và `craftbeer`.
 
-![Hình 3.3. Khoảng cách biến phân toàn phần giữa tập kiểm định và phần còn lại của 200 cách chia theo cơ sở dữ liệu](hinh/ch3-so-sanh-cach-chia.png)
+![Hình 3.3. Khoảng cách biến phân toàn phần giữa tập kiểm định và toàn bộ phần train của 200 cách chia theo cơ sở dữ liệu](hinh/ch3-so-sanh-cach-chia.png)
 
-*Hình 3.3. Khoảng cách biến phân toàn phần giữa tập kiểm định và phần còn lại của 200 cách chia theo cơ sở dữ liệu*
+*Hình 3.3. Khoảng cách biến phân toàn phần giữa tập kiểm định và toàn bộ phần train của 200 cách chia theo cơ sở dữ liệu*
 
 Nhóm chọn cách chia trên phần train gốc, rồi mới loại các câu lỗi ở mục 3.2 khỏi từng tập. Tập kiểm định mất 10 câu (9 câu lệch giá trị lọc, 1 câu quá hạn) và còn 551 câu. Hình 3.4 kiểm tra lại phân bố sau khi làm sạch. JOIN chiếm hơn một nửa ở cả hai tập, và không loại truy vấn nào chênh quá 1 điểm phần trăm. Tập kiểm định không có câu SET_OP và SIMPLE, nhưng hai loại này cũng chỉ chiếm dưới 0,4% tập huấn luyện.
 
@@ -469,7 +452,7 @@ Phân bố loại truy vấn tương đối gần nhau giữa ba tập. Nguồn 
 
 *Hình 3.5. Nguồn dịch, kiến thức ngoài và loại truy vấn SQL của ba tập dữ liệu*
 
-Trong tập huấn luyện, 545 câu thiếu kiến thức ngoài ngay từ bản tiếng Anh. Có mô tả cho 3.052 trong số 3.272 cột ở các cơ sở dữ liệu huấn luyện và 652 trong số 798 cột ở tập kiểm tra. Trên tập kiểm tra, 300 câu (19,6%) liên quan đến ít nhất một cột có tên khó hiểu mà kiến thức ngoài không giải thích. Chẳng hạn, tên A2 tự nó không cho biết cột lưu tên quận.
+Trong tập huấn luyện, 582 câu thiếu kiến thức ngoài ngay từ bản tiếng Anh. Có mô tả cho 3.052 trong số 3.272 cột ở các cơ sở dữ liệu huấn luyện và 652 trong số 798 cột ở tập kiểm tra. Trên tập kiểm tra, 300 câu (19,6%) liên quan đến ít nhất một cột có tên khó hiểu mà kiến thức ngoài không giải thích. Chẳng hạn, tên A2 tự nó không cho biết cột lưu tên quận.
 
 Tập kiểm tra là tập duy nhất có nhãn độ khó, gồm 925 câu dễ, 464 câu trung bình và 145 câu khó. Kiểm tra bản dịch phát hiện 20 câu có dấu hiệu bất thường, chẳng hạn lẫn chữ Hán hoặc thiếu giá trị lọc. Có thêm 7 truy vấn chuẩn cho kết quả khác nhau khi thay đổi thứ tự quét bảng. Nhóm giữ các câu này trong tập kiểm tra.
 
@@ -1370,7 +1353,7 @@ Ba mô hình đạt EX trên 50%. Khoảng cách giữa Qwen3.5-9B ở vị trí
 
 ### 5.2.2. Lựa chọn mô hình cho các thực nghiệm tiếp theo
 
-Nhóm chọn Qwen2.5-Coder-7B-Instruct (Qwen) và Gemma 4 E4B-it (Gemma) từ kết quả zero-shot trên hai tập kiểm định ViBIRD và ViSpider. Hai mô hình này cũng dẫn đầu khi tính riêng trên 551 câu ViBIRD ở Hình 5.1.
+Nhóm chọn Qwen2.5-Coder-7B-Instruct (Qwen) và Gemma 4 E4B-it (Gemma) từ kết quả zero-shot trên hai tập kiểm định ViBIRD và ViSpider. ViSpider (hoadm/vispider) là bản dịch câu hỏi của Spider sang tiếng Việt, chỉ được dùng trong đợt khảo sát ban đầu để chọn mô hình và cách chọn ví dụ few-shot (Phụ lục A.6). Các kết quả khác trong báo cáo đều đo trên ViBIRD và bản tiếng Anh tương ứng. Hai mô hình này cũng dẫn đầu khi tính riêng trên 551 câu ViBIRD ở Hình 5.1.
 
 Trên ViBIRD, EX của Qwen đạt 58,80%. Mô hình này trả lời đúng nhiều hơn Gemma 26 câu và nhiều hơn Qwen3.5-9B 33 câu. Hai chênh lệch đều có ý nghĩa thống kê theo kiểm định McNemar ($p=0{,}021$ và $p=0{,}003$). Gemma đạt EX 54,08%, hơn Qwen3.5-9B 7 câu ($p=0{,}534$), và dẫn đầu về tỷ lệ truy vấn thực thi thành công (96,19%). Gemma thuộc họ mô hình khác, giúp nhóm kiểm tra hiệu quả của SFT và PHTT trên cả hai họ.
 
@@ -1644,7 +1627,7 @@ Bản ViBIRD dùng để kiểm tra chia sẻ cơ sở dữ liệu và truy vấ
 | BIRD (Li et al., 2023) | GPT-4 | Anh | 46,35 |
 | DIN-SQL (Pourreza & Rafiei, 2023) | GPT-4 | Anh | 50,72 |
 | DAIL-SQL (Gao et al., 2024) | GPT-4 | Anh | 54,76 |
-| CodeS (Li et al., 2024) | CodeS-7B | Anh | 57,00 |
+| CodeS (Li et al., 2024) | CodeS-7B | Anh | 57,17 |
 | SQL-R1 (Ma et al., 2025) | Qwen2.5-Coder-14B | Anh | 67,10 |
 | Arctic-Text2SQL-R1 (Yao et al., 2025) | Mô hình mở 32B | Anh | 70,47 |
 | **Ours** (PHTT cơ bản) | Qwen2.5-Coder-7B | Anh | 57,76 |
@@ -1692,7 +1675,7 @@ ViSQL có thể dùng mô hình nhỏ chạy qua MLX trên máy Mac hoặc gọi
 |:---|:---|
 | Mô hình | MLX trên máy (Qwen2.5-Coder-3B, Qwen3.5-0.8B) hoặc endpoint tương thích OpenAI |
 | Giải mã | Tham lam (temperature = 0), tối đa 512 token |
-| Phản hồi thực thi | Chế độ người dùng: PHTT bản cuối kèm mô tả cột. Chế độ nhà phát triển: chọn một trong bảy cấu hình của thang phản hồi (mục 5.3.2 và 5.5.1) |
+| Phản hồi thực thi | Chế độ người dùng: PHTT đầy đủ kèm mô tả cột. Chế độ nhà phát triển: chọn một trong bảy cấu hình của thang phản hồi (mục 5.3.2 và 5.5.1) |
 | Thực thi SQL | Chỉ SELECT/WITH, chỉ đọc, tối đa 5 giây và 100 dòng |
 | Cơ sở dữ liệu | 80 cơ sở dữ liệu SQLite của ViBIRD (69 của phần train, 11 của tập kiểm tra) |
 | Câu hỏi và kiến thức ngoài | Mỗi phần tối đa 1.500 ký tự, xử lý lần lượt từng câu |
@@ -1823,57 +1806,51 @@ ViSQL dùng lại prompt, vòng sửa SQL và hàm thực thi chỉ đọc để
 
 [1] Chen, X., Lin, M., Schärli, N., & Zhou, D. (2024). Teaching large language models to self-debug. *Proceedings of the Twelfth International Conference on Learning Representations (ICLR 2024)*, 8746–8825. arXiv:2304.05128.
 
-[2] Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 10088–10115. arXiv:2305.14314.
+[2] Dinh, M. H., & Tran, T. K. (2026). ViR²: Beam-guided semantic and syntactic example selection for prompting Vietnamese Text-to-SQL. *Vietnam Journal of Science, Technology and Engineering* (Online First). DOI: 10.31276/VJSTE.2025.0089. (Kèm bộ dữ liệu ViBIRD công bố tại https://huggingface.co/datasets/hoadm/vibird).
 
-[3] Dinh, M. H., & Tran, T. K. (2026). ViR²: Beam-guided semantic and syntactic example selection for prompting Vietnamese Text-to-SQL. *Vietnam Journal of Science, Technology and Engineering* (Online First). DOI: 10.31276/VJSTE.2025.0089. (Kèm bộ dữ liệu ViBIRD công bố tại https://huggingface.co/datasets/hoadm/vibird).
+[3] Gao, D., Wang, H., Li, Y., Sun, X., Qian, Y., Ding, B., & Zhou, J. (2024). Text-to-SQL empowered by large language models: A benchmark evaluation. *Proceedings of the VLDB Endowment (PVLDB)*, 17(5), 1132–1145. DOI: 10.14778/3641204.3641221.
 
-[4] Gao, D., Wang, H., Li, Y., Sun, X., Qian, Y., Ding, B., & Zhou, J. (2024). Text-to-SQL empowered by large language models: A benchmark evaluation. *Proceedings of the VLDB Endowment (PVLDB)*, 17(5), 1132–1145. DOI: 10.14778/3641204.3641221.
+[4] Gemma Team. (2026). Gemma 4 Technical Report. *Google DeepMind*, arXiv:2607.02770.
 
-[5] Gemma Team. (2026). Gemma 4 Technical Report. *Google DeepMind*, arXiv:2607.02770.
+[5] Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-rank adaptation of large language models. *Proceedings of the Tenth International Conference on Learning Representations (ICLR 2022)*. arXiv:2106.09685.
 
-[6] Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-rank adaptation of large language models. *Proceedings of the Tenth International Conference on Learning Representations (ICLR 2022)*. arXiv:2106.09685.
+[6] Huang, J., Chen, X., Mishra, S., Zheng, H. S., Yu, A. W., Song, X., & Zhou, D. (2024). Large language models cannot self-correct reasoning yet. *Proceedings of the Twelfth International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.01798.
 
-[7] Huang, J., Chen, X., Mishra, S., Zheng, H. S., Yu, A. W., Song, X., & Zhou, D. (2024). Large language models cannot self-correct reasoning yet. *Proceedings of the Twelfth International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.01798.
+[7] Hui, B., Yang, J., Cui, Z., Yang, J., Liu, D., Zhang, L., Liu, T., Zhang, J., Yu, B., Lu, K., Dang, K., Fan, Y., Zhang, Y., Yang, A., Men, R., Huang, F., Zheng, B., Miao, Y., Quan, S., Feng, Y., Ren, X., Ren, X., Zhou, J., & Lin, J. (2024). Qwen2.5-Coder Technical Report. *Qwen Team, Alibaba*, arXiv:2409.12186.
 
-[8] Hui, B., Yang, J., Cui, Z., Yang, J., Liu, D., Zhang, L., Liu, T., Zhang, J., Yu, B., Lu, K., Dang, K., Fan, Y., Zhang, Y., Yang, A., Men, R., Huang, F., Zheng, B., Miao, Y., Quan, S., Feng, Y., Ren, X., Ren, X., Zhou, J., & Lin, J. (2024). Qwen2.5-Coder Technical Report. *Qwen Team, Alibaba*, arXiv:2409.12186.
+[8] Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J., Zhang, H., & Stoica, I. (2023). Efficient memory management for large language model serving with PagedAttention. *Proceedings of the 29th Symposium on Operating Systems Principles (SOSP '23)*, 611–626. DOI: 10.1145/3600006.3613165.
 
-[9] Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J., Zhang, H., & Stoica, I. (2023). Efficient memory management for large language model serving with PagedAttention. *Proceedings of the 29th Symposium on Operating Systems Principles (SOSP '23)*, 611–626. DOI: 10.1145/3600006.3613165.
+[9] Li, H., Zhang, J., Liu, H., Fan, J., Zhang, X., Zhu, J., Wei, R., Pan, H., Li, C., & Chen, H. (2024). CodeS: Towards building open-source language models for Text-to-SQL. *Proceedings of the ACM on Management of Data (SIGMOD 2024)*, 2(3), Article 127. arXiv:2402.16347.
 
-[10] Li, H., Zhang, J., Liu, H., Fan, J., Zhang, X., Zhu, J., Wei, R., Pan, H., Li, C., & Chen, H. (2024). CodeS: Towards building open-source language models for Text-to-SQL. *Proceedings of the ACM on Management of Data (SIGMOD 2024)*, 2(3), Article 127. arXiv:2402.16347.
+[10] Li, J., Hui, B., Qu, G., Yang, J., Li, B., Li, B., Wang, B., Qin, B., Geng, R., Huo, N., Zhou, X., Ma, C., Li, G., Chang, K. C. C., Huang, F., Cheng, R., & Li, Y. (2023). Can LLM already serve as a database interface? A big bench for large-scale database grounded Text-to-SQLs. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 42330–42357. arXiv:2305.03111.
 
-[11] Li, J., Hui, B., Qu, G., Yang, J., Li, B., Li, B., Wang, B., Qin, B., Geng, R., Huo, N., Zhou, X., Ma, C., Li, G., Chang, K. C. C., Huang, F., Cheng, R., & Li, Y. (2023). Can LLM already serve as a database interface? A big bench for large-scale database grounded Text-to-SQLs. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 42330–42357. arXiv:2305.03111.
+[11] Ma, P., Zhuang, X., Xu, C., Jiang, X., Chen, R., & Guo, J. (2025). SQL-R1: Training natural language to SQL reasoning model by reinforcement learning. *Advances in Neural Information Processing Systems (NeurIPS 2025)*. arXiv:2504.08600.
 
-[12] Ma, P., Zhuang, X., Xu, C., Jiang, X., Chen, R., & Guo, J. (2025). SQL-R1: Training natural language to SQL reasoning model by reinforcement learning. *Advances in Neural Information Processing Systems (NeurIPS 2025)*. arXiv:2504.08600.
+[12] McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika*, 12(2), 153–157. DOI: 10.1007/BF02295996.
 
-[13] McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika*, 12(2), 153–157. DOI: 10.1007/BF02295996.
+[13] Nguyen, A. T., Dao, M. H., & Nguyen, D. Q. (2020). A pilot study of Text-to-SQL semantic parsing for Vietnamese. *Findings of the Association for Computational Linguistics: EMNLP 2020*, 4079–4085. DOI: 10.18653/v1/2020.findings-emnlp.364.
 
-[14] Nguyen, A. T., Dao, M. H., & Nguyen, D. Q. (2020). A pilot study of Text-to-SQL semantic parsing for Vietnamese. *Findings of the Association for Computational Linguistics: EMNLP 2020*, 4079–4085. DOI: 10.18653/v1/2020.findings-emnlp.364.
+[14] Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., Schulman, J., Hilton, J., Kelton, F., Miller, L., Simens, M., Askell, A., Welinder, P., Christiano, P., Leike, J., & Lowe, R. (2022). Training language models to follow instructions with human feedback. arXiv:2203.02155.
 
-[15] Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., Zhang, C., Agarwal, S., Slama, K., Ray, A., Schulman, J., Hilton, J., Kelton, F., Miller, L., Simens, M., Askell, A., Welinder, P., Christiano, P., Leike, J., & Lowe, R. (2022). Training language models to follow instructions with human feedback. arXiv:2203.02155.
+[15] Pourreza, M., & Rafiei, D. (2023). DIN-SQL: Decomposed in-context learning of Text-to-SQL with self-correction. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 36339–36348. arXiv:2304.11015.
 
-[16] Pourreza, M., & Rafiei, D. (2023). DIN-SQL: Decomposed in-context learning of Text-to-SQL with self-correction. *Advances in Neural Information Processing Systems (NeurIPS 2023)*, 36, 36339–36348. arXiv:2304.11015.
+[16] Shi, F., Fried, D., Ghazvininejad, M., Zettlemoyer, L., & Wang, S. I. (2022). Natural language to code translation with execution. *Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP 2022)*, 3533–3546. DOI: 10.18653/v1/2022.emnlp-main.231.
 
-[17] Shi, F., Fried, D., Ghazvininejad, M., Zettlemoyer, L., & Wang, S. I. (2022). Natural language to code translation with execution. *Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing (EMNLP 2022)*, 3533–3546. DOI: 10.18653/v1/2022.emnlp-main.231.
+[17] Talaei, S., Pourreza, M., Chang, Y.-C., Mirhoseini, A., & Saberi, A. (2024). CHESS: Contextual harnessing for efficient SQL synthesis. arXiv:2405.16755.
 
-[18] Talaei, S., Pourreza, M., Chang, Y.-C., Mirhoseini, A., & Saberi, A. (2024). CHESS: Contextual harnessing for efficient SQL synthesis. arXiv:2405.16755.
+[18] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. arXiv:1706.03762.
 
-[19] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. arXiv:1706.03762.
+[19] Wang, B., Ren, C., Yang, J., Liang, X., Bai, J., Chai, L., Yan, Z., Zhang, Q.-W., Yin, D., Sun, X., & Li, Z. (2025). MAC-SQL: A multi-agent collaborative framework for Text-to-SQL. *Proceedings of the 31st International Conference on Computational Linguistics (COLING 2025)*, 540–557. arXiv:2312.11242.
 
-[20] Wang, B., Ren, C., Yang, J., Liang, X., Bai, J., Chai, L., Yan, Z., Zhang, Q.-W., Yin, D., Sun, X., & Li, Z. (2025). MAC-SQL: A multi-agent collaborative framework for Text-to-SQL. *Proceedings of the 31st International Conference on Computational Linguistics (COLING 2025)*, 540–557. arXiv:2312.11242.
+[20] Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., & Singh, R. (2018). Robust Text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.
 
-[21] Wang, C., Tatwawadi, K., Brockschmidt, M., Huang, P.-S., Mao, Y., Polozov, O., & Singh, R. (2018). Robust Text-to-SQL generation with execution-guided decoding. arXiv:1807.03100.
+[21] Wei, J., Bosma, M., Zhao, V. Y., Guu, K., Yu, A. W., Lester, B., Du, N., Dai, A. M., & Le, Q. V. (2022). Finetuned language models are zero-shot learners. *International Conference on Learning Representations (ICLR 2022)*. arXiv:2109.01652.
 
-[22] Wei, J., Bosma, M., Zhao, V. Y., Guu, K., Yu, A. W., Lester, B., Du, N., Dai, A. M., & Le, Q. V. (2022). Finetuned language models are zero-shot learners. *International Conference on Learning Representations (ICLR 2022)*. arXiv:2109.01652.
+[22] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212. DOI: 10.1080/01621459.1927.10502953.
 
-[23] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212. DOI: 10.1080/01621459.1927.10502953.
+[23] Yao, Z., Sun, G., Borchmann, Ł., Shen, Z., Deng, M., Zhai, B., Zhang, H., Li, A., & He, Y. (2025). Arctic-Text2SQL-R1: Simple rewards, strong reasoning in Text-to-SQL. *Snowflake AI Research*, arXiv:2505.20315.
 
-[24] Yao, Z., Sun, G., Borchmann, Ł., Shen, Z., Deng, M., Zhai, B., Zhang, H., Li, A., & He, Y. (2025). Arctic-Text2SQL-R1: Simple rewards, strong reasoning in Text-to-SQL. *Snowflake AI Research*, arXiv:2505.20315.
-
-[25] Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task. *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)*, 3911–3921. DOI: 10.18653/v1/D18-1425.
-
-[26] Zelikman, E., Wu, Y., Mu, J., & Goodman, N. (2022). STaR: Bootstrapping reasoning with reasoning. *Advances in Neural Information Processing Systems (NeurIPS 2022)*, 35, 15476–15488. arXiv:2203.14465.
-
-[27] Zhong, R., Yu, T., & Klein, D. (2020). Semantic evaluation for Text-to-SQL with distilled test suites. *Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP 2020)*, 396–411. DOI: 10.18653/v1/2020.emnlp-main.29.
+[24] Yu, T., Zhang, R., Yang, K., Yasunaga, M., Wang, D., Li, Z., Ma, J., Li, I., Yao, Q., Roman, S., Zhang, Z., & Radev, D. (2018). Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task. *Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)*, 3911–3921. DOI: 10.18653/v1/D18-1425.
 
 ---
 
@@ -2201,7 +2178,7 @@ Nhóm chia phần train của ViBIRD thành tập huấn luyện và tập kiể
 | Tập kiểm định | train | 551 | 7 |
 | Tập kiểm tra | dev | 1.534 | 11 |
 
-Nhóm loại 607 câu khỏi phần train trước khi chia tập. Khi chuẩn bị dữ liệu cho SFT, nhóm loại thêm 108 câu khỏi tập huấn luyện và giữ lại 8.162 mẫu. Tập kiểm tra giữ nguyên số câu. Bảng D.2 ghi lý do loại ở từng bước.
+Nhóm chọn cách chia trên phần train gốc rồi loại 607 câu khỏi hai tập (mục 3.3). Khi chuẩn bị dữ liệu cho SFT, nhóm loại thêm 108 câu khỏi tập huấn luyện và giữ lại 8.162 mẫu. Tập kiểm tra giữ nguyên số câu. Bảng D.2 ghi lý do loại ở từng bước.
 
 **Bảng D.2.** Các câu bị loại khỏi phần train của ViBIRD
 

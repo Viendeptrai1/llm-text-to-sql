@@ -93,7 +93,7 @@ Các phát hiện chính:
 
 </details>
 
-Chi tiết, các đối chứng và giới hạn của từng kết quả ở [Chương 4 của báo cáo](report/chuong/04-thuc-nghiem.md).
+Chi tiết, các đối chứng và giới hạn của từng kết quả ở [Chương 5 của báo cáo](report/chuong/05-thuc-nghiem.md).
 
 <br>
 
